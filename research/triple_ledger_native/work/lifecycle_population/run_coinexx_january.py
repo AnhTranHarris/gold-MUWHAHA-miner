@@ -36,6 +36,14 @@ if os.getenv('TL_BASELINE_WU10','1')=='1':
  from lgbm_fast import install as lgbm
  from r62_state import install as r62
  frozen();lgbm();r62()
+if os.getenv('TL_EXACT_SPEED','0') in ('1','2'):
+ sys.path.insert(0,str(D/'speed'))
+ from install_speed import install as exact_speed
+ exact_speed()
+ if os.getenv('TL_EXACT_SPEED')=='2':
+  from dispatch_exact import install_scaler
+  from v16_exact import install as install_v16
+  install_scaler();install_v16()
 P=C.c_void_p;I=C.c_int
 QT=np.dtype([('t','<i8'),('b','<i4'),('a','<i4')])
 ap=argparse.ArgumentParser()
@@ -137,6 +145,9 @@ def check_libs():
   assert '/wu10/overrides/v6_policy.so' in mapped and '/wu10/overrides/v7_policy.so' in mapped, 'Missing qualified native policy overrides'
 def accel(ns):
  for fn in (history,r2,r4,v5,r1,r5):fn(ns)
+ if os.getenv('TL_EXACT_SPEED')=='2':
+  from dispatch_exact import arr as exact_arr
+  ns['arr']=exact_arr
 ns=dict(base.ns,ENGINE=D/'engine_lifecycle_performance.so',ChronologicalEngine=ChronologicalEngine,TAPE=TAPE,R132Runtime=R132Runtime,ACCEL=accel,CHECK_LIBS=check_libs,POLICY=ProfitBaseline('profit-baseline',args.profit_weight),FLUSH=flush,OUT=OUT,RESTORED=RestoredEntryBank,MODE=args.specialist_mode,WEIGHT=args.profit_weight,SOURCE_COMPLETE=True,SOURCE_SEPARATE=True)
 exec(compile(s,'native_mt5_baseline','exec'),ns)
 try:
@@ -147,3 +158,4 @@ try:
  progress=json.loads((OUT/'progress.json').read_text());progress.update(complete=(not args.prefix),full_complete=r['full_nine_month_population'],open_at_frontier=int(a[4][18]));(OUT/'progress.json').write_text(json.dumps(progress,indent=2))
  print('ENGINE COMPLETE',r['quotes'],r['entries'],flush=True)
 finally:journal.close()
+
