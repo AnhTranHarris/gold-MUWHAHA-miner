@@ -1,0 +1,47 @@
+{
+  "source": "original V5 local_authority.py targets; native scan + original NumPy transform",
+  "identical_values": 65063160,
+  "stats": {
+    "computed_rows": 101639,
+    "calls": 415,
+    "original_rows": 16265789
+  },
+  "benchmarks": [
+    {
+      "rows": 1000,
+      "queries": 100,
+      "original_seconds": 0.007139368001389812,
+      "candidate_seconds": 0.004726460002530075,
+      "speedup": 1.5105106141950015,
+      "transformed_rows": 108,
+      "prior_transformed_rows": 100000
+    },
+    {
+      "rows": 10000,
+      "queries": 100,
+      "original_seconds": 0.05374941299987768,
+      "candidate_seconds": 0.00842161299806321,
+      "speedup": 6.382318091823845,
+      "transformed_rows": 108,
+      "prior_transformed_rows": 1000000
+    },
+    {
+      "rows": 50000,
+      "queries": 100,
+      "original_seconds": 0.22696253399681154,
+      "candidate_seconds": 0.018730115000380465,
+      "speedup": 12.117519512944861,
+      "transformed_rows": 108,
+      "prior_transformed_rows": 5000000
+    },
+    {
+      "rows": 100000,
+      "queries": 100,
+      "original_seconds": 0.4583421509969412,
+      "candidate_seconds": 0.0359544919997461,
+      "speedup": 12.747841104254176,
+      "transformed_rows": 108,
+      "prior_transformed_rows": 10000000
+    }
+  ]
+}
