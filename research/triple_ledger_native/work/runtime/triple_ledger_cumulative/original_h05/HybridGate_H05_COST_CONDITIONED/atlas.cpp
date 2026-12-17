@@ -1,0 +1,6 @@
+#include <algorithm>
+#include <cstdint>
+#include <cmath>
+using namespace std;
+struct Q{int64_t t;int32_t b,a;};constexpr int K=16;
+extern "C" void atlas(const Q*q,int n,const int*f,const int8_t*s,int N,int32_t*out){for(int i=0;i<N;i++){int u=f[i],end=u;int64_t t=q[u].t;auto mark=[&](int j){return s[i]?q[u].b-q[j].a-2:q[j].b-q[u].a-2;};while(end+1<n&&q[end+1].t<=t+30000&&q[end+1].t-q[end].t<=2000)end++;if(end==u||end+1>=n||q[end+1].t-q[end].t>2000)continue;int cost=max(10,q[u].a-q[u].b+2),h=mark(u),l=h,first=0,age[3]={0,5000,15000},j=u;bool ever=false;for(int a=0;a<3;a++){while(j<end&&q[j].t-t<age[a]){j++;int v=mark(j);h=max(h,v);l=min(l,v);ever|=v>0;}if(j>=end)continue;int v=mark(j);int*o=out+(i*3+a)*K;o[0]=1;o[1]=v>0?2:ever?1:0;o[2]=cost;o[3]=v;o[4]=h;o[5]=l;int best=-1000000000,worst=1000000000,pos=0,cross=0,race=0,prun=-1,longest=0,firstgain=-1,tail=0;for(int k=j+1;k<=end;k++){int w=mark(k);best=max(best,w);worst=min(worst,w);pos+=w>0;if(w>=cost&&firstgain<0)firstgain=k;if(!race){if(w>=max(cost,v+cost))race=1;else if(w<=v-cost)race=2;}if(w>0){if(prun<0)prun=k;longest=max(longest,int(q[k].t-q[prun].t));}else prun=-1;if(w>=cost)cross++;}o[6]=best;o[7]=worst;o[8]=race;o[9]=longest;o[10]=pos;o[11]=end-j;o[12]=firstgain<0?-1:q[firstgain].t-q[j].t;o[13]=cross;o[14]=mark(end);o[15]=q[j].t-t;}}}

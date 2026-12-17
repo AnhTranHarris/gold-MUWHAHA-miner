@@ -1,0 +1,41 @@
+#pragma once
+#include <deque>
+namespace hgaovl13 {
+using namespace std;
+struct W {int n;deque<int> lo,hi;W(int n):n(n){};void add(const vector<Q>&q,int i){while(!lo.empty()&&q[lo.back()].a>=q[i].a)lo.pop_back();lo.push_back(i);while(!hi.empty()&&q[hi.back()].b<=q[i].b)hi.pop_back();hi.push_back(i);while(lo.front()<i-n)lo.pop_front();while(hi.front()<i-n)hi.pop_front();}};
+constexpr int F13=52,WIDTH=264,POLICIES=22;
+struct Clock { vector<Q> q;array<W,4>w{W(8),W(32),W(128),W(512)};double eb[3]{},ea[3]{},vol[3]{},spr=0;const double al[3]={.25,.0625,.015625};int64_t last[2]={-1000000000,-1000000000};double oldrec[2]{},oldflow[2]{};int arm[2]{};int month=-1;
+ void reset(int m,int sp){q.clear();for(auto &v:w){v.lo.clear();v.hi.clear();}fill(eb,eb+3,0);fill(ea,ea+3,0);fill(vol,vol+3,0);spr=sp;fill(last,last+2,-1000000000);fill(oldrec,oldrec+2,0);fill(oldflow,oldflow+2,0);fill(arm,arm+2,0);month=m;}
+ int observe(const Q&v,bool parent,float*x){int m=aovl_source_month(v.t);if(m!=month)reset(m,v.a-v.b);q.push_back(v);int i=q.size()-1;
+double b=q[i].b,A=q[i].a,sp=A-b,db=i?b-q[i-1].b:0,da=i?A-q[i-1].a:0;bool gap=i&&q[i].t-q[i-1].t>2000;for(int k=0;k<3;k++){eb[k]+=al[k]*(db-eb[k]);ea[k]+=al[k]*(da-ea[k]);vol[k]+=al[k]*(.5*(abs(db)+abs(da))-vol[k]);}spr+=.02*(sp-spr);for(auto&v:w)v.add(q,i);double d=1+spr+4*vol[1];double low=q[w[1].lo.front()].a,high=q[w[1].hi.front()].b;double rec[2]={(A-low)/d,(high-b)/d};double flow[2]={(eb[0]-.6*eb[1]+.4*ea[0])/d,(-ea[0]+.6*ea[1]-.4*eb[0])/d};int mask=0;for(int s=0;s<2;s++){double adverse=s?ea[1]:-eb[1];double confirming=s?-da:db;double acquire=s?db:-da; if(gap)arm[s]=0; if(adverse>.13*d&&rec[s]<.8)arm[s]=1;bool reversal=arm[s]&&rec[s]>.35&&oldrec[s]<=.35&&confirming>0;bool catchup=flow[s]>.12&&oldflow[s]<=.12&&confirming>0&&acquire>=0&&sp<=spr;bool breakout=flow[s]>.10&&confirming>0&& (s? A<q[w[0].lo.front()].a+d*.4:b>q[w[0].hi.front()].b-d*.4)&&rec[s]>1.2&&oldflow[s]<=.10;if(reversal)arm[s]=0;if(i>=512&&q[i].t-q[max(0,i-32)].t<=30000&&q[i].t-last[s]>=12000&&!gap&&sp<=1.6*spr+3){int z=(reversal?1:0)|(catchup?2:0)|(breakout?4:0);if(z){mask|=z<<(3*s);last[s]=q[i].t;}}oldrec[s]=rec[s];oldflow[s]=flow[s];}
+if(parent||mask){float *p=x;for(auto&v:w){int l=max(0,i-v.n);double lo=q[v.lo.front()].a,hi=q[v.hi.front()].b,den=1+max(0.,hi-lo)+sp;*p++=(A-lo)/den;*p++=(hi-b)/den;*p++=(b-q[l].b)/den;*p++=(A-q[l].a)/den;*p++=log1p(max(0.,hi-lo))/8;*p++=log1p(double(q[i].t-q[l].t))/12;*p++=double(i-v.lo.front())/v.n;*p++=double(i-v.hi.front())/v.n;}for(int k=0;k<3;k++){*p++=eb[k]/(1+vol[k]);*p++=ea[k]/(1+vol[k]);*p++=log1p(vol[k])/5;*p++=(eb[k]-ea[k])/(1+vol[k]);}*p++=log1p(sp)/5;*p++=(sp-spr)/(1+spr);*p++=rec[0];*p++=rec[1];*p++=flow[0];*p++=flow[1];*p++=sin(6.283185307*(q[i].t%86400000)/86400000.);*p++=cos(6.283185307*(q[i].t%86400000)/86400000.);if(p!=x+F13)throw runtime_error("feature width");
+}return mask;}
+};
+using StaticFn=int(*)(int,int,int,const float*,double*);
+using PolicyFn=int(*)(int,int,int,int64_t,int64_t,int,int,const double*,const int32_t*,int32_t*);
+using TeachFn=int(*)(int,int,int,int64_t,int64_t,int,int,const double*,const int32_t*,const int32_t*,const int32_t*,double*);
+constexpr int TARGETS=44;
+struct Record{int d=-1,f=-1,teacher=-1,neighbor=-1,pop=2,mask=0,m=0;int64_t dt=0,t=0;array<double,WIDTH>x{};array<int32_t,2>p{};array<int32_t,POLICIES>o{};array<int32_t,3>y{};array<int32_t,8>near{};array<double,TARGETS>targets{};};
+class Connection{
+ Clock clock;StaticFn stat=nullptr;PolicyFn policy=nullptr;TeachFn teach=nullptr;map<int,Record> rows;set<int> pending;int received=-1;int month=-1;vector<int> inputs,own; // canonical ordinals, per recipient lane indexed externally
+public:
+ bool enabled()const{return stat!=nullptr;}
+ void bind(StaticFn a,PolicyFn b,TeachFn c){if(!a||!b||!c||stat||received>=0)throw logic_error("V13 bind");stat=a;policy=b;teach=c;}
+ template<class Parent>void observe(const Q*q,int j,int pop,const Parent&parent){if(!stat)return;if(received>=0&&j!=received+1)throw logic_error("V13 frontier");received=j;int m=aovl_source_month(q[j].t);if(month!=m){pending.clear();month=m;}
+  // Mature teacher labels on the original 32s clock, before later decision callbacks.
+  for(auto it=pending.begin();it!=pending.end();){auto&r=rows.at(*it);if(r.f>=0&&r.teacher<0&&q[j].t>=r.t+32000){vector<Q>v(q+r.f-1,q+j+1);auto a=hgaovl12::peak(v,1);r.y={a.valid,a.y[0],a.y[1]};r.teacher=j;if(!teach(r.m,r.pop,r.mask,r.dt,r.t,r.d,r.teacher,r.x.data(),r.o.data(),r.y.data(),r.near.data(),r.targets.data()))throw logic_error("V13 early teacher");}
+   if(r.teacher>=0&&r.neighbor<0&&(r.pop!=2||q[j].t>max(r.t+35000,r.dt+36000))){r.near.fill(-1000000);if(r.pop==2&&r.y[0]){int k=0;auto begin=q+j-clock.q.size(); // clock.q holds only the preceding same-month observations
+    for(int delta:{-3000,-1000,1000,3000}){int64_t t=r.dt+delta;auto a=lower_bound(begin,q+j+1,t,[](const Q&a,int64_t b){return a.t<b;});int f=int(a-q)+1;if(f>int(begin-q)&&f<=j&&abs(q[f-1].t-t)<=1000&&q[f].t-q[f-1].t<=2000){vector<Q>v(q+f-1,q+j+1);auto g=hgaovl12::peak(v,1);if(g.valid){r.near[2*k]=g.y[0];r.near[2*k+1]=g.y[1];}}++k;}}
+    r.neighbor=j;if(!teach(r.m,r.pop,r.mask,r.dt,r.t,r.d,r.teacher,r.x.data(),r.o.data(),r.y.data(),r.near.data(),r.targets.data()))throw logic_error("V13 teacher");own.push_back(r.d);it=pending.erase(it);}else ++it;}
+  auto it=rows.find(j-1);if(it!=rows.end()&&pending.count(j-1)){auto&r=it->second;if(r.f<0){r.f=j;r.t=q[j].t;r.p.fill(-1);if(r.pop!=2){int64_t z[5];double x[631];int32_t o[28],y[15];if(!parent.read(r.d,j,z,x,o,y)||z[1]!=j)throw logic_error("V13 parent frontier");r.p={o[8],o[19]};if(r.p[0]<-1||r.p[1]<-1)throw logic_error("V13 missing R64/R61 parent");}if(!policy(r.m,r.pop,r.mask,r.dt,r.t,r.d,r.f,r.x.data(),r.p.data(),r.o.data()))throw logic_error("V13 policy");}}
+  array<float,F13>g{};int mask=clock.observe(q[j],pop!=2,g.data());if(pop==2&&!mask)return;Record r;r.d=j;r.dt=q[j].t;r.m=m%12+1;r.pop=pop;r.mask=mask;r.o.fill(-2);r.y.fill(-100000);r.near.fill(-1000000);if(!stat(r.m,pop,mask,g.data(),r.x.data()))throw logic_error("V13 static");rows.emplace(j,std::move(r));inputs.push_back(j);pending.insert(j);
+ }
+ bool v16_new_offer(int d,int j,int32_t*out)const{auto i=rows.find(d);if(i==rows.end()||i->second.f!=j||!out)return false;auto&r=i->second;if(r.pop==2){out[0]=r.o[0];out[1]=r.o[17];}return true;}
+ size_t count(bool maturity)const{return maturity?own.size():inputs.size();}
+ bool read(bool maturity,int k,int64_t c,int64_t*m,double*x,int32_t*o,int32_t*y,int32_t*near,double*tg)const{if(!stat||k<0||size_t(k)>=count(maturity)||c>received||c<0||!m||!x||!o||!y||!near||!tg)return false;auto&r=rows.at((maturity?own:inputs)[k]);if(r.d>c||(maturity&&(r.neighbor<0||r.neighbor>=c)))return false;m[0]=r.d;m[1]=r.f>=0&&r.f<=c?r.f:-1;m[2]=r.teacher>=0&&r.teacher<c?r.teacher:-1;m[3]=r.neighbor>=0&&r.neighbor<c?r.neighbor:-1;m[4]=r.pop;m[5]=r.mask;m[6]=r.m;copy(r.x.begin(),r.x.end(),x);if(m[1]>=0)copy(r.o.begin(),r.o.end(),o);else fill(o,o+POLICIES,-2);if(m[2]>=0)copy(r.y.begin(),r.y.end(),y);else fill(y,y+3,-100000);if(m[3]>=0){copy(r.near.begin(),r.near.end(),near);copy(r.targets.begin(),r.targets.end(),tg);}else{fill(near,near+8,-1000000);fill(tg,tg+TARGETS,numeric_limits<double>::quiet_NaN());}return true;}
+ int source_mask(int d)const{auto i=rows.find(d);if(i==rows.end())throw logic_error("V15 missing V13 mask");return i->second.mask;}
+ int population(int d)const{auto i=rows.find(d);return i==rows.end()?-1:i->second.pop;}
+ bool source_offer(int d,int j,int32_t*p)const{auto i=rows.find(d);if(i==rows.end()||i->second.f!=j||!p)return false;auto&r=i->second;p[0]=r.p[0];p[1]=r.p[1];p[2]=r.o[6];p[3]=r.o[17];return true;}
+ const vector<int>&ordinals(bool matured)const{return matured?own:inputs;}
+};
+}

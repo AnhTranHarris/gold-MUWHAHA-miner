@@ -1,0 +1,10 @@
+from pathlib import Path
+import ast
+W=Path(__file__).resolve().parent
+p=W/'test_h06r4u_event_native.py';tree=ast.parse(p.read_text());last=tree.body.pop();assert isinstance(last,ast.Expr) and last.value.func.id=='exec';env={'__file__':str(p)};exec(compile(tree,str(p),'exec'),env);s=env['s']
+mark=" live4u=ContractEventConsumer(new,h,raw/'month02.bin',month,n)";assert s.count(mark)==1
+s=s.replace(mark," from h06r4v_event_connection import LedgerEventConsumer\n live4u=LedgerEventConsumer(new,h,raw/'month02.bin',month,n,live4t,live4r.source.race.trace)\n from h06r4v_event_connection import LedgerState,FitIdentity\n refstate=LedgerState(FitIdentity('source',(-1,0),'reference',(-1,0),'ledger',month,0),None,live4u.ledger_source.bank['ledger'],live4u.ledger_source.gates['ledger'])\n try:live4u.bind_ledger_bank(refstate);raise AssertionError('source state admitted as native')\n except ValueError:pass")
+mark=' ls,lr,report4v=connect_h06r4v_native(cr,source,r61_trace)';assert s.count(mark)==1
+s=s.replace(mark," ls,lr,report4v=live4u.connect_ledger(cr,source,r61_trace)\n from h06r4v_chronological_dispatch import verify_native_folds,verify_source_fold,verify_native_score,LedgerContractSource\n report4v.update(verify_native_folds(lr))\n report4v['native_score_checks']=verify_native_score(lr)\n assert report4v['native_score_checks']==72\n assert report4v['missing_native_prior_teacher_plans']==54\n report4v['next_source_fold']=verify_source_fold(LedgerContractSource(raw/'month03.bin',3),ls,LedgerContractSource(raw/'month01.bin',1))\n assert report4v['recipient_lanes']==30 and report4v['recipient_origins']==54 and report4v['original_fit_bindings']==54 and report4v['native_teacher_plans']==54 and report4v['next_source_fold']['teacher_heads']==52 and report4v['nonzero_teacher_paths']==0")
+s=s.replace("status='PASS_NATIVE_CONTRACT_EVENT_4U'","status='PASS_NATIVE_LEDGER_EVENT_4V'").replace('contract=report4u','contract=report4u,ledger=report4v').replace('h06r4u_event_native_receipt.json','h06r4v_event_native_receipt.json')
+exec(compile(s,str(W/'test_h06r4r_native.py'),'exec'))

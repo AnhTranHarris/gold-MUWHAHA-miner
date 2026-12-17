@@ -1,0 +1,25 @@
+import pandas as pd,numpy as np,pathlib
+ROOT=pathlib.Path(__file__).resolve().parent;T=pathlib.Path('/tmp/whatif_models/HFT_LEDGER_ECONOMIC_BENCHMARK');D=pd.read_csv(ROOT/'daily_raw.csv');time=pd.to_datetime(D.day);D['week']=(time-pd.to_timedelta(time.dt.weekday,unit='D')).dt.strftime('%Y-%m-%d');D['month']=D.day.str[:7];D['all']='Jan-Sep source rows';keys=['cohort','basis','policy','latency'];cols=[c for c in D.columns if c not in keys+['all','month','week','day']];rows=[]
+for period in ['all','month','week','day']:
+ g=D.groupby(keys+[period]).agg({c:('max' if c=='max_hold_ms' else 'sum') for c in cols}).reset_index().rename(columns={period:'key'});g['period']=period;g['ungraded']=g.scheduled-g.graded;g['unknown_unresolved']=g.admitted-g.resolved;g['win_pct']=100*g.wins/g.graded;g['avg_win']=g.gross_win/g.wins/100;g['avg_loss']=g.gross_loss/g.losses/100;g['net_per_trade']=g.net/g.graded/100;g['profit_factor']=g.gross_win/-g.gross_loss;g[['gross_win','gross_loss','net']]/=100;rows.append(g)
+scores=pd.concat(rows,ignore_index=True);scores.to_csv(ROOT/'period_economics.csv',index=False,float_format='%.8f');comp=[];cnt=[]
+for bench in ['mapped_full','mapped_strict_under30']:
+ for period in ['all','month','week','day']:
+  src=pd.read_csv(T/f'{bench}_{period}.csv').rename(columns={period:'key'});s=scores[(scores.period==period)&(scores.cohort.isin(['all_schedule','exact_common']))].merge(src,on='key',suffixes=('','_source'));s['benchmark']=bench
+  for name,a,b,op in [('net_pass','net','net_usd','ge'),('gross_win_pass','gross_win','gross_winning_usd','ge'),('loss_ceiling_pass','gross_loss','gross_losing_usd','ge'),('avg_win_pass','avg_win','avg_win_usd','ge'),('avg_loss_pass','avg_loss','avg_loss_usd','ge'),('net_per_trade_pass','net_per_trade','net_per_trade_usd','ge')]:s[name]=s[a]>=s[b]
+  pcols=['net_pass','gross_win_pass','loss_ceiling_pass','avg_win_pass','avg_loss_pass','net_per_trade_pass'];s['all_six_pass']=s[pcols].all(1);s['both_pass']=s.net_pass&s.loss_ceiling_pass;comp.append(s)
+  for key,g in s.groupby(keys):cnt.append(dict(zip(keys,key),benchmark=bench,period=period,periods=len(g),positive_periods=int((g.net>0).sum()),**{k:int(g[k].sum()) for k in pcols+['all_six_pass','both_pass']}))
+pd.concat(comp,ignore_index=True).to_csv(ROOT/'benchmark_comparison.csv',index=False,float_format='%.8f');pd.DataFrame(cnt).to_csv(ROOT/'grading_counts.csv',index=False)
+# All late and gap outcomes of the selected configuration, without filtering from simulation.
+late=[];gaprows=[];diff=[]
+for m in range(1,10):
+ e=np.load(ROOT/f'execution_{m:02}.npz');f=e['fill_ordinal'];ts=e['fill_ms'];s=e['correct_side'];n=len(f)
+ for name in ['timer','hft07','hft07_hft09']:
+  for lat in [0,250,1000]:
+   a=e[f'{name}_{lat}'];age=a[:,4]-ts;v=a[:,5];g=a[:,6].astype(bool);u=a[:,14].astype(bool);l=a[:,7].astype(bool);gaprows.append(dict(month=m,policy=name,latency=lat,scheduled=n,gap_exposed=int(g.sum()),late=int(l.sum()),gap_net=v[g&u].sum()/100,gap_win=v[g&u&(v>0)].sum()/100,gap_loss=v[g&u&(v<0)].sum()/100,late_net=v[l&u].sum()/100,late_loss=v[l&u&(v<0)].sum()/100,late_win=v[l&u&(v>0)].sum()/100,late_gt60s=int((l&(age>60000)).sum()),late_gt5m=int((l&(age>300000)).sum()),late_gt1h=int((l&(age>3600000)).sum()),late_gt24h=int((l&(age>86400000)).sum()),max_age_ms=int(age[u].max(initial=0)),worst_trade=v[u].min()/100,worst_gap_trade=v[g&u].min(initial=0)/100))
+   if name=='hft07_hft09':
+    for i in np.flatnonzero(l):late.append(dict(month=m,latency=lat,entry_ordinal=int(f[i]),side=int(s[i]),fill_ms=int(ts[i]),close_request_ms=int(a[i,3]),exit_ms=int(a[i,4]),duration_ms=int(age[i]),net_usd=v[i]/100,gap_exposed=bool(g[i])))
+  
+ a=e['hft07_hft09_0'];b=e['timer_0'];u=(a[:,14]>0)&(b[:,14]>0);diff.append(dict(month=m,paired=int(u.sum()),delta_net_usd=(a[u,5]-b[u,5]).sum()/100,converted_loss_to_win=int((u&(b[:,5]<=0)&(a[:,5]>0)).sum()),sacrificed_win=int((u&(b[:,5]>0)&(a[:,5]<=0)).sum()),lost_5plus=int((u&(b[:,5]>=500)&(a[:,5]<500)).sum()),gained_5plus=int((u&(b[:,5]<500)&(a[:,5]>=500)).sum()),hft07_commits=int(a[:,8].sum()),hft07_touched=int((a[:,8]>0).sum()),hft09_selected=int((a[:,9]>0).sum())))
+pd.DataFrame(gaprows).to_csv(ROOT/'gap_and_deadline_audit.csv',index=False);pd.DataFrame(late).to_csv(ROOT/'late_executions.csv',index=False);pd.DataFrame(diff).to_csv(ROOT/'paired_attribution.csv',index=False)
+print('ALL GRADING',pd.DataFrame(cnt).query("benchmark=='mapped_full' and cohort=='all_schedule' and basis=='observed_fills' and policy=='hft07_hft09' and latency==0").to_string(index=False));print('GAP',pd.DataFrame(gaprows).query("policy=='hft07_hft09'").groupby('latency').agg({**{k:'sum' for k in ['gap_exposed','late','gap_net','gap_win','gap_loss','late_net','late_loss','late_win','late_gt60s','late_gt5m','late_gt1h','late_gt24h']},'max_age_ms':'max','worst_trade':'min','worst_gap_trade':'min'}).to_string());print('ATTR',pd.DataFrame(diff).sum().to_string());print('TOP LATE',pd.DataFrame(late).query('latency==0').nlargest(5,'duration_ms').to_string(index=False));print('CHECKS',pd.read_csv(ROOT/'independent_verification.csv').sum(numeric_only=True).to_string())

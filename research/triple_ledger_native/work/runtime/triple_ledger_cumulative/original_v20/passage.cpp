@@ -1,0 +1,21 @@
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <deque>
+#include <fstream>
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+using namespace std;
+struct Q{int64_t t;int32_t b,a;};struct R{int64_t dt,t;int32_t f,valid,mask,pop,idx,y[2],pad;};
+template<class T>vector<T>read(const char*p){ifstream f(p,ios::binary|ios::ate);if(!f)throw runtime_error(p);auto n=f.tellg();if(n%sizeof(T))throw runtime_error("size");vector<T>v(n/sizeof(T));f.seekg(0);f.read((char*)v.data(),n);return v;}
+struct Stat{array<double,3> n{};double total=0,duration=0;void update(int y,double dt,double decay){for(auto&v:n)v*=decay;n[y]+=1;total=total*decay+1;duration=duration*decay+dt;}void emit(float*&x,const Stat*parent=nullptr){for(int y=0;y<3;y++)*x++=(n[y]+(parent?6*(parent->n[y]+1)/(parent->total+3):1))/(total+(parent?6:3));*x++=(duration+1)/(total+1);}};
+struct Trial{int maturity,c,f,y;float duration;};
+struct Horizon{Stat global;array<Stat,27> coarse;array<Stat,243> fine;deque<Trial> q;long long learned=0,firstB=0,firstS=0,none=0,expired=0;void mature(int d){while(!q.empty()&&q.front().maturity<=d){auto v=q.front();q.pop_front();if(v.y<0){expired++;continue;}global.update(v.y,v.duration,.999);coarse[v.c].update(v.y,v.duration,.995);fine[v.f].update(v.y,v.duration,.98);learned++;none+=v.y==0;firstB+=v.y==1;firstS+=v.y==2;}}void emit(float*&x,int c,int f){global.emit(x);coarse[c].emit(x,&global);fine[f].emit(x,&coarse[c]);}};
+struct Prefix{vector<int64_t> sg,ab,sp;Prefix(const vector<Q>&q):sg(q.size()),ab(q.size()),sp(q.size()){sp[0]=q[0].a-q[0].b;for(size_t i=1;i<q.size();i++){int d=q[i].b+q[i].a-q[i-1].b-q[i-1].a;sg[i]=sg[i-1]+(d>0)-(d<0);ab[i]=ab[i-1]+abs(d);sp[i]=sp[i-1]+q[i].a-q[i].b;}}};
+int main(int argc,char**argv){auto r=read<R>(argv[1]);auto q=read<Q>(argv[2]);if(argc==5)q.resize(min(q.size(),size_t(stoull(argv[4]))));int n=q.size();if(n<3)return 1;Prefix pre(q);array<Horizon,6> h;ofstream out(argv[3],ios::binary);int count=0;for(auto &row:r){int d=row.f-1;if(row.f>=n)break;auto now=q[d];auto past=q[max(0,d-1)];int db=now.b-past.b,da=now.a-past.a,mark=((db>0)-(db<0)+1)*3+((da>0)-(da<0)+1);int lo=max(0,d-16);double drift=now.b+now.a-q[lo].b-q[lo].a,activity=pre.ab[d]-pre.ab[lo],spread=now.a-now.b;int direction=(drift>0)-(drift<0)+1;int c=mark*3+direction;double mean_sp=(pre.sp[d]-pre.sp[lo])/double(max(1,d-lo));int sb=spread<mean_sp*.85?0:spread>mean_sp*1.2?2:1;double eff=abs(drift)/(activity+1);int vb=eff<.2?0:eff>.6?2:1;int fine=c*9+sb*3+vb;array<float,104> x{};float *p=x.data();for(auto &a:h){a.mature(d);a.emit(p,c,fine);} // no current or future label enters emitted features
+for(int w:{16,64,256,1024}){int j=max(0,d-w);double m0=q[j].b+q[j].a,m=now.b+now.a;double aa=pre.ab[d]-pre.ab[j],s=pre.sg[d]-pre.sg[j],sp=(pre.sp[d]-pre.sp[j])/double(max(1,d-j));double hi=m,low=m,area=0,pm=m0;for(int k=1;k<=8;k++){auto &v=q[j+(d-j)*k/8];double z=v.b+v.a;hi=max(hi,z);low=min(low,z);area+=z-(m0+(m-m0)*k/8.);pm=z;}*p++=(m-m0)/(aa+1);*p++=s/max(1,d-j);*p++=(2*m-hi-low)/(hi-low+1);*p++=asinh((m-m0)/(sp+1));*p++=asinh((spread-sp)/(sp+1));*p++=log1p(aa/max(1,d-j))/6;*p++=log1p(double(now.t-q[j].t))/14;*p++=asinh(area/(hi-low+1));}if(p!=x.data()+104)throw runtime_error("feature width");out.write((char*)x.data(),sizeof x);count++;
+// The outcome is a first crossing of executable quote-side bounds relative to the observed decision quote, NOT a filled trade. Update only at full observed window witness.
+for(int k=0;k<3;k++){int ev= k==0?4:k==1?12:48,ms=k==0?250:k==1?1000:3000;int cap=min(n-1,d+ev);auto it=lower_bound(q.begin()+d+1,q.begin()+cap+1,now.t+ms,[](const Q&a,int64_t b){return a.t<b;});int end=min(cap,int(it-q.begin()));bool complete=(end==d+ev || q[end].t>=now.t+ms);bool gap=false;for(int z=d+1;z<=end;z++)if(q[z].t-q[z-1].t>2000)gap=true;for(int margin=0;margin<2;margin++){int y=0;float dur=1;for(int z=d+1;z<=end&&q[z].t<=now.t+ms;z++){int add=margin*20;if(q[z].b-now.a-2>add){y=1;dur=float(q[z].t-now.t)/ms;break;}if(now.b-q[z].a-2>add){y=2;dur=float(q[z].t-now.t)/ms;break;}}if(complete)h[2*k+margin].q.push_back({end,c,fine,gap?-1:y,dur});}}
+}cout<<count;for(auto &a:h)cout<<","<<a.learned<<","<<a.firstB<<","<<a.firstS<<","<<a.none<<","<<a.expired;cout<<"\n";}

@@ -1,0 +1,27 @@
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <climits>
+#include <array>
+using namespace std;
+struct Q{int64_t t;int32_t b,a;};
+constexpr int F=44,Y=7,TH=6,V=5,K=V*3*TH;constexpr float NA=-99999.f;
+constexpr float th[TH]={0,.05,.10,.20,.35,.60};
+inline float cap(double a){return float(clamp(a,-4.,4.));}
+struct Context{int g,age,mark,peak;float x[F];};
+struct P{const Q*q;int n,u,sd,ref,end,gap;int64_t t;int pre[3];double lo[3],hi[3],trend[3],eff[3];
+ P(const Q*Q0,int N,int U,int SD,int R):q(Q0),n(N),u(U),sd(SD),ref(R>0?U+R:-1),end(U),gap(-1),t(q[u].t){int sg=sd?-1:1;for(int k=0;k<3;k++){int64_t span=k==0?30000:k==1?300000:900000;pre[k]=lower_bound(q,q+u+1,t-span,[](const Q&a,int64_t b){return a.t<b;})-q;lo[k]=hi[k]=mid(u);double pv=mid(pre[k]),var=0;for(int a=0;a<=16;a++){double z=mid(pre[k]+(u-pre[k])*a/16);lo[k]=min(lo[k],z);hi[k]=max(hi[k],z);var+=abs(z-pv);pv=z;}trend[k]=sg*(mid(u)-mid(pre[k]));eff[k]=trend[k]/max(1.,var);}for(int j=u+1;j<n&&q[j].t-t<=30000;j++){end=j;if(gap<0&&q[j].t-q[j-1].t>2000)gap=j;}}
+ inline int mark(int j)const{return sd?q[u].b-q[j].a-2:q[j].b-q[u].a-2;}inline double mid(int j)const{return .5*(q[j].b+q[j].a);}inline bool known(int r)const{return r>u&&r+1<=end&&(gap<0||r+1<gap);}inline bool strict()const{return end>u&&end+1<n&&gap<0&&q[end+1].t-q[end].t<=2000;}
+ int defer(int j,int duration)const{int lower=mark(j)-50;int64_t deadline=min(q[j].t+duration,t+29000);for(int k=j+1;k<=end;k++){if((gap>=0&&k>=gap)||mark(k)<=lower||q[k].t>=deadline)return k;}return -1;}
+ template<class CB> void scan(CB cb)const{int h=mark(u),l=h,old=h,lastv=h,si=u,li=u,ci=u,cross=0,reloss=0;bool ever=false;int64_t lastt=t,peakT=t,firstT=-1;double em=0,ab=0,slow=0,sa=0,be=0,ae=0,sp=q[u].a-q[u].b,posms=0;int sg=sd?-1:1;
+ for(int j=u+1;j<=end;j++){if(gap>=0&&j>=gap)break;int v=mark(j),dv=v-old;int64_t dt=q[j].t-q[j-1].t;posms+=old>0?dt:0;cross+=(v>0)!=(old>0);reloss+=old>0&&v<=0;old=v;if(v>h){h=v;peakT=q[j].t;}l=min(l,v);if(v>0&&!ever){ever=true;firstT=q[j].t;}em=.83*em+.17*dv;ab=.83*ab+.17*abs(dv);slow=.965*slow+.035*dv;sa=.965*sa+.035*abs(dv);be=.9*be+.1*sg*(q[j].b-q[j-1].b);ae=.9*ae+.1*sg*(q[j].a-q[j-1].a);sp=.96*sp+.04*(q[j].a-q[j].b);int age=q[j].t-t;bool refNow=j==ref;
+ if(!refNow&&q[j].t-lastt<100&&abs(v-lastv)<8&&((v>0)==(lastv>0)))continue;lastt=q[j].t;lastv=v;while(si+1<j&&q[si+1].t<=q[j].t-250)si++;while(ci+1<j&&q[ci+1].t<=q[j].t-1000)ci++;while(li+1<j&&q[li+1].t<=q[j].t-3000)li++;
+ Context c{};int st=v>0?2:ever?1:0;c.g=sd*3+st;c.age=age;c.mark=v;c.peak=h;float *x=c.x;double scale=max(20.,double(h-l));double loc=(v-l)/scale;double r[3];for(int k=0;k<3;k++)r[k]=sg>0?(mid(j)-lo[k])/max(1.,hi[k]-lo[k]):(hi[k]-mid(j))/max(1.,hi[k]-lo[k]);
+ double a[32]={1,age/10000.,v/100.,h/100.,l/100.,(h-v)/100.,loc,(q[j].t-peakT)/5000.,firstT>=0?(q[j].t-firstT)/5000.:-1.,posms/max(1,age),cross/10.,reloss/5.,em/(ab+1e-6),slow/(sa+1e-6),be/20.,ae/20.,(q[j].a-q[j].b)/50.,(q[j].a-q[j].b-sp)/30.,dt/500.,(v-mark(si))/50.,(v-mark(ci))/100.,(v-mark(li))/150.,r[0],r[1],r[2],trend[0]/200.,trend[1]/500.,trend[2]/1000.,eff[0],eff[1],eff[2],double(j-u)/200.};for(int k=0;k<32;k++)x[k]=cap(a[k]);
+ x[32]=x[2]*x[2]/4;x[33]=x[5]*x[5]/4;x[34]=x[2]*x[1]/4;x[35]=x[5]*x[12];x[36]=x[6]*x[13];x[37]=x[12]*x[13];x[38]=x[19]*x[20]/4;x[39]=x[20]*x[21]/4;x[40]=x[22]*x[28];x[41]=x[23]*x[29];x[42]=x[24]*x[30];x[43]=x[16]*x[12];cb(j,c,refNow);if(refNow)break;}
+ }
+};
+extern "C" int collect(const Q*q,int n,const int32_t*f,const int8_t*s,const int16_t*ref,int N,float*X,float*labels,int8_t*groups,int8_t*kind,int64_t*times,int maxrows){int count=0;for(int i=0;i<N;i++){P p(q,n,f[i],s[i],ref[i]);if(!p.strict()||!p.known(p.ref))continue;int base=p.mark(p.ref+1),last=-1;p.scan([&](int j,const Context&c,bool r){if(!r){int b=c.age/750;if(b==last||!p.known(j))return;last=b;}if(count>=maxrows)return;auto y=labels+count*Y;fill(y,y+Y,NA);int v=p.mark(j+1);if(!r){y[0]=(v-base)/100.f;y[1]=(v-base+.2*(max(-base,0)-max(-v,0)))/100.f;y[4]=v>base;int up=c.mark>0?c.peak+20:1,dn=c.mark-(c.mark>0?50:100),event=0;for(int k=j+1;k<=p.end&&q[k].t-q[j].t<=8000;k++){int z=p.mark(k);if(z>=up||z<=dn){event=z>=up?1:2;break;}}y[2]=event==1;y[3]=event==2;}else{for(int k=0;k<2;k++){int duration=k?2000:500;if(c.age+duration>=29000)continue;int d=p.defer(j,duration);if(p.known(d))y[5+k]=(p.mark(d+1)-base)/100.f;}}
+ copy(c.x,c.x+F,X+count*F);groups[count]=c.g;kind[count]=r;times[count]=p.t;count++;});}return count;}
+extern "C" void evaluate(const Q*q,int n,const int32_t*f,const int8_t*s,const int16_t*ref,int N,const float*coef,const int8_t*enable,int16_t*requests){for(int i=0;i<N;i++){P p(q,n,f[i],s[i],ref[i]);int16_t *r=requests+i*K;fill(r,r+K,int16_t(-1));p.scan([&](int j,const Context&c,bool rn){int st=c.g%3;const float *w=coef+c.g*Y*F;float pred[Y]{};int lo=rn?5:0,hi=rn?7:5;for(int k=lo;k<hi;k++){if(!enable[c.g*Y+k])continue;float v=0;for(int z=0;z<F;z++)v+=w[k*F+z]*c.x[z];pred[k]=v;}if(!rn){if(!enable[c.g*Y])return;float score[3]={pred[0],pred[1],pred[0]};bool gate[3]={true,bool(enable[c.g*Y+1]),bool(enable[c.g*Y+2]&&enable[c.g*Y+3]&&enable[c.g*Y+4]&&pred[3]>pred[2]+.03&&pred[4]>.50)};for(int k=0;k<3;k++)if(gate[k])for(int a=0;a<TH;a++){int idx=(k*3+st)*TH+a;if(r[idx]<0&&score[k]>=th[a]&&j-p.u<=32767)r[idx]=j-p.u;}}
+ else{for(int k=0;k<2;k++){int dur=k?2000:500;if(!enable[c.g*Y+5+k]||c.age+dur>=29000)continue;int d=-3;for(int a=0;a<TH;a++)if(pred[5+k]>=th[a]){if(d==-3)d=p.defer(j,dur);r[((3+k)*3+st)*TH+a]=d>p.u&&d-p.u<=32767?d-p.u:-2;}}}});}}

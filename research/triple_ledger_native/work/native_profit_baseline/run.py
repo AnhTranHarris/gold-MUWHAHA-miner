@@ -1,0 +1,86 @@
+"""Native entry replay runner; full-month default; optional engineering timing
+prefix is never admitted to training or benchmark comparisons."""
+import os,sys,json,time,ctypes as C,argparse,pathlib
+for k in ('OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS','NUMBA_NUM_THREADS'):os.environ[k]='1'
+D=pathlib.Path(__file__).resolve().parent; W=D.parent/'runtime/triple_ledger_cumulative'; C42=D.parent/'c42/c42'
+sys.path[:0]=[str(W),str(C42),str(D.parent/'c55_wu06'),str(D)]
+import numpy as np
+import forward_ln_v21_trajectory as base
+from r132_native_connection import R132Runtime
+from fast_exact import install
+import v21_training_transport,r132_native_connection,r145_native_connection,ln_fusion_connection
+install(v21_training_transport,r132_native_connection,r145_native_connection,ln_fusion_connection)
+from policy import ProfitBaseline
+from r99_live_book_port import NativeR99Port
+import hashlib
+ap=argparse.ArgumentParser()
+ap.add_argument('month',type=int,choices=range(1,10));ap.add_argument('--engineering-prefix',type=int);ap.add_argument('--chunk',type=int,default=1024)
+ap.add_argument('--mode',choices=['inherited','profit-baseline'],default='profit-baseline')
+ap.add_argument('--profit-weight',type=float,default=4.)
+ap.add_argument('--profile',action='store_true');ap.add_argument('--capture',action='store_true');ap.add_argument('--work-unit-seconds',type=float,default=0);ap.add_argument('--accelerated',action='store_true')
+args=ap.parse_args()
+qs=W.parent/'tl_range05_scratch/raw'/f'month{args.month:02}.bin';total=qs.stat().st_size//16
+n=args.engineering_prefix or total;assert 1<n<=total
+out=D/('m%02d_%s_%s_%s_%s'%(args.month,n,args.mode,args.profit_weight,'fast' if args.accelerated else 'parent'));out.mkdir(exist_ok=True)
+os.environ['TL_FORWARD_DYNAMIC']='1'
+from durable import Durable
+identity=dict(month=args.month,quote_sha256=hashlib.file_digest(qs.open('rb'),'sha256').hexdigest(),mode=args.mode,weight=args.profit_weight,native_full_month=args.engineering_prefix is None,accelerated=args.accelerated)
+sink=Durable(out/'received',identity) if args.capture or args.engineering_prefix is None else None
+s=base.S
+def patch(a,b):
+ global s
+ assert s.count(a)==1,a
+ s=s.replace(a,b)
+patch("source=source.replace(_v21_bind,'')","source=source.replace(_v21_bind,'')\n_v20_bind=next(line for line in source.splitlines(True) if line.startswith(\" if ENABLE_V8 and os.environ.get('ENABLE_V20')=='1':assert B('hg_aovl_v20_bind'\"))\nsource=source.replace(_v20_bind,'')")
+patch('  r145=R145Runtime(lib,h,q,month,','  r132=R132Runtime(lib,h,q,month)\n  r145=R145Runtime(lib,h,q,month,')
+patch('   result=observer(joint,handle,k,d,t,state,original,dual)','   result=observer(joint,handle,k,d,t,state,original,dual)\n   result=POLICY.choose(bank,k,dual,result,observer)\n   if SINK is not None:SINK.capture(joint,k,d,t,state,original,dual,port.source.rows[-1],result,port)')
+patch("   assert all(r['ready']<d for r in port.latest_records)","   assert not port.latest_records or port.latest_records[-1]['ready']<d")
+patch("   for z in range(j,end):port.gap[z]=port.gap[z-1]+int(q['t'][z]-q['t'][z-1]>2000)","   port.gap[j:end]=port.gap[j-1]+np.cumsum(np.diff(q['t'][j-1:end])>2000,dtype=port.gap.dtype)")
+# The source proposal remains intact, authority is explicit, original admission unchanged.
+patch("assert np.all(journal[:,5]==journal[:,7]);assert np.all(journal[:,6]==journal[:,7]);","assert np.array_equal(journal[:,5]<0,journal[:,7]<0);assert np.all(journal[:,6]==journal[:,7]);")
+# Preserve original teaching callbacks; diagnostic history export occurs at the end,
+# not inside inference. Retain real evidence buffers without reconstructing prior
+# frontier diagnostic snapshots used only by old qualification runs.
+a=s.index('  lane_data={};refs={};proof=None');b=s.index("  if dynamic:assert B('hg3_native_forward_seal'",a)
+s=s[:a]+'''  lane_data={};proof={}
+  # Save every observed callback record; full recipient journal capture uses
+  # its original methods after the last received quote on full work units.
+  if FULL:
+   ln.q=q[:n];lanes,refs,proof=ln.capture(n-1)
+   for key in LANES:
+    rr=lanes[key];stem='lane_'+'_'.join(map(str,key))
+    for jj,(name,w,typ) in enumerate((('meta',18,'i8'),('geometry',1208,'f4'),('frozen_reference_only',26,'f8'))):
+     lane_data[stem+'_'+name]=np.stack([aa[jj] for aa in rr]) if rr else np.empty((0,w),typ)
+   for bb,(rr,ready) in refs.items():
+    lane_data[f'book{bb}_refs']=rr;lane_data[f'book{bb}_ready']=ready
+   r132.q=q[:n];h132=r132.capture(n-1);save_recipient_history(OUT/'r132_native.npz',h132,'R132')
+   r145.q=q[:n];h145=r145.capture(n-1);save_recipient_history(OUT/'r145_native.npz',h145,'R145')
+   proof['v21_complete_trajectory']=collect(r145,n-1,OUT/'v21_complete_trajectory.npz')
+  lane_data['raw_adviser_frames']=bank.frames[:bank.count].copy()
+  lane_data['original_variants']=observer.decisions[:bank.count].copy()
+  lane_data['eligibility_loss']=bank.loss_valid[:bank.count].copy()
+  lane_data['reservation_state']=bank.states[:bank.count].copy()
+  lane_data['matured_native_records']=np.array([(*rr['identity'],rr['fill'],rr['exit'],rr['ready'],rr['cash']) for rr in port.latest_records],dtype='i8').reshape(-1,7)
+  lane_data['v16_geometry']=np.stack([rr['x'] for rr in port.offer_history])
+  lane_data['v16_parent']=np.stack([rr['p'] for rr in port.offer_history])
+'''+s[b:]
+patch("   assert B('hg_event_advance',[P,I])(h,end),(joint.error,bank.error,ns['errors'][-2:])","   assert B('hg_event_advance',[P,I])(h,end),(joint.error,bank.error,ns['errors'][-2:])\n   if end==n or (j-1)%(chunk*8)==0:print('received',end,'offers',bank.count,'elapsed',round(time.monotonic()-START,3),flush=True)\n   if SINK is not None and (end==n or (j-1)%(chunk*8)==0):SINK.progress(end,n)\n   if BUDGET and end!=n and (j-1)%(chunk*8)==0 and time.monotonic()-START>=BUDGET:raise InterruptedError('work-unit boundary')")
+if args.accelerated:
+ from acceleration import install_native
+ install_native()
+ns=dict(base.ns,R132Runtime=R132Runtime,POLICY=ProfitBaseline(args.mode,args.profit_weight),OUT=out,FULL=args.engineering_prefix is None,time=time,START=time.monotonic(),SINK=sink,BUDGET=args.work_unit_seconds)
+exec(compile(s,'native_profit_baseline','exec'),ns)
+start=time.monotonic()
+if args.profile:
+ import cProfile
+ pr=cProfile.Profile();pr.enable()
+try:r,a,rows,ln=ns['run'](qs,n,args.chunk)
+except InterruptedError:
+ if sink:sink.progress(sink.last,total)
+ print('PARTIAL WORK UNIT: NOT TRAINING OR PERFORMANCE EVIDENCE',flush=True);sys.exit(0)
+finally:
+ if sink:sink.close()
+if args.profile:pr.disable();pr.dump_stats(str(out/'profile.pstats'))
+r.update(mode=args.mode,profit_weight=args.profit_weight,loss_decision_authority=0 if args.mode=='profit-baseline' else None,full_month=args.engineering_prefix is None,required_quotes=total,accelerated=args.accelerated,acceleration_stats=dict(__import__('acceleration').STATS) if args.accelerated else {},elapsed_s=time.monotonic()-start,policy=ns['POLICY'].receipt())
+np.savez_compressed(out/'native.npz',fills=a[0],journal=a[1],account=a[2],orders=a[3],diag=a[4],actual_profit=a[5],loss=a[6],**ln)
+(out/'receipt.json').write_text(json.dumps(r,indent=2)+'\n');print('COMPLETE',r['quotes'],r['offers'],r['entries'],r['elapsed_s'],r['policy'],flush=True)

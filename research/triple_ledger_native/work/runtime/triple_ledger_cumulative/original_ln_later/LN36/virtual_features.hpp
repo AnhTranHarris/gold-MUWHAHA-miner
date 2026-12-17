@@ -1,0 +1,4 @@
+#pragma once
+#include "profit_engine.hpp"
+using std::min;using std::abs;
+void virtual_state(const Engine&e,float* x){float w[4]{};for(const auto&v:e.r){I age=e.now.t-v.t;if(!v.valid||age<=0||age>=WINDOW||v.exit_ord[0]<0||v.exit_ord[1]<0)continue;int k=age<3000?0:age<10000?1:age<30000?2:3;int d=v.best(0);int p=d==1?0:1;float u=v.optimal(d),margin=abs(v.optimal(1)-v.optimal(-1));float c=0.25f+min(1.f,margin/100.f);float retr=d==1?float(v.exit_price[p]-e.now.b):float(e.now.a-v.exit_price[p]);float live=d==1?float(e.now.b-v.a):float(v.b-e.now.a);int i=k*8;x[i]+=1;w[k]+=c;x[i+1]+=c*d;x[i+2]+=c*u/100.f;x[i+3]+=c*margin/100.f;x[i+4]+=c*d*retr/100.f;x[i+5]+=c*d*live/100.f;x[i+6]+=c*float(e.now.t-v.exit_t[p])/1000.f;x[i+7]+=c*(v.done?1.f:0.f);}for(int k=0;k<4;++k)if(w[k]>0)for(int j=1;j<8;++j)x[k*8+j]/=w[k];}

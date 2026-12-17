@@ -1,0 +1,10 @@
+#include "state.hpp"
+#include "forest.hpp"
+#include <fstream>
+#include <vector>
+#include <iostream>
+#pragma pack(push,1)
+struct Key{I ord;int side;};struct Out{I ord,age,request;int mark,mae,status;};
+#pragma pack(pop)
+template<class T>std::vector<T> read(const char*p){std::ifstream f(p,std::ios::binary|std::ios::ate);auto n=f.tellg();if(n<0||n%sizeof(T))throw std::runtime_error(p);std::vector<T>a(size_t(n)/sizeof(T));f.seekg(0);if(!f.read((char*)a.data(),n))throw std::runtime_error("read");return a;}
+int main(int argc,char**argv){if(argc!=5)return 2;auto q=read<Quote>(argv[1]);auto keys=read<Key>(argv[2]);std::ofstream out(argv[3],std::ios::binary);Forest43 r,e;r.load(std::string(argv[4])+"/recovery.forest");e.load(std::string(argv[4])+"/extension.forest");for(auto k:keys){State43 s;s.start(q[k.ord],k.side);I t0=q[k.ord].t;std::array<Out,3> a;for(auto&v:a)v={-1,-1,-1,0,0,0};double pr=0.85,pe=0.85,absstep=0;size_t h=0;for(size_t j=k.ord+1;j<q.size();++j){auto t=q[j];bool any=false;for(auto&v:a){if(v.status)continue;if(v.request<0&&t.t>=t0+28000)v.request=t0+28000;if(t.t>t0+30000){v.status=-1;continue;}if(v.request>=0){v.ord=j;v.age=t.t-t0;v.mark=s.h.value(t);v.mae=std::min(s.h.trough,v.mark);v.status=1;}else any=true;}if(!any)break;while(h+1<State43::S&&t0+State43::clock[h]<=t.t){auto x=s.features(t0+State43::clock[h]);if(s.h.mark<=2)pr=r.predict(x.data());else pe=e.predict(x.data());++h;}double aa=std::exp(-std::max(20.,double(t.t-s.h.last.t))/1000.);absstep=aa*absstep+(1-aa)*std::abs(s.h.value(t)-s.h.mark);s.observe(t);int v=s.h.mark,peak=s.h.peak,sp=s.h.entry.a-s.h.entry.b;for(int i=0;i<3;++i){auto&w=a[i];if(w.status||w.request>=0)continue;double stop=200,trail=100,activation=25;if(i==0){stop=75+175*pr;trail=35+105*pe;}else if(i==1){stop=std::clamp((3.*sp+8*absstep)*(.65+.8*pr),75.,250.);trail=std::clamp((.25*std::max(0,peak)+3*absstep+sp)*(.65+.8*pe),25.,150.);activation=35;}else{stop=pr<.35?100:pr>.70?250:175;trail=pe<.60?50:pe>.85?150:100;}if((peak>=activation&&peak-v>=trail)||v<=-stop)w.request=t.t;}}for(auto&v:a)out.write((char*)&v,sizeof(v));}return out?0:3;}

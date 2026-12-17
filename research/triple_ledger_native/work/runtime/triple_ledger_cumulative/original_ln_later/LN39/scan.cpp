@@ -1,0 +1,3 @@
+#include "context.hpp"
+#include "../LN36/outcome.hpp"
+int main(int argc,char**argv){try{if(argc!=6)return 2;auto q=load<Quote>(argv[1]);auto t=load<I>(argv[2]),ix=load<I>(argv[3]);std::ofstream o(argv[4],std::ios::binary),f(argv[5],std::ios::binary);Context39 s;size_t j=0,k=0,h=0;for(;j<q.size();++j){s.observe(q[j]);bool end=j+1==q.size()||q[j+1].t!=q[j].t;bool a=end&&k<t.size()&&t[k]==q[j].t,b=h<ix.size()&&ix[h]==I(j);if(a||b){auto x=s.features();while(b){f.write((char*)x.data(),sizeof(x));++h;b=h<ix.size()&&ix[h]==I(j);}if(a){o.write((char*)x.data(),sizeof(x));++k;}}}if(k!=t.size()||h!=ix.size())throw std::runtime_error("missed query");return o&&f?0:3;}catch(std::exception&e){std::cerr<<e.what()<<'\n';return 4;}}

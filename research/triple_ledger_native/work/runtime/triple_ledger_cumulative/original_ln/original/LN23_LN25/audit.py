@@ -1,0 +1,16 @@
+import pandas as pd,numpy as np,pathlib,json,zipfile,sys
+from grade import calc,maxima
+from context import apply
+P=pathlib.Path(__file__).parent;root=pathlib.Path('/mnt/data');r=pd.read_csv(P/'phase_context_fit.csv').correction.to_numpy('f4');sel=json.loads((P/'selectedctx.json').read_text());rows=[];ph=[];coh=[];fs=[]
+with zipfile.ZipFile(root/'R9_FEB_SEP_COINEXX_244372_OUTCOME_ALIGNED_MERGE_V1_20261122.zip') as z:
+ for m in range(6,10):
+  a=np.fromfile(P/f'score{m:02}.bin',np.dtype([('t','<i8'),('fill','<i8'),('p','<f4',(2,))]));t=a['fill'];target=np.loadtxt(P/f'prior/target_{m:02}.txt',dtype='i8');f=next(n for n in z.namelist() if f'2026-{m:02}' in n and n.endswith('INDEPENDENT_OUTCOME_ORACLE_V1.csv'));ledger=pd.read_csv(z.open(f));ledger=ledger.set_index('original_row').loc[target[:,0]];assert np.array_equal(ledger.entry_time_msc.to_numpy(),target[:,2]);win=ledger.aligned_net_usd.to_numpy()>0;leg=ledger.leg.to_numpy()
+  for name,strength in [('proto',0),('context50',.5)]:
+   p=apply(a,r,strength,0);s=sel[name];res,ix,d,mp,mt=calc(t,p,target,s['h'],s['l'],s['mode'],True);mx=maxima(t,p,target[:,2]);miss=~mt;side=np.where(target[:,4]>0,0,1);correct=mx[np.arange(len(mx)),side]>=s['h'];opp=mx[np.arange(len(mx)),1-side]>=s['h'];off=np.searchsorted(target[:,2],t[ix]-1000);near=(off<len(target))&(target[np.minimum(off,len(target)-1),2]<=t[ix]+1000);rows.append(dict(name=name,month=m,ledger=len(target),**res,no_candidate=int(np.sum(miss&(mx[:,0]<0))),neither=int(np.sum(miss&(mx[:,0]>=0)&~correct&~opp)),opposite=int(np.sum(miss&~correct&opp)),same=int(np.sum(miss&correct)),off_ledger=int(np.sum(~mp&~near)),missed_winner=int(np.sum(miss&win))))
+   for lo,hi in [(0,5),(5,10),(10,20),(20,30),(30,45),(45,60)]:
+    zz=(target[:,2]//1000)%60;ww=(t[ix]//1000)%60;ph.append(dict(name=name,month=m,lo=lo,hi=hi,ledger=int(((zz>=lo)&(zz<hi)).sum()),joint=int((mt&(zz>=lo)&(zz<hi)).sum()),proposals=int(((ww>=lo)&(ww<hi)).sum())))
+   for label,mask in [('winner',win),('nonwinner',~win),('leg1',leg==1),('leg2',leg==2)]:coh.append(dict(name=name,month=m,cohort=label,ledger=int(mask.sum()),joint=int((mt&mask).sum()),missed=int((miss&mask).sum())))
+   for label,mask in [('matched',mt),('missed_winner',miss&win)]:
+    zscore=mx[np.arange(len(mx)),side][mask];zscore=zscore[zscore>=0];fs.append(dict(name=name,month=m,cohort=label,n=len(zscore),q10=np.quantile(zscore,.1),q50=np.quantile(zscore,.5),q90=np.quantile(zscore,.9)))
+d=pd.DataFrame(rows);d.to_csv(P/'frozen_audit.csv',index=False);pd.DataFrame(ph).to_csv(P/'frozen_phase.csv',index=False);pd.DataFrame(coh).to_csv(P/'frozen_cohorts.csv',index=False);pd.DataFrame(fs).to_csv(P/'frozen_score_quantiles.csv',index=False)
+summary=pd.concat([pd.read_csv(p) for p in sorted(P.glob('context0[6-9]_*.csv'))]).groupby('name')[['ledger','proposals','timing','joint','unmatched']].sum();summary['recall']=summary.joint/summary.ledger;summary['precision']=summary.joint/summary.proposals;summary.to_csv(P/'frozen_summary.csv');print(summary);print(d.groupby('name')[['ledger','joint','no_candidate','neither','opposite','same','off_ledger','missed_winner']].sum());print(pd.DataFrame(ph).groupby(['name','lo'])[['ledger','joint','proposals']].sum())

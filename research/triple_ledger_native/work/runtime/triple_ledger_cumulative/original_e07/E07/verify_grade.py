@@ -1,0 +1,16 @@
+from forecast import *
+import zipfile
+rng=np.random.default_rng(7741);checks=[];cs=[]
+for m in [3,4]:
+ q=qload(m);a=np.load(E/f'target{m:02}.npz');v=np.load(V/f'execution_{m:02}.npz');off=a['off'];j=a['j'];f=v['fill_ordinal'];s=v['correct_side'];g=geometry(m);eligible=np.flatnonzero(np.diff(off)>0)
+ for i in rng.choice(eligible,64,replace=False):
+  k=int(rng.integers(off[i],off[i+1]));jj=np.ascontiguousarray(j[off[i]:k+1]);ff=np.ascontiguousarray(f[i:i+1]);ss=np.ascontiguousarray(s[i:i+1]);o=np.array([0,len(jj)],'i4');res=np.empty((len(jj),24),'f4');G.geom(q.ctypes.data,int(jj[-1])+1,ff.ctypes.data,ss.ctypes.data,1,o.ctypes.data,jj.ctypes.data,res.ctypes.data);np.testing.assert_array_equal(res,g[off[i]:k+1]);checks.append(dict(month=m,entry_index=i,decision_ordinal=int(jj[-1]),rows=len(jj),result='PASS'))
+ cs.append(dict(month=m,quotes=len(q),schedule=len(f),negative_events=len(j),prefix_checks=64))
+pd.DataFrame(checks).to_csv(D/'prefix_checks.csv',index=False);pd.DataFrame(cs).to_csv(D/'coverage.csv',index=False)
+f=pd.concat([pd.read_csv(D/f'full_{m:02}.csv') for m in (3,4)],ignore_index=True);k=['scheduled','closed','wins','losses','gross_win','gross_loss','net','early','late','actual_records','corrective_records','ledger_queries','win_to_nonpositive','loss_to_win','loss_reduced','five_plus_lost','five_plus_gained'];g=f.groupby(['policy','latency'])[k].sum().reset_index();g['avg_win']=g.gross_win/g.wins;g['avg_loss']=g.gross_loss/g.losses;g['net_per_trade']=g.net/g.closed;base=g[g.policy=='control'].set_index('latency');g['net_delta']=g.net-g.latency.map(base.net);g['loss_cash_improvement']=g.gross_loss-g.latency.map(base.gross_loss);g.to_csv(D/'pilot_summary.csv',index=False);f.to_csv(D/'monthly_summary.csv',index=False)
+fr=pd.concat([pd.read_csv(D/f'fresh_{m:02}.csv') for m in (3,4)],ignore_index=True);fr.to_csv(D/'fresh_accounts.csv',index=False);fr['negative']=fr.net<0;fr['no_fill']=fr.closed==0;fs=fr.groupby(['period','policy','latency']).agg(cohorts=('net','size'),negative=('negative','sum'),no_fill=('no_fill','sum'),net=('net','sum'),gross_loss=('gross_loss','sum'),min_equity=('min_equity','min'),stopout=('stopout','sum'),early=('early','sum')).reset_index();fs.to_csv(D/'fresh_summary.csv',index=False)
+d=pd.concat([pd.read_csv(D/f'daily_{m:02}.csv') for m in (3,4)],ignore_index=True);d['month']=d.day.str[:7];d['week']=(pd.to_datetime(d.day)-pd.to_timedelta(pd.to_datetime(d.day).dt.weekday,unit='d')).dt.strftime('%Y-%m-%d');periods=[]
+for key in ['day','week','month']:
+ z=d.groupby([key,'policy','latency'])[['closed','wins','losses','gross_win','gross_loss','net','late']].sum().reset_index().rename(columns={key:'key'});z['period']=key;z['avg_win']=z.gross_win/z.wins.replace(0,np.nan);z['avg_loss']=z.gross_loss/z.losses.replace(0,np.nan);z['net_per_trade']=z.net/z.closed.replace(0,np.nan);periods.append(z)
+pd.concat(periods,ignore_index=True).to_csv(D/'period_economics.csv',index=False);pd.concat([pd.read_csv(D/f'cal_{m:02}.csv') for m in (3,4)],ignore_index=True).to_csv(D/'calibration.csv',index=False)
+print(g[['policy','latency','net','net_delta','loss_cash_improvement','avg_win','avg_loss','actual_records','corrective_records','early','late']].round(5).to_string(index=False));print(pd.DataFrame(cs));print(fs.round(2).to_string(index=False))

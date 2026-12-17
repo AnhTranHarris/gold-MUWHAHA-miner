@@ -1,0 +1,3 @@
+#include "../LN_FULL_RECONSTRUCTION/observer.hpp"
+#include <array>
+int main(int argc,char**argv){try{if(argc!=5)return 2;int d=std::stoi(argv[1]);if(d<1||d>1024)return 3;std::array<Forest,3>a;for(int i=0;i<3;i++){a[i].read(argv[i+2]);if(a[i].cls!=1)return 4;}std::vector<float>x(d);size_t n;while((n=fread(x.data(),4,d,stdin))){if(n!=size_t(d))return 5;float p[3];for(int i=0;i<3;i++){double z[3];a[i].score(x.data(),z);p[i]=float(1.0/(1.0+std::exp(-z[0])));}if(fwrite(p,4,3,stdout)!=3)return 6;}return ferror(stdin)||ferror(stdout)?7:0;}catch(const std::exception&e){fprintf(stderr,"%s\n",e.what());return 8;}}

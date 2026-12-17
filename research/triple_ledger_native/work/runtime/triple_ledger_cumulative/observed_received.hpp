@@ -1,0 +1,8 @@
+#pragma once
+// Actual observed-side source, translated from original_observed/observed_path_and_gram.py.
+// No artificial opposite-side data or fixed 30-second terminal target.
+namespace hgobserved {
+struct Path {int64_t ready=-1,duration=-1;int reason=0;std::array<float,12>raw{};std::array<float,13>payload{};std::array<int32_t,13>cols{};std::array<float,166>basis{};};
+inline bool observed_path(const Q*q,const hg41::Actual&a,Path&x){using namespace std;const int f=a.fill,e=a.settle,s=a.side;if(e<=f){x.reason=1;return false;}x.duration=q[e].t-q[f].t;if(x.duration<20000){x.reason=2;return false;}const array<int,5>h{1000,3000,5000,10000,20000};array<int64_t,5>peak;peak.fill(INT64_MIN);int64_t terminal=INT64_MIN,trough=0,peaktrough=0,first=31000,first20=31000,peakms=0;bool found=false,found20=false;int positive=0;for(int j=f+1;j<=e;j++){if(q[j].t-q[j-1].t>2000){x.reason=3;return false;}int64_t ms=q[j].t-q[f].t,c=s==0?q[j].b-q[f].a-2:q[f].b-q[j].a-2;for(int k=0;k<5;k++)if(ms<=h[k])peak[k]=max(peak[k],c);trough=min(trough,c);if(c>terminal){terminal=c;peakms=ms;peaktrough=trough;}if(c>0){if(!found){first=ms;found=true;}positive++;}if(c>20&&!found20){first20=ms;found20=true;}if(j==e&&c!=a.unit_cash){x.reason=4;return false;}}
+ for(int k=0;k<5;k++){if(peak[k]==INT64_MIN){x.reason=5;return false;}x.raw[k]=peak[k];}x.raw[5]=terminal;x.raw[6]=double(first)/31000.;x.raw[7]=double(first20)/31000.;x.raw[8]=double(peakms)/30000.;x.raw[9]=peaktrough;x.raw[10]=double(positive)/(e-f);x.raw[11]=trough;int k=0;for(int j=0;j<6;j++)x.cols[k++]=6*s+j;for(int j=0;j<2;j++)x.cols[k++]=12+2*s+j;for(int v:{16,24,26,28,30})x.cols[k++]=v+s;return true;}
+}

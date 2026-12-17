@@ -1,0 +1,7 @@
+from research import *
+OLD=np.dtype([('t','<i8'),('f','<i8'),('flags','i1',(5,)),('old','i1'),('gate','<f4'),('p','<f4',(2,3)),('q','<f4',(2,))]);D=np.dtype([('t','<i8'),('f','<i8'),('buy','<f4'),('sell','<f4')])
+audit=pd.read_csv(P.parent/'LN_BOTTLENECK_AUDIT/fixed_threshold_ablation.csv');th=float(audit[audit.cooldown_ms==1500].threshold.iloc[0]);rows=[]
+for m in range(5,10):
+ b=np.fromfile(P.parent/'LN29/work'/f'expert{m:02}.bin',OLD);a=ref(m);q=b['q'].max(1);d=np.where(b['q'][:,0]>=b['q'][:,1],1,-1).astype('i1');j=admit(b['t'],q,th,1500);z=np.empty(len(b),D);z['t']=b['t'];z['f']=b['f'];z['buy']=b['q'][:,0];z['sell']=b['q'][:,1];tmp=W/'free_input.bin';z.tofile(tmp);out=subprocess.check_output([str(W/'free_admit'),str(tmp),repr(th),'1500']);import io
+ native=np.loadtxt(io.BytesIO(out),delimiter=',',dtype='i8',ndmin=2);assert np.array_equal(native,np.column_stack([b['t'][j],b['f'][j],d[j]]));tmp.unlink();mp=match(b['f'][j],d[j],a);h=int((mp>=0).sum());old=audit[(audit.month==m)&(audit.cooldown_ms==1500)].iloc[0];assert len(j)==old.proposals and h==old.correct;pd.DataFrame(dict(decision_time_msc=b['t'][j],fill_time_msc=b['f'][j],side=d[j],score=q[j],target_id=np.where(mp>=0,a[np.maximum(mp,0),0],-1))).to_csv(R/f'proposals_free_{m:02}.csv.gz',index=False,compression='gzip');rows.append(dict(month=m,reference=len(a),proposals=len(j),correct=h,native_exact=len(j),threshold=th,cooldown_ms=1500));print(rows[-1],flush=True)
+pd.DataFrame(rows).to_csv(R/'free_control.csv',index=False)

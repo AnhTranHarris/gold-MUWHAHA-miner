@@ -1,0 +1,21 @@
+from run import *
+import hashlib,zipfile,json
+sys.path.insert(0,str(P.parent/'LN30_REMEDIATION'));import research as old
+rng=np.random.default_rng(3301);rows=[];qa=[]
+for m in range(5,10):
+ a=pd.read_csv(U/f'results/uncertain_direct_proposals{m:02}.csv.gz');v=pd.read_csv(W/f'corrected{m:02}.csv');q=np.memmap(Q/f'month{m:02}.bin',dtype=DT,mode='r');ref=old.ref(m)
+ assert len(a)==len(v) and np.array_equal(a.fill_time_msc,v.entry_time) and np.array_equal(a.side,v.original_side)
+ assert np.array_equal(q['t'][v.ordinal],v.entry_time) and np.array_equal(np.searchsorted(q['t'],a.decision_time_msc.to_numpy(),side='right'),v.ordinal) and np.all(v.ready[v.valid.astype(bool)]>=v.entry_time[v.valid.astype(bool)]+30000)
+ for i in rng.choice(np.flatnonzero(v.valid),size=1000,replace=False):
+  row=v.iloc[i];k=int(row.ordinal);due=int(row.entry_time)+30000;end=np.searchsorted(q['t'],due,'right');x=q[k:end];b=int(x['b'][0]);aa=int(x['a'][0]);expected=[int(x['b'][-1])-aa,b-int(x['a'][-1]),int(x['b'].max())-aa,b-int(x['a'].min()),aa-int(x['b'].min()),int(x['a'].max())-b]
+  assert np.array_equal(expected,row[['mark_buy','mark_sell','mfe_buy','mfe_sell','mae_buy','mae_sell']].to_numpy());assert np.max(np.diff(x['t']),initial=0)<=2000
+  bi_raw=1+int(x['b'][1:].argmax());si_raw=1+int(x['a'][1:].argmin());assert int(row.best_buy_exit_ord)==k+bi_raw and int(row.best_sell_exit_ord)==k+si_raw;assert int(row.best_buy_exit_msc)==int(x['t'][bi_raw]) and int(row.best_sell_exit_msc)==int(x['t'][si_raw]);assert int(row.best_buy_pnl_cents)==int(x['b'][bi_raw])-aa and int(row.best_sell_pnl_cents)==b-int(x['a'][si_raw]);assert int(row.buy_mae_at_exit)==aa-int(x['b'][:bi_raw+1].min()) and int(row.sell_mae_at_exit)==int(x['a'][:si_raw+1].max())-b;bm=x['b'].astype('i8')-aa;sm=b-x['a'].astype('i8');bu=bm-.5*np.maximum.accumulate(np.maximum(0,-bm));su=sm-.5*np.maximum.accumulate(np.maximum(0,-sm));bi=int(bu.argmax());si=int(su.argmax());assert np.allclose([bu[bi],su[si]],[row.path_buy,row.path_sell]);assert [int(x['t'][bi]),int(x['t'][si])]==[int(row.peak_buy_msc),int(row.peak_sell_msc)]
+ for key in ['original_side','optimal_side','risk_side','path_side','excursion_side']:
+  side=np.where(v.valid,v[key],v.original_side).astype('i1');mm=old.match(v.entry_time.to_numpy(),side,ref);orig=old.match(v.entry_time.to_numpy(),v.original_side.to_numpy().astype('i1'),ref);valid=v.valid.astype(bool);cols=np.where(side==1,v.mark_buy,v.mark_sell);rows.append(dict(month=m,mode=key,anchors=len(v),valid=int(valid.sum()),flips=int((side!=v.original_side).sum()),matches=int((mm>=0).sum()),positive_mark=int(((cols>0)&valid).sum()),positive_best_exit=int(((np.where(side==1,v.best_buy_pnl_cents,v.best_sell_pnl_cents)>0)&valid).sum()),original_matches=int((orig>=0).sum())))
+ # prefix test truncate queries and quotes to mid-month incl all duplicate timestamp quotes. Perturb ONLY later quotes by instead supplying truncated data.
+ t=np.fromfile(W/f't{m:02}.bin','<i8');end=6000;cut=t[end-1];nq=np.searchsorted(q['t'],cut,'right');q[:nq].tofile(W/'prefixq.bin');np.fromfile(W/f'a{m:02}.bin',AT)[np.fromfile(W/f'a{m:02}.bin',AT)['t']<=cut].tofile(W/'prefixa.bin');t[:end].tofile(W/'prefixt.bin');out=subprocess.check_output([str(W/'replay'),str(W/'prefixq.bin'),str(W/'prefixa.bin'),str(W/'prefixt.bin'),str(W/'prefix.csv')],stderr=subprocess.DEVNULL);assert out==np.memmap(W/f'feat{m:02}.bin','u1','r')[:end*F*4].tobytes();qa.append(dict(month=m,scalar=1000,prefix=end,anchors=len(v),max_ring=int((W/f'log{m:02}.txt').read_text().split('max_ring=')[1])));
+ v.to_csv(R/f'virtual_corrections{m:02}.csv.gz',index=False,compression='gzip')
+pd.DataFrame(rows).to_csv(R/'retrospective.csv',index=False);pd.DataFrame(qa).to_csv(R/'qa.csv',index=False);print(pd.DataFrame(rows).groupby('mode').sum(numeric_only=True));
+for p in W.glob('prefix*'):p.unlink()
+# parent archive verification by member hash
+z=zipfile.ZipFile(P.parent/'LN32/LN32_CORRECTIVE_LOOKBACK_LIFECYCLE_20261126.zip');mf=json.loads(z.read('MANIFEST.json'));assert z.testzip() is None;assert all(hashlib.sha256(z.read(k)).hexdigest()==v for k,v in mf.items());(R/'parent.json').write_text(json.dumps({'members':len(mf),'sha256':hashlib.sha256(Path(z.filename).read_bytes()).hexdigest()}));print('parent',len(mf))

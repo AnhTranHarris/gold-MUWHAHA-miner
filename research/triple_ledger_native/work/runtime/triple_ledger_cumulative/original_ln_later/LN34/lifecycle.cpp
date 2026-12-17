@@ -1,0 +1,16 @@
+// LN34: fixed-entry lifecycle, causal features, independent offline outcome labels.
+#include "../LN33_FIXED_ENTRY/engine.hpp"
+#include <fstream>
+#include <iostream>
+#include <vector>
+#include <limits>
+#include <numeric>
+#include <cstring>
+using namespace std;
+template<class T> vector<T> load(const char* p){ifstream f(p,ios::binary|ios::ate);if(!f)throw runtime_error(p);auto n=f.tellg();if(n<0||n%sizeof(T))throw runtime_error("input shape");vector<T> v(size_t(n)/sizeof(T));f.seekg(0);if(!f.read((char*)v.data(),n))throw runtime_error("read");return v;}
+constexpr int NF=64,NY=16;
+// Four age bands, two directional summaries. No label or future quote argument.
+array<float,NF> state(const Engine&e){array<float,NF> z{};float w[8]{};for(const auto&v:e.r){I age=e.now.t-v.t;if(!v.valid||age<=0||age>=WINDOW)continue;int k=age<3000?0:age<10000?1:age<30000?2:3;for(int d=0;d<2;++d){int s=d==0?1:-1;int g=k*2+d,ix=g*8;float u=v.optimal(s),opp=v.optimal(-s);float confidence=std::max(0.f,u-opp)/(50.f+std::abs(u)+std::abs(opp));if(v.exit_ord[d]<0)continue;float weight=.15f+confidence;float live=s==1?float(e.now.b-v.a):float(v.b-e.now.a);float peak_gap=s==1?float(v.exit_price[d]-e.now.b):float(e.now.a-v.exit_price[d]);z[ix]+=1;z[ix+1]+=weight*(u-opp);z[ix+2]+=weight*live;z[ix+3]+=weight*peak_gap;z[ix+4]+=weight*std::min(120.f,float(e.now.t-v.exit_t[d])*.001f);z[ix+5]+=weight*v.exit_mae[d];z[ix+6]+=weight*(v.done?1.f:0.f);z[ix+7]+=weight*(peak_gap>max(20.f,.35f*max(0.f,u))?1.f:0.f);w[g]+=weight;}}for(int g=0;g<8;++g)if(w[g]>0)for(int j=1;j<8;++j)z[g*8+j]/=w[g];return z;}
+// Offline label function. First-passage comparisons only at quotes within 30s.
+array<float,NY> outcome(const vector<Quote>&q,size_t i){array<float,NY> z;z.fill(numeric_limits<float>::quiet_NaN());if(i>=q.size())return z;I t=q[i].t,last=t;int b=q[i].b,a=q[i].a;float best[2]={float(b-a),float(b-a)},worst[2]={float(b-a),float(b-a)},barrier[2]={0,0},barp[2]={0,0};int h=0;constexpr I hs[]={3000,8000,15000,30000};for(size_t j=i+1;j<q.size();++j){if(q[j].t-last>2000){z.fill(numeric_limits<float>::quiet_NaN());return z;}last=q[j].t;float p[2]={float(q[j].b-a),float(b-q[j].a)};if(q[j].t<=t+30000)for(int d=0;d<2;++d){best[d]=max(best[d],p[d]);worst[d]=min(worst[d],p[d]);if(!barrier[d]&&abs(p[d])>=100){barrier[d]=p[d]>0?1:-1;barp[d]=p[d];}}while(h<4&&q[j].t>=t+hs[h]){for(int d=0;d<2;++d)z[d*8+h]=p[d];++h;}if(h==4){for(int d=0;d<2;++d){z[d*8+4]=barrier[d];z[d*8+5]=barrier[d]?barp[d]:p[d];z[d*8+6]=best[d];z[d*8+7]=worst[d];}return z;}}z.fill(numeric_limits<float>::quiet_NaN());return z;}
+int main(int argc,char**argv){try{if(argc!=6)return 2;auto q=load<Quote>(argv[1]);auto a=load<Anchor>(argv[2]);auto t=load<I>(argv[3]);ofstream fx(argv[4],ios::binary),fy(argv[5],ios::binary);if(!fx||!fy)return 3;Engine e;size_t j=0,k=0;for(I ts:t){while(j<q.size()&&q[j].t<=ts){e.observe(q[j]);while(k<a.size()&&a[k].t==q[j].t){e.add(a[k].side);++k;}if(k<a.size()&&a[k].t<q[j].t)throw runtime_error("anchor mismatch");++j;}if(!e.has||e.now.t!=ts)throw runtime_error("query mismatch");auto s=state(e);fx.write((char*)s.data(),sizeof(s));auto y=outcome(q,j);fy.write((char*)y.data(),sizeof(y));}cerr<<"rows="<<t.size()<<" max_ring="<<e.max_size<<"\n";return fx&&fy?0:4;}catch(exception&x){cerr<<x.what()<<'\n';return 5;}}

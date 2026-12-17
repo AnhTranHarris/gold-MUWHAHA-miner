@@ -1,0 +1,7 @@
+#define AOVL8_SCAN_LIBRARY
+#include "v8_scan_original.cpp"
+struct Event{int64_t dt,t;int32_t f,valid,reason,native,y[2];};
+// Offline teaching labels only: first profit, first 20c margin, adverse-before-peak,
+// 5/15s peak, positive duration. All durations measured in ms; last quote no extrapolation.
+template<class R>void labels(const vector<R>&r,const vector<Q>&q,const string&fn){ofstream o(fn,ios::binary);for(auto &z:r){int f=z.f;int32_t y[2][6];for(int s=0;s<2;s++){y[s][0]=y[s][1]=30001;y[s][2]=0;y[s][3]=y[s][4]=-100000;y[s][5]=0;}int best[2]={-100000,-100000},low[2]={0,0};for(int j=f+1;j<int(q.size())&&q[j].t-q[f].t<=30000;j++){int dt=q[j].t-q[f].t;int v[2]={q[j].b-q[f].a-2,q[f].b-q[j].a-2};for(int s=0;s<2;s++){if(v[s]>0)y[s][0]=min(y[s][0],dt);if(v[s]>20)y[s][1]=min(y[s][1],dt);low[s]=min(low[s],v[s]);if(v[s]>best[s]){best[s]=v[s];y[s][2]=low[s];}if(dt<=5000)y[s][3]=max(y[s][3],v[s]);if(dt<=15000)y[s][4]=max(y[s][4],v[s]);if(v[s]>0&&j+1<int(q.size()))y[s][5]+=min<int64_t>(q[j+1].t-q[j].t,30000-dt);}}if(z.valid&&(best[0]!=z.y[0]||best[1]!=z.y[1]))throw runtime_error("oracle mismatch");o.write((char*)y,sizeof(y));}if(!o)throw runtime_error("write");}
+int main(int argc,char**argv){if(argc!=5)return 2;auto a=load<Row>(argv[1]);auto e=load<Event>(argv[2]);auto q=load<Q>(argv[3]);labels(a,q,string(argv[4])+".native");labels(e,q,string(argv[4])+".event");cout<<a.size()+e.size()<<endl;}

@@ -1,0 +1,4 @@
+#define AOVL8_SCAN_LIBRARY
+#include "v8_scan_original.cpp"
+struct Candidate{int64_t dt,t;int32_t f,valid,mask,pop,idx,y[2],pad;};static_assert(sizeof(Candidate)==48);
+int main(int argc,char**argv){if(argc!=4)return 2;auto a=load<Candidate>(argv[1]);auto q=load<Q>(argv[2]);ofstream o(argv[3],ios::binary);int64_t count=0,complete=0;for(auto&r:a){if(r.pop!=2)continue;int32_t y[8];fill(y,y+8,-1000000);if(r.valid){int k=0;for(int d:{-3000,-1000,1000,3000}){int64_t t=r.dt+d;auto i=lower_bound(q.begin(),q.end(),t,[](const Q&a,int64_t t){return a.t<t;});int f=i-q.begin()+1;if(f>0&&f<(int)q.size()&&abs(q[f-1].t-t)<=1000&&q[f].t-q[f-1].t<=2000){auto v=peak(q,f);if(v.valid){y[2*k]=v.y[0];y[2*k+1]=v.y[1];}}k++;}}for(int i=0;i<8;i+=2)complete+=y[i]!=-1000000;o.write((char*)y,sizeof(y));count++;}cout<<count<<","<<complete<<endl;return !o;}

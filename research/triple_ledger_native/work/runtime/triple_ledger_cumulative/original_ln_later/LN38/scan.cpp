@@ -1,0 +1,3 @@
+#include "path.hpp"
+#include "../LN36/outcome.hpp"
+int main(int argc,char**argv){try{if(argc!=5)return 2;auto q=load<Quote>(argv[1]);auto ix=load<I>(argv[2]);std::ofstream o(argv[3],std::ios::binary),y(argv[4],std::ios::binary);PathState s;size_t j=0;for(I i:ix){if(i<0||size_t(i)>=q.size()||size_t(i)+1<j)throw std::runtime_error("index");while(j<=size_t(i))s.observe(q[j++]);auto x=s.features();o.write((char*)x.data(),sizeof(x));if(std::string(argv[4])!="/dev/null"){auto z=outcome(q,size_t(i)+1);y.write((char*)z.data(),sizeof(z));}}return o&&y?0:3;}catch(std::exception&e){std::cerr<<e.what()<<'\n';return 4;}}

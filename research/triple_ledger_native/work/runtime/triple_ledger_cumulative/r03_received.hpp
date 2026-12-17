@@ -1,0 +1,14 @@
+#pragma once
+// Read-only capture of ORIGINAL reservation, admission and actual account settlement.
+// All cash quantities are cents; units are 0.01 lot. No virtual balance is used.
+namespace hgr03 {
+struct Record { std::array<int64_t,24> m{}; std::array<double,12> v{}; };
+struct Journal {
+ bool enabled=false; std::vector<Record> rows;
+ void route(int i,int f,int s,const Q*q,const int64_t*tr,int units,double eq,double margin,double bal,int capmode,int conditional){if(!enabled)return;Record r;r.m={0,i,f,s,f-1,f,q[f-1].t,tr[0],tr[1],tr[2],tr[3],tr[4],tr[5],tr[6],tr[10],tr[11],units,capmode,conditional,0,0,0,0,0};r.v={bal,eq,margin,eq-margin,double(q[f-1].b),double(q[f-1].a),0,0,0,0,0,0};rows.push_back(r);}
+ Record admission(int i,int j,int s,const Q*q,const State&st,const std::vector<Position>&open,bool guard,bool risk){Record r;if(!enabled)return r;const auto tier=hg::governor::tier(int64_t(std::llround(st.bal)));double eq=st.bal,margin=0;int pending=0;bool overdue=false;for(const auto&p:open){eq+=p.units*cash(q,p.f,j,p.s);margin+=p.margin;pending+=p.phase==3;overdue|=q[j].t-q[p.f].t>=MAXAGE;}const auto*sw=session_at(q[j].t);const auto*dw=session_at(q[j-1].t);int price=s?q[j].b:q[j].a;double added=price*tier.units/leverage,mark0=tier.units*cash(q,j,j,s);r.m={1,i,j,s,j,j,q[j].t,j-1,0,tier.units,tier.slots,int64_t(open.size()),pending,guard&&overdue,risk,sw?sw->start:-1,sw?sw->entry_end:-1,sw?sw->flatten:-1,sw?sw->end:-1,dw?dw->start:-1,0,0,0,0};r.v={st.bal,eq,margin,eq-margin,double(price),added,mark0,leverage,eq+mark0-margin-added,0,0,0};return r;}
+ void finish(Record&r,const int64_t*out,const State&st,const std::vector<Position>&open){if(!enabled)return;r.m[8]=out[0];r.m[20]=out[16];r.m[21]=open.size();r.v[9]=st.bal;rows.push_back(r);}
+ void order(int kind,const Position&p,const Q*q,int j,int64_t due,double bal,double eq=0,double margin=0){if(!enabled)return;Record r;r.m={kind,p.i,p.f,p.s,j,j,q[j].t,j-1,p.units,p.phase,due,p.due,p.session_flatten,p.order.ord,p.order.t,0,0,0,0,0,0,0,0,0};r.v={bal,eq,margin,double(p.margin),double(cash(q,p.f,j,p.s)),0,0,0,0,0,0,0};rows.push_back(r);}
+ void settle(const Position&p,const Q*q,int j,int net,double before,double after){if(!enabled)return;Record r;r.m={2,p.i,p.f,p.s,j,j+1,q[j].t,p.order.ord,p.order.t,p.units,p.forced,p.gap,q[j].t-q[p.f].t>=MAXAGE,p.due,p.session_flatten,0,0,0,0,0,0,0,0,0};r.v={before,after,double(net),double(p.units)*net,p.margin,double(q[j].b),double(q[j].a),double(q[p.f].b),double(q[p.f].a),double(2*p.units),0,0};rows.push_back(r);}
+ bool read(int i,int64_t c,int frontier,int64_t*m,double*v)const{if(!enabled||i<0||size_t(i)>=rows.size()||c<0||c>=frontier||!m||!v)return false;const auto&r=rows[i];if(r.m[5]>=c)return false;std::copy(r.m.begin(),r.m.end(),m);std::copy(r.v.begin(),r.v.end(),v);return true;}
+};}

@@ -1,0 +1,14 @@
+#define main legacy_main
+#include "original_v6/replay.cpp"
+#undef main
+#include <deque>
+struct Pred{float p[12];};
+struct State{double n[2]{},win[2]{},cash[2]{},vn=0,vs=0;int64_t last=0;void decay(int64_t t,double half){double a=last?exp2(-double(t-last)/half):1.;if(t<last)throw runtime_error("time reversal");for(int s=0;s<2;s++){n[s]*=a;win[s]*=a;cash[s]*=a;}vn*=a;vs*=a;last=t;}};
+struct Event{Row r;int s;};
+struct Engine{array<array<State,263>,2> book{};deque<Event> pending;void advance(int64_t t){while(!pending.empty()&&pending.front().r.t+32000<=t){auto e=pending.front();pending.pop_front();auto&r=e.r;if(!r.valid)continue;int best=r.y[1]>r.y[0];for(int h=0;h<2;h++)for(int g:r.g){auto&b=book[h][g];b.decay(t,h?21600000.:1800000.);b.n[e.s]++;b.win[e.s]+=r.y[e.s]>0;b.cash[e.s]+=utility(r.y[e.s]);if(r.y[best]>0&&r.y[0]!=r.y[1]){b.vn++;b.vs+=best?1.:-1.;}}}};
+ double query(const Row&r){double a=0,v=0,den=0;for(int h=0;h<2;h++)for(int k=0;k<5;k++){auto&b=book[h][r.g[k]];b.decay(r.dt,h?21600000.:1800000.);double w=(h?.65:1.)*(k==0?.35:1.);double w0=(b.win[0]+16)/(b.n[0]+20),w1=(b.win[1]+16)/(b.n[1]+20);double u0=b.cash[0]/(b.n[0]+25),u1=b.cash[1]/(b.n[1]+25);a+=w*(.7*(w1-w0)+.3*tanh(u1-u0));v+=w*b.vs/(b.vn+40);den+=w;}return (.7*a+.3*v)/den;}
+};
+struct Policy8{string name;int kind;};
+const vector<Policy8> policies8={{"R25_joint",0},{"R25_conservative",1},{"R26_raw",2},{"R27_dual",3},{"R28_adaptive",4},{"R28_cash",5}};
+#include "source_month.hpp"
+extern "C" int aovl8_router_received(const Row*rr,const Pred*pp,const Out*bb,int nr,float*out){try{if(!rr||!pp||!bb||nr<=0||!out)return 0;int k=0;for(auto policy:policies8){Engine mem;Out last{-1,0,0,0};int start=0;while(start<nr){int stop=start+1;int month=aovl_source_month(rr[start].dt);while(stop<nr&&aovl_source_month(rr[stop].dt)==month)++stop;int m=month%12+1;vector<Row>r(rr+start,rr+stop);vector<Pred>p(pp+start,pp+stop);vector<Out>b(bb+start,bb+stop);size_t n=r.size();vector<Out>o(n,{-1,0,0,0});for(size_t i=0;i<n;i++){auto&z=r[i];mem.advance(z.dt);if(b[i].side<0)continue;int s=b[i].side;double sign=s?1.:-1.;auto&f=p[i].p;double raw=f[0]-f[1]+.10*f[2],joint=f[3]-f[4]+.10*f[5];double dual=.65*(f[8]-f[6])+.15*tanh(f[9]-f[7])+.2*(f[11]-f[10]);double score=0;if(m>1){switch(policy.kind){case 0:score=joint;break;case 1:score=f[3]-1.15*f[4]+.10*f[5]-.005;break;case 2:score=raw;break;case 3:score=.55*joint+.25*raw-.20*sign*dual;break;case 4:score=.55*joint+.25*raw-.20*sign*dual-.45*sign*mem.query(z);break;case 5:score=.5*(f[3]-f[4]+.25*f[5])+.25*(f[0]-f[1]+.25*f[2])-.25*sign*dual-.35*sign*mem.query(z);break;}}else if(policy.kind>=4){score=-sign*mem.query(z)-.03;}int side=score>0?1-s:s;o[i]={side,float(score),float(dual),0};if(policy.kind>=4)mem.pending.push_back({z,side});}last=o.back();start=stop;}out[k++]=last.side;out[k++]=last.score;out[k++]=last.actual;out[k++]=last.virt;}return k==24;}catch(...){return 0;}}

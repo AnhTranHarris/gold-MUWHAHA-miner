@@ -1,0 +1,9 @@
+#include <cstdint>
+#include <cmath>
+#include <algorithm>
+struct Q{int64_t t;int32_t b,a;};
+static double mid(const Q*q,int i){return .5*(q[i].a+q[i].b);}
+// Explicitly causal directional renewal, pre-entry anchor and traversed-path geometry.
+extern "C" void phase(const Q*q,int n,const int*f,const int8_t*s,const int*o,int N,float*out){
+ for(int i=0;i<N;++i)for(int k=0;k<2;++k){int a=f[i],at=a+o[i*2+k];if(o[i*2+k]<=0||at>=n)continue;double sign=s[i]?-1:1;int st=a-1;while(st>0&&q[st-1].t>=q[a].t-15000&&q[st].t-q[st-1].t<=2000)--st;st=std::max(0,st);double pre=mid(q,a),travel=0,pmin=pre,pmax=pre;for(int j=st+1;j<=a;++j){travel+=std::abs(mid(q,j)-mid(q,j-1));pmin=std::min(pmin,mid(q,j));pmax=std::max(pmax,mid(q,j));}double scale=std::max(10.,pmax-pmin),pos=0,neg=0,hi=0,lo=0;int64_t th=q[a].t,tl=th;double fast=0,slow=0,up=0,down=0,sp=0;int changes=0,last=0;for(int j=a+1;j<=at;++j){double d=sign*(mid(q,j)-mid(q,j-1)),v=sign*(mid(q,j)-pre),dt=q[j].t-q[j-1].t;pos+=std::max(0.,d);neg+=std::max(0.,-d);fast=fast*std::exp(-dt/500.)+d;slow=slow*std::exp(-dt/3000.)+d;if(v>hi){hi=v;th=q[j].t;}if(v<lo){lo=v;tl=q[j].t;}if(v>0)up+=dt;else down+=dt;sp+=q[j].a-q[j].b;int dir=(d>0)-(d<0);if(dir&&last&&dir!=last)++changes;if(dir)last=dir;}double v=sign*(mid(q,at)-pre),age=std::max(1.,double(q[at].t-q[a].t));float*x=out+(i*2+k)*20;x[0]=sign*(pre-mid(q,st))/std::max(1.,travel);x[1]=v/scale;x[2]=hi/scale;x[3]=-lo/scale;x[4]=(hi-v)/scale;x[5]=(v-lo)/scale;x[6]=(hi+lo)/std::max(1.,hi-lo);x[7]=(pos-neg)/std::max(1.,pos+neg);x[8]=pos/scale;x[9]=neg/scale;x[10]=fast/scale;x[11]=slow/scale;x[12]=(fast-slow/6)/scale;x[13]=(q[at].t-th)/age;x[14]=(q[at].t-tl)/age;x[15]=(up-down)/age;x[16]=changes/double(std::max(1,at-a));x[17]=sp/std::max(1,at-a)/scale;x[18]=sign*(mid(q,at)-(pmin+pmax)*.5)/scale;x[19]=(pos+neg)/std::max(1.,travel);}
+}

@@ -1,0 +1,14 @@
+#include "state.hpp"
+#include "../LN42/event_hold.hpp"
+#include <fstream>
+#include <vector>
+#include <iostream>
+#pragma pack(push,1)
+struct Key{I ord;int side;};
+struct Stage{float x[State43::N];int mark,observed,peak,mae,age,remaining_best;I ord;};
+struct Result{int valid,best,best_age,mae;I best_ord;Stage s[State43::S];int bmark[4],bage[4],bmae[4],bstatus[4];I bord[4];float entry[20];};
+#pragma pack(pop)
+template<class T>std::vector<T> read(const char*p){std::ifstream f(p,std::ios::binary|std::ios::ate);auto n=f.tellg();if(n<0||n%sizeof(T))throw std::runtime_error(p);std::vector<T>a(size_t(n)/sizeof(T));f.seekg(0);if(!f.read((char*)a.data(),n))throw std::runtime_error("read");return a;}
+std::array<float,20> pre(const std::vector<Quote>&q,I ord,int s){std::array<float,20>x{};auto e=q[ord-1];double mid=(e.a+e.b)*.5;constexpr I W[]={250,1000,3000,5000,15000,30000,60000,180000,300000};for(int k=0;k<9;++k){auto i=std::upper_bound(q.begin(),q.begin()+ord,e.t-W[k],[](I t,const Quote&a){return t<a.t;});if(i!=q.begin())--i;auto a=*i;double d=mid-(a.a+a.b)*.5;x[k]=std::tanh(s*d/(25.+25.*std::sqrt(W[k]/1000.)));x[k+9]=std::tanh(double(e.a-e.b-a.a+a.b)/25.);}x[18]=std::tanh((e.a-e.b)/25.);x[19]=s;return x;}
+int main(int argc,char**argv){if(argc!=4)return 2;auto q=read<Quote>(argv[1]);auto keys=read<Key>(argv[2]);std::ofstream out(argv[3],std::ios::binary);for(auto k:keys){if(k.ord<=0||size_t(k.ord)>=q.size()||(k.side!=1&&k.side!=-1))return 3;auto e=q[k.ord];Result z{};z.best_ord=-1;z.best=INT32_MIN;z.mae=e.b-e.a;std::copy_n(pre(q,k.ord,k.side).begin(),20,z.entry);State43 st;st.start(e,k.side);std::array<EventHold42,4> b;for(int i=0;i<4;++i){b[i].mode=i;b[i].start(e,k.side);}size_t j=k.ord+1;I due=e.t+30000;bool gap=false;int stage=0;std::vector<int> vals;vals.reserve(512);std::array<size_t,State43::S> offsets{};while(j<q.size()&&q[j].t<=due){auto a=q[j];if(a.t-st.h.last.t>MAX_GAP)gap=true;while(stage<State43::S&&e.t+State43::clock[stage]<=a.t){auto &f=z.s[stage];auto x=st.features(e.t+State43::clock[stage]);std::copy(x.begin(),x.end(),f.x);f.mark=st.h.value(a);f.observed=st.h.mark;f.peak=st.h.peak;f.mae=std::min(st.h.trough,f.mark);f.age=int(a.t-e.t);f.ord=j;offsets[stage]=vals.size();++stage;}for(auto &v:b){v.timer(a.t);v.quote(a,j);}st.observe(a);int v=st.h.mark;vals.push_back(v);if(v>z.best){z.best=v;z.best_ord=j;z.best_age=int(a.t-e.t);}z.mae=std::min(z.mae,v);++j;}
+ z.valid=!gap&&stage==State43::S&&z.best_ord>=0&&((j<q.size()&&q[j].t-st.h.last.t<=MAX_GAP)||st.h.last.t==due);for(int i=stage;i<State43::S;++i){z.s[i].ord=-1;z.s[i].age=-1;}int suffix=INT32_MIN;size_t end=vals.size();for(int i=stage-1;i>=0;--i){while(end>offsets[i])suffix=std::max(suffix,vals[--end]);z.s[i].remaining_best=suffix;}for(int i=0;i<4;++i){z.bmark[i]=b[i].mark;z.bage[i]=int(b[i].age);z.bmae[i]=b[i].mae;z.bstatus[i]=b[i].closed?1:0;z.bord[i]=b[i].exit_ord;}out.write((char*)&z,sizeof(z));}return out?0:4;}

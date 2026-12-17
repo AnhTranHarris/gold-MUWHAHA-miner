@@ -1,0 +1,4 @@
+#include "forward38.hpp"
+#include <iostream>
+// Decision made before next quote is read. Following quote metadata only for grading.
+int main(int argc,char**argv){try{if(argc!=6)return 2;std::ifstream in(argv[1],std::ios::binary);std::ofstream o(argv[2],std::ios::binary);Forward38 f(argv[3],std::stod(argv[4]),std::stoi(argv[5]));MarketRuntime r;MarketRuntime::Snapshot s{};Quote q{},next{};if(!in.read((char*)&q,sizeof(q)))return 3;size_t n=0,peak=0;while(true){r.observe(q);f.observe(q);peak=std::max(peak,f.path.hist.size());Forward::Decision d{};if(r.snapshot(s,false))d=f.decide(s);if(!in.read((char*)&next,sizeof(next)))break;if(d.admit){I ord=r.ord+1;o.write((char*)&d.t,8);o.write((char*)&ord,8);o.write((char*)&next.t,8);o.write((char*)&d.side,4);o.write((char*)&d.score,4);++n;}q=next;}std::cerr<<"proposals="<<n<<" peak_path_nodes="<<peak<<" peak_virtual="<<r.memory.max_size<<'\n';return o?0:4;}catch(std::exception&e){std::cerr<<e.what()<<'\n';return 5;}}

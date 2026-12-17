@@ -1,0 +1,2 @@
+#include "../LN_FULL_RECONSTRUCTION/observer.hpp"
+int main(int argc,char**argv){try{if(argc!=3)return 2;Forest a,b;a.read(argv[1]);b.read(argv[2]);if(a.cls!=3||b.cls!=3)return 3;setvbuf(stdin,nullptr,_IOFBF,1<<20);setvbuf(stdout,nullptr,_IOFBF,1<<20);float x[121];size_t n;while((n=fread(x,4,121,stdin))){if(n!=121)return 4;double p[3],q[3];a.score(x,p);b.score(x,q);float z[4]={float(p[1]),float(p[2]),float(q[1]),float(q[2])};if(fwrite(z,4,4,stdout)!=4)return 5;}return ferror(stdin)||ferror(stdout)?6:0;}catch(const std::exception&e){fprintf(stderr,"%s\n",e.what());return 7;}}

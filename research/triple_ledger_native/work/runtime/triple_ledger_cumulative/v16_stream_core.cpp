@@ -1,0 +1,11 @@
+#include "original_v16/competition.cpp"
+// Original route/unified_route applied to one received offer, carrying its
+// original capacity state rather than recomputing all earlier offers.
+extern "C" int v16_step(int64_t* slots,int64_t dt,int64_t t,int p,const int32_t*mask,const float*score,const double*th,int allowed,int sourceonly,int unified){S s{slots[0],slots[1],slots[2]};int j=avail(s,dt);if(j<0||t-dt>2000)return -1;int st=state(s,dt),out=unified==1?-1:p;if(out<0){double best=0;for(int a=0;a<2;a++){if(!(allowed&(1<<a))||(sourceonly&&!mask[a]))continue;double v=score[2*st+a]-th[a];if(v>best){best=v;out=a;}}}if(out>=0)slots[j]=t+30000;return out;}
+extern "C" void v16_parent_step(int64_t* slots,int64_t dt,int64_t t,int p){S s{slots[0],slots[1],slots[2]};int j=avail(s,dt);if(j>=0&&p>=0)slots[j]=t+30000;}
+// Original counter/policy_counter 90-second branch from the exact pre-offer
+// capacity state. Same ordered float accumulation; no future availability.
+extern "C" void v16_branch(int n,const int64_t*dt,const int64_t*t,const int8_t*p,const int32_t*mask,const float*score,const double*th,const int32_t*y,const int64_t*fixed,const int64_t*policy,double*out){S fs{fixed[0],fixed[1],fixed[2]},ps{policy[0],policy[1],policy[2]};float a[4]{},b[4]{};int fj=avail(fs,dt[0]),pj=avail(ps,dt[0]);int fst=state(fs,dt[0]),pst=state(ps,dt[0]),chosen=-1;
+if(p[0]<0&&fj>=0&&t[0]-dt[0]<=2000){S yes=fs,no=fs;yes[fj]=t[0]+30000;for(int z=1;z<n&&dt[z]<=dt[0]+90000;z++){if(p[z]<0)continue;int j=avail(yes,dt[z]),k=avail(no,dt[z]);if(j>=0)yes[j]=t[z]+30000;if(k>=0)no[k]=t[z]+30000;int sign=(k>=0)-(j>=0),v=y[5*z],g=y[5*z+1+p[z]];a[0]+=sign*(v?g:0);a[1]+=sign*(v&&g>0);a[2]+=sign;a[3]+=sign*!v;}}
+if(pj>=0&&t[0]-dt[0]<=2000){S yes=ps,no=ps;yes[pj]=t[0]+30000;for(int z=1;z<n&&dt[z]<=dt[0]+90000;z++){if(t[z]-dt[z]>2000)continue;for(int u=0;u<2;u++){auto&rs=u?no:yes;int k=avail(rs,dt[z]);if(k<0)continue;int sd=offer(z,state(rs,dt[z]),p,mask,score,th);if(sd<0)continue;rs[k]=t[z]+30000;int sign=u?1:-1,v=y[5*z],g=y[5*z+1+sd];b[0]+=sign*(v?g:0);b[1]+=sign*(v&&g>0);b[2]+=sign;b[3]+=sign*!v;}}chosen=offer(0,pst,p,mask,score,th);}
+for(int i=0;i<4;i++){out[i]=a[i];out[5+i]=b[i];}out[4]=fst;out[9]=pst;out[10]=chosen;}
