@@ -79,5 +79,20 @@
       "work/lifecycle_population/speed7/target_qc.json",
       "work/lifecycle_population/speed7/cooperation_qc.json"
     ]
+  },
+  "experimental_v5_compact_transport": {
+    "launcher": "work/lifecycle_population/speed8/launch.sh",
+    "resident": "work/lifecycle_population/speed8/resident.py",
+    "capsule": "work/lifecycle_population/speed8/capsule.py",
+    "scope": "Exact compact original local callback and C++ native change detection; 3.39x isolated transfer at 100k offers, 194.4 MB concat avoided per callback; 318 original 129-field packets exact. Resident same-host process test and V5-only capsule exact continuation; no complete native heap recovery or full-system journal qualification.",
+    "parity_flag": "TL_SPEED8_PARITY=1",
+    "capsule_interval": "TL_SPEED8_CAPSULE_INTERVAL=1000000; local latest only",
+    "default_unchanged": true,
+    "receipts": [
+      "work/lifecycle_population/speed8/transport_qc.json",
+      "work/lifecycle_population/speed8/local_qc.json",
+      "work/lifecycle_population/speed8/resident_qc.json",
+      "work/lifecycle_population/speed8/capsule_qc.json"
+    ]
   }
 }
