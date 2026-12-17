@@ -9,9 +9,9 @@ from lifecycle_ordinary_consumers import LifecycleConsumers,NativeLifecycleBookI
 I=C.c_int;P=C.c_void_p
 
 class Menus:
- def __init__(self,lib,h,protection,port,outdir):
+ def __init__(self,lib,h,protection,port,outdir,*,persist=True):
   self.lib,self.h,self.protection,self.port=lib,h,protection,port
-  self.q=port.q;self.ids=[];self.first=0;self.outdir=Path(outdir);self.outdir.mkdir(exist_ok=True)
+  self.persist=persist;self.q=port.q;self.ids=[];self.first=0;self.outdir=Path(outdir);self.outdir.mkdir(exist_ok=True)
   self.publish=api(lib,'hg_forward_virtual_menus',[P,I,I]+[P]*16)
   self.stat=api(lib,'hg_forward_virtual_menu_stat',[P,I])
  def offer(self,k,d):
@@ -34,7 +34,7 @@ class Menus:
   v=[z[k] for k in ('off7','j7','ch7','h7off','h7act','h7trend','h7pred','off9','j9','score9','pred9','mask9')]+[src.off,src.j,src.typ,p]
   v=[np.ascontiguousarray(a) for a in v]
   assert self.publish(self.h,2*self.first,len(f),*map(ptr,v)),(self.first,n,end)
-  np.savez_compressed(self.outdir/f'menus_{self.first:06}_{n:06}.npz',fills=f,side=s,issued_index=np.arange(2*self.first,2*n,dtype='i4'),**z,offE=src.off,jE=src.j,eventE=src.typ,forecastE=p,received_cutoff=end-1)
+  if self.persist:np.savez_compressed(self.outdir/f'menus_{self.first:06}_{n:06}.npz',fills=f,side=s,issued_index=np.arange(2*self.first,2*n,dtype='i4'),**z,offE=src.off,jE=src.j,eventE=src.typ,forecastE=p,received_cutoff=end-1)
   self.first=n
  def receipt(self,cutoff):
   f=np.repeat(np.array(self.ids,'i4'),2);s=np.tile(np.array([0,1],'i1'),len(self.ids))
