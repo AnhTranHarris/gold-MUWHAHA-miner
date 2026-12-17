@@ -1,0 +1,106 @@
+{
+  "test": "Frozen V5 models, generated stress rows; no trading claims",
+  "numpy": "2.3.5",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "results": {
+    "False": {
+      "packets": 111,
+      "values": 54612,
+      "static": [
+        {
+          "history_rows": 1000,
+          "queries": 60,
+          "reference_seconds": 0.06482128699985878,
+          "candidate_seconds": 0.02905697900064297,
+          "speedup": 2.2308336664463444
+        },
+        {
+          "history_rows": 10000,
+          "queries": 60,
+          "reference_seconds": 0.5864504020000822,
+          "candidate_seconds": 0.11188688299876048,
+          "speedup": 5.241458035850182
+        },
+        {
+          "history_rows": 50000,
+          "queries": 60,
+          "reference_seconds": 2.949774790999527,
+          "candidate_seconds": 0.5537505759994019,
+          "speedup": 5.326901530848634
+        },
+        {
+          "history_rows": 100000,
+          "queries": 60,
+          "reference_seconds": 6.003683923000153,
+          "candidate_seconds": 0.948410643999523,
+          "speedup": 6.330257848733267
+        }
+      ]
+    },
+    "True": {
+      "packets": 111,
+      "values": 54612,
+      "static": [
+        {
+          "history_rows": 1000,
+          "queries": 60,
+          "reference_seconds": 0.0567918409997219,
+          "candidate_seconds": 0.02393703200073105,
+          "speedup": 2.3725514925153397
+        },
+        {
+          "history_rows": 10000,
+          "queries": 60,
+          "reference_seconds": 0.41673128800016457,
+          "candidate_seconds": 0.04202338699951724,
+          "speedup": 9.916651601760513
+        },
+        {
+          "history_rows": 50000,
+          "queries": 60,
+          "reference_seconds": 2.7133456240012492,
+          "candidate_seconds": 0.09793573900014962,
+          "speedup": 27.705367332727267
+        },
+        {
+          "history_rows": 100000,
+          "queries": 60,
+          "reference_seconds": 6.416218636000167,
+          "candidate_seconds": 0.1446386759998859,
+          "speedup": 44.36032473088476
+        }
+      ]
+    }
+  },
+  "scikit_learn": "1.8.0",
+  "scipy": "1.17.0",
+  "threadpools": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "prefix": "libscipy_openblas",
+      "version": "0.3.30",
+      "threading_layer": "pthreads",
+      "architecture": "SkylakeX"
+    },
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "prefix": "libscipy_openblas",
+      "version": "0.3.30",
+      "threading_layer": "pthreads",
+      "architecture": "SkylakeX"
+    },
+    {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "prefix": "libgomp",
+      "version": null
+    }
+  ],
+  "machine": "x86_64",
+  "benchmark_threads": {
+    "OPENBLAS_NUM_THREADS": 1,
+    "OMP_NUM_THREADS": 1
+  }
+}
