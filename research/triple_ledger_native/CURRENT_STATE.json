@@ -48,6 +48,15 @@
     "scope": "same-process native adaptive state and open positions retained; host shutdown requires verified replay; no durable native heap",
     "source": "work/lifecycle_population/run_control.py",
     "full_january_run_started": true,
-    "cross_month_handoff": "not implemented"
+    "cross_month_handoff": "not implemented",
+    "last_host_state": "execution environment reset; previous in-memory January process not available; saved Drive partial checkpoint retained"
+  },
+  "acceleration_contract": "work/lifecycle_population/ACCELERATION_CONTRACT.md",
+  "experimental_h06r4b_native": {
+    "flag": "TL_HAZARD_EXACT=1 with TL_EXACT_SPEED=4",
+    "scope": "kernel candidate only; 2241 cases, 320 causal Coinexx event rows, 134460 identical outputs; no full-runtime qualification",
+    "default_unchanged": true,
+    "build": "work/lifecycle_population/speed5/build.sh",
+    "test": "work/lifecycle_population/speed5/test_exact.py"
   }
 }

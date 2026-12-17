@@ -52,6 +52,13 @@ if speed in ('1','2','3','4'):
   v9_prefix()
   from surface_exact import install as surface_exact
   surface_exact()
+# Experimental, kernel-qualified only; never enable implicitly with speed 4.
+hazard_opt=os.getenv('TL_HAZARD_EXACT','0')=='1'
+if hazard_opt:
+ if speed!='4':raise RuntimeError('Hazard experiment requires qualified protected speed-4 configuration')
+ sys.path.insert(0,str(D/'speed5'))
+ from hazard_exact import install as install_hazard
+ install_hazard()
 def accel(ns):
  for fn in (history,r2,r4,v5,r1,r5):fn(ns)
  if speed in ('2','3','4'):
@@ -82,9 +89,9 @@ os.environ['TL_FORWARD_DYNAMIC']='1'
 P=C.c_void_p;I=C.c_int
 start=time.monotonic();sent=0
 source_files=[pathlib.Path(__file__),D/'run_control.py',D/'engine_protected_population.so',D/'ARTIFACT_PINS.json',W/'run_native.py',C42/'forward_ln_v21_trajectory.py',D.parent/'hold_wu03/protected_port.py',D.parent/'hold_wu03/menu_port.py',D.parent/'hold_wu04/entry_bridge.py',D.parent/'hold_wu05/downstream.py']
-for folder in (D/'speed',D/'speed3',D/'speed4'):
+for folder in (D/'speed',D/'speed3',D/'speed4')+((D/'speed5',) if hazard_opt else ()):
  source_files.extend(x for x in folder.iterdir() if x.is_file() and x.suffix in ('.py','.cpp','.so') and not x.name.startswith('test_'))
-scope=restart_scope(D.parent,tape=pin,mode='original_protected_fold',config=dict(month=m,engineering=bool(args.engineering_prefix),fixed_lot=.01,positions=1,capital_cents=args.starting_balance_cents,chunk=chunk,speed=speed,environment={k:os.getenv(k) for k in ("TL_BASELINE_WU10","TL_HFT_BATCH","TL_FORWARD_DYNAMIC")}),files=source_files)
+scope=restart_scope(D.parent,tape=pin,mode='original_protected_fold',config=dict(month=m,engineering=bool(args.engineering_prefix),fixed_lot=.01,positions=1,capital_cents=args.starting_balance_cents,chunk=chunk,speed=speed,environment={k:os.getenv(k) for k in ("TL_BASELINE_WU10","TL_HFT_BATCH","TL_FORWARD_DYNAMIC","TL_HAZARD_EXACT")}),files=source_files)
 witness=RestartWitness(args.verify_restart_from,scope) if args.verify_restart_from else None
 if witness and witness.ordinal>n:raise ValueError('Replay target precedes committed frontier')
 atomic_json(OUT/'restart_scope.json',scope)
