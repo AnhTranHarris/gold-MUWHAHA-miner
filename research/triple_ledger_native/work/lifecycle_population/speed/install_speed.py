@@ -15,19 +15,26 @@ def install():
     def cache(self):
         if not hasattr(self,'_tl_prior_cache'):self._tl_prior_cache=PriorCache()
         return self._tl_prior_cache
+    def stat(self,key):
+        guard=getattr(self,'_tl_stats_lock',None)
+        if guard is None:self.stats[key]+=1
+        else:
+            with guard:self.stats[key]+=1
     def update(method,replacements):
         old=getattr(RestoredEntryBank,method);s=textwrap.dedent(inspect.getsource(old))
         for a,b in replacements:
             if s.count(a)!=1:raise RuntimeError(f'pinned method changed: {method}: {a}')
             s=s.replace(a,b)
-        scope=dict(old.__globals__,tl_cache=cache,tl_surface=residual_surface)
+        scope=dict(old.__globals__,tl_cache=cache,tl_surface=residual_surface,tl_stat=stat)
         exec(compile(s,f'<exact acceleration {method}>','exec'),scope)
         setattr(RestoredEntryBank,method,scope[method])
     update('_predict',[
         ("W=c.math.r['fit'](X[prior],Y[prior],reg)\n    G=(X[prior].T@X[prior]).astype('f8');G.flat[::len(G)+1]+=reg;G[0,0]-=reg-1",
          "W,inv=tl_cache(self).fit(('r99',origin,role),c.math.r['fit'],X[prior],Y[prior],reg,inverse=bool(recent.any()))"),
         ("inv=solve(G,np.eye(len(G)),assume_a='pos')\n        z=X[recent]","z=X[recent]"),
-        ("np.stack([c.math.residual(z,W,xx,np.arange(len(z)),Y[recent],inv) for xx in x])","tl_surface(z,W,x,np.arange(len(z)),Y[recent],inv)")
+        ("np.stack([c.math.residual(z,W,xx,np.arange(len(z)),Y[recent],inv) for xx in x])","tl_surface(z,W,x,np.arange(len(z)),Y[recent],inv)"),
+        ("self.stats['r99_residual_calls']+=1","tl_stat(self,'r99_residual_calls')"),
+        ("self.stats[f'r99_{b}_{s}_{role}']+=1","tl_stat(self,f'r99_{b}_{s}_{role}')")
     ])
     update('_source_direct',[
         ("prior=~recent;W=c.math.r['fit'](X[prior],Y[prior],180)","prior=~recent;W,inv=tl_cache(self).fit(('r99-source',s),c.math.r['fit'],X[prior],Y[prior],180,inverse=bool(recent.any()))"),

@@ -36,18 +36,23 @@ if os.getenv('TL_BASELINE_WU10','1')=='1':
  from lgbm_fast import install as lgbm
  from r62_state import install as r62
  frozen();lgbm();r62()
-if os.getenv('TL_EXACT_SPEED','0') in ('1','2'):
+if os.getenv('TL_EXACT_SPEED','0') in ('1','2','3'):
  sys.path.insert(0,str(D/'speed'))
  from install_speed import install as exact_speed
  exact_speed()
- if os.getenv('TL_EXACT_SPEED')=='2':
+ if os.getenv('TL_EXACT_SPEED') in ('2','3'):
   from dispatch_exact import install_scaler
   from v16_exact import install as install_v16
   install_scaler();install_v16()
+if os.getenv('TL_EXACT_SPEED')=='3' and os.getenv('TL_PARALLEL_SPECIALISTS')=='1':
+ sys.path.insert(0,str(D/'speed3'))
+ from parallel_exact import install as parallel_install
+ parallel_install()
 P=C.c_void_p;I=C.c_int
 QT=np.dtype([('t','<i8'),('b','<i4'),('a','<i4')])
 ap=argparse.ArgumentParser()
 ap.add_argument('--prefix',type=int)
+ap.add_argument('--verify-restart-from',type=Path,help='Replay and verify the prior committed chronological frontier')
 ap.add_argument('--week',action='store_true',help='January random-week endpoint with chronological prior ticks as warm-up')
 ap.add_argument('--chunk',type=int,default=256)
 ap.add_argument('--out',type=Path,required=True)
@@ -57,6 +62,7 @@ ap.add_argument('--specialist-mode',type=int,default=13,choices=(6,13))
 ap.add_argument('--source-complete',action='store_true')
 ap.add_argument('--source-separate',action='store_true')
 args=ap.parse_args()
+if args.verify_restart_from and not (os.getenv('TL_EXACT_SPEED')=='3' and os.getenv('TL_FROZEN_MEMO')):ap.error('verified restart requires level 3 frozen memo')
 assert args.chunk>0 and not(args.prefix and args.week)
 if args.months!=1 or args.week:
  raise SystemExit('January lifecycle runner: later protected fold handoff must not be bypassed.')
@@ -88,6 +94,7 @@ WEEK_END=2052119
 from csv import writer
 from datetime import datetime,timezone
 start=time.monotonic();sent=0
+MEMO=None;WITNESS=None
 journal=(OUT/'trades.csv').open('w',newline='',buffering=1);cw=writer(journal);cw.writerow(['id','fill_ordinal','exit_ordinal','side','units_001_lot','entry_ms','exit_ms','entry_price_cents','exit_price_cents','net_cents','balance_cents','quote_gap'])
 def flush(lib,h,end,offers):
  global sent
@@ -101,6 +108,11 @@ def flush(lib,h,end,offers):
  st=np.empty(11,'f8');assert base.ns['bind'](lib,'hg_bl_state',[P,P])(h,st.ctypes.data)
  r=dict(month=1,received=end,required=len(TAPE),offers=offers,closed_trades=sent,balance_cents=float(st[0]),max_equity_drawdown_cents=float(st[3]),max_equity_drawdown_pct=float(st[4]),max_open_positions=float(st[9]),elapsed_s=round(time.monotonic()-start,3),full_complete=False,engineering=bool(args.week or args.prefix))
  assert st[9]<=1
+ if MEMO is not None:
+  m=MEMO.checkpoint()
+  if WITNESS is not None:WITNESS.verify(r,OUT/'trades.csv')
+  m['restart_verified']=WITNESS.verified if WITNESS is not None else False
+  mt=OUT/'memo_progress.tmp';mt.write_text(json.dumps(m,indent=2));mt.replace(OUT/'memo_progress.json')
  tmp=OUT/'progress.tmp';tmp.write_text(json.dumps(r,indent=2));tmp.replace(OUT/'progress.json')
  print(json.dumps(r),flush=True)
  if end!=N:
@@ -144,18 +156,39 @@ def check_libs():
   mapped=Path('/proc/self/maps').read_text()
   assert '/wu10/overrides/v6_policy.so' in mapped and '/wu10/overrides/v7_policy.so' in mapped, 'Missing qualified native policy overrides'
 def accel(ns):
+ global MEMO,WITNESS
  for fn in (history,r2,r4,v5,r1,r5):fn(ns)
- if os.getenv('TL_EXACT_SPEED')=='2':
+ if os.getenv('TL_EXACT_SPEED') in ('2','3'):
   from dispatch_exact import arr as exact_arr
   ns['arr']=exact_arr
+ if os.getenv('TL_EXACT_SPEED')=='3':
+  sys.path.insert(0,str(D/'speed3'))
+  from static_exact import install_v10,install_v17,install_v18
+  from v5_last import install as install_v5_last
+  install_v10(ns['v10']);install_v17(ns['v17']);install_v18(ns['v18']);install_v5_last(ns)
+  if os.getenv('TL_FROZEN_MEMO'):
+   from frozen_restart import install as install_memo
+   from restart_witness import RestartWitness
+   MEMO=install_memo(ns,W,D,os.environ['TL_FROZEN_MEMO'])
+   sources=[Path(__file__),D/'engine_lifecycle_performance.so',W/'run_native.py',D.parent/'mt5_baseline/restore_entry.py']
+   for folder in (D/'speed',D/'speed3',A/'wu10'):
+    sources.extend(f for f in folder.rglob('*') if f.is_file() and f.suffix in ('.py','.cpp','.so'))
+   def sha(p):
+    with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+   scope=dict(schema=1,tape=pins['1'],memo=MEMO.identity,engineering=bool(args.prefix or args.week),capital=100000,lot=.01,positions=1,native_exit=True,chunk=args.chunk,weight=args.profit_weight,mode=args.specialist_mode,source_complete=args.source_complete,source_separate=args.source_separate,environment={k:os.getenv(k) for k in ('TL_EXACT_SPEED','TL_PARALLEL_SPECIALISTS','TL_SPECIALIST_WORKERS','TL_PARALLEL_MIN_OFFERS','TL_BASELINE_WU10')},sources={str(p.relative_to(D.parent)):sha(p) for p in sorted(set(sources))})
+   if args.verify_restart_from:WITNESS=RestartWitness(args.verify_restart_from,scope)
+   (OUT/'restart_scope.json').write_text(json.dumps(scope,indent=2))
 ns=dict(base.ns,ENGINE=D/'engine_lifecycle_performance.so',ChronologicalEngine=ChronologicalEngine,TAPE=TAPE,R132Runtime=R132Runtime,ACCEL=accel,CHECK_LIBS=check_libs,POLICY=ProfitBaseline('profit-baseline',args.profit_weight),FLUSH=flush,OUT=OUT,RESTORED=RestoredEntryBank,MODE=args.specialist_mode,WEIGHT=args.profit_weight,SOURCE_COMPLETE=True,SOURCE_SEPARATE=True)
 exec(compile(s,'native_mt5_baseline','exec'),ns)
 try:
  r,a,rows,ln=ns['run'](TAPE.p,N,args.chunk)
  r.update(complete=True,coinexx_chronological_transport=True,engineering=bool(args.prefix or args.week),target_quotes=N,full_nine_month_population=N==len(TAPE) and args.months==9,starting_capital=100000,lot=.01,positions=1,exit_policy='original native lifecycle',profit_weight=args.profit_weight,loss_entry_authority=0,policy=dict(mode='restored-native-specialist',original_specialist_mode=args.specialist_mode,profit_weight=args.profit_weight,loss_entry_authority=0,source_complete=args.source_complete,source_separate=args.source_separate),elapsed_s=time.monotonic()-start)
+ if WITNESS is not None and not WITNESS.verified:raise RuntimeError('Prior committed frontier was not reached')
  flush_final=None # settlement already recorded in compact native trade journal
  (OUT/'receipt.json').write_text(json.dumps(r,indent=2))
  progress=json.loads((OUT/'progress.json').read_text());progress.update(complete=(not args.prefix),full_complete=r['full_nine_month_population'],open_at_frontier=int(a[4][18]));(OUT/'progress.json').write_text(json.dumps(progress,indent=2))
  print('ENGINE COMPLETE',r['quotes'],r['entries'],flush=True)
-finally:journal.close()
+finally:
+ if MEMO is not None:MEMO.close()
+ journal.close()
 

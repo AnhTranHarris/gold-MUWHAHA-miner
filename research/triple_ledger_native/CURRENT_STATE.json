@@ -18,10 +18,24 @@
   "matched_original_v5_r03_full_causal_report": "not produced",
   "reports": "Google Drive only",
   "experimental_exact_compute_acceleration": {
-    "flag": "TL_EXACT_SPEED=2",
-    "build": "work/lifecycle_population/speed/build.sh",
-    "scope": "January engineering candidate only; default off; protected monthly runner still unqualified",
-    "docs": "work/lifecycle_population/speed/README.md",
-    "no_full_period_performance_claim": true
+    "flag": "TL_EXACT_SPEED=3",
+    "build": [
+      "work/lifecycle_population/speed/build.sh",
+      "work/lifecycle_population/speed3/build.sh"
+    ],
+    "scope": "January only; engineering qualified, no full-month result",
+    "previous_flag": "TL_EXACT_SPEED=2",
+    "parallel_flag": "TL_PARALLEL_SPECIALISTS=1 (opt-in)",
+    "memo_flag": "TL_FROZEN_MEMO=/local/path/cache.sqlite (opt-in, no measured speed gain)",
+    "restart": "exact chronological replay and committed frontier witness; not serialized native state",
+    "qc_quotes": [
+      80000,
+      33793
+    ],
+    "qc_settlements": [
+      113,
+      66
+    ],
+    "baseline_default_unchanged": true
   }
 }

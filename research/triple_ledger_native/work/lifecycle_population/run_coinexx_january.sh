@@ -10,4 +10,7 @@ mkdir -p "$D/spool"
 export TL_NATIVE_SPOOL_DIR="$D/spool" TL_NATIVE_SPOOL_THRESHOLD=33554432
 export TL_SPILL_DIR="$D/spool" TL_SPILL_MAX_BYTES=2147483648 TL_SPILL_RESERVE_BYTES=2147483648
 export TL_BASELINE_WU10=1 OMP_WAIT_POLICY=PASSIVE GOMP_SPINCOUNT=0
-exec python -u "$D/run_coinexx_january.py" --out "${1:?new output directory}" --chunk 1024 --source-complete --source-separate
+out="${1:?new output directory}"
+shift
+exec python -u "$D/run_coinexx_january.py" --out "$out" --chunk 1024 --source-complete --source-separate "$@"
+
