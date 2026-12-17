@@ -36,6 +36,18 @@
       113,
       66
     ],
-    "baseline_default_unchanged": true
+    "baseline_default_unchanged": true,
+    "protected_month_flag": "TL_EXACT_SPEED=4",
+    "protected_scope": "Original protected February and August complete engineering prefixes, all corresponding settlement/receipt fields exact; 4D frozen-model kernel checked across all eight protected months",
+    "protected_build": "work/lifecycle_population/speed4/build.sh"
+  },
+  "native_run_control": {
+    "pause_file": "PAUSE",
+    "resume": "remove PAUSE",
+    "stop_file": "STOP",
+    "scope": "same-process native adaptive state and open positions retained; host shutdown requires verified replay; no durable native heap",
+    "source": "work/lifecycle_population/run_control.py",
+    "full_january_run_started": true,
+    "cross_month_handoff": "not implemented"
   }
 }

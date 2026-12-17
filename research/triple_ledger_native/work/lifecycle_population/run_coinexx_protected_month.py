@@ -9,6 +9,9 @@ import numpy as np
 COINEXX = next(p for p in (D.parent/'coinexx_r9_chronological/src', D.parents[2]/'coinexx_r9_chronological/src') if (p/'coinexx_r9/engine.py').is_file())
 sys.path.insert(0,str(COINEXX))
 from coinexx_r9.engine import ChronologicalEngine
+from run_control import RunControl,atomic_json,scope as restart_scope
+sys.path.insert(0,str(D/"speed3"))
+from restart_witness import RestartWitness
 import forward_ln_v21_trajectory as base
 from r132_native_connection import R132Runtime
 from fast_exact import install
@@ -34,14 +37,38 @@ from frozen_accel import install as frozen
 from lgbm_fast import install as lgbm
 from r62_state import install as r62
 v9();v17();frozen();lgbm();r62()
+speed=os.getenv('TL_EXACT_SPEED','0')
+if speed in ('1','2','3','4'):
+ sys.path.insert(0,str(D/'speed'))
+ from install_speed import install as exact_speed
+ exact_speed()
+ if speed in ('2','3','4'):
+  from dispatch_exact import install_scaler
+  from v16_exact import install as install_v16
+  install_scaler();install_v16()
+ if speed=='4':
+  sys.path.insert(0,str(D/'speed4'))
+  from v9_prefix import install as v9_prefix
+  v9_prefix()
+  from surface_exact import install as surface_exact
+  surface_exact()
 def accel(ns):
  for fn in (history,r2,r4,v5,r1,r5):fn(ns)
+ if speed in ('2','3','4'):
+  from dispatch_exact import arr as exact_arr
+  ns['arr']=exact_arr
+ if speed in ('3','4'):
+  sys.path.insert(0,str(D/'speed3'))
+  from static_exact import install_v10,install_v17,install_v18
+  from v5_last import install as install_v5_last
+  install_v10(ns['v10']);install_v17(ns['v17']);install_v18(ns['v18']);install_v5_last(ns)
 ap=argparse.ArgumentParser()
 ap.add_argument('--month',type=int,choices=range(2,10),required=True)
 ap.add_argument('--out',type=pathlib.Path,required=True)
 ap.add_argument('--chunk',type=int,default=1024)
 ap.add_argument('--starting-balance-cents',type=int,default=10000000)
 ap.add_argument('--engineering-prefix',type=int)
+ap.add_argument('--verify-restart-from',type=pathlib.Path)
 args=ap.parse_args()
 m=args.month;chunk=args.chunk;OUT=args.out.resolve();OUT.mkdir(parents=True,exist_ok=True)
 assert args.starting_balance_cents>0 and chunk>0
@@ -54,6 +81,14 @@ n=args.engineering_prefix or pin['quotes'];assert 1<n<=pin['quotes']
 os.environ['TL_FORWARD_DYNAMIC']='1'
 P=C.c_void_p;I=C.c_int
 start=time.monotonic();sent=0
+source_files=[pathlib.Path(__file__),D/'run_control.py',D/'engine_protected_population.so',D/'ARTIFACT_PINS.json',W/'run_native.py',C42/'forward_ln_v21_trajectory.py',D.parent/'hold_wu03/protected_port.py',D.parent/'hold_wu03/menu_port.py',D.parent/'hold_wu04/entry_bridge.py',D.parent/'hold_wu05/downstream.py']
+for folder in (D/'speed',D/'speed3',D/'speed4'):
+ source_files.extend(x for x in folder.iterdir() if x.is_file() and x.suffix in ('.py','.cpp','.so') and not x.name.startswith('test_'))
+scope=restart_scope(D.parent,tape=pin,mode='original_protected_fold',config=dict(month=m,engineering=bool(args.engineering_prefix),fixed_lot=.01,positions=1,capital_cents=args.starting_balance_cents,chunk=chunk,speed=speed,environment={k:os.getenv(k) for k in ("TL_BASELINE_WU10","TL_HFT_BATCH","TL_FORWARD_DYNAMIC")}),files=source_files)
+witness=RestartWitness(args.verify_restart_from,scope) if args.verify_restart_from else None
+if witness and witness.ordinal>n:raise ValueError('Replay target precedes committed frontier')
+atomic_json(OUT/'restart_scope.json',scope)
+control=RunControl(OUT)
 journal=(OUT/'trades.csv').open('w',newline='',buffering=1);cw=csv.writer(journal)
 cw.writerow(['id','fill_ordinal','exit_ordinal','side','units_001_lot','entry_ms','exit_ms','entry_price_cents','exit_price_cents','net_cents','balance_cents','quote_gap'])
 def flush(lib,h,end,offers):
@@ -66,9 +101,10 @@ def flush(lib,h,end,offers):
  journal.flush();os.fsync(journal.fileno())
  st=np.empty(11,'f8');assert base.ns['bind'](lib,'hg_bl_state',[P,P])(h,st.ctypes.data);assert st[9]<=1
  r=dict(month=m,received=end,required=pin['quotes'],offers=offers,closed_trades=sent,balance_cents=float(st[0]),max_equity_drawdown_cents=float(st[3]),max_equity_drawdown_pct=float(st[4]),max_open_positions=float(st[9]),elapsed_s=round(time.monotonic()-start,3),full_complete=False,engineering=bool(args.engineering_prefix),initial_balance_cents=args.starting_balance_cents)
- tmp=OUT/'progress.tmp';tmp.write_text(json.dumps(r,indent=2));tmp.replace(OUT/'progress.json')
+ if witness:witness.verify(r,OUT/'trades.csv')
+ if witness:r['restart_verified']=witness.verified
+ control.checkpoint(r)
  print(json.dumps(r),flush=True)
- if (OUT/'STOP').exists():raise InterruptedError('Controlled stop: report journal saved; native memory not serialized')
 s=base.S
 def patch(a,b):
  global s
@@ -133,7 +169,11 @@ exec(compile(s,'native_forward_hold','exec'),ns)
 try:
  r,a,rows,ln=ns['run'](qs,n,chunk)
  r.update(mode='original-protected-fold',profit_weight=4.,native_specialist_mode=13,loss_entry_authority=0,elapsed_s=time.monotonic()-start,initial_balance_cents=args.starting_balance_cents,original_fold_local_initialization=True,engineering=bool(args.engineering_prefix),terminal_open=int(a[4][18]),corrective_terminal_open=int(ln['corrective_diag'][18]))
- (OUT/'receipt.json').write_text(json.dumps(r,indent=2)+'\n')
- p=json.loads((OUT/'progress.json').read_text());p.update(complete=not args.engineering_prefix,terminal_open=r['terminal_open'],corrective_terminal_open=r['corrective_terminal_open']);(OUT/'progress.json').write_text(json.dumps(p,indent=2)+'\n')
+ if witness and not witness.verified:raise RuntimeError('Prior committed frontier not reached')
+ atomic_json(OUT/'receipt.json',r)
+ p=json.loads((OUT/'progress.json').read_text());p.update(complete=not args.engineering_prefix,terminal_open=r['terminal_open'],corrective_terminal_open=r['corrective_terminal_open']);atomic_json(OUT/'progress.json',p)
+ control.finish(bool(args.engineering_prefix))
  print('ENGINE COMPLETE',m,n,r['entries'],flush=True)
+except BaseException as exc:
+ control.failed(exc);raise
 finally:journal.close()

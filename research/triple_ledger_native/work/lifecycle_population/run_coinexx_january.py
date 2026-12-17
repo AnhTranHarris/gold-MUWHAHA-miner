@@ -14,6 +14,9 @@ import numpy as np
 COINEXX = next(p for p in (D.parent/'coinexx_r9_chronological/src', D.parents[2]/'coinexx_r9_chronological/src') if (p/'coinexx_r9/engine.py').is_file())
 sys.path.insert(0,str(COINEXX))
 from coinexx_r9.engine import ChronologicalEngine
+from run_control import RunControl,atomic_json,scope as restart_scope
+sys.path.insert(0,str(D/"speed3"))
+from restart_witness import RestartWitness
 import forward_ln_v21_trajectory as base
 import v21_training_transport,r132_native_connection,r145_native_connection,ln_fusion_connection
 from r132_native_connection import R132Runtime
@@ -62,7 +65,7 @@ ap.add_argument('--specialist-mode',type=int,default=13,choices=(6,13))
 ap.add_argument('--source-complete',action='store_true')
 ap.add_argument('--source-separate',action='store_true')
 args=ap.parse_args()
-if args.verify_restart_from and not (os.getenv('TL_EXACT_SPEED')=='3' and os.getenv('TL_FROZEN_MEMO')):ap.error('verified restart requires level 3 frozen memo')
+
 assert args.chunk>0 and not(args.prefix and args.week)
 if args.months!=1 or args.week:
  raise SystemExit('January lifecycle runner: later protected fold handoff must not be bypassed.')
@@ -95,6 +98,14 @@ from csv import writer
 from datetime import datetime,timezone
 start=time.monotonic();sent=0
 MEMO=None;WITNESS=None
+source_files=[Path(__file__),D/'run_control.py',D/'engine_lifecycle_performance.so',D/'ARTIFACT_PINS.json',W/'run_native.py',D.parent/'mt5_baseline/restore_entry.py',C42/'forward_ln_v21_trajectory.py']
+for folder in (D/'speed',D/'speed3'):
+ source_files.extend(x for x in folder.iterdir() if x.is_file() and x.suffix in ('.py','.cpp','.so') and not x.name.startswith('test_'))
+scope=restart_scope(D.parent,tape=pins['1'],mode='january_native',config=dict(month=1,engineering=bool(args.prefix or args.week),capital_cents=10000000,lot=.01,positions=1,chunk=args.chunk,weight=args.profit_weight,mode=args.specialist_mode,source_complete=args.source_complete,source_separate=args.source_separate,environment={k:os.getenv(k) for k in ('TL_EXACT_SPEED','TL_PARALLEL_SPECIALISTS','TL_SPECIALIST_WORKERS','TL_PARALLEL_MIN_OFFERS','TL_BASELINE_WU10')}),files=source_files)
+if args.verify_restart_from:WITNESS=RestartWitness(args.verify_restart_from,scope)
+if WITNESS and WITNESS.ordinal>N:raise ValueError('Replay target precedes committed frontier')
+atomic_json(OUT/'restart_scope.json',scope)
+control=RunControl(OUT)
 journal=(OUT/'trades.csv').open('w',newline='',buffering=1);cw=writer(journal);cw.writerow(['id','fill_ordinal','exit_ordinal','side','units_001_lot','entry_ms','exit_ms','entry_price_cents','exit_price_cents','net_cents','balance_cents','quote_gap'])
 def flush(lib,h,end,offers):
  global sent
@@ -108,12 +119,12 @@ def flush(lib,h,end,offers):
  st=np.empty(11,'f8');assert base.ns['bind'](lib,'hg_bl_state',[P,P])(h,st.ctypes.data)
  r=dict(month=1,received=end,required=len(TAPE),offers=offers,closed_trades=sent,balance_cents=float(st[0]),max_equity_drawdown_cents=float(st[3]),max_equity_drawdown_pct=float(st[4]),max_open_positions=float(st[9]),elapsed_s=round(time.monotonic()-start,3),full_complete=False,engineering=bool(args.week or args.prefix))
  assert st[9]<=1
+ if WITNESS:WITNESS.verify(r,OUT/'trades.csv');r['restart_verified']=WITNESS.verified
  if MEMO is not None:
   m=MEMO.checkpoint()
-  if WITNESS is not None:WITNESS.verify(r,OUT/'trades.csv')
   m['restart_verified']=WITNESS.verified if WITNESS is not None else False
   mt=OUT/'memo_progress.tmp';mt.write_text(json.dumps(m,indent=2));mt.replace(OUT/'memo_progress.json')
- tmp=OUT/'progress.tmp';tmp.write_text(json.dumps(r,indent=2));tmp.replace(OUT/'progress.json')
+ control.checkpoint(r)
  print(json.dumps(r),flush=True)
  if end!=N:
   if (OUT/'STOP').exists():raise InterruptedError('Controlled stop after durable settlement checkpoint; no artificial terminal exit')
@@ -170,14 +181,7 @@ def accel(ns):
    from frozen_restart import install as install_memo
    from restart_witness import RestartWitness
    MEMO=install_memo(ns,W,D,os.environ['TL_FROZEN_MEMO'])
-   sources=[Path(__file__),D/'engine_lifecycle_performance.so',W/'run_native.py',D.parent/'mt5_baseline/restore_entry.py']
-   for folder in (D/'speed',D/'speed3',A/'wu10'):
-    sources.extend(f for f in folder.rglob('*') if f.is_file() and f.suffix in ('.py','.cpp','.so'))
-   def sha(p):
-    with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
-   scope=dict(schema=1,tape=pins['1'],memo=MEMO.identity,engineering=bool(args.prefix or args.week),capital=100000,lot=.01,positions=1,native_exit=True,chunk=args.chunk,weight=args.profit_weight,mode=args.specialist_mode,source_complete=args.source_complete,source_separate=args.source_separate,environment={k:os.getenv(k) for k in ('TL_EXACT_SPEED','TL_PARALLEL_SPECIALISTS','TL_SPECIALIST_WORKERS','TL_PARALLEL_MIN_OFFERS','TL_BASELINE_WU10')},sources={str(p.relative_to(D.parent)):sha(p) for p in sorted(set(sources))})
-   if args.verify_restart_from:WITNESS=RestartWitness(args.verify_restart_from,scope)
-   (OUT/'restart_scope.json').write_text(json.dumps(scope,indent=2))
+
 ns=dict(base.ns,ENGINE=D/'engine_lifecycle_performance.so',ChronologicalEngine=ChronologicalEngine,TAPE=TAPE,R132Runtime=R132Runtime,ACCEL=accel,CHECK_LIBS=check_libs,POLICY=ProfitBaseline('profit-baseline',args.profit_weight),FLUSH=flush,OUT=OUT,RESTORED=RestoredEntryBank,MODE=args.specialist_mode,WEIGHT=args.profit_weight,SOURCE_COMPLETE=True,SOURCE_SEPARATE=True)
 exec(compile(s,'native_mt5_baseline','exec'),ns)
 try:
@@ -185,9 +189,12 @@ try:
  r.update(complete=True,coinexx_chronological_transport=True,engineering=bool(args.prefix or args.week),target_quotes=N,full_nine_month_population=N==len(TAPE) and args.months==9,starting_capital=100000,lot=.01,positions=1,exit_policy='original native lifecycle',profit_weight=args.profit_weight,loss_entry_authority=0,policy=dict(mode='restored-native-specialist',original_specialist_mode=args.specialist_mode,profit_weight=args.profit_weight,loss_entry_authority=0,source_complete=args.source_complete,source_separate=args.source_separate),elapsed_s=time.monotonic()-start)
  if WITNESS is not None and not WITNESS.verified:raise RuntimeError('Prior committed frontier was not reached')
  flush_final=None # settlement already recorded in compact native trade journal
- (OUT/'receipt.json').write_text(json.dumps(r,indent=2))
- progress=json.loads((OUT/'progress.json').read_text());progress.update(complete=(not args.prefix),full_complete=r['full_nine_month_population'],open_at_frontier=int(a[4][18]));(OUT/'progress.json').write_text(json.dumps(progress,indent=2))
+ atomic_json(OUT/'receipt.json',r)
+ progress=json.loads((OUT/'progress.json').read_text());progress.update(complete=(not args.prefix),full_complete=r['full_nine_month_population'],open_at_frontier=int(a[4][18]));atomic_json(OUT/'progress.json',progress)
+ control.finish(bool(args.prefix or args.week))
  print('ENGINE COMPLETE',r['quotes'],r['entries'],flush=True)
+except BaseException as exc:
+ control.failed(exc);raise
 finally:
  if MEMO is not None:MEMO.close()
  journal.close()
