@@ -1,0 +1,95 @@
+"""Warm-month engineering harness; parent retained unchanged.
+Use frozen fold assets and the original paired downstream callbacks.
+"""
+from pathlib import Path
+import os,sys
+D=Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(D))
+from speed8.launch import source_patch as speed8_patch
+p=D/'run_coinexx_protected_month.py'
+stage=os.getenv('TL_WARM_STAGE','reference')
+s=speed8_patch('protected_month',p.read_bytes())
+def one(a,b):
+ global s
+ if s.count(a)!=1:raise RuntimeError((a,s.count(a)))
+ s=s.replace(a,b,1)
+# This historical runner's persist keyword was not in the restored Menus ABI.
+# Keep original full diagnostic capture for the bounded engineering replay.
+one("OUT/f'm{month:02}_{n}_menus',persist=False","OUT/f'm{month:02}_{n}_menus'")
+# Capture connected hold/protection path receipts and independent downstream
+# research receivers using exactly the original WU05 finish protocol.
+old="s=s[:a]+\"  lane_data={};proof={}\\n\"+s[b:]"
+snippet=(D.parent/'hold_wu05/run.py').read_text()
+start=snippet.index("s=s[:a]+'''");end=snippet.index("'''+s[b:]",start)+len("'''+s[b:]")
+one(old,snippet[start:end])
+# Dynamic receipt arrays must be sized for the final issued frontier before
+# passing them to the WU05 recipient readers.
+one("  lane_data={};proof={}\n  if hold_port", "  lane_data={};proof={}\n  if dynamic:out = np.zeros((capacity*2,17),'i8')\n  assert B('hg_event_read',[P,P,P,P])(h,ptr(st),ptr(out),ptr(diag))\n  if hold_port")
+# Speed9/10/etc feature and dispatch installs are separately selectable.
+if stage not in ('reference','approved','shared','profile','exact','rolling','rolling_exact','rolling_profile','rolling_plerci','rolling_delivery'):raise ValueError(stage)
+if stage in ('approved','shared','profile','exact','rolling','rolling_exact','rolling_profile','rolling_plerci','rolling_delivery'):
+ one(' exact_speed()', ''' exact_speed()
+ sys.path.insert(0,str(D/'speed9'))
+ from geometry_exact import install as install_geometry
+ SPEED9_GEOMETRY=install_geometry()
+ sys.path.insert(0,str(D/'speed10'))
+ from factor_exact import install as factor_install
+ from dispatch_frozen import install as dispatch_install
+ SPEED10_FACTOR=factor_install()
+ SPEED10_DISPATCH=dispatch_install()''')
+ one('  SPEED8_COMPONENTS=(ga,la,compact)', '''  SPEED8_COMPONENTS=(ga,la,compact)
+  from stage_exact import install as install_stages
+  install_stages(ns)
+  from feature_exact import install as install_features
+  install_features(ns)
+  from coop_compute.fast import install as install_coop
+  install_coop(ns)
+  from native_dispatch.fast import install as install_dispatch
+  install_dispatch(ns)
+  from native_packets.fast import install as install_packets
+  install_packets(ns)
+  from native_source_packets.fast import install as install_sources
+  install_sources(ns)
+  from native_v5v7.fast import install as install_v5v7
+  install_v5v7(ns)''')
+if stage.startswith('rolling'):
+ one("D/'engine_protected_population.so',OUT=OUT","D/'warm_lifecycle/engine_policy_projection.so',OUT=OUT")
+ one("D/'engine_protected_population.so',D/'ARTIFACT_PINS.json'","D/'warm_lifecycle/engine_policy_projection.so',D/'ARTIFACT_PINS.json'")
+ one("  install_v5v7(ns)", """  install_v5v7(ns)
+  sys.path.insert(0,str(D/'rolling120'))
+  from runtime_window import install as install_window
+  install_window(ns)""")
+ one("P=C.c_void_p;I=C.c_int","from policy_routes import direct as direct_routes\ndirect_routes.install()\nP=C.c_void_p;I=C.c_int")
+ anchor="nb=B('dl41_count',[P])(h);a=np.empty((nb,23),'i8');b=np.empty_like(a);assert B('dl41_read',[P,P,I])(h,ptr(a),nb);assert B('ml_read',[P,P,I])(h,ptr(b),nb);np.testing.assert_array_equal(a[:,:13],b[:,:13]);assert np.isin(a[:,0],fills).all()"
+ replacement="nb=B('dl41_count',[P])(h);nr=B('hg_roll_count',[P])(h);a=np.empty((nr,23),'i8');b=np.empty_like(a);assert B('hg_roll_read',[P,P,P,I])(h,ptr(a),ptr(b),nr);np.testing.assert_array_equal(a[:,:13],b[:,:13]);assert np.isin(a[:,0],fills).all();roll=np.empty(7,'i8');assert B('hg_roll_stats',[P,P])(h,ptr(roll));assert not len(a) or np.all(a[:,1]>=q[n-1]['t']-120000);proof['rolling_native']=roll.tolist()"
+ one("a=s.index('  lane_data={};refs={};proof=None')",f"patch({anchor!r},{replacement!r})\na=s.index('  lane_data={{}};refs={{}};proof=None')")
+if stage in ('exact','shared','rolling_exact','rolling_plerci','rolling_delivery'):
+ one('from protected_port import Protected,Prefix,FastHoldPort','from protected_port import Protected,Prefix,FastHoldPort\nfrom warm_lifecycle.downstream_exact import install as install_downstream\ninstall_downstream()')
+if stage in ('rolling_plerci','rolling_delivery'):
+ one('install_downstream()', 'install_downstream()\nfrom warm_lifecycle.downstream_exact import install_plerci\ninstall_plerci()')
+if stage=='shared':
+ one('from menu_port import Menus','from menu_port import Menus\nfrom native_shared_compute.shared_hold import SharedSource,SharedFastHoldPort,shared_design')
+ one('  hold_port=FastHoldPort(lib,h,q,month,prefix=prefix)\n  corrective_hold=FastHoldPort(lib,corrective,q,month,prefix=prefix)','  share=SharedSource()\n  hold_port=SharedFastHoldPort(lib,h,q,month,prefix=prefix,shared=share)\n  corrective_hold=SharedFastHoldPort(lib,corrective,q,month,prefix=prefix,shared=share)')
+ one('HoldPipeline=HoldPipeline,Menus=Menus','HoldPipeline=HoldPipeline,SharedSource=SharedSource,SharedFastHoldPort=SharedFastHoldPort,Menus=Menus')
+one(" atomic_json(OUT/'receipt.json',r)"," r['warm_stage']=STAGE\n if STAGE!='reference':\n  from native_v5v7.fast import receipt as v5v7_receipt\n  r['native_v5v7']=v5v7_receipt()\n atomic_json(OUT/'receipt.json',r)".replace('STAGE',repr(stage)))
+one(" atomic_json(OUT/'receipt.json',r)", " np.savez_compressed(OUT/'native_outputs.npz',fills=a[0],journal=a[1],account=a[2],orders=a[3],diag=a[4],actual_profit=a[5],loss=a[6],**ln)\n atomic_json(OUT/'receipt.json',r)")
+if stage=='rolling_delivery':
+ one('from downstream import Downstream','from downstream import Downstream\nfrom warm_lifecycle.rolling_delivery import TimeBoundBlocks,RollingResearch,install_account\ninstall_account()')
+ one('ChronologicalEngine=ChronologicalEngine,INITIAL=', 'ChronologicalEngine=TimeBoundBlocks,RollingResearch=RollingResearch,INITIAL=')
+ one("  downstream=Downstream(lib,h,q,month,OUT/f'm{month:02}_{n}_downstream')","  downstream=Downstream(lib,h,q,month,OUT/f'm{month:02}_{n}_downstream')\n  streaming=RollingResearch(lib,h,q,menus,downstream.early);downstream.rolling_research=streaming")
+ one('   if end%(chunk*10)==1 or end==n:menus.advance(end)','   menus.advance(end)\n   streaming.capture(end)')
+ one("    proof['original_lifecycle_recipients']=menus.receipt(n-1)","    streaming.checkpoint(OUT)\n    proof['original_lifecycle_recipients']=streaming.lifecycle_receipt()")
+if stage in ('exact','shared','rolling_exact','rolling_plerci','rolling_delivery'):
+ one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.downstream_exact import STATS as dstats\n r['downstream_exact']=dict(dstats)\n atomic_json(OUT/'receipt.json',r)")
+one('from downstream import Downstream','from downstream import Downstream\nfrom warm_lifecycle.timing import install as install_timing\ninstall_timing()')
+one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.timing import receipt as timing_receipt\n r['inclusive_stage_timing']=timing_receipt()\n atomic_json(OUT/'receipt.json',r)")
+# Pin newly connected code and binaries as part of future restart witness.
+one('scope=restart_scope(', "source_files.extend(x for folder in ('warm_lifecycle','speed9','speed10','coop_compute','native_dispatch','native_packets','native_source_packets','native_v5v7','rolling120','policy_routes') for x in (D/folder).iterdir() if x.is_file() and x.suffix in ('.py','.cpp','.so') and not x.name.startswith('test_'))\nscope=restart_scope(")
+sys.argv[0]=str(p)
+if stage in ('profile','rolling_profile'):
+ import cProfile
+ pr=cProfile.Profile();pr.enable()
+ try:exec(compile(s,str(p),'exec'),dict(__file__=str(p),__name__='__main__'))
+ finally:
+  pr.disable();pr.dump_stats(str(D/'warm_lifecycle/profile.pstats'))
+else:exec(compile(s,str(p),'exec'),dict(__file__=str(p),__name__='__main__'))

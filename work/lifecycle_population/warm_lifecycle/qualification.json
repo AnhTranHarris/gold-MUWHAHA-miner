@@ -1,0 +1,175 @@
+{
+  "quote_count": 30000,
+  "entry_offers": 267,
+  "settled_trades": 41,
+  "files_compared": 6,
+  "arrays_exact": 3657,
+  "trade_bytes_equal": true,
+  "downstream_receipts_equal": true,
+  "rolling_execution_trade_bytes_equal": true,
+  "rolling_receipt_complete": false,
+  "reference_elapsed": 96.30070953199993,
+  "candidate_elapsed": 92.78976309799998,
+  "reference_qps": 311.5241844612915,
+  "candidate_qps": 323.311527030363,
+  "whole_runtime_improvement_pct": 3.7837648429944304,
+  "paired_cadence": {
+    "paired_cadence": 267,
+    "duplicate_window_traversals_avoided": 1068,
+    "prefix_new_ticks": 29999,
+    "prefix_requests": 913
+  },
+  "promoted": false,
+  "stage_timing_reference": {
+    "LifecycleEntryBank.receive": {
+      "calls": 267,
+      "wall_seconds": 0.6741033360002575,
+      "cpu_seconds": 0.67248365800004
+    },
+    "Protected.issue": {
+      "calls": 267,
+      "wall_seconds": 0.06999097100026574,
+      "cpu_seconds": 0.06986545700010183
+    },
+    "Prefix.__call__": {
+      "calls": 913,
+      "wall_seconds": 0.053485793000731974,
+      "cpu_seconds": 0.054119972000108874
+    },
+    "Menus.advance": {
+      "calls": 3,
+      "wall_seconds": 0.31266592700001183,
+      "cpu_seconds": 0.3123847630000043
+    },
+    "Protected.forecast": {
+      "calls": 374,
+      "wall_seconds": 0.31228703299871086,
+      "cpu_seconds": 0.31137669300005655
+    },
+    "FastHoldPort.forecast": {
+      "calls": 910,
+      "wall_seconds": 0.8842674000004536,
+      "cpu_seconds": 0.8817076899998142
+    },
+    "Menus.receipt": {
+      "calls": 1,
+      "wall_seconds": 1.8157728749999933,
+      "cpu_seconds": 1.8143608849999993
+    },
+    "Downstream.early_receipt": {
+      "calls": 1,
+      "wall_seconds": 0.2940206240000407,
+      "cpu_seconds": 0.2929210799999993
+    },
+    "Downstream.account_receipt": {
+      "calls": 1,
+      "wall_seconds": 0.44006567600001745,
+      "cpu_seconds": 0.44005374500000016
+    },
+    "HoldPipeline.receipt": {
+      "calls": 1,
+      "wall_seconds": 2.4061298960000386,
+      "cpu_seconds": 2.4040957830000025
+    }
+  },
+  "stage_timing_candidate": {
+    "LifecycleEntryBank.receive": {
+      "calls": 267,
+      "wall_seconds": 0.671691294001107,
+      "cpu_seconds": 0.67115897500004
+    },
+    "Protected.issue": {
+      "calls": 267,
+      "wall_seconds": 0.12285573699944052,
+      "cpu_seconds": 0.12299599200011002
+    },
+    "Prefix.__call__": {
+      "calls": 913,
+      "wall_seconds": 0.021706570998162533,
+      "cpu_seconds": 0.022166103000031967
+    },
+    "Menus.advance": {
+      "calls": 3,
+      "wall_seconds": 0.3455808659998638,
+      "cpu_seconds": 0.3455819820000059
+    },
+    "Protected.forecast": {
+      "calls": 374,
+      "wall_seconds": 0.2818114169997443,
+      "cpu_seconds": 0.28117306300015343
+    },
+    "FastHoldPort.forecast": {
+      "calls": 910,
+      "wall_seconds": 0.8582828980001977,
+      "cpu_seconds": 0.8566687559997348
+    },
+    "Menus.receipt": {
+      "calls": 1,
+      "wall_seconds": 1.670687378000025,
+      "cpu_seconds": 1.6705299589999925
+    },
+    "Downstream.early_receipt": {
+      "calls": 1,
+      "wall_seconds": 0.2931569929999114,
+      "cpu_seconds": 0.2931481290000022
+    },
+    "Downstream.account_receipt": {
+      "calls": 1,
+      "wall_seconds": 0.4643773089999286,
+      "cpu_seconds": 0.46437377800000945
+    },
+    "HoldPipeline.receipt": {
+      "calls": 1,
+      "wall_seconds": 2.1593399839999847,
+      "cpu_seconds": 2.159275313000009
+    }
+  },
+  "native_hold_callbacks": [
+    {
+      "calls_7": 455,
+      "eligible7": 13378,
+      "original_batch_match": 5,
+      "anchors_7": 455
+    },
+    {
+      "calls_7": 455,
+      "eligible7": 13378,
+      "original_batch_match": 5,
+      "anchors_7": 455
+    }
+  ],
+  "early_events": 2149,
+  "account_paths": 188,
+  "menus": 13695,
+  "streaming_candidate": {
+    "receipt_complete": true,
+    "trade_bytes_equal": true,
+    "elapsed_s": 78.18759004499998,
+    "rolling_native": [
+      41,
+      3,
+      3,
+      5,
+      3,
+      5,
+      38
+    ],
+    "account_paths": 188,
+    "menus": 13695,
+    "early_events": 162,
+    "streaming": {
+      "windows": 225,
+      "max_live": 4,
+      "native_book_calls": 432,
+      "shared_book_reuses": 4214,
+      "lane_packets": 781,
+      "pending_sources": {
+        "HFT": 0,
+        "PLERCI": 0,
+        "TRAIL": 0,
+        "WATCHDOG": 0,
+        "R03": 0
+      }
+    }
+  }
+}
