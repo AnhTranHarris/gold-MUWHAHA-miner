@@ -73,18 +73,30 @@ if stage=='shared':
  one('HoldPipeline=HoldPipeline,Menus=Menus','HoldPipeline=HoldPipeline,SharedSource=SharedSource,SharedFastHoldPort=SharedFastHoldPort,Menus=Menus')
 one(" atomic_json(OUT/'receipt.json',r)"," r['warm_stage']=STAGE\n if STAGE!='reference':\n  from native_v5v7.fast import receipt as v5v7_receipt\n  r['native_v5v7']=v5v7_receipt()\n atomic_json(OUT/'receipt.json',r)".replace('STAGE',repr(stage)))
 one(" atomic_json(OUT/'receipt.json',r)", " np.savez_compressed(OUT/'native_outputs.npz',fills=a[0],journal=a[1],account=a[2],orders=a[3],diag=a[4],actual_profit=a[5],loss=a[6],**ln)\n atomic_json(OUT/'receipt.json',r)")
+if os.getenv('TL_HFT_CANONICAL_MENU')=='1':
+ one('from menu_port import Menus','from menu_port import Menus\nfrom warm_lifecycle.stable_hft import install as install_stable_hft\ninstall_stable_hft()')
+ one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.stable_hft import STATS as stable_stats\n r['stable_hft']=dict(stable_stats)\n atomic_json(OUT/'receipt.json',r)")
+if os.getenv('TL_HFT_SHARE_LIVE')=='1':
+ one('install_stable_hft()', 'install_stable_hft()\nfrom warm_lifecycle.stable_hft import install_shared_live\ninstall_shared_live()')
 if stage=='rolling_delivery':
  one('from downstream import Downstream','from downstream import Downstream\nfrom warm_lifecycle.rolling_delivery import TimeBoundBlocks,RollingResearch,install_account\ninstall_account()')
  one('ChronologicalEngine=ChronologicalEngine,INITIAL=', 'ChronologicalEngine=TimeBoundBlocks,RollingResearch=RollingResearch,INITIAL=')
- one("  downstream=Downstream(lib,h,q,month,OUT/f'm{month:02}_{n}_downstream')","  downstream=Downstream(lib,h,q,month,OUT/f'm{month:02}_{n}_downstream')\n  streaming=RollingResearch(lib,h,q,menus,downstream.early);downstream.rolling_research=streaming")
+ one("  downstream=Downstream(lib,h,q,month,OUT/f'm{month:02}_{n}_downstream')","  downstream=Downstream(lib,h,q,month,OUT/f'm{month:02}_{n}_downstream')\n  streaming=RollingResearch(lib,h,q,menus,downstream.early,spool_path=OUT/'research_evidence.sqlite' if os.getenv('TL_RESEARCH_SPOOL')=='1' else None);downstream.rolling_research=streaming")
  one('   if end%(chunk*10)==1 or end==n:menus.advance(end)','   menus.advance(end)\n   streaming.capture(end)')
  one("    proof['original_lifecycle_recipients']=menus.receipt(n-1)","    streaming.checkpoint(OUT)\n    proof['original_lifecycle_recipients']=streaming.lifecycle_receipt()")
+if os.getenv('TL_BOUNDED_FINAL')=='1':
+ if stage!='rolling_delivery' or os.getenv('TL_RESEARCH_SPOOL')!='1':
+  raise ValueError('Bounded reporting requires rolling_delivery plus disk spool')
+ one('streaming.checkpoint(OUT)', 'streaming.finish_spool(OUT)')
+ one("   proof['advanced_early_exit']=downstream.early_receipt(n-1)\n   proof['advanced_account_survivability']=downstream.account_receipt(menus.ids,out,n-1)",
+     "   from warm_lifecycle.export_bounded import export as bounded_export\n   exported=bounded_export(OUT/'research_evidence.sqlite',OUT/'bounded_export',q,month,n-1,out,menus.ids)\n   proof['advanced_early_exit']=exported['early']\n   proof['advanced_account_survivability']=exported['account']")
 if stage in ('exact','shared','rolling_exact','rolling_plerci','rolling_delivery'):
- one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.downstream_exact import STATS as dstats\n r['downstream_exact']=dict(dstats)\n atomic_json(OUT/'receipt.json',r)")
+ one(" atomic_json(OUT/'receipt.json',r)" , " from warm_lifecycle.downstream_exact import STATS as dstats\n r['downstream_exact']=dict(dstats)\n atomic_json(OUT/'receipt.json',r)")
 one('from downstream import Downstream','from downstream import Downstream\nfrom warm_lifecycle.timing import install as install_timing\ninstall_timing()')
 one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.timing import receipt as timing_receipt\n r['inclusive_stage_timing']=timing_receipt()\n atomic_json(OUT/'receipt.json',r)")
 # Pin newly connected code and binaries as part of future restart witness.
 one('scope=restart_scope(', "source_files.extend(x for folder in ('warm_lifecycle','speed9','speed10','coop_compute','native_dispatch','native_packets','native_source_packets','native_v5v7','rolling120','policy_routes') for x in (D/folder).iterdir() if x.is_file() and x.suffix in ('.py','.cpp','.so') and not x.name.startswith('test_'))\nscope=restart_scope(")
+one('"TL_SPEED8_CAPSULE_INTERVAL")}', '"TL_SPEED8_CAPSULE_INTERVAL","TL_HFT_CANONICAL_MENU","TL_HFT_SHARE_LIVE","TL_RESEARCH_SPOOL","TL_BOUNDED_FINAL")}')
 sys.argv[0]=str(p)
 if stage in ('profile','rolling_profile'):
  import cProfile

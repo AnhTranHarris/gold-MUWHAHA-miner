@@ -1,0 +1,161 @@
+{
+  "parent_commit": "d7fb4f89930a8a659f553cd2c6a742f838ef7bab",
+  "test_population": {
+    "month": 8,
+    "quotes": 30000,
+    "capital_cents": 10000000,
+    "lot": 0.01,
+    "one_position_limit": 1,
+    "engineering_only": true
+  },
+  "benchmarks": {
+    "approved_reference": {
+      "receipt_seconds": 85.59201366299999,
+      "receipt_qps": 350.49999078323475,
+      "process_wall_seconds": 91.368,
+      "process_qps": 328.3425269240872,
+      "offers": 267,
+      "entries": 41,
+      "stable_hft": null
+    },
+    "uncompressed_disk_trial": {
+      "receipt_seconds": 103.51294511700007,
+      "receipt_qps": 289.81882378180984,
+      "process_wall_seconds": 108.359,
+      "process_qps": 276.8574829963363,
+      "offers": 267,
+      "entries": 41,
+      "stable_hft": {
+        "matrix_rows": 15316,
+        "design_calculated": 980,
+        "independent_head_design_reused": 980
+      },
+      "spool": {
+        "records": 87015,
+        "frontiers": 225,
+        "bytes": 339431424,
+        "max_frontier": 29999
+      }
+    },
+    "normalized_shared_disk": {
+      "receipt_seconds": 96.81553285600012,
+      "receipt_qps": 309.8676329615507,
+      "process_wall_seconds": 101.666,
+      "process_qps": 295.0839021895226,
+      "offers": 267,
+      "entries": 41,
+      "stable_hft": {
+        "matrix_rows": 15316,
+        "design_calculated": 525,
+        "independent_head_design_reused": 525,
+        "paired_live_packets_calculated": 455,
+        "paired_live_packets_reused": 455
+      },
+      "spool": {
+        "records": 87015,
+        "frontiers": 225,
+        "bytes": 30212096,
+        "shared_lane_packets": 870,
+        "max_frontier": 29999
+      }
+    },
+    "bounded_candidate": {
+      "receipt_seconds": 90.65664831100003,
+      "receipt_qps": 330.91891834655314,
+      "process_wall_seconds": 96.12,
+      "process_qps": 312.10986267166044,
+      "offers": 267,
+      "entries": 41,
+      "stable_hft": {
+        "matrix_rows": 15316,
+        "design_calculated": 525,
+        "independent_head_design_reused": 525,
+        "paired_live_packets_calculated": 455,
+        "paired_live_packets_reused": 455
+      },
+      "spool": {
+        "records": 87015,
+        "frontiers": 225,
+        "bytes": 26148864,
+        "shared_lane_packets": 870,
+        "max_frontier": 29999
+      }
+    }
+  },
+  "candidate_vs_reference_pct": -5.586611398455488,
+  "candidate_vs_uncompressed_disk_pct": 14.181306109945947,
+  "disk_reduction_pct": 92.29627484342757,
+  "canonical_partition_testing": {
+    "august_offer_side_packets": 524,
+    "march_offer_side_packets": 1786,
+    "random_partition_schemes": 4,
+    "canonical_output_differences": 0,
+    "legacy_difference_only": "h7pred",
+    "live_forecast_arithmetic_changed": false
+  },
+  "comparison": {
+    "rolling_resident_exact": {
+      "actual_profit": true,
+      "loss": true
+    },
+    "trades_exact": true,
+    "native": {
+      "ref_fields": 17,
+      "candidate_fields": 17,
+      "different": [
+        "actual_profit",
+        "loss"
+      ],
+      "extra": []
+    },
+    "early": "separate bounded export parity",
+    "account": "separate bounded export parity",
+    "menus_legacy": {
+      "reference": 524,
+      "candidate": 524,
+      "identities_equal": true,
+      "different_packets": 2,
+      "fields": {
+        "h7pred": 2
+      }
+    },
+    "menus_canonical": {
+      "reference": 524,
+      "candidate": 524,
+      "identities_equal": true,
+      "different_packets": 0,
+      "fields": {}
+    },
+    "stable_lifecycle_receipts_equal": true,
+    "all_lifecycle_recipient_counts_equal": true
+  },
+  "bounded_export_parity": {
+    "early": {
+      "events": 2149,
+      "shard_fields_exact": 85
+    },
+    "account": {
+      "paths": 188,
+      "path_fields_exact": 3424,
+      "lane_origins": 54
+    }
+  },
+  "spool_logical_records_exact": 87015,
+  "spool_integrity_check": "ok",
+  "synthetic_spool_fixture": {
+    "records": 50000,
+    "frontiers": 10,
+    "conflicts_rejected": true,
+    "uncommitted_rollback": true
+  },
+  "production_promoted": false,
+  "full_population_run": false,
+  "limitations": [
+    "Different fixed tile virtual forecast arithmetic than legacy; two packet differences in August full comparison; no rounding",
+    "Durable reporting remains slower than unspooled protected reference, one serial run each",
+    "Other preexisting native and callback output arrays remain; whole-runtime memory and full-month disk growth not qualified",
+    "Offline account gap and schedule arrays are month-scoped; no claim of constant memory for entire replay",
+    "Original January cold start separate, no adaptive state carry across month boundaries",
+    "No nine-month execution and no walk-forward trading validation in this cycle"
+  ]
+}
