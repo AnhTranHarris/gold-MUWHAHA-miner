@@ -65,6 +65,8 @@ def install13(v,verify):
         s=replace(s,"for k in range(3):\n    i=ff==k;local[i]=","for k in (int(ff[0]),) if int(ff[0])<3 else ():\n    i=ff==k;local[i]=")
         s=replace(s,"base=quality(g)*(.65+.35*cov);lc=quality(local)*(.65+.35*cov);dual=(.82*quality(local)+.14*quality(ac)+.04*v)*(.65+.35*cov);comp=(.90*quality(local)+.10*(.5+.5*np.tanh(nei)))*(.65+.35*cov)",
              "ql=quality(local);cw=.65+.35*cov;base=quality(g)*cw;lc=ql*cw;dual=(.82*ql+.14*quality(ac)+.04*v)*cw;comp=(.90*ql+.10*(.5+.5*np.tanh(nei)))*cw")
+        if os.getenv('TL_FEATURE_PACKET_REUSE')=='1':
+            s=replace(s,"out.append(np.column_stack([*p,*loc]))","out.extend([*p,*loc])")
         return s
     old,fast=method(v,'static',mutate,{'_tl_geometry':geometry})
     def static(m,pop,mask,x):
@@ -114,7 +116,13 @@ def install14(v,verify):
         STATS['v14_tanh_calls_avoided']+=6
         return z,cx
     def mutate(s):
-        return replace(s,"z=[self.r['basis'](x,mask,s) for s in (0,1)];cx=np.column_stack([np.ones(n,'f4'),np.tanh(x)])","z,cx=_tl_geometry(x,mask)")
+        s=replace(s,"z=[self.r['basis'](x,mask,s) for s in (0,1)];cx=np.column_stack([np.ones(n,'f4'),np.tanh(x)])","z,cx=_tl_geometry(x,mask)")
+        if os.getenv('TL_FEATURE_PACKET_REUSE')=='1':
+            s=replace(s,"quality=.68*w+.18*margin+.14*(.5+.5*cash);","money=.5+.5*cash;quality=.68*w+.18*margin+.14*money;")
+            s=replace(s,".14*(.5+.5*cash)-.04*risk",".14*money-.04*risk")
+            s=replace(s,".38*(.5+.5*cash);raw.append(np.column_stack([pred,ac,v]));scores.append(np.column_stack([quality,failure,dual,economic,w]))",".38*money;raw.extend([pred,ac,v]);scores.extend([quality,failure,dual,economic,w])")
+            s=replace(s,"out.append(np.column_stack([*scores,*raw,cr,cost]))","out.extend([*scores,*raw,cr,cost])")
+        return s
     old,fast=method(v,'static',mutate,{'_tl_geometry':geometry})
     def static(m,pop,mask,x):
         if np.size(x)!=72 or np.size(mask)!=1:
@@ -128,6 +136,9 @@ def install14(v,verify):
         STATS['v14_static_events']+=1;return ans
     v.static=static
 def install(ns):
-    verify=os.getenv('TL_FORMATION_VERIFY')=='1'
+    verify=os.getenv('TL_FORMATION_VERIFY')=='1' or os.getenv('TL_FEATURE_PACKET_VERIFY')=='1'
     install13(ns['v13'],verify);install14(ns['v14'],verify)
+    if os.getenv('TL_FEATURE_PACKET_REUSE')=='1':
+        from warm_lifecycle.feature_packet_reuse import install_route13
+        install_route13(ns['v13'])
     return STATS
