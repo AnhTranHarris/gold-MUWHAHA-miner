@@ -1,0 +1,694 @@
+{
+  "work_unit": "WU17",
+  "protected_parent": "WU16",
+  "approved_combined": false,
+  "approved_grid_only": false,
+  "scope": "Fixed 30,000 chronological real April quotes, complete protected system; exact late-prefix fixtures nine decision months; original menu values reconstructed byte-for-byte while physical schema normalized.",
+  "runs": {
+    "wu17_control": {
+      "month": 4,
+      "quotes": 30000,
+      "wall_seconds": 69.247,
+      "cpu_seconds": 223.039,
+      "whole_qps": 433.23176455297704,
+      "engine_elapsed_s": 62.548,
+      "initial_checkpoint_quotes": 196,
+      "initial_checkpoint_s": 15.123,
+      "tail_qps": 628.4449130205587,
+      "offers": 736,
+      "settled_trades": 27,
+      "exact_parity": true,
+      "diagnostic": false,
+      "incremental_grid": null,
+      "research_spool": {
+        "records": 66358,
+        "frontiers": 203,
+        "bytes": 21032960,
+        "shared_lane_packets": 567,
+        "max_frontier": 29999
+      }
+    },
+    "wu17_verify": {
+      "month": 4,
+      "quotes": 30000,
+      "wall_seconds": 69.708,
+      "cpu_seconds": 222.919,
+      "whole_qps": 430.36667240488896,
+      "engine_elapsed_s": 63.215,
+      "initial_checkpoint_quotes": 196,
+      "initial_checkpoint_s": 13.809,
+      "tail_qps": 603.246569242602,
+      "offers": 736,
+      "settled_trades": 27,
+      "exact_parity": true,
+      "diagnostic": true,
+      "incremental_grid": {
+        "observed_grid_exact": 3484,
+        "witness_calls": 50,
+        "original_prefix_quote_records_reconstructed": 1382461,
+        "bounded_prefix_quote_records_reconstructed": 137167,
+        "witness_quote_records_avoided": 1245294,
+        "witness_full_prefix_exact": 50,
+        "surface_single_event_predictions": 6968,
+        "surface_empty_group_scans_avoided": 34840,
+        "surface_prediction_exact": 6968,
+        "calls": 3484,
+        "quote_visits": 8096,
+        "features_emitted": 3484,
+        "original_quote_visits": 463044,
+        "original_features_emitted": 50641,
+        "expired_states": 52,
+        "peak_states": 4,
+        "maximum_age_ms": 29929,
+        "resident_states": 2
+      },
+      "research_spool": {
+        "records": 66358,
+        "frontiers": 203,
+        "bytes": 21032960,
+        "shared_lane_packets": 567,
+        "max_frontier": 29999
+      }
+    },
+    "wu17_candidate": {
+      "month": 4,
+      "quotes": 30000,
+      "wall_seconds": 77.165,
+      "cpu_seconds": 233.276,
+      "whole_qps": 388.7772954059483,
+      "engine_elapsed_s": 70.163,
+      "initial_checkpoint_quotes": 196,
+      "initial_checkpoint_s": 16.284,
+      "tail_qps": 553.1654262328551,
+      "offers": 736,
+      "settled_trades": 27,
+      "exact_parity": true,
+      "diagnostic": false,
+      "incremental_grid": {
+        "witness_calls": 50,
+        "original_prefix_quote_records_reconstructed": 1382461,
+        "bounded_prefix_quote_records_reconstructed": 137167,
+        "witness_quote_records_avoided": 1245294,
+        "surface_single_event_predictions": 6968,
+        "surface_empty_group_scans_avoided": 34840,
+        "calls": 3484,
+        "quote_visits": 8096,
+        "features_emitted": 3484,
+        "original_quote_visits": 463044,
+        "original_features_emitted": 50641,
+        "expired_states": 52,
+        "peak_states": 4,
+        "maximum_age_ms": 29929,
+        "resident_states": 2
+      },
+      "research_spool": {
+        "records": 66358,
+        "frontiers": 203,
+        "bytes": 16834560,
+        "shared_lane_packets": 567,
+        "max_frontier": 29999,
+        "shared_menu_payloads": {
+          "payload_compressions": 1138,
+          "peak_cache_accounted_bytes": 188762,
+          "peak_cache_entries": 109,
+          "menu_records": 11604,
+          "original_payload_bytes_requested": 11270568,
+          "compressed_metadata_bytes": 1159513,
+          "frontier_exact_payload_hits": 10466,
+          "duplicate_payload_encoding_bytes_avoided": 10160132,
+          "unique_payloads": 1135,
+          "unique_compressed_bytes": 506153
+        }
+      }
+    },
+    "wu17_candidate_repeat": {
+      "month": 4,
+      "quotes": 30000,
+      "wall_seconds": 70.367,
+      "cpu_seconds": 224.171,
+      "whole_qps": 426.3362087342078,
+      "engine_elapsed_s": 64.473,
+      "initial_checkpoint_quotes": 196,
+      "initial_checkpoint_s": 16.164,
+      "tail_qps": 616.945082696806,
+      "offers": 736,
+      "settled_trades": 27,
+      "exact_parity": true,
+      "diagnostic": false,
+      "incremental_grid": {
+        "witness_calls": 50,
+        "original_prefix_quote_records_reconstructed": 1382461,
+        "bounded_prefix_quote_records_reconstructed": 137167,
+        "witness_quote_records_avoided": 1245294,
+        "surface_single_event_predictions": 6968,
+        "surface_empty_group_scans_avoided": 34840,
+        "calls": 3484,
+        "quote_visits": 8096,
+        "features_emitted": 3484,
+        "original_quote_visits": 463044,
+        "original_features_emitted": 50641,
+        "expired_states": 52,
+        "peak_states": 4,
+        "maximum_age_ms": 29929,
+        "resident_states": 2
+      },
+      "research_spool": {
+        "records": 66358,
+        "frontiers": 203,
+        "bytes": 16834560,
+        "shared_lane_packets": 567,
+        "max_frontier": 29999,
+        "shared_menu_payloads": {
+          "payload_compressions": 1138,
+          "peak_cache_accounted_bytes": 188762,
+          "peak_cache_entries": 109,
+          "menu_records": 11604,
+          "original_payload_bytes_requested": 11270568,
+          "compressed_metadata_bytes": 1159513,
+          "frontier_exact_payload_hits": 10466,
+          "duplicate_payload_encoding_bytes_avoided": 10160132,
+          "unique_payloads": 1135,
+          "unique_compressed_bytes": 506153
+        }
+      }
+    },
+    "wu17_control_repeat": {
+      "month": 4,
+      "quotes": 30000,
+      "wall_seconds": 73.838,
+      "cpu_seconds": 228.01,
+      "whole_qps": 406.2948617243154,
+      "engine_elapsed_s": 66.925,
+      "initial_checkpoint_quotes": 196,
+      "initial_checkpoint_s": 14.648,
+      "tail_qps": 570.1168774030644,
+      "offers": 736,
+      "settled_trades": 27,
+      "exact_parity": true,
+      "diagnostic": false,
+      "incremental_grid": null,
+      "research_spool": {
+        "records": 66358,
+        "frontiers": 203,
+        "bytes": 21032960,
+        "shared_lane_packets": 567,
+        "max_frontier": 29999
+      }
+    },
+    "wu17_grid_only": {
+      "month": 4,
+      "quotes": 30000,
+      "wall_seconds": 71.983,
+      "cpu_seconds": 225.673,
+      "whole_qps": 416.76506953030577,
+      "engine_elapsed_s": 65.802,
+      "initial_checkpoint_quotes": 196,
+      "initial_checkpoint_s": 16.235,
+      "tail_qps": 601.2871466903382,
+      "offers": 736,
+      "settled_trades": 27,
+      "exact_parity": true,
+      "diagnostic": false,
+      "incremental_grid": {
+        "witness_calls": 50,
+        "original_prefix_quote_records_reconstructed": 1382461,
+        "bounded_prefix_quote_records_reconstructed": 137167,
+        "witness_quote_records_avoided": 1245294,
+        "surface_single_event_predictions": 6968,
+        "surface_empty_group_scans_avoided": 34840,
+        "calls": 3484,
+        "quote_visits": 8096,
+        "features_emitted": 3484,
+        "original_quote_visits": 463044,
+        "original_features_emitted": 50641,
+        "expired_states": 52,
+        "peak_states": 4,
+        "maximum_age_ms": 29929,
+        "resident_states": 2
+      },
+      "research_spool": {
+        "records": 66358,
+        "frontiers": 203,
+        "bytes": 21032960,
+        "shared_lane_packets": 567,
+        "max_frontier": 29999
+      }
+    },
+    "wu17_grid_only_repeat": {
+      "month": 4,
+      "quotes": 30000,
+      "wall_seconds": 66.759,
+      "cpu_seconds": 221.656,
+      "whole_qps": 449.3776120073698,
+      "engine_elapsed_s": 60.607,
+      "initial_checkpoint_quotes": 196,
+      "initial_checkpoint_s": 13.637,
+      "tail_qps": 634.5326804343198,
+      "offers": 736,
+      "settled_trades": 27,
+      "exact_parity": true,
+      "diagnostic": false,
+      "incremental_grid": {
+        "witness_calls": 50,
+        "original_prefix_quote_records_reconstructed": 1382461,
+        "bounded_prefix_quote_records_reconstructed": 137167,
+        "witness_quote_records_avoided": 1245294,
+        "surface_single_event_predictions": 6968,
+        "surface_empty_group_scans_avoided": 34840,
+        "calls": 3484,
+        "quote_visits": 8096,
+        "features_emitted": 3484,
+        "original_quote_visits": 463044,
+        "original_features_emitted": 50641,
+        "expired_states": 52,
+        "peak_states": 4,
+        "maximum_age_ms": 29929,
+        "resident_states": 2
+      },
+      "research_spool": {
+        "records": 66358,
+        "frontiers": 203,
+        "bytes": 21032960,
+        "shared_lane_packets": 567,
+        "max_frontier": 29999
+      }
+    },
+    "wu17_grid_control_repeat": {
+      "month": 4,
+      "quotes": 30000,
+      "wall_seconds": 69.152,
+      "cpu_seconds": 223.992,
+      "whole_qps": 433.82693197593704,
+      "engine_elapsed_s": 63.062,
+      "initial_checkpoint_quotes": 196,
+      "initial_checkpoint_s": 14.187,
+      "tail_qps": 609.8005115089514,
+      "offers": 736,
+      "settled_trades": 27,
+      "exact_parity": true,
+      "diagnostic": false,
+      "incremental_grid": null,
+      "research_spool": {
+        "records": 66358,
+        "frontiers": 203,
+        "bytes": 21032960,
+        "shared_lane_packets": 567,
+        "max_frontier": 29999
+      }
+    }
+  },
+  "fixture": {
+    "folds": [
+      {
+        "month": 1,
+        "calls": 96,
+        "full_prefix_witnesses": 6,
+        "surface_forecasts": 0,
+        "original_grid_seconds": 0.0012623819989130425,
+        "incremental_grid_seconds": 0.000602289997459593,
+        "full_prefix_witness_seconds": 0.8186411419997057,
+        "bounded_witness_seconds": 0.000864101000388473,
+        "stats": {
+          "calls": 96,
+          "quote_visits": 668,
+          "features_emitted": 228,
+          "original_quote_visits": 10700,
+          "original_features_emitted": 1303,
+          "expired_states": 4,
+          "peak_states": 2,
+          "maximum_age_ms": 30000,
+          "resident_states": 2
+        }
+      },
+      {
+        "month": 2,
+        "calls": 96,
+        "full_prefix_witnesses": 6,
+        "surface_forecasts": 12,
+        "original_grid_seconds": 0.0011900009985765791,
+        "incremental_grid_seconds": 0.0006177779969220865,
+        "full_prefix_witness_seconds": 0.4800085900005797,
+        "bounded_witness_seconds": 0.0007433309997395554,
+        "stats": {
+          "calls": 96,
+          "quote_visits": 638,
+          "features_emitted": 204,
+          "original_quote_visits": 10260,
+          "original_features_emitted": 1041,
+          "expired_states": 4,
+          "peak_states": 2,
+          "maximum_age_ms": 29815,
+          "resident_states": 2
+        }
+      },
+      {
+        "month": 3,
+        "calls": 96,
+        "full_prefix_witnesses": 6,
+        "surface_forecasts": 12,
+        "original_grid_seconds": 0.0015255069984050351,
+        "incremental_grid_seconds": 0.0006700799995087436,
+        "full_prefix_witness_seconds": 0.5311588909999045,
+        "bounded_witness_seconds": 0.0008669759995427739,
+        "stats": {
+          "calls": 96,
+          "quote_visits": 1054,
+          "features_emitted": 270,
+          "original_quote_visits": 16932,
+          "original_features_emitted": 1527,
+          "expired_states": 4,
+          "peak_states": 2,
+          "maximum_age_ms": 29996,
+          "resident_states": 2
+        }
+      },
+      {
+        "month": 4,
+        "calls": 96,
+        "full_prefix_witnesses": 6,
+        "surface_forecasts": 12,
+        "original_grid_seconds": 0.001719163002235291,
+        "incremental_grid_seconds": 0.0006974159987294115,
+        "full_prefix_witness_seconds": 0.5683006990002468,
+        "bounded_witness_seconds": 0.0011211430000912515,
+        "stats": {
+          "calls": 96,
+          "quote_visits": 858,
+          "features_emitted": 259,
+          "original_quote_visits": 13752,
+          "original_features_emitted": 1448,
+          "expired_states": 4,
+          "peak_states": 2,
+          "maximum_age_ms": 29927,
+          "resident_states": 2
+        }
+      },
+      {
+        "month": 5,
+        "calls": 96,
+        "full_prefix_witnesses": 6,
+        "surface_forecasts": 12,
+        "original_grid_seconds": 0.0012200160017528106,
+        "incremental_grid_seconds": 0.0006764830004613032,
+        "full_prefix_witness_seconds": 0.5037637460004589,
+        "bounded_witness_seconds": 0.0007764220008539269,
+        "stats": {
+          "calls": 96,
+          "quote_visits": 790,
+          "features_emitted": 218,
+          "original_quote_visits": 12652,
+          "original_features_emitted": 1206,
+          "expired_states": 4,
+          "peak_states": 2,
+          "maximum_age_ms": 29882,
+          "resident_states": 2
+        }
+      },
+      {
+        "month": 6,
+        "calls": 96,
+        "full_prefix_witnesses": 6,
+        "surface_forecasts": 12,
+        "original_grid_seconds": 0.0011165719974997046,
+        "incremental_grid_seconds": 0.006245019996640622,
+        "full_prefix_witness_seconds": 0.6002238200007923,
+        "bounded_witness_seconds": 0.0007269990005625004,
+        "stats": {
+          "calls": 96,
+          "quote_visits": 570,
+          "features_emitted": 180,
+          "original_quote_visits": 9140,
+          "original_features_emitted": 917,
+          "expired_states": 4,
+          "peak_states": 2,
+          "maximum_age_ms": 29954,
+          "resident_states": 2
+        }
+      },
+      {
+        "month": 7,
+        "calls": 96,
+        "full_prefix_witnesses": 6,
+        "surface_forecasts": 12,
+        "original_grid_seconds": 0.0011759149992940365,
+        "incremental_grid_seconds": 0.000677766000990232,
+        "full_prefix_witness_seconds": 0.5604822519999288,
+        "bounded_witness_seconds": 0.0007632209994881123,
+        "stats": {
+          "calls": 96,
+          "quote_visits": 588,
+          "features_emitted": 197,
+          "original_quote_visits": 9432,
+          "original_features_emitted": 1055,
+          "expired_states": 4,
+          "peak_states": 2,
+          "maximum_age_ms": 29927,
+          "resident_states": 2
+        }
+      },
+      {
+        "month": 8,
+        "calls": 96,
+        "full_prefix_witnesses": 6,
+        "surface_forecasts": 12,
+        "original_grid_seconds": 0.0012981990007574495,
+        "incremental_grid_seconds": 0.000615357001152006,
+        "full_prefix_witness_seconds": 0.46239320000040607,
+        "bounded_witness_seconds": 0.0008604780000496248,
+        "stats": {
+          "calls": 96,
+          "quote_visits": 692,
+          "features_emitted": 201,
+          "original_quote_visits": 11092,
+          "original_features_emitted": 1110,
+          "expired_states": 4,
+          "peak_states": 2,
+          "maximum_age_ms": 29541,
+          "resident_states": 2
+        }
+      },
+      {
+        "month": 9,
+        "calls": 96,
+        "full_prefix_witnesses": 6,
+        "surface_forecasts": 12,
+        "original_grid_seconds": 0.0009037700001499616,
+        "incremental_grid_seconds": 0.0005331770021257398,
+        "full_prefix_witness_seconds": 0.47666659499964226,
+        "bounded_witness_seconds": 0.0007022809995760326,
+        "stats": {
+          "calls": 96,
+          "quote_visits": 298,
+          "features_emitted": 144,
+          "original_quote_visits": 4784,
+          "original_features_emitted": 600,
+          "expired_states": 4,
+          "peak_states": 2,
+          "maximum_age_ms": 29304,
+          "resident_states": 2
+        }
+      }
+    ],
+    "aggregate": {
+      "witness_calls": 54,
+      "original_prefix_quote_records_reconstructed": 215320474,
+      "bounded_prefix_quote_records_reconstructed": 83036,
+      "witness_quote_records_avoided": 215237438,
+      "calls": 864,
+      "quote_visits": 6156,
+      "features_emitted": 1901,
+      "original_quote_visits": 98744,
+      "original_features_emitted": 10207,
+      "expired_states": 36,
+      "peak_states": 2,
+      "maximum_age_ms": 30000,
+      "resident_states": 18
+    }
+  },
+  "menu_fixture": [
+    {
+      "enabled": false,
+      "seconds": 0.9652327859998877,
+      "receipt": {
+        "records": 11604,
+        "frontiers": 59,
+        "bytes": 8232960,
+        "shared_lane_packets": 0,
+        "max_frontier": 11604
+      },
+      "exact_original_rows": 11604
+    },
+    {
+      "enabled": true,
+      "seconds": 0.8367434789997787,
+      "receipt": {
+        "records": 11604,
+        "frontiers": 59,
+        "bytes": 4022272,
+        "shared_lane_packets": 0,
+        "max_frontier": 11604,
+        "shared_menu_payloads": {
+          "payload_compressions": 3795,
+          "peak_cache_accounted_bytes": 209602,
+          "peak_cache_entries": 114,
+          "menu_records": 11604,
+          "original_payload_bytes_requested": 11270568,
+          "compressed_metadata_bytes": 1159513,
+          "frontier_exact_payload_hits": 7809,
+          "duplicate_payload_encoding_bytes_avoided": 7419298,
+          "unique_payloads": 1135,
+          "unique_compressed_bytes": 506153
+        }
+      },
+      "exact_original_rows": 11604
+    }
+  ],
+  "profile": {
+    "total_calls": 31077706,
+    "total_seconds": 50.15620121900008,
+    "selected": [
+      {
+        "file": "<resident original observer scratch>",
+        "fn": "capture",
+        "calls": 202,
+        "self_seconds": 0.373692532,
+        "cumulative_seconds": 4.1417395930000005
+      },
+      {
+        "file": "h06r4d_event_connection.py",
+        "fn": "observe",
+        "calls": 3484,
+        "self_seconds": 0.088028776,
+        "cumulative_seconds": 2.441458988
+      },
+      {
+        "file": "jit_observe.py",
+        "fn": "observe",
+        "calls": 2,
+        "self_seconds": 4.4366e-05,
+        "cumulative_seconds": 2.193255359
+      },
+      {
+        "file": "h06r4b_probability_runtime.py",
+        "fn": "observe",
+        "calls": 3484,
+        "self_seconds": 0.008305404,
+        "cumulative_seconds": 1.463287118
+      },
+      {
+        "file": "h06r4b_native_folds.py",
+        "fn": "observe",
+        "calls": 3484,
+        "self_seconds": 0.054182435,
+        "cumulative_seconds": 1.45377186
+      },
+      {
+        "file": "h06r4b_policy_runtime.py",
+        "fn": "observe",
+        "calls": 3484,
+        "self_seconds": 0.018205225000000002,
+        "cumulative_seconds": 1.398506669
+      },
+      {
+        "file": "basic.py",
+        "fn": "predict",
+        "calls": 12202,
+        "self_seconds": 0.025611964,
+        "cumulative_seconds": 1.184323413
+      },
+      {
+        "file": "h06r4b_event_connection.py",
+        "fn": "observe",
+        "calls": 3484,
+        "self_seconds": 0.208501759,
+        "cumulative_seconds": 1.000345247
+      },
+      {
+        "file": "basic.py",
+        "fn": "predict",
+        "calls": 12202,
+        "self_seconds": 0.039451123000000005,
+        "cumulative_seconds": 0.9381047720000001
+      },
+      {
+        "file": "protected_run_clean.py",
+        "fn": "predict",
+        "calls": 6792,
+        "self_seconds": 0.008354032,
+        "cumulative_seconds": 0.693821733
+      },
+      {
+        "file": "research.py",
+        "fn": "predict",
+        "calls": 6462,
+        "self_seconds": 0.19569418100000002,
+        "cumulative_seconds": 0.6383253080000001
+      },
+      {
+        "file": "run.py",
+        "fn": "predict",
+        "calls": 6968,
+        "self_seconds": 0.30569603700000003,
+        "cumulative_seconds": 0.6188323170000001
+      },
+      {
+        "file": "h06r4n_event_connection.py",
+        "fn": "observe",
+        "calls": 269,
+        "self_seconds": 0.046008604,
+        "cumulative_seconds": 0.592935878
+      },
+      {
+        "file": "h06r4w_runtime_connection.py",
+        "fn": "observe",
+        "calls": 54,
+        "self_seconds": 0.0008742550000000001,
+        "cumulative_seconds": 0.46479383
+      },
+      {
+        "file": "h06r4w_event_connection.py",
+        "fn": "observe",
+        "calls": 54,
+        "self_seconds": 0.0031465910000000002,
+        "cumulative_seconds": 0.46250171900000003
+      },
+      {
+        "file": "lgbm_fast.py",
+        "fn": "predict",
+        "calls": 18783,
+        "self_seconds": 0.41268980000000005,
+        "cumulative_seconds": 0.45574586800000005
+      },
+      {
+        "file": "state_reuse.py",
+        "fn": "predict",
+        "calls": 6968,
+        "self_seconds": 0.037378024,
+        "cumulative_seconds": 0.44907510500000003
+      },
+      {
+        "file": "run.py",
+        "fn": "predict",
+        "calls": 6968,
+        "self_seconds": 0.19991825200000002,
+        "cumulative_seconds": 0.41169655000000005
+      }
+    ]
+  },
+  "comparison": {
+    "controls": [
+      "wu17_control",
+      "wu17_control_repeat",
+      "wu17_grid_control_repeat"
+    ],
+    "candidates": [
+      "wu17_candidate",
+      "wu17_candidate_repeat"
+    ],
+    "grid_candidates": [
+      "wu17_grid_only",
+      "wu17_grid_only_repeat"
+    ],
+    "strict_both_metrics_vs_all_matched_controls": true
+  }
+}

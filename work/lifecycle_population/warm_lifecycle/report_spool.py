@@ -73,13 +73,22 @@ class EvidenceStore:
         CREATE TABLE IF NOT EXISTS frontiers(
           ordinal INTEGER PRIMARY KEY, records INTEGER NOT NULL);
         ''')
+        self.menu_payload=None
+        self.menu_payload_enabled=create and os.getenv('TL_MENU_PAYLOAD_REUSE')=='1'
     def map(self,group):
+        if self.menu_payload_enabled and str(group).startswith('menu:'):
+            from .menu_payload import SharedMenuMap,SharedPayloads
+            if self.menu_payload is None:self.menu_payload=SharedPayloads(self)
+            return SharedMenuMap(self,str(group))
         return DiskMap(self,str(group))
     def lane_packet(self,packet):
         raw=encode(packet);digest=hashlib.sha256(raw).digest()
         self.db.execute('INSERT OR IGNORE INTO lane_packets VALUES(?,?)',(digest,self.compress(raw,1)))
         return digest.hex()
     def decode_value(self,v):
+        if v.startswith(b'M'):
+            from .menu_payload import decode_menu_value
+            return decode_menu_value(self,v)
         if v.startswith(b'R'):
             family=v[41:].decode('ascii');idx=struct.unpack_from('<q',v,33)[0]
             record=('receipt-ref',v[1:33].hex(),family,idx)
@@ -112,17 +121,21 @@ class EvidenceStore:
         self.db.execute('INSERT INTO frontiers VALUES(?,?)',(int(ordinal),-1))
         self.db.commit()
         if self.codec is not None:self.codec.clear()
+        if self.menu_payload is not None:self.menu_payload.clear()
     def finish(self):
         self.flush();self.db.commit()
         if self.codec is not None:self.codec.clear()
         self.db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
-        return {'records':self.db.execute('SELECT count(*) FROM evidence').fetchone()[0],
+        result={'records':self.db.execute('SELECT count(*) FROM evidence').fetchone()[0],
                 'frontiers':self.db.execute('SELECT count(*) FROM frontiers').fetchone()[0],
                 'bytes':self.path.stat().st_size,
                 'shared_lane_packets':self.db.execute('SELECT count(*) FROM lane_packets').fetchone()[0],
                 'max_frontier':self.db.execute('SELECT max(ordinal) FROM frontiers').fetchone()[0]}
+        if self.menu_payload is not None:result['shared_menu_payloads']=self.menu_payload.finish()
+        return result
     def close(self):
         if self.codec is not None:self.codec.clear()
+        if self.menu_payload is not None:self.menu_payload.clear()
         self.db.close()
 
 class DiskMap(MutableMapping):
