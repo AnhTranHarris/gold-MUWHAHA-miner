@@ -1,0 +1,58 @@
+{
+  "scope": "Warm frozen source packets only, captured features across bundles 2\u20139, original model heads and all three stages. Timings exclude initialization and checksum calculation; not quote or trade throughput.",
+  "runs": [
+    {
+      "mode": "reference",
+      "seconds": 0.16629380799986393,
+      "packet_count": 1152,
+      "packets_per_s": 6927.497865710927,
+      "sha256": "82cc35bb22eb967dbf7d761aad7f0b1de9bcc482a3b91cfe72c2c8b3858c06cc"
+    },
+    {
+      "mode": "native",
+      "seconds": 0.044999543001381426,
+      "packet_count": 1152,
+      "packets_per_s": 25600.25998407662,
+      "sha256": "82cc35bb22eb967dbf7d761aad7f0b1de9bcc482a3b91cfe72c2c8b3858c06cc"
+    },
+    {
+      "mode": "native",
+      "seconds": 0.0427601710015324,
+      "packet_count": 1152,
+      "packets_per_s": 26940.95867761417,
+      "sha256": "82cc35bb22eb967dbf7d761aad7f0b1de9bcc482a3b91cfe72c2c8b3858c06cc"
+    },
+    {
+      "mode": "reference",
+      "seconds": 0.1740950040007192,
+      "packet_count": 1152,
+      "packets_per_s": 6617.076731249801,
+      "sha256": "82cc35bb22eb967dbf7d761aad7f0b1de9bcc482a3b91cfe72c2c8b3858c06cc"
+    }
+  ],
+  "reference_seconds": 0.34038881200058313,
+  "candidate_seconds": 0.08775971400291382,
+  "speedup": 3.8786454111425366,
+  "exact_packets": true,
+  "native": {
+    "native": {
+      "v19_packets": 1152,
+      "v20_packets": 1152,
+      "v19_warm_packets": 1152,
+      "v20_warm_packets": 1152,
+      "v19_heads": 12288,
+      "v20_heads": 10272,
+      "v19_gate_heads": 1736,
+      "v20_gate_heads": 1176,
+      "v19_direct": 1152,
+      "v20_direct": 1152
+    },
+    "calls": {
+      "v19/native": 1152,
+      "direct_transport": 2304,
+      "v20/native": 1152
+    },
+    "stage": "both",
+    "transport": "direct"
+  }
+}

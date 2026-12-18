@@ -1,0 +1,856 @@
+{
+  "parent_checkpoint_commit": "54ee0fb42c2fd65e8ed6b26c1020dbddec68d439",
+  "scope": "January engineering prefixes only; nine original frozen-bundle fixtures on captured features; no external fit, no changed authority or full market-population/MT5 forward claim",
+  "whole_packet_fixtures": {
+    "bundles": 9,
+    "origins": 405,
+    "stage_packets_per_specialist": 1215,
+    "all_parent_pairs": 9,
+    "scope": "captured January source features, every original frozen bundle, independent reference stage state; not account replay",
+    "checks": {
+      "native": {
+        "v19_packets": 1215,
+        "v20_packets": 1215,
+        "v19_warm_packets": 1080,
+        "v20_warm_packets": 1080,
+        "v19_heads": 11520,
+        "v20_heads": 9680,
+        "v19_gate_heads": 1680,
+        "v20_gate_heads": 1120
+      },
+      "calls": {
+        "v19/native": 1215,
+        "v19/parity": 1215,
+        "v20/native": 1215,
+        "v20/parity": 1215
+      },
+      "stage": "both"
+    }
+  },
+  "direct_packet_fixtures": {
+    "bundles": 9,
+    "origins": 405,
+    "stage_packets_per_specialist": 1215,
+    "all_parent_pairs": 9,
+    "scope": "captured January source features, every original frozen bundle, independent reference stage state; not account replay",
+    "checks": {
+      "native": {
+        "v19_packets": 1215,
+        "v20_packets": 1215,
+        "v19_warm_packets": 1080,
+        "v20_warm_packets": 1080,
+        "v19_heads": 11520,
+        "v20_heads": 9680,
+        "v19_gate_heads": 1680,
+        "v20_gate_heads": 1120,
+        "v19_direct": 1215,
+        "v20_direct": 1215
+      },
+      "calls": {
+        "v19/native": 1215,
+        "v19/parity": 1215,
+        "direct_transport": 2430,
+        "v20/native": 1215,
+        "v20/parity": 1215
+      },
+      "stage": "both",
+      "transport": "direct"
+    }
+  },
+  "traced": {
+    "full_parity30k": {
+      "quotes": 30000,
+      "parent_s": 42.27146209599994,
+      "candidate_s": 35.03693227500003,
+      "parent_qps": 709.6986598634552,
+      "candidate_qps": 856.2393466566695,
+      "gain_pct": 20.64829695767052,
+      "exact_trades": true,
+      "trade_sha256": "dcbb7c474ab430f2960b6e5d876dd4b4ee7260161531826f2746141f28227bc7",
+      "exact_stable_receipt": true,
+      "moved_diagnostics_reconciled": true,
+      "native_packets": {
+        "native": {
+          "v19_packets": 9216,
+          "v20_packets": 9216,
+          "v19_warm_packets": 0,
+          "v20_warm_packets": 0,
+          "v19_heads": 0,
+          "v20_heads": 0,
+          "v19_gate_heads": 0,
+          "v20_gate_heads": 0
+        },
+        "calls": {
+          "v20/bound_owner": 1,
+          "v19/native": 9216,
+          "v19/parity": 9216,
+          "v20/native": 9216,
+          "v20/parity": 9216
+        },
+        "stage": "both"
+      },
+      "reference_prior_routes": {
+        "stage": {
+          "r132_bound_owner": 1,
+          "v19_native": 9216,
+          "v20_native": 9216
+        },
+        "geometry": {}
+      },
+      "candidate_prior_routes": {
+        "stage": {
+          "r132_bound_owner": 1,
+          "v19_native": 9216,
+          "v20_native": 9216
+        },
+        "geometry": {}
+      },
+      "candidate_coop_compute": {
+        "v15_static": 3074,
+        "v20_bound_owner": 1,
+        "v18_features": 3073,
+        "v18_cold_frozen": 3073,
+        "v20_cold_main": 9216,
+        "v20_cold_passage": 9216,
+        "v16_fused": 223
+      },
+      "config": {
+        "starting_capital": 100000,
+        "lot": 0.01,
+        "positions": 1,
+        "exit_policy": "original native lifecycle",
+        "profit_weight": 4,
+        "loss_entry_authority": 0,
+        "fit_called": true,
+        "retrospective_direction": false
+      },
+      "rolling120": {
+        "total_entries": 66,
+        "live_anchors": 3,
+        "resident_anchors": 3,
+        "max_resident": 4,
+        "loss_live_anchors": 3,
+        "loss_max_resident": 4,
+        "expired_anchors": 63,
+        "receiver": {
+          "snapshot_calls": 223,
+          "book0_max_visible": 3,
+          "book1_max_visible": 6,
+          "book2_max_visible": 6,
+          "native_expired_anchor_count": 63,
+          "connections": 223,
+          "max_live_offer_rows": 11
+        }
+      },
+      "offers": 223,
+      "entries": 66,
+      "progress": {
+        "month": 1,
+        "received": 30000,
+        "required": 7699274,
+        "offers": 223,
+        "closed_trades": 65,
+        "balance_cents": 9998982.0,
+        "max_equity_drawdown_cents": 1272.0,
+        "max_equity_drawdown_pct": 0.012719787579547422,
+        "max_open_positions": 1.0,
+        "elapsed_s": 35.013,
+        "full_complete": false,
+        "engineering": true,
+        "complete": false,
+        "open_at_frontier": 1
+      },
+      "exact_trace": true,
+      "trace_calls": 85666,
+      "trace_categories": 26
+    },
+    "direct_parity30k_v2": {
+      "quotes": 30000,
+      "parent_s": 42.27146209599994,
+      "candidate_s": 34.12646279699993,
+      "parent_qps": 709.6986598634552,
+      "candidate_qps": 879.0831964758244,
+      "gain_pct": 23.867106730194255,
+      "exact_trades": true,
+      "trade_sha256": "dcbb7c474ab430f2960b6e5d876dd4b4ee7260161531826f2746141f28227bc7",
+      "exact_stable_receipt": true,
+      "moved_diagnostics_reconciled": true,
+      "native_packets": {
+        "native": {
+          "v19_packets": 9216,
+          "v20_packets": 9216,
+          "v19_warm_packets": 0,
+          "v20_warm_packets": 0,
+          "v19_heads": 0,
+          "v20_heads": 0,
+          "v19_gate_heads": 0,
+          "v20_gate_heads": 0,
+          "v19_direct": 9216,
+          "v20_direct": 9216
+        },
+        "calls": {
+          "v20/bound_owner": 1,
+          "v20/direct_bound_owner": 1,
+          "v19/native": 9216,
+          "v19/parity": 9216,
+          "direct_transport": 18432,
+          "v20/native": 9216,
+          "v20/parity": 9216
+        },
+        "stage": "both",
+        "transport": "direct"
+      },
+      "reference_prior_routes": {
+        "stage": {
+          "r132_bound_owner": 1,
+          "v19_native": 9216,
+          "v20_native": 9216
+        },
+        "geometry": {}
+      },
+      "candidate_prior_routes": {
+        "stage": {
+          "r132_bound_owner": 1,
+          "v19_native": 9216,
+          "v20_native": 9216
+        },
+        "geometry": {}
+      },
+      "candidate_coop_compute": {
+        "v15_static": 3074,
+        "v20_bound_owner": 1,
+        "v18_features": 3073,
+        "v18_cold_frozen": 3073,
+        "v20_cold_main": 9216,
+        "v20_cold_passage": 9216,
+        "v16_fused": 223
+      },
+      "config": {
+        "starting_capital": 100000,
+        "lot": 0.01,
+        "positions": 1,
+        "exit_policy": "original native lifecycle",
+        "profit_weight": 4,
+        "loss_entry_authority": 0,
+        "fit_called": true,
+        "retrospective_direction": false
+      },
+      "rolling120": {
+        "total_entries": 66,
+        "live_anchors": 3,
+        "resident_anchors": 3,
+        "max_resident": 4,
+        "loss_live_anchors": 3,
+        "loss_max_resident": 4,
+        "expired_anchors": 63,
+        "receiver": {
+          "snapshot_calls": 223,
+          "book0_max_visible": 3,
+          "book1_max_visible": 6,
+          "book2_max_visible": 6,
+          "native_expired_anchor_count": 63,
+          "connections": 223,
+          "max_live_offer_rows": 11
+        }
+      },
+      "offers": 223,
+      "entries": 66,
+      "progress": {
+        "month": 1,
+        "received": 30000,
+        "required": 7699274,
+        "offers": 223,
+        "closed_trades": 65,
+        "balance_cents": 9998982.0,
+        "max_equity_drawdown_cents": 1272.0,
+        "max_equity_drawdown_pct": 0.012719787579547422,
+        "max_open_positions": 1.0,
+        "elapsed_s": 34.1,
+        "full_complete": false,
+        "engineering": true,
+        "complete": false,
+        "open_at_frontier": 1
+      },
+      "exact_trace": true,
+      "trace_calls": 85666,
+      "trace_categories": 26
+    }
+  },
+  "timed": {
+    "native100k": {
+      "quotes": 100000,
+      "parent_s": 61.309947104,
+      "candidate_s": 57.15624854500004,
+      "parent_qps": 1631.0566999898092,
+      "candidate_qps": 1749.589984396341,
+      "gain_pct": 7.267269397027842,
+      "exact_trades": true,
+      "trade_sha256": "8f407ea2fc63de1c6cf133ad54479dc4af0cd6630b66743d5848ce539248cb1e",
+      "exact_stable_receipt": true,
+      "moved_diagnostics_reconciled": true,
+      "native_packets": {
+        "native": {
+          "v19_packets": 28089,
+          "v20_packets": 28089,
+          "v19_warm_packets": 0,
+          "v20_warm_packets": 0,
+          "v19_heads": 0,
+          "v20_heads": 0,
+          "v19_gate_heads": 0,
+          "v20_gate_heads": 0
+        },
+        "calls": {
+          "v20/bound_owner": 1,
+          "v19/native": 28089,
+          "v20/native": 28089
+        },
+        "stage": "both",
+        "transport": "allocated"
+      },
+      "reference_prior_routes": {
+        "stage": {
+          "r132_bound_owner": 1,
+          "v19_native": 28089,
+          "v20_native": 28089
+        },
+        "geometry": {}
+      },
+      "candidate_prior_routes": {
+        "stage": {
+          "r132_bound_owner": 1
+        },
+        "geometry": {}
+      },
+      "candidate_coop_compute": {
+        "v15_static": 9364,
+        "v20_bound_owner": 1,
+        "v18_features": 9363,
+        "v18_cold_frozen": 9363,
+        "v16_fused": 300
+      },
+      "config": {
+        "starting_capital": 100000,
+        "lot": 0.01,
+        "positions": 1,
+        "exit_policy": "original native lifecycle",
+        "profit_weight": 4,
+        "loss_entry_authority": 0,
+        "fit_called": true,
+        "retrospective_direction": false
+      },
+      "rolling120": {
+        "total_entries": 121,
+        "live_anchors": 0,
+        "resident_anchors": 0,
+        "max_resident": 5,
+        "loss_live_anchors": 0,
+        "loss_max_resident": 5,
+        "expired_anchors": 121,
+        "receiver": {
+          "snapshot_calls": 300,
+          "book0_max_visible": 3,
+          "book1_max_visible": 6,
+          "book2_max_visible": 6,
+          "native_expired_anchor_count": 120,
+          "connections": 300,
+          "max_live_offer_rows": 11
+        }
+      },
+      "offers": 300,
+      "entries": 121,
+      "progress": {
+        "month": 1,
+        "received": 100000,
+        "required": 7699274,
+        "offers": 300,
+        "closed_trades": 121,
+        "balance_cents": 9998194.0,
+        "max_equity_drawdown_cents": 2227.0,
+        "max_equity_drawdown_pct": 0.022269628097210777,
+        "max_open_positions": 1.0,
+        "elapsed_s": 57.086,
+        "full_complete": false,
+        "engineering": true,
+        "complete": false,
+        "open_at_frontier": 0
+      },
+      "parent_warm_qps": 2084.7375516050215,
+      "candidate_warm_qps": 2276.8052264728212,
+      "warm_gain_pct": 9.213038577442445
+    },
+    "direct100k": {
+      "quotes": 100000,
+      "parent_s": 61.309947104,
+      "candidate_s": 73.169265817,
+      "parent_qps": 1631.0566999898092,
+      "candidate_qps": 1366.6940467887844,
+      "gain_pct": -16.208060284027926,
+      "exact_trades": true,
+      "trade_sha256": "8f407ea2fc63de1c6cf133ad54479dc4af0cd6630b66743d5848ce539248cb1e",
+      "exact_stable_receipt": true,
+      "moved_diagnostics_reconciled": true,
+      "native_packets": {
+        "native": {
+          "v19_packets": 28089,
+          "v20_packets": 28089,
+          "v19_warm_packets": 0,
+          "v20_warm_packets": 0,
+          "v19_heads": 0,
+          "v20_heads": 0,
+          "v19_gate_heads": 0,
+          "v20_gate_heads": 0,
+          "v19_direct": 28089,
+          "v20_direct": 28089
+        },
+        "calls": {
+          "v20/bound_owner": 1,
+          "v20/direct_bound_owner": 1,
+          "v19/native": 28089,
+          "direct_transport": 56178,
+          "v20/native": 28089
+        },
+        "stage": "both",
+        "transport": "direct"
+      },
+      "reference_prior_routes": {
+        "stage": {
+          "r132_bound_owner": 1,
+          "v19_native": 28089,
+          "v20_native": 28089
+        },
+        "geometry": {}
+      },
+      "candidate_prior_routes": {
+        "stage": {
+          "r132_bound_owner": 1
+        },
+        "geometry": {}
+      },
+      "candidate_coop_compute": {
+        "v15_static": 9364,
+        "v20_bound_owner": 1,
+        "v18_features": 9363,
+        "v18_cold_frozen": 9363,
+        "v16_fused": 300
+      },
+      "config": {
+        "starting_capital": 100000,
+        "lot": 0.01,
+        "positions": 1,
+        "exit_policy": "original native lifecycle",
+        "profit_weight": 4,
+        "loss_entry_authority": 0,
+        "fit_called": true,
+        "retrospective_direction": false
+      },
+      "rolling120": {
+        "total_entries": 121,
+        "live_anchors": 0,
+        "resident_anchors": 0,
+        "max_resident": 5,
+        "loss_live_anchors": 0,
+        "loss_max_resident": 5,
+        "expired_anchors": 121,
+        "receiver": {
+          "snapshot_calls": 300,
+          "book0_max_visible": 3,
+          "book1_max_visible": 6,
+          "book2_max_visible": 6,
+          "native_expired_anchor_count": 120,
+          "connections": 300,
+          "max_live_offer_rows": 11
+        }
+      },
+      "offers": 300,
+      "entries": 121,
+      "progress": {
+        "month": 1,
+        "received": 100000,
+        "required": 7699274,
+        "offers": 300,
+        "closed_trades": 121,
+        "balance_cents": 9998194.0,
+        "max_equity_drawdown_cents": 2227.0,
+        "max_equity_drawdown_pct": 0.022269628097210777,
+        "max_open_positions": 1.0,
+        "elapsed_s": 72.861,
+        "full_complete": false,
+        "engineering": true,
+        "complete": false,
+        "open_at_frontier": 0
+      },
+      "parent_warm_qps": 2084.7375516050215,
+      "candidate_warm_qps": 1702.6492344744538,
+      "warm_gain_pct": -18.327885773266818
+    },
+    "direct100k_repeat": {
+      "quotes": 100000,
+      "parent_s": 66.53228003200002,
+      "candidate_s": 62.56675421600016,
+      "parent_qps": 1503.0298067630183,
+      "candidate_qps": 1598.292915351953,
+      "gain_pct": 6.338071817357838,
+      "exact_trades": true,
+      "trade_sha256": "8f407ea2fc63de1c6cf133ad54479dc4af0cd6630b66743d5848ce539248cb1e",
+      "exact_stable_receipt": true,
+      "moved_diagnostics_reconciled": true,
+      "native_packets": {
+        "native": {
+          "v19_packets": 28089,
+          "v20_packets": 28089,
+          "v19_warm_packets": 0,
+          "v20_warm_packets": 0,
+          "v19_heads": 0,
+          "v20_heads": 0,
+          "v19_gate_heads": 0,
+          "v20_gate_heads": 0,
+          "v19_direct": 28089,
+          "v20_direct": 28089
+        },
+        "calls": {
+          "v20/bound_owner": 1,
+          "v20/direct_bound_owner": 1,
+          "v19/native": 28089,
+          "direct_transport": 56178,
+          "v20/native": 28089
+        },
+        "stage": "both",
+        "transport": "direct"
+      },
+      "reference_prior_routes": {
+        "stage": {
+          "r132_bound_owner": 1,
+          "v19_native": 28089,
+          "v20_native": 28089
+        },
+        "geometry": {}
+      },
+      "candidate_prior_routes": {
+        "stage": {
+          "r132_bound_owner": 1
+        },
+        "geometry": {}
+      },
+      "candidate_coop_compute": {
+        "v15_static": 9364,
+        "v20_bound_owner": 1,
+        "v18_features": 9363,
+        "v18_cold_frozen": 9363,
+        "v16_fused": 300
+      },
+      "config": {
+        "starting_capital": 100000,
+        "lot": 0.01,
+        "positions": 1,
+        "exit_policy": "original native lifecycle",
+        "profit_weight": 4,
+        "loss_entry_authority": 0,
+        "fit_called": true,
+        "retrospective_direction": false
+      },
+      "rolling120": {
+        "total_entries": 121,
+        "live_anchors": 0,
+        "resident_anchors": 0,
+        "max_resident": 5,
+        "loss_live_anchors": 0,
+        "loss_max_resident": 5,
+        "expired_anchors": 121,
+        "receiver": {
+          "snapshot_calls": 300,
+          "book0_max_visible": 3,
+          "book1_max_visible": 6,
+          "book2_max_visible": 6,
+          "native_expired_anchor_count": 120,
+          "connections": 300,
+          "max_live_offer_rows": 11
+        }
+      },
+      "offers": 300,
+      "entries": 121,
+      "progress": {
+        "month": 1,
+        "received": 100000,
+        "required": 7699274,
+        "offers": 300,
+        "closed_trades": 121,
+        "balance_cents": 9998194.0,
+        "max_equity_drawdown_cents": 2227.0,
+        "max_equity_drawdown_pct": 0.022269628097210777,
+        "max_open_positions": 1.0,
+        "elapsed_s": 62.519,
+        "full_complete": false,
+        "engineering": true,
+        "complete": false,
+        "open_at_frontier": 0
+      },
+      "parent_warm_qps": 1880.474227195866,
+      "candidate_warm_qps": 2068.443051201672,
+      "warm_gain_pct": 9.995820271682332
+    },
+    "native100k_repeat": {
+      "quotes": 100000,
+      "parent_s": 66.53228003200002,
+      "candidate_s": 64.20504743299989,
+      "parent_qps": 1503.0298067630183,
+      "candidate_qps": 1557.5099466183456,
+      "gain_pct": 3.624687921037162,
+      "exact_trades": true,
+      "trade_sha256": "8f407ea2fc63de1c6cf133ad54479dc4af0cd6630b66743d5848ce539248cb1e",
+      "exact_stable_receipt": true,
+      "moved_diagnostics_reconciled": true,
+      "native_packets": {
+        "native": {
+          "v19_packets": 28089,
+          "v20_packets": 28089,
+          "v19_warm_packets": 0,
+          "v20_warm_packets": 0,
+          "v19_heads": 0,
+          "v20_heads": 0,
+          "v19_gate_heads": 0,
+          "v20_gate_heads": 0
+        },
+        "calls": {
+          "v20/bound_owner": 1,
+          "v19/native": 28089,
+          "v20/native": 28089
+        },
+        "stage": "both",
+        "transport": "allocated"
+      },
+      "reference_prior_routes": {
+        "stage": {
+          "r132_bound_owner": 1,
+          "v19_native": 28089,
+          "v20_native": 28089
+        },
+        "geometry": {}
+      },
+      "candidate_prior_routes": {
+        "stage": {
+          "r132_bound_owner": 1
+        },
+        "geometry": {}
+      },
+      "candidate_coop_compute": {
+        "v15_static": 9364,
+        "v20_bound_owner": 1,
+        "v18_features": 9363,
+        "v18_cold_frozen": 9363,
+        "v16_fused": 300
+      },
+      "config": {
+        "starting_capital": 100000,
+        "lot": 0.01,
+        "positions": 1,
+        "exit_policy": "original native lifecycle",
+        "profit_weight": 4,
+        "loss_entry_authority": 0,
+        "fit_called": true,
+        "retrospective_direction": false
+      },
+      "rolling120": {
+        "total_entries": 121,
+        "live_anchors": 0,
+        "resident_anchors": 0,
+        "max_resident": 5,
+        "loss_live_anchors": 0,
+        "loss_max_resident": 5,
+        "expired_anchors": 121,
+        "receiver": {
+          "snapshot_calls": 300,
+          "book0_max_visible": 3,
+          "book1_max_visible": 6,
+          "book2_max_visible": 6,
+          "native_expired_anchor_count": 120,
+          "connections": 300,
+          "max_live_offer_rows": 11
+        }
+      },
+      "offers": 300,
+      "entries": 121,
+      "progress": {
+        "month": 1,
+        "received": 100000,
+        "required": 7699274,
+        "offers": 300,
+        "closed_trades": 121,
+        "balance_cents": 9998194.0,
+        "max_equity_drawdown_cents": 2227.0,
+        "max_equity_drawdown_pct": 0.022269628097210777,
+        "max_open_positions": 1.0,
+        "elapsed_s": 64.145,
+        "full_complete": false,
+        "engineering": true,
+        "complete": false,
+        "open_at_frontier": 0
+      },
+      "parent_warm_qps": 1880.474227195866,
+      "candidate_warm_qps": 1961.8434093161547,
+      "warm_gain_pct": 4.327056491575809
+    }
+  },
+  "status": "paired speed improvement and exact engineering replay; not production or full-population qualified",
+  "warm_packet_bench": {
+    "scope": "Warm frozen source packets only, captured features across bundles 2\u20139, original model heads and all three stages. Timings exclude initialization and checksum calculation; not quote or trade throughput.",
+    "runs": [
+      {
+        "mode": "reference",
+        "seconds": 0.16629380799986393,
+        "packet_count": 1152,
+        "packets_per_s": 6927.497865710927,
+        "sha256": "82cc35bb22eb967dbf7d761aad7f0b1de9bcc482a3b91cfe72c2c8b3858c06cc"
+      },
+      {
+        "mode": "native",
+        "seconds": 0.044999543001381426,
+        "packet_count": 1152,
+        "packets_per_s": 25600.25998407662,
+        "sha256": "82cc35bb22eb967dbf7d761aad7f0b1de9bcc482a3b91cfe72c2c8b3858c06cc"
+      },
+      {
+        "mode": "native",
+        "seconds": 0.0427601710015324,
+        "packet_count": 1152,
+        "packets_per_s": 26940.95867761417,
+        "sha256": "82cc35bb22eb967dbf7d761aad7f0b1de9bcc482a3b91cfe72c2c8b3858c06cc"
+      },
+      {
+        "mode": "reference",
+        "seconds": 0.1740950040007192,
+        "packet_count": 1152,
+        "packets_per_s": 6617.076731249801,
+        "sha256": "82cc35bb22eb967dbf7d761aad7f0b1de9bcc482a3b91cfe72c2c8b3858c06cc"
+      }
+    ],
+    "reference_seconds": 0.34038881200058313,
+    "candidate_seconds": 0.08775971400291382,
+    "speedup": 3.8786454111425366,
+    "exact_packets": true,
+    "native": {
+      "native": {
+        "v19_packets": 1152,
+        "v20_packets": 1152,
+        "v19_warm_packets": 1152,
+        "v20_warm_packets": 1152,
+        "v19_heads": 12288,
+        "v20_heads": 10272,
+        "v19_gate_heads": 1736,
+        "v20_gate_heads": 1176,
+        "v19_direct": 1152,
+        "v20_direct": 1152
+      },
+      "calls": {
+        "v19/native": 1152,
+        "direct_transport": 2304,
+        "v20/native": 1152
+      },
+      "stage": "both",
+      "transport": "direct"
+    }
+  },
+  "warm_allocated_packet_bench": {
+    "scope": "Warm frozen source packets only, captured features across bundles 2\u20139, original model heads and all three stages. Timings exclude initialization and checksum calculation; not quote or trade throughput.",
+    "runs": [
+      {
+        "mode": "reference",
+        "seconds": 0.18336643000293407,
+        "packet_count": 1152,
+        "packets_per_s": 6282.50220054765,
+        "sha256": "82cc35bb22eb967dbf7d761aad7f0b1de9bcc482a3b91cfe72c2c8b3858c06cc"
+      },
+      {
+        "mode": "native",
+        "seconds": 0.04882197300594271,
+        "packet_count": 1152,
+        "packets_per_s": 23595.93291856059,
+        "sha256": "82cc35bb22eb967dbf7d761aad7f0b1de9bcc482a3b91cfe72c2c8b3858c06cc"
+      },
+      {
+        "mode": "native",
+        "seconds": 0.046622709996881895,
+        "packet_count": 1152,
+        "packets_per_s": 24708.98838950042,
+        "sha256": "82cc35bb22eb967dbf7d761aad7f0b1de9bcc482a3b91cfe72c2c8b3858c06cc"
+      },
+      {
+        "mode": "reference",
+        "seconds": 0.1695558629999141,
+        "packet_count": 1152,
+        "packets_per_s": 6794.2209701152215,
+        "sha256": "82cc35bb22eb967dbf7d761aad7f0b1de9bcc482a3b91cfe72c2c8b3858c06cc"
+      }
+    ],
+    "reference_seconds": 0.35292229300284816,
+    "candidate_seconds": 0.0954446830028246,
+    "speedup": 3.6976632107668452,
+    "exact_packets": true,
+    "native": {
+      "native": {
+        "v19_packets": 1152,
+        "v20_packets": 1152,
+        "v19_warm_packets": 1152,
+        "v20_warm_packets": 1152,
+        "v19_heads": 12288,
+        "v20_heads": 10272,
+        "v19_gate_heads": 1736,
+        "v20_gate_heads": 1176
+      },
+      "calls": {
+        "v19/native": 1152,
+        "v20/native": 1152
+      },
+      "stage": "both",
+      "transport": "allocated"
+    }
+  },
+  "edge_fixture": {
+    "native": {
+      "v19_packets": 104,
+      "v20_packets": 104,
+      "v19_warm_packets": 104,
+      "v20_warm_packets": 104,
+      "v19_heads": 1120,
+      "v20_heads": 944,
+      "v19_gate_heads": 144,
+      "v20_gate_heads": 96,
+      "v19_direct": 104,
+      "v20_direct": 104
+    },
+    "calls": {
+      "v19/fallback": 4,
+      "v19/parity": 108,
+      "original_transport_fallback": 8,
+      "v20/fallback": 4,
+      "v20/parity": 108,
+      "v19/native": 104,
+      "direct_transport": 208,
+      "v20/native": 104
+    },
+    "stage": "both",
+    "transport": "direct",
+    "scope": "Changing parent directions, delay presence and calibration, stage clock gaps and strided-layout original fallback. Frozen source fixtures only.",
+    "origins": 36
+  },
+  "direct_paired": {
+    "pairs": 2,
+    "parent_qps": 1564.4283151234351,
+    "candidate_qps": 1473.4482413096832,
+    "gain_pct": -5.815547630673867,
+    "pair_gains": [
+      -16.208060284027926,
+      6.338071817357838
+    ]
+  },
+  "native_paired": {
+    "pairs": 2,
+    "parent_qps": 1564.4283151234351,
+    "candidate_qps": 1647.971854521523,
+    "gain_pct": 5.340196069737857,
+    "pair_gains": [
+      7.267269397027842,
+      3.624687921037162
+    ]
+  },
+  "preferred_engineering_candidate": "allocated"
+}
