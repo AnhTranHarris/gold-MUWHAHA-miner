@@ -1,0 +1,263 @@
+{
+  "parent_commit": "0b89722b7452b6c499f5a9fb5fc5a83253463f82",
+  "scope": "Same contiguous random 30000 January quotes; speed engineering only. No new training, no population claims.",
+  "tape_window": {
+    "random_seed": 20261218,
+    "zero_based_start": 3292073,
+    "exclusive_end": 3322073,
+    "quotes": 30000,
+    "first_ms": 1768520070636,
+    "last_ms": 1768534265264,
+    "source_total_quotes": 7699274,
+    "sha256": "6c9b73e61f05c4d4ea7fd0d106296c901b88c450dbcd46608a86b78b863b81f3",
+    "cold_start": true
+  },
+  "restored_previous_trace_exact": true,
+  "checks": {
+    "record_trace": {
+      "trades_exact": true,
+      "stable_receipt_exact": true,
+      "trace_calls": 85007,
+      "r4_code_cache": null
+    },
+    "cache_cold_trace": {
+      "trades_exact": true,
+      "stable_receipt_exact": true,
+      "trace_calls": 85007,
+      "r4_code_cache": {
+        "cache_hits": 0,
+        "cache_misses": 1,
+        "signatures": 1
+      }
+    },
+    "cache_only_trace": {
+      "trades_exact": true,
+      "stable_receipt_exact": true,
+      "trace_calls": 85007,
+      "r4_code_cache": {
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "signatures": 1
+      }
+    },
+    "A1": {
+      "trades_exact": true,
+      "stable_receipt_exact": true,
+      "trace_calls": null,
+      "r4_code_cache": null
+    },
+    "A2": {
+      "trades_exact": true,
+      "stable_receipt_exact": true,
+      "trace_calls": null,
+      "r4_code_cache": null
+    },
+    "B1": {
+      "trades_exact": true,
+      "stable_receipt_exact": true,
+      "trace_calls": null,
+      "r4_code_cache": {
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "signatures": 1
+      }
+    },
+    "B2": {
+      "trades_exact": true,
+      "stable_receipt_exact": true,
+      "trace_calls": null,
+      "r4_code_cache": {
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "signatures": 1
+      }
+    },
+    "C1": {
+      "trades_exact": true,
+      "stable_receipt_exact": true,
+      "trace_calls": null,
+      "r4_code_cache": {
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "signatures": 1
+      }
+    },
+    "C2": {
+      "trades_exact": true,
+      "stable_receipt_exact": true,
+      "trace_calls": null,
+      "r4_code_cache": {
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "signatures": 1
+      }
+    }
+  },
+  "trade_sha256": "5f56114ad66d70b2488525c235fdeca66a33ed27df844447b3c0f4e37f0320bd",
+  "account_entries": 40,
+  "startup_profile": {
+    "instrumented_wall_s": 26.319291465999992,
+    "compile_calls": 9,
+    "compile_cumulative_s": 14.35464381,
+    "callers": [
+      {
+        "source": "r4_memory.py",
+        "function": "__call__",
+        "calls": 1,
+        "seconds": 7.352586711000001
+      },
+      {
+        "source": "maturity_online.py",
+        "function": "__call__",
+        "calls": 3,
+        "seconds": 2.3031100220000003
+      },
+      {
+        "source": "run_native.py",
+        "function": "execution",
+        "calls": 1,
+        "seconds": 1.773051452
+      },
+      {
+        "source": "run_native.py",
+        "function": "v4path_cb",
+        "calls": 1,
+        "seconds": 1.230382455
+      },
+      {
+        "source": "local_authority.py",
+        "function": "<module>",
+        "calls": 1,
+        "seconds": 1.0005718110000001
+      },
+      {
+        "source": "research.py",
+        "function": "predictions",
+        "calls": 1,
+        "seconds": 0.531356562
+      },
+      {
+        "source": "<V9 exact projected row step>",
+        "function": "one",
+        "calls": 1,
+        "seconds": 0.163584797
+      }
+    ],
+    "interpretation": "Profiled under concurrent compilation, inclusive times are diagnostic only. No causal process changes."
+  },
+  "r4_fixture": {
+    "prefix_checks": 360,
+    "old_cold_seconds": 5.0551835230006645,
+    "new_seconds": 0.012540967000404635,
+    "cache_hits": 1,
+    "cache_misses": 0,
+    "matured_rows": 301
+  },
+  "benchmark_runs": {
+    "A1": {
+      "quotes": 28975,
+      "wall_s": 13.968949614000053,
+      "cpu_s": 13.945911624,
+      "launch_wall_s": 32.526994738999974,
+      "launch_cpu_user_s": 29.731459,
+      "launch_cpu_system_s": 2.724674,
+      "first_block_elapsed_s": 14.933,
+      "engine_elapsed_s": 28.930439068000055,
+      "wall_qps": 2074.2432896286264,
+      "cpu_qps": 2077.6698419726054
+    },
+    "A2": {
+      "quotes": 28975,
+      "wall_s": 16.609374592999984,
+      "cpu_s": 16.543675430999997,
+      "launch_wall_s": 36.19457197700001,
+      "launch_cpu_user_s": 33.622511,
+      "launch_cpu_system_s": 2.433316999999999,
+      "first_block_elapsed_s": 15.335,
+      "engine_elapsed_s": 31.97004572000003,
+      "wall_qps": 1744.4967501793537,
+      "cpu_qps": 1751.4245924884287
+    },
+    "B1": {
+      "quotes": 28975,
+      "wall_s": 16.220359288000054,
+      "cpu_s": 16.183981032000002,
+      "launch_wall_s": 34.77911039100002,
+      "launch_cpu_user_s": 32.573806,
+      "launch_cpu_system_s": 2.1060400000000006,
+      "first_block_elapsed_s": 14.74,
+      "engine_elapsed_s": 30.98787623999999,
+      "wall_qps": 1786.3352768909333,
+      "cpu_qps": 1790.3505906679436
+    },
+    "B2": {
+      "quotes": 28975,
+      "wall_s": 15.332606719000069,
+      "cpu_s": 15.308256635,
+      "launch_wall_s": 33.53837880200001,
+      "launch_cpu_user_s": 31.351644,
+      "launch_cpu_system_s": 2.072882,
+      "first_block_elapsed_s": 14.554,
+      "engine_elapsed_s": 29.907367860000022,
+      "wall_qps": 1889.7634649491376,
+      "cpu_qps": 1892.7694178939405
+    },
+    "C1": {
+      "quotes": 28975,
+      "wall_s": 18.194575773999986,
+      "cpu_s": 18.136934841,
+      "launch_wall_s": 36.26049180199993,
+      "launch_cpu_user_s": 33.628389999999996,
+      "launch_cpu_system_s": 2.489334,
+      "first_block_elapsed_s": 14.202,
+      "engine_elapsed_s": 32.42644898899994,
+      "wall_qps": 1592.5075890697722,
+      "cpu_qps": 1597.5687322038389
+    },
+    "C2": {
+      "quotes": 28975,
+      "wall_s": 17.74503757100001,
+      "cpu_s": 17.712805385000003,
+      "launch_wall_s": 37.67823644799989,
+      "launch_cpu_user_s": 34.62975300000001,
+      "launch_cpu_system_s": 2.9155359999999995,
+      "first_block_elapsed_s": 15.937,
+      "engine_elapsed_s": 33.71565025299992,
+      "wall_qps": 1632.8508679718243,
+      "cpu_qps": 1635.8221845838902
+    }
+  },
+  "parent": {
+    "wall_qps": 1895.1332848624188,
+    "cpu_qps": 1900.6488968008755,
+    "cpu_to_wall": 0.9970980374398762,
+    "first_block_mean_s": 15.134,
+    "launch_mean_s": 34.36078335799999
+  },
+  "combined": {
+    "wall_qps": 1836.5943787073334,
+    "cpu_qps": 1840.1359920106436,
+    "cpu_to_wall": 0.9980753524094487,
+    "first_block_mean_s": 14.647,
+    "launch_mean_s": 34.158744596500014,
+    "wall_qps_pct": -3.088907077020453,
+    "cpu_qps_pct": -3.183802378865752,
+    "launch_saving_pct": 0.5879923033039303,
+    "first_block_saving_pct": 3.2179199154222293
+  },
+  "cache_only": {
+    "wall_qps": 1612.4269185567669,
+    "cpu_qps": 1616.4691748023267,
+    "cpu_to_wall": 0.9974993298303667,
+    "first_block_mean_s": 15.0695,
+    "launch_mean_s": 36.96936412499991,
+    "wall_qps_pct": -14.91749253542215,
+    "cpu_qps_pct": -14.95172109256333,
+    "launch_saving_pct": -7.591738348399968,
+    "first_block_saving_pct": 0.4261926787366255
+  },
+  "benchmark_design": "First four serial runs ABBA; cache-only C1/C2 run subsequently, not an interleaved control. Same host and tape; profile and trace tests excluded.",
+  "startup_cache_scope": "Cached machine code only; original fresh adaptive owner. No inference output or market data cached.",
+  "record_storage_scope": "Same existing source records, no retention extension; C++ blocks preserve ordinal/publication and exact payload.",
+  "disposition": "Keep the accepted V5/V7 runtime as parent; candidate promotion requires repeatable whole-runtime improvement. Preserve isolated code-cache and blocks for further research."
+}
