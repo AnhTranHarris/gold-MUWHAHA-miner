@@ -53,8 +53,9 @@ if stage in ('approved','shared','profile','exact','rolling','rolling_exact','ro
   from native_v5v7.fast import install as install_v5v7
   install_v5v7(ns)''')
 if stage.startswith('rolling'):
- one("D/'engine_protected_population.so',OUT=OUT","D/'warm_lifecycle/engine_policy_projection.so',OUT=OUT")
- one("D/'engine_protected_population.so',D/'ARTIFACT_PINS.json'","D/'warm_lifecycle/engine_policy_projection.so',D/'ARTIFACT_PINS.json'")
+ native_name='engine_menu_bounded.so' if os.getenv('TL_MENU_BOUNDED')=='1' else 'engine_policy_projection.so'
+ one("D/'engine_protected_population.so',OUT=OUT",f"D/'warm_lifecycle/{native_name}',OUT=OUT")
+ one("D/'engine_protected_population.so',D/'ARTIFACT_PINS.json'",f"D/'warm_lifecycle/{native_name}',D/'ARTIFACT_PINS.json'")
  one("  install_v5v7(ns)", """  install_v5v7(ns)
   sys.path.insert(0,str(D/'rolling120'))
   from runtime_window import install as install_window
@@ -84,6 +85,14 @@ if stage=='rolling_delivery':
  one("  downstream=Downstream(lib,h,q,month,OUT/f'm{month:02}_{n}_downstream')","  downstream=Downstream(lib,h,q,month,OUT/f'm{month:02}_{n}_downstream')\n  streaming=RollingResearch(lib,h,q,menus,downstream.early,spool_path=OUT/'research_evidence.sqlite' if os.getenv('TL_RESEARCH_SPOOL')=='1' else None);downstream.rolling_research=streaming")
  one('   if end%(chunk*10)==1 or end==n:menus.advance(end)','   menus.advance(end)\n   streaming.capture(end)')
  one("    proof['original_lifecycle_recipients']=menus.receipt(n-1)","    streaming.checkpoint(OUT)\n    proof['original_lifecycle_recipients']=streaming.lifecycle_receipt()")
+if os.getenv('TL_MENU_EFFICIENT')=='1':
+ if stage!='rolling_delivery' or os.getenv('TL_RESEARCH_SPOOL')!='1':raise ValueError('requires disk-backed rolling delivery')
+ one('install_account()', 'install_account()\nfrom warm_lifecycle.menu_efficiency import install as install_menu_efficiency\ninstall_menu_efficiency(bounded_native='+repr(os.getenv('TL_MENU_BOUNDED')=='1')+',report_cache='+repr(os.getenv('TL_MENU_REPORT_CACHE')=='1')+')')
+ if os.getenv('TL_MENU_REPORT_CACHE')=='1':
+  one('install_account()', 'install_account()\nfrom warm_lifecycle.menu_efficiency import install_report_cache\nmenu_report_cache=install_report_cache()')
+  one(" atomic_json(OUT/'receipt.json',r)", " r['report_key_cache']=menu_report_cache.cache_info()._asdict()\n atomic_json(OUT/'receipt.json',r)")
+ one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.menu_efficiency import STATS as menu_stats\n r['menu_efficiency']=dict(menu_stats)\n atomic_json(OUT/'receipt.json',r)")
+ one("    streaming.finish_spool(OUT)" if False else "    streaming.checkpoint(OUT)", "    streaming.checkpoint(OUT)\n    proof['native_menu_memory']=getattr(streaming,'menu_memory',None)")
 if os.getenv('TL_BOUNDED_FINAL')=='1':
  if stage!='rolling_delivery' or os.getenv('TL_RESEARCH_SPOOL')!='1':
   raise ValueError('Bounded reporting requires rolling_delivery plus disk spool')
@@ -96,7 +105,7 @@ one('from downstream import Downstream','from downstream import Downstream\nfrom
 one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.timing import receipt as timing_receipt\n r['inclusive_stage_timing']=timing_receipt()\n atomic_json(OUT/'receipt.json',r)")
 # Pin newly connected code and binaries as part of future restart witness.
 one('scope=restart_scope(', "source_files.extend(x for folder in ('warm_lifecycle','speed9','speed10','coop_compute','native_dispatch','native_packets','native_source_packets','native_v5v7','rolling120','policy_routes') for x in (D/folder).iterdir() if x.is_file() and x.suffix in ('.py','.cpp','.so') and not x.name.startswith('test_'))\nscope=restart_scope(")
-one('"TL_SPEED8_CAPSULE_INTERVAL")}', '"TL_SPEED8_CAPSULE_INTERVAL","TL_HFT_CANONICAL_MENU","TL_HFT_SHARE_LIVE","TL_RESEARCH_SPOOL","TL_BOUNDED_FINAL")}')
+one('"TL_SPEED8_CAPSULE_INTERVAL")}', '"TL_SPEED8_CAPSULE_INTERVAL","TL_HFT_CANONICAL_MENU","TL_HFT_SHARE_LIVE","TL_RESEARCH_SPOOL","TL_BOUNDED_FINAL","TL_MENU_EFFICIENT","TL_MENU_BOUNDED","TL_MENU_REPORT_CACHE")}')
 sys.argv[0]=str(p)
 if stage in ('profile','rolling_profile'):
  import cProfile

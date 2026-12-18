@@ -1,0 +1,256 @@
+{
+  "parent_commit": "161c1d96dc14234060b64574e07981d7109adacb",
+  "scope": "30,000 contiguous August Coinexx received quotes; fixed 0.01 lot; $100,000 starting balance; one actual position; existing protected fold, Max Loss entry authority unchanged; engineering only",
+  "baseline_menu_rows_by_family": {
+    "HFT07": 3829,
+    "HFT09": 196,
+    "PLERCI": 2445
+  },
+  "baseline_menu_payload_lower_bound_bytes": 5366240,
+  "candidate_peak_vector_payload_bytes": 1491216,
+  "conservative_payload_reduction_pct": 72.21115716032082,
+  "peak_row_reduction_pct": 82.59659969088099,
+  "terminal_rows_retired_pct": 87.6661514683153,
+  "memory_stats": {
+    "published_anchors": 524,
+    "retired_anchors": 492,
+    "resident_rows": 798,
+    "retired_rows": 5672,
+    "peak_rows": 1126,
+    "peak_vector_payload_bytes": 1491216,
+    "resident_family_anchors": 65
+  },
+  "serial_runs": {
+    "control": {
+      "quotes": 30000,
+      "offers": 267,
+      "settled": 41,
+      "elapsed_s": 86.060177764,
+      "quotes_per_second": 348.59328413506205,
+      "process_wall_s": 90.33,
+      "process_user_s": 87.125,
+      "process_sys_s": 2.495,
+      "first_125_elapsed_s": 23.029,
+      "post_125_quotes_per_second": 473.97178761052726,
+      "terminal_balance_cents": 10000159.0,
+      "max_equity_drawdown_cents": 790.0,
+      "menu_preparation_timing": {
+        "calls": 225,
+        "wall_seconds": 0.7625422130001311,
+        "cpu_seconds": 0.761582324000031
+      },
+      "native_binary_sha256": "a8e2f5a2472de7b605c455afc7519b47b09b562f7b88f048f52dcf7388a8b0c1",
+      "trades_sha256": "7dc997bfa6efbee5d74b50c9bc36e594a72e1b018f0f84b0c82830c6e692f8ba",
+      "native_outputs_sha256": "f901b4039a2cb7e118f8aa802df06d453e0858e5a76e6cb33da0d59e07f0feb9",
+      "report_evidence_sha256": "d59fb9602d2b85ac7478605ca7998c71500428896dc3c82a3681b71a0c2aa817",
+      "derived_account_sha256": "d89bce23414897bdbe8fe2b2e01d8c08e0409ad85bd990b1f4c689ed9627daa8",
+      "report_key_cache": null,
+      "menu_efficiency": null
+    },
+    "bounded_native": {
+      "quotes": 30000,
+      "offers": 267,
+      "settled": 41,
+      "elapsed_s": 93.02069706600003,
+      "quotes_per_second": 322.5088711033245,
+      "process_wall_s": 97.242,
+      "process_user_s": 91.145,
+      "process_sys_s": 5.075,
+      "first_125_elapsed_s": 24.002,
+      "post_125_quotes_per_second": 432.85372326619904,
+      "terminal_balance_cents": 10000159.0,
+      "max_equity_drawdown_cents": 790.0,
+      "menu_preparation_timing": {
+        "calls": 225,
+        "wall_seconds": 1.1354203340000595,
+        "cpu_seconds": 0.8176983490000502
+      },
+      "native_binary_sha256": "5e94be7f4070289f8894ad305bac0676d56accb8ebe44d0c1805b80d6ad6a3da",
+      "trades_sha256": "7dc997bfa6efbee5d74b50c9bc36e594a72e1b018f0f84b0c82830c6e692f8ba",
+      "native_outputs_sha256": "f901b4039a2cb7e118f8aa802df06d453e0858e5a76e6cb33da0d59e07f0feb9",
+      "report_evidence_sha256": "d59fb9602d2b85ac7478605ca7998c71500428896dc3c82a3681b71a0c2aa817",
+      "derived_account_sha256": "d89bce23414897bdbe8fe2b2e01d8c08e0409ad85bd990b1f4c689ed9627daa8",
+      "report_key_cache": null,
+      "menu_efficiency": {
+        "historical_fill_copies_avoided": 32480,
+        "observer_scratch_allocations": 1,
+        "native_expiry_frontiers": 225,
+        "cadence_rows_avoided": 7683,
+        "duplicate_protection_binds_avoided": 83,
+        "menu_archive_bytes": 1771724,
+        "menu_archive_files": 83,
+        "menu_archive_seconds": 0.5107888150002964
+      }
+    },
+    "bounded_native_and_report_cache": {
+      "quotes": 30000,
+      "offers": 267,
+      "settled": 41,
+      "elapsed_s": 88.46606673100007,
+      "quotes_per_second": 339.1130758782505,
+      "process_wall_s": 93.048,
+      "process_user_s": 86.636,
+      "process_sys_s": 5.258,
+      "first_125_elapsed_s": 24.915,
+      "post_125_quotes_per_second": 470.09439080630005,
+      "terminal_balance_cents": 10000159.0,
+      "max_equity_drawdown_cents": 790.0,
+      "menu_preparation_timing": {
+        "calls": 225,
+        "wall_seconds": 1.1457965800004786,
+        "cpu_seconds": 0.8197290850000165
+      },
+      "native_binary_sha256": "5e94be7f4070289f8894ad305bac0676d56accb8ebe44d0c1805b80d6ad6a3da",
+      "trades_sha256": "7dc997bfa6efbee5d74b50c9bc36e594a72e1b018f0f84b0c82830c6e692f8ba",
+      "native_outputs_sha256": "f901b4039a2cb7e118f8aa802df06d453e0858e5a76e6cb33da0d59e07f0feb9",
+      "report_evidence_sha256": "d59fb9602d2b85ac7478605ca7998c71500428896dc3c82a3681b71a0c2aa817",
+      "derived_account_sha256": "d89bce23414897bdbe8fe2b2e01d8c08e0409ad85bd990b1f4c689ed9627daa8",
+      "report_key_cache": {
+        "hits": 144436,
+        "misses": 8743,
+        "maxsize": 8192,
+        "currsize": 8192
+      },
+      "menu_efficiency": {
+        "historical_fill_copies_avoided": 32480,
+        "observer_scratch_allocations": 1,
+        "native_expiry_frontiers": 225,
+        "cadence_rows_avoided": 7683,
+        "duplicate_protection_binds_avoided": 83,
+        "menu_archive_bytes": 1771724,
+        "menu_archive_files": 83,
+        "menu_archive_seconds": 0.5208665729998074,
+        "retained_history_packets": 870
+      }
+    }
+  },
+  "candidate2_parity": {
+    "trades_exact": true,
+    "native_arrays_exact": 17,
+    "m08_30000_menus": {
+      "files": 83,
+      "fields": 1660
+    },
+    "bounded_export": {
+      "files": 5,
+      "fields": 85
+    },
+    "research_evidence": {
+      "evidence": 87015,
+      "lane_packets": 870,
+      "frontiers": 225
+    },
+    "account_paths": {
+      "evidence": 3685,
+      "lane_packets": 0,
+      "frontiers": 1
+    },
+    "all_lifecycle_receipts_exact": true,
+    "canonical_hft_receipts_exact": true,
+    "native_menu_memory": {
+      "published_anchors": 524,
+      "retired_anchors": 492,
+      "resident_rows": 798,
+      "retired_rows": 5672,
+      "peak_rows": 1126,
+      "peak_vector_payload_bytes": 1491216,
+      "resident_family_anchors": 65
+    },
+    "optimization_counters": {
+      "historical_fill_copies_avoided": 32480,
+      "observer_scratch_allocations": 1,
+      "native_expiry_frontiers": 225,
+      "cadence_rows_avoided": 7683,
+      "duplicate_protection_binds_avoided": 83,
+      "menu_archive_bytes": 1771724,
+      "menu_archive_files": 83,
+      "menu_archive_seconds": 0.5107888150002964
+    },
+    "benchmarks": {
+      "control": {
+        "processing_s": 86.060177764,
+        "processing_qps": 348.59328413506205,
+        "offers": 267,
+        "settled_trades": 41,
+        "menus_bytes": 1746598
+      },
+      "candidate": {
+        "processing_s": 93.02069706600003,
+        "processing_qps": 322.5088711033245,
+        "offers": 267,
+        "settled_trades": 41,
+        "menus_bytes": 1771724
+      }
+    },
+    "throughput_delta_pct": -7.482764074603088
+  },
+  "candidate3_parity": {
+    "trades_exact": true,
+    "native_arrays_exact": 17,
+    "m08_30000_menus": {
+      "files": 83,
+      "fields": 1660
+    },
+    "bounded_export": {
+      "files": 5,
+      "fields": 85
+    },
+    "research_evidence": {
+      "evidence": 87015,
+      "lane_packets": 870,
+      "frontiers": 225
+    },
+    "account_paths": {
+      "evidence": 3685,
+      "lane_packets": 0,
+      "frontiers": 1
+    },
+    "all_lifecycle_receipts_exact": true,
+    "canonical_hft_receipts_exact": true,
+    "native_menu_memory": {
+      "published_anchors": 524,
+      "retired_anchors": 492,
+      "resident_rows": 798,
+      "retired_rows": 5672,
+      "peak_rows": 1126,
+      "peak_vector_payload_bytes": 1491216,
+      "resident_family_anchors": 65
+    },
+    "optimization_counters": {
+      "historical_fill_copies_avoided": 32480,
+      "observer_scratch_allocations": 1,
+      "native_expiry_frontiers": 225,
+      "cadence_rows_avoided": 7683,
+      "duplicate_protection_binds_avoided": 83,
+      "menu_archive_bytes": 1771724,
+      "menu_archive_files": 83,
+      "menu_archive_seconds": 0.5208665729998074,
+      "retained_history_packets": 870
+    },
+    "benchmarks": {
+      "control": {
+        "processing_s": 86.060177764,
+        "processing_qps": 348.59328413506205,
+        "offers": 267,
+        "settled_trades": 41,
+        "menus_bytes": 1746598
+      },
+      "candidate": {
+        "processing_s": 88.46606673100007,
+        "processing_qps": 339.1130758782505,
+        "offers": 267,
+        "settled_trades": 41,
+        "menus_bytes": 1771724
+      }
+    },
+    "throughput_delta_pct": -2.719561359403133
+  },
+  "cache_throughput_recovery_pct": 5.148449007967404,
+  "fixtures": {
+    "menu": "1000 causal maturity/cadence boundary fixtures and lossless atomic NPZ: exact",
+    "report_keys": "3013 exact typed records CacheInfo(hits=27057, misses=3003, maxsize=8192, currsize=3003)"
+  },
+  "first_failed_trial": "A wrapper namespace error before completion; fixed by unwrapping the prior timing wrapper and retaining timing. Discarded, not used in benchmark.",
+  "promoted": false,
+  "limitations": "One serial observation per configuration; no claim of a speed improvement vs parent. Native menu payload bytes exclude map/allocator overhead; other historical structures remain outside this change. No nine-month population run or MT5 walk-forward validation."
+}
