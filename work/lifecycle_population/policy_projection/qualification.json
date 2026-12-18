@@ -1,0 +1,120 @@
+{
+  "date": "2026-12-17",
+  "parent_commit": "e49862c201b2facc839193640c7e63cfc17bce21",
+  "status": "January engineering QC only; no full-month or live qualification",
+  "v6_policy_variants": 16,
+  "v7_policy_variants": 24,
+  "parity30k": {
+    "quotes": 30000,
+    "offers": 223,
+    "entries": 66,
+    "settled": 65,
+    "net_cash_usd": -10.18,
+    "elapsed_s": [
+      38.33916403300009,
+      36.670192678000035
+    ],
+    "quotes_per_second": [
+      782.49,
+      818.1
+    ],
+    "speed_ratio": 1.0455130238789647,
+    "native_receipt_equal": true,
+    "trade_journal_equal": true,
+    "trade_journal_sha256": "dcbb7c474ab430f2960b6e5d876dd4b4ee7260161531826f2746141f28227bc7",
+    "policy_stream": {
+      "v6_calls": 776,
+      "v6_commits": 549,
+      "v6_prefix_rows": 196336,
+      "v6_checks": 776,
+      "v7_calls": 776,
+      "v7_commits": 549,
+      "v7_prefix_rows": 196336,
+      "v7_checks": 776
+    },
+    "projection": {
+      "v9_calls": 776,
+      "v9_commits": 549,
+      "v9_prefix_rows": 196336,
+      "v9_checks": 776,
+      "v10_calls": 776,
+      "v10_commits": 549,
+      "v10_prefix_rows": 196336,
+      "v10_checks": 776,
+      "v11_calls": 776,
+      "v11_commits": 549,
+      "v11_prefix_rows": 196336,
+      "v11_checks": 776,
+      "union_calls": 1443,
+      "union_commits": 1442,
+      "union_prefix_rows": 1040352,
+      "union_checks": 1443
+    },
+    "source_packets": 77322,
+    "adaptive_coefficients": {
+      "calls": 30,
+      "sha256": "f445dde125d39e4150ce19f8d1915c75e9a287b91ff3dc9df6309f88f7fab5c3"
+    },
+    "source_trace_equal": true
+  },
+  "benchmark100k": {
+    "quotes": 100000,
+    "offers": 300,
+    "entries": 121,
+    "settled": 121,
+    "net_cash_usd": -18.06,
+    "elapsed_s": [
+      67.03441407100001,
+      63.64117123400001
+    ],
+    "quotes_per_second": [
+      1491.77,
+      1571.31
+    ],
+    "speed_ratio": 1.05331835934514,
+    "native_receipt_equal": true,
+    "trade_journal_equal": true,
+    "trade_journal_sha256": "8f407ea2fc63de1c6cf133ad54479dc4af0cd6630b66743d5848ce539248cb1e",
+    "policy_stream": {
+      "v6_calls": 1875,
+      "v6_commits": 1571,
+      "v6_prefix_rows": 1347698,
+      "v6_checks": 0,
+      "v7_calls": 1875,
+      "v7_commits": 1571,
+      "v7_prefix_rows": 1347698,
+      "v7_checks": 0
+    },
+    "projection": {
+      "v9_calls": 1875,
+      "v9_commits": 1571,
+      "v9_prefix_rows": 1347698,
+      "v9_checks": 0,
+      "v10_calls": 1875,
+      "v10_commits": 1571,
+      "v10_prefix_rows": 1347698,
+      "v10_checks": 0,
+      "v11_calls": 1875,
+      "v11_commits": 1571,
+      "v11_prefix_rows": 1347698,
+      "v11_checks": 0,
+      "union_calls": 4473,
+      "union_commits": 4472,
+      "union_prefix_rows": 10001501,
+      "union_checks": 0
+    },
+    "population_estimated_hours": [
+      13.37,
+      12.69
+    ]
+  },
+  "synthetic_stream_test": "PASS 20832 original V6 locked/research and V7 output fields across three source bundles",
+  "synthetic_projection_test": "PASS 1439 projection comparisons including duplicate fills, label release, one-quote reversal and three source bundles",
+  "engine_sha256": "5a1b2238dbfecb2896478d122763906882c1611f398e8d2513f09531241d74ab",
+  "limitations": [
+    "Original V9\u2013V11 policy routines remain unchanged and may still replay later-bundle matrices; projection packing alone was replaced.",
+    "Projection caches hold compact source-policy ABI columns for at most two source bundles, not additional operational ledger records.",
+    "Multi-bundle test is synthetic; only January real-quote lifecycle has been qualified.",
+    "No profit-performance improvement or deployment approval follows from numeric parity."
+  ]
+}
