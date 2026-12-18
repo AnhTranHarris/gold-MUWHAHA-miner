@@ -1,0 +1,245 @@
+{
+  "work_unit": "WU13",
+  "protected_parent": "WU08",
+  "approved": true,
+  "runs": {
+    "wu13_control": {
+      "elapsed_wall_s": 69.195,
+      "cpu_s": 128.196,
+      "whole_qps": 433.557337957945,
+      "engine_elapsed_s": 60.412,
+      "initial_125_s": 17.4,
+      "tail_qps": 694.5736073653864,
+      "offers": 267,
+      "settled_trades": 41,
+      "exact_parity": true,
+      "diagnostic": false,
+      "dependency_groups": null
+    },
+    "wu13_verify": {
+      "elapsed_wall_s": 66.28,
+      "cpu_s": 125.463,
+      "whole_qps": 452.62522631261317,
+      "engine_elapsed_s": 58.971,
+      "initial_125_s": 16.327,
+      "tail_qps": 700.56748897852,
+      "offers": 267,
+      "settled_trades": 41,
+      "exact_parity": true,
+      "diagnostic": true,
+      "dependency_groups": {
+        "19": {
+          "packets": 7826,
+          "rows": 8864,
+          "crossings_avoided": 1038,
+          "geometry_reused": 1038,
+          "geometry_verified": 1038
+        },
+        "20": {
+          "packets": 7826,
+          "rows": 8864,
+          "crossings_avoided": 1038,
+          "geometry_reused": 1038,
+          "geometry_verified": 1038
+        },
+        "21": {
+          "packets": 3136,
+          "rows": 3153,
+          "crossings_avoided": 17,
+          "geometry_reused": 2955,
+          "geometry_verified": 2955
+        }
+      }
+    },
+    "wu13_candidate": {
+      "elapsed_wall_s": 64.773,
+      "cpu_s": 124.447,
+      "whole_qps": 463.15594460654904,
+      "engine_elapsed_s": 57.313,
+      "initial_125_s": 15.691,
+      "tail_qps": 717.7694488491663,
+      "offers": 267,
+      "settled_trades": 41,
+      "exact_parity": true,
+      "diagnostic": false,
+      "dependency_groups": {
+        "19": {
+          "packets": 7826,
+          "rows": 8864,
+          "crossings_avoided": 1038,
+          "geometry_reused": 1038,
+          "geometry_verified": 0
+        },
+        "20": {
+          "packets": 7826,
+          "rows": 8864,
+          "crossings_avoided": 1038,
+          "geometry_reused": 1038,
+          "geometry_verified": 0
+        },
+        "21": {
+          "packets": 3136,
+          "rows": 3153,
+          "crossings_avoided": 17,
+          "geometry_reused": 2955,
+          "geometry_verified": 0
+        }
+      }
+    },
+    "wu13_control_repeat": {
+      "elapsed_wall_s": 70.893,
+      "cpu_s": 131.51,
+      "whole_qps": 423.1729507849858,
+      "engine_elapsed_s": 64.49,
+      "initial_125_s": 16.229,
+      "tail_qps": 619.02985847786,
+      "offers": 267,
+      "settled_trades": 41,
+      "exact_parity": true,
+      "diagnostic": false,
+      "dependency_groups": null
+    },
+    "wu13_candidate_repeat": {
+      "elapsed_wall_s": 66.152,
+      "cpu_s": 125.517,
+      "whole_qps": 453.50102793566333,
+      "engine_elapsed_s": 58.377,
+      "initial_125_s": 15.96,
+      "tail_qps": 704.3166654878939,
+      "offers": 267,
+      "settled_trades": 41,
+      "exact_parity": true,
+      "diagnostic": false,
+      "dependency_groups": {
+        "19": {
+          "packets": 7826,
+          "rows": 8864,
+          "crossings_avoided": 1038,
+          "geometry_reused": 1038,
+          "geometry_verified": 0
+        },
+        "20": {
+          "packets": 7826,
+          "rows": 8864,
+          "crossings_avoided": 1038,
+          "geometry_reused": 1038,
+          "geometry_verified": 0
+        },
+        "21": {
+          "packets": 3136,
+          "rows": 3153,
+          "crossings_avoided": 17,
+          "geometry_reused": 2955,
+          "geometry_verified": 0
+        }
+      }
+    }
+  },
+  "speed_gates": [
+    {
+      "control": "wu13_control",
+      "candidate": "wu13_candidate",
+      "whole_pct": 6.826918623500533,
+      "tail_pct": 3.3395800297919553
+    },
+    {
+      "control": "wu13_control_repeat",
+      "candidate": "wu13_candidate_repeat",
+      "whole_pct": 7.166827911476603,
+      "tail_pct": 13.777494872338902
+    }
+  ],
+  "exact_comparison": {
+    "trades_exact": true,
+    "native_arrays_exact": 17,
+    "m08_30000_menus": {
+      "files": 83,
+      "fields": 1660
+    },
+    "bounded_export": {
+      "files": 5,
+      "fields": 85
+    },
+    "research_evidence": {
+      "evidence": 87015,
+      "lane_packets": 870,
+      "frontiers": 225
+    },
+    "account_paths": {
+      "evidence": 3685,
+      "lane_packets": 0,
+      "frontiers": 1
+    },
+    "all_lifecycle_receipts_exact": true,
+    "canonical_hft_receipts_exact": true,
+    "native_menu_memory": {
+      "published_anchors": 524,
+      "retired_anchors": 492,
+      "resident_rows": 798,
+      "retired_rows": 5672,
+      "peak_rows": 1126,
+      "peak_vector_payload_bytes": 1491216,
+      "resident_family_anchors": 65
+    },
+    "optimization_counters": {
+      "historical_fill_copies_avoided": 32480,
+      "observer_scratch_allocations": 1,
+      "native_expiry_frontiers": 225,
+      "cadence_rows_avoided": 7683,
+      "duplicate_protection_binds_avoided": 83,
+      "menu_archive_bytes": 1771724,
+      "menu_archive_files": 83,
+      "menu_archive_seconds": 0.49522227000034036,
+      "retained_history_packets": 870
+    },
+    "benchmarks": {
+      "control": {
+        "processing_s": 64.17392057100005,
+        "processing_qps": 467.47961996195824,
+        "offers": 267,
+        "settled_trades": 41,
+        "menus_bytes": 1771724
+      },
+      "candidate": {
+        "processing_s": 62.39249709699993,
+        "processing_qps": 480.82704485059816,
+        "offers": 267,
+        "settled_trades": 41,
+        "menus_bytes": 1771724
+      }
+    },
+    "throughput_delta_pct": 2.8551886154365436
+  },
+  "direct_verify": {
+    "19": {
+      "packets": 7826,
+      "rows": 8864,
+      "crossings_avoided": 1038,
+      "geometry_reused": 1038,
+      "geometry_verified": 1038
+    },
+    "20": {
+      "packets": 7826,
+      "rows": 8864,
+      "crossings_avoided": 1038,
+      "geometry_reused": 1038,
+      "geometry_verified": 1038
+    },
+    "21": {
+      "packets": 3136,
+      "rows": 3153,
+      "crossings_avoided": 17,
+      "geometry_reused": 2955,
+      "geometry_verified": 2955
+    }
+  },
+  "fixture": "dependency group ABI, row order, binding identity, geometry mismatch rejection and reset PASS",
+  "scope": "Fixed contiguous August 30,000-quote real-tick engineering parity and throughput only; no training or full-population forward validation.",
+  "decisions": [
+    "V19 V20 V21 retain actual owners and row order. All frontier packet decisions complete before stage admissions and maturity. V20 specifically binds the active R132 receiver, and V21 the original R145 callback owner.",
+    "V19 shares common 64-feature bar and flow geometry only within one frontier; V20 shares 72 hazard features only at identical received frontier; V21 consumes 96 same-origin V18 morphology features, guarded by identity and direct bitwise check.",
+    "No cross-frontier hydration, rounding, policy or weight changes. Existing full original runner remains default; candidate opt-in.",
+    "Two startup wiring failures were resolved: import order and locating original R132 callback behind inherited constructor wrappers. No trading result from either failed startup was used.",
+    "A small ABI fixture compiled during the first candidate timed run; repeat independently if first pair passes. No other benchmark ran concurrently."
+  ]
+}
