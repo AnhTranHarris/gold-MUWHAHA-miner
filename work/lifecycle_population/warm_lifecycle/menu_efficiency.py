@@ -92,6 +92,10 @@ def install(*,bounded_native=False,report_cache=False,batch_recipient=False):
     rep("hft=api(lib,'hg_hft_menu_recipient',[P,I,I,I,I,I,I,I,L,P,P,P]);pl=api(lib,'hg_plerci_menu_recipient',[P,I,I,I,I,I,I,L,P,P])\n            mm=np.empty(26,'i8');aa=np.empty(71,'i4');vv=np.empty(213,'f4')",
         "mm,aa,vv=hm,ha,hv")
     rep("mm=np.empty(20,'i8');vv=np.empty(65,'f4');cursor=", "mm,vv=em,ev;cursor=")
+    if os.getenv('TL_OBSERVER_SCHEDULE')=='1':
+        from .observer_schedule import collect
+        rep("for key in LANES:\n        for lane in range(c.count(h,*key)):\n            args=(h,*key,lane)\n            if not c.lane(*args,cut,ptr(lm),ptr(hist),ptr(path),ptr(r1)):continue",
+            "for key,rows in collect(self,c,h,cut,LANES):\n        for lane,lm,hist,path,r1 in rows:\n            args=(h,*key,lane)")
     if report_cache:
         rep("ident,hist0,path0,r10=map(ro,(lm,hist,path,r1));anchor=int(ident[0])",
             "ident=ro(lm);history_packet=None;anchor=int(ident[0])")
@@ -123,6 +127,7 @@ def install(*,bounded_native=False,report_cache=False,batch_recipient=False):
         return result
     g=dict(oldcap.__globals__,prepare=prepare,STATS=STATS)
     if batch_recipient:g.update(make_batch=make_batch,verify_batch=verify_batch)
+    if os.getenv('TL_OBSERVER_SCHEDULE')=='1':g.update(collect=collect)
     exec(compile(b,'<resident original observer scratch>','exec'),g);capture=g['capture']
     if bounded_native:
         def retire(self,end):

@@ -126,6 +126,13 @@ if os.getenv('TL_MENU_EFFICIENT')=='1':
   one(" atomic_json(OUT/'receipt.json',r)", " r['report_key_cache']=menu_report_cache.cache_info()._asdict()\n atomic_json(OUT/'receipt.json',r)")
  one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.menu_efficiency import STATS as menu_stats\n r['menu_efficiency']=dict(menu_stats)\n atomic_json(OUT/'receipt.json',r)")
  one("    streaming.finish_spool(OUT)" if False else "    streaming.checkpoint(OUT)", "    streaming.checkpoint(OUT)\n    proof['native_menu_memory']=getattr(streaming,'menu_memory',None)")
+if os.getenv('TL_POINTER_TRANSPORT')=='1':
+ if stage!='rolling_delivery' or os.getenv('TL_FORMATION_REUSE')!='1':raise ValueError('address transport requires protected formation runtime')
+ one('  install_formation_reuse(ns)', '  install_formation_reuse(ns)\n  from warm_lifecycle.pointer_transport import install as install_pointer_transport\n  install_pointer_transport(ns)')
+ one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.pointer_transport import STATS as pointer_stats\n r['pointer_transport']=dict(pointer_stats)\n atomic_json(OUT/'receipt.json',r)")
+if os.getenv('TL_OBSERVER_SCHEDULE')=='1':
+ if stage!='rolling_delivery' or os.getenv('TL_MENU_EFFICIENT')!='1' or os.getenv('TL_MENU_BOUNDED')!='1' or os.getenv('TL_RESEARCH_SPOOL')!='1':raise ValueError('observer schedule requires original bounded disk-backed delivery')
+ one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.observer_schedule import STATS as observer_stats\n r['observer_schedule']=dict(observer_stats)\n atomic_json(OUT/'receipt.json',r)")
 if os.getenv('TL_RECIPIENT_BATCH')=='1':
  one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.recipient_batch import STATS as recipient_stats\n r['recipient_batch']=dict(recipient_stats)\n atomic_json(OUT/'receipt.json',r)")
 if os.getenv('TL_SURFACE_COOP')=='1':

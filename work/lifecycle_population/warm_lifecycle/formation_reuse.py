@@ -95,7 +95,14 @@ def install13(v,verify):
     def mut(s):
         s=replace(s,"out=[];ptr=lambda a:a.ctypes.data","out=[];ptr=lambda a:a.ctypes.data;forms=_tl_formation(mask)")
         return replace(s,"form=int(self.r['form'](np.array([mask]),ss)[0])","form=forms[ss]")
-    original,inc=method(v,'incremental',mut,{'_tl_formation':formation})
+    env={'_tl_formation':formation}
+    if os.getenv('TL_POINTER_TRANSPORT')=='1':
+        from .pointer_transport import address
+        env['_tl_native_address']=address
+        old_mut=mut
+        def mut(s):
+            return replace(old_mut(s),"ptr=lambda a:a.ctypes.data","ptr=_tl_native_address")
+    original,inc=method(v,'incremental',mut,env)
     def incremental(m,pop,mask,dt,t,d,f,x,p):
         if not -2147483648<=int(mask)<=2147483647:
             return original(m,pop,mask,dt,t,d,f,x,p)
