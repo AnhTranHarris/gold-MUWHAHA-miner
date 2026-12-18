@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-17",
+  "status": "January engineering only; no live or full-month qualification",
+  "parent_commit": "c3a0063ba8f5eb2f1382b65aec5bf90002d409aa",
+  "engine_sha256": "02583eddaccf3fbc11b79eac6fc11056da7546486a026d8b38be35dc338b62e7",
+  "synthetic_original_comparison": "PASS 5952 original router/expert output fields across three months",
+  "v8_policy_variants": 16,
+  "parity30k": {
+    "quotes": 30000,
+    "offers": 223,
+    "entries": 66,
+    "settled": 65,
+    "net_cash_usd": -10.18,
+    "elapsed_s": [
+      37.984148517999984,
+      38.33916403300009
+    ],
+    "quotes_per_second": [
+      789.8,
+      782.49
+    ],
+    "native_receipt_equal": true,
+    "trade_journal_equal": true,
+    "native_delta_stats": {
+      "calls": 776,
+      "committed_rows": 549,
+      "speculative_prior_rows": 13,
+      "avoided_full_prefix_rows": 196336,
+      "oracle_comparisons": 776,
+      "maturity_label_reads": 3112
+    },
+    "avoided_replay_policy_steps": 3132592,
+    "source_packets": 77322,
+    "adaptive_coefficients": {
+      "calls": 30,
+      "sha256": "f445dde125d39e4150ce19f8d1915c75e9a287b91ff3dc9df6309f88f7fab5c3"
+    },
+    "trace_equal": true,
+    "original_v8_policy_fields_compared": 74496
+  },
+  "benchmark100k": {
+    "quotes": 100000,
+    "offers": 300,
+    "entries": 121,
+    "settled": 121,
+    "net_cash_usd": -18.06,
+    "elapsed_s": [
+      73.57698563100007,
+      72.04940013800001
+    ],
+    "quotes_per_second": [
+      1359.12,
+      1387.94
+    ],
+    "native_receipt_equal": true,
+    "trade_journal_equal": true,
+    "native_delta_stats": {
+      "calls": 1875,
+      "committed_rows": 1571,
+      "speculative_prior_rows": 20,
+      "avoided_full_prefix_rows": 1347698,
+      "oracle_comparisons": 0,
+      "maturity_label_reads": 3852
+    },
+    "avoided_replay_policy_steps": 21538032
+  },
+  "isolated_synthetic_benchmark": "PASS 6400 exact fields, 100 final decisions on 5000 synthetic source rows; original_seconds=4.04229 delta_seconds=0.0328092 isolated_speedup=123.206",
+  "original_source_sha256": {
+    "v8_router.cpp": "6c5488ab3ad7c8d4d7aa06989f18a9c69e96f996171356fddd51a0478bb61de7",
+    "v8_experts.cpp": "1a8740c440b0c50d2eeea4c48005c74f6b8c702ebbb123110d0f35f90ee06f86",
+    "original_v6/replay.cpp": "655ca7d9828eaae069477f3a7fd26fc393aab719bca485b2e98e3fadc06453c7"
+  },
+  "derived_step_header_sha256": "ac3625bb380b11aefdf8d62e8b8f1f2f26ef2d141feb7b9cabb718007236773e"
+}
