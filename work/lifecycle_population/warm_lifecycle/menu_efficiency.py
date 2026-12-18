@@ -44,7 +44,7 @@ def durable_npz(path,**arrays):
     STATS['menu_archive_files']+=1
     STATS['menu_archive_seconds']+=time.perf_counter()-start
 
-def install(*,bounded_native=False,report_cache=False):
+def install(*,bounded_native=False,report_cache=False,batch_recipient=False):
     import menu_port as m
     from .rolling_delivery import RollingResearch
     # Use the original predictor body after its already-executed bind.
@@ -97,6 +97,20 @@ def install(*,bounded_native=False,report_cache=False):
             "ident=ro(lm);history_packet=None;anchor=int(ident[0])")
         rep("if self.store is None:dst[dk]=Receipt",
             "if history_packet is None:\n                        history_packet=tuple(map(ro,(hist,path,r1)));STATS['retained_history_packets']+=1\n                    hist0,path0,r10=history_packet\n                    if self.store is None:dst[dk]=Receipt")
+    if batch_recipient:
+        from .recipient_batch import make as make_batch,verify as verify_batch
+        rep("for row in byid[family].get(anchor,()):","selected=[]\n                for row in byid[family].get(anchor,()):")
+        # Keep each original identity check, live dedup and disk check; only
+        # collect distinct eligible records before the synchronous native batch.
+        start=b.index("                    assert peer(*args,row.index,cut,ptr(pm),ptr(pv))")
+        stop=b.index("                    if not checked:",start)
+        b=b[:start]+'''                    selected.append(row)
+                if selected:
+                    if not hasattr(self,'_recipient_batch'):self._recipient_batch=make_batch(lib)
+                    verify_batch(self._recipient_batch,h,key,lane,cut,ident,family,selected)
+                for row in selected:
+                    dk=(anchor,row.index)
+'''+b[stop:]
     from types import SimpleNamespace
     def prepare(lib):
         G=oldcap.__globals__;api=G['api'];L=G['L'];SPECS=G['SPECS']
@@ -108,6 +122,7 @@ def install(*,bounded_native=False,report_cache=False):
         STATS['observer_scratch_allocations']+=1
         return result
     g=dict(oldcap.__globals__,prepare=prepare,STATS=STATS)
+    if batch_recipient:g.update(make_batch=make_batch,verify_batch=verify_batch)
     exec(compile(b,'<resident original observer scratch>','exec'),g);capture=g['capture']
     if bounded_native:
         def retire(self,end):

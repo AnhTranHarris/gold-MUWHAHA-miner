@@ -53,7 +53,8 @@ if stage in ('approved','shared','profile','exact','rolling','rolling_exact','ro
   from native_v5v7.fast import install as install_v5v7
   install_v5v7(ns)''')
 if stage.startswith('rolling'):
- native_name='engine_menu_bounded.so' if os.getenv('TL_MENU_BOUNDED')=='1' else 'engine_policy_projection.so'
+ native_name='engine_recipient_batch.so' if os.getenv('TL_RECIPIENT_BATCH')=='1' else ('engine_menu_bounded.so' if os.getenv('TL_MENU_BOUNDED')=='1' else 'engine_policy_projection.so')
+ if os.getenv('TL_RECIPIENT_BATCH')=='1' and (stage!='rolling_delivery' or os.getenv('TL_MENU_BOUNDED')!='1' or os.getenv('TL_MENU_EFFICIENT')!='1' or os.getenv('TL_RESEARCH_SPOOL')!='1'):raise ValueError('recipient batch requires bounded native menu and disk-backed delivery')
  one("D/'engine_protected_population.so',OUT=OUT",f"D/'warm_lifecycle/{native_name}',OUT=OUT")
  one("D/'engine_protected_population.so',D/'ARTIFACT_PINS.json'",f"D/'warm_lifecycle/{native_name}',D/'ARTIFACT_PINS.json'")
  one("  install_v5v7(ns)", """  install_v5v7(ns)
@@ -87,12 +88,20 @@ if stage=='rolling_delivery':
  one("    proof['original_lifecycle_recipients']=menus.receipt(n-1)","    streaming.checkpoint(OUT)\n    proof['original_lifecycle_recipients']=streaming.lifecycle_receipt()")
 if os.getenv('TL_MENU_EFFICIENT')=='1':
  if stage!='rolling_delivery' or os.getenv('TL_RESEARCH_SPOOL')!='1':raise ValueError('requires disk-backed rolling delivery')
- one('install_account()', 'install_account()\nfrom warm_lifecycle.menu_efficiency import install as install_menu_efficiency\ninstall_menu_efficiency(bounded_native='+repr(os.getenv('TL_MENU_BOUNDED')=='1')+',report_cache='+repr(os.getenv('TL_MENU_REPORT_CACHE')=='1')+')')
+ one('install_account()', 'install_account()\nfrom warm_lifecycle.menu_efficiency import install as install_menu_efficiency\ninstall_menu_efficiency(bounded_native='+repr(os.getenv('TL_MENU_BOUNDED')=='1')+',report_cache='+repr(os.getenv('TL_MENU_REPORT_CACHE')=='1')+',batch_recipient='+repr(os.getenv('TL_RECIPIENT_BATCH')=='1')+')')
  if os.getenv('TL_MENU_REPORT_CACHE')=='1':
   one('install_account()', 'install_account()\nfrom warm_lifecycle.menu_efficiency import install_report_cache\nmenu_report_cache=install_report_cache()')
   one(" atomic_json(OUT/'receipt.json',r)", " r['report_key_cache']=menu_report_cache.cache_info()._asdict()\n atomic_json(OUT/'receipt.json',r)")
  one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.menu_efficiency import STATS as menu_stats\n r['menu_efficiency']=dict(menu_stats)\n atomic_json(OUT/'receipt.json',r)")
  one("    streaming.finish_spool(OUT)" if False else "    streaming.checkpoint(OUT)", "    streaming.checkpoint(OUT)\n    proof['native_menu_memory']=getattr(streaming,'menu_memory',None)")
+if os.getenv('TL_RECIPIENT_BATCH')=='1':
+ one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.recipient_batch import STATS as recipient_stats\n r['recipient_batch']=dict(recipient_stats)\n atomic_json(OUT/'receipt.json',r)")
+if os.getenv('TL_SURFACE_COOP')=='1':
+ one('from downstream import Downstream','from downstream import Downstream\nfrom warm_lifecycle.surface_coop import install as install_surface_coop\ninstall_surface_coop()')
+ one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.surface_coop import STATS as surface_stats\n r['surface_coop']=dict(surface_stats)\n atomic_json(OUT/'receipt.json',r)")
+if os.getenv('TL_HAZARD_COOP')=='1':
+ one('from downstream import Downstream','from downstream import Downstream\nfrom warm_lifecycle.hazard_coop import install as install_hazard_coop\ninstall_hazard_coop()')
+ one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.hazard_coop import STATS as hazard_stats\n r['hazard_coop']=dict(hazard_stats)\n atomic_json(OUT/'receipt.json',r)")
 if os.getenv('TL_BOUNDED_FINAL')=='1':
  if stage!='rolling_delivery' or os.getenv('TL_RESEARCH_SPOOL')!='1':
   raise ValueError('Bounded reporting requires rolling_delivery plus disk spool')
@@ -105,12 +114,12 @@ one('from downstream import Downstream','from downstream import Downstream\nfrom
 one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.timing import receipt as timing_receipt\n r['inclusive_stage_timing']=timing_receipt()\n atomic_json(OUT/'receipt.json',r)")
 # Pin newly connected code and binaries as part of future restart witness.
 one('scope=restart_scope(', "source_files.extend(x for folder in ('warm_lifecycle','speed9','speed10','coop_compute','native_dispatch','native_packets','native_source_packets','native_v5v7','rolling120','policy_routes') for x in (D/folder).iterdir() if x.is_file() and x.suffix in ('.py','.cpp','.so') and not x.name.startswith('test_'))\nscope=restart_scope(")
-one('"TL_SPEED8_CAPSULE_INTERVAL")}', '"TL_SPEED8_CAPSULE_INTERVAL","TL_HFT_CANONICAL_MENU","TL_HFT_SHARE_LIVE","TL_RESEARCH_SPOOL","TL_BOUNDED_FINAL","TL_MENU_EFFICIENT","TL_MENU_BOUNDED","TL_MENU_REPORT_CACHE")}')
+one('"TL_SPEED8_CAPSULE_INTERVAL")}', '"TL_SPEED8_CAPSULE_INTERVAL","TL_HFT_CANONICAL_MENU","TL_HFT_SHARE_LIVE","TL_RESEARCH_SPOOL","TL_BOUNDED_FINAL","TL_MENU_EFFICIENT","TL_MENU_BOUNDED","TL_MENU_REPORT_CACHE","TL_RECIPIENT_BATCH","TL_SURFACE_COOP","TL_SURFACE_VERIFY","TL_HAZARD_COOP","TL_HAZARD_COOP_VERIFY")}')
 sys.argv[0]=str(p)
-if stage in ('profile','rolling_profile'):
+if stage in ('profile','rolling_profile') or os.getenv('TL_FULL_PROFILE')=='1':
  import cProfile
  pr=cProfile.Profile();pr.enable()
  try:exec(compile(s,str(p),'exec'),dict(__file__=str(p),__name__='__main__'))
  finally:
-  pr.disable();pr.dump_stats(str(D/'warm_lifecycle/profile.pstats'))
+  pr.disable();pr.dump_stats(os.getenv('TL_PROFILE_OUT',str(D/'warm_lifecycle/profile.pstats')))
 else:exec(compile(s,str(p),'exec'),dict(__file__=str(p),__name__='__main__'))
