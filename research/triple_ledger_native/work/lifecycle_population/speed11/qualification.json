@@ -1,0 +1,114 @@
+{
+  "parent_commit": "4639c9fbe2780cdce14a90dc6da9ec49d7b321ab",
+  "scope": "real first 30000 chronological January quotes, identical original model configuration, not profitability training",
+  "status": "EXACT_PARITY_SPEED11_EXPERIMENTAL_NOT_PROMOTED",
+  "runs": {
+    "parent": {
+      "warm_quotes_per_s": 1362.5035267563248,
+      "engine_seconds": 34.486,
+      "offers": 223,
+      "entries": 66,
+      "settled": 65
+    },
+    "parent2": {
+      "warm_quotes_per_s": 1364.3640815557756,
+      "engine_seconds": 33.922,
+      "offers": 223,
+      "entries": 66,
+      "settled": 65
+    },
+    "candidate": {
+      "warm_quotes_per_s": 1353.3395609528257,
+      "engine_seconds": 34.539,
+      "offers": 223,
+      "entries": 66,
+      "settled": 65
+    },
+    "candidate2": {
+      "warm_quotes_per_s": 1384.3764930721452,
+      "engine_seconds": 34.086,
+      "offers": 223,
+      "entries": 66,
+      "settled": 65
+    },
+    "parity": {
+      "warm_quotes_per_s": 1146.2536593084894,
+      "engine_seconds": 38.651,
+      "offers": 223,
+      "entries": 66,
+      "settled": 65
+    },
+    "group_only_parity": {
+      "warm_quotes_per_s": 1185.3139701370421,
+      "engine_seconds": 36.828,
+      "offers": 223,
+      "entries": 66,
+      "settled": 65
+    },
+    "group_only_candidate": {
+      "warm_quotes_per_s": 1318.7238303295103,
+      "engine_seconds": 34.96,
+      "offers": 223,
+      "entries": 66,
+      "settled": 65
+    }
+  },
+  "parent_mean_warm_quotes_s": 1363.4338041560502,
+  "candidate_mean_warm_quotes_s": 1368.8580270124853,
+  "delta_pct": 0.3978354387210281,
+  "group_only_delta_pct": -3.213180411432748,
+  "group_reuses": 3131,
+  "avoided_head_evaluations": 11846,
+  "head_parity": 23396,
+  "complete_packet_checks": 5655,
+  "standalone": {
+    "group_comparisons": 336,
+    "head_comparisons": 1150,
+    "banks": 8,
+    "cache_isolation_checks": 64,
+    "stats": {
+      "r1_native_dispatch": 32,
+      "r1": 40,
+      "heads": 1000,
+      "r1_reuse": 8,
+      "r1_fallback": 2,
+      "r2_native_dispatch": 32,
+      "r2": 40,
+      "r2_reuse": 8,
+      "r2_fallback": 2,
+      "r3_native_dispatch": 32,
+      "r3": 40,
+      "r3_reuse": 8,
+      "r3_fallback": 2,
+      "v5_native_dispatch": 32,
+      "v5": 40,
+      "v5_reuse": 8,
+      "v5_fallback": 2,
+      "narrow0_native_dispatch": 32,
+      "narrow0": 40,
+      "narrow0_reuse": 8,
+      "narrow0_fallback": 2,
+      "broad0_native_dispatch": 32,
+      "broad0": 40,
+      "broad0_reuse": 8,
+      "broad0_fallback": 2,
+      "narrow1_native_dispatch": 32,
+      "narrow1": 40,
+      "narrow1_reuse": 8,
+      "narrow1_fallback": 2,
+      "broad1_native_dispatch": 32,
+      "broad1": 40,
+      "broad1_reuse": 8,
+      "broad1_fallback": 2
+    }
+  },
+  "journal_sha256": "dcbb7c474ab430f2960b6e5d876dd4b4ee7260161531826f2746141f28227bc7",
+  "identical_non_timing_receipts": 7,
+  "limitations": [
+    "two timing pairs no meaningful system speed gain; incumbent Speed10 remains default",
+    "full native checkpoint serialization not completed",
+    "full population performance and walk-forward not qualified",
+    "cold initialization excluded from warm processing rate",
+    "memo restricted to immutable pinned frozen heads, not mutable learning"
+  ]
+}
