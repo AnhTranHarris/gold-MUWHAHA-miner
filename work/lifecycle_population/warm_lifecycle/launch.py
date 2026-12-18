@@ -52,6 +52,15 @@ if stage in ('approved','shared','profile','exact','rolling','rolling_exact','ro
   install_sources(ns)
   from native_v5v7.fast import install as install_v5v7
   install_v5v7(ns)''')
+if os.getenv('TL_COMPILED_REUSE')=='1':
+ from warm_lifecycle.compile_reuse import prepare as prepare_compile_reuse
+ prepare_compile_reuse()
+ one('from r62_state import install as r62', 'from r62_state import install as r62\nfrom warm_lifecycle.compile_reuse import install as install_compiled_reuse\ninstall_compiled_reuse(os.getenv("TL_COMPILED_VERIFY")=="1")')
+ one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.compile_reuse import receipt as compiled_receipt\n r['compiled_reuse']=compiled_receipt()\n atomic_json(OUT/'receipt.json',r)")
+if os.getenv('TL_FORMATION_REUSE')=='1':
+ if stage!='rolling_delivery':raise ValueError('formation reuse requires rolling_delivery')
+ one('  install_coop(ns)', '  install_coop(ns)\n  from warm_lifecycle.formation_reuse import install as install_formation_reuse\n  install_formation_reuse(ns)')
+ one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.formation_reuse import STATS as formation_stats\n r['formation_reuse']=dict(formation_stats)\n atomic_json(OUT/'receipt.json',r)")
 if os.getenv('TL_JIT_TIMING')=='1':
  from warm_lifecycle.jit_observe import install as install_jit_timing
  install_jit_timing()
@@ -123,7 +132,7 @@ one('from downstream import Downstream','from downstream import Downstream\nfrom
 one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.timing import receipt as timing_receipt\n r['inclusive_stage_timing']=timing_receipt()\n atomic_json(OUT/'receipt.json',r)")
 # Pin newly connected code and binaries as part of future restart witness.
 one('scope=restart_scope(', "source_files.extend(x for folder in ('warm_lifecycle','speed9','speed10','coop_compute','native_dispatch','native_packets','native_source_packets','native_v5v7','rolling120','policy_routes') for x in (D/folder).iterdir() if x.is_file() and x.suffix in ('.py','.cpp','.so') and not x.name.startswith('test_'))\nscope=restart_scope(")
-one('"TL_SPEED8_CAPSULE_INTERVAL")}', '"TL_SPEED8_CAPSULE_INTERVAL","TL_HFT_CANONICAL_MENU","TL_HFT_SHARE_LIVE","TL_RESEARCH_SPOOL","TL_BOUNDED_FINAL","TL_MENU_EFFICIENT","TL_MENU_BOUNDED","TL_MENU_REPORT_CACHE","TL_RECIPIENT_BATCH","TL_SURFACE_COOP","TL_SURFACE_VERIFY","TL_HAZARD_COOP","TL_HAZARD_COOP_VERIFY","TL_STATE_REUSE","TL_STATE_REUSE_VERIFY","TL_JIT_TIMING")}')
+one('"TL_SPEED8_CAPSULE_INTERVAL")}', '"TL_SPEED8_CAPSULE_INTERVAL","TL_HFT_CANONICAL_MENU","TL_HFT_SHARE_LIVE","TL_RESEARCH_SPOOL","TL_BOUNDED_FINAL","TL_MENU_EFFICIENT","TL_MENU_BOUNDED","TL_MENU_REPORT_CACHE","TL_RECIPIENT_BATCH","TL_SURFACE_COOP","TL_SURFACE_VERIFY","TL_HAZARD_COOP","TL_HAZARD_COOP_VERIFY","TL_STATE_REUSE","TL_STATE_REUSE_VERIFY","TL_JIT_TIMING","TL_COMPILED_REUSE","TL_COMPILED_VERIFY","TL_FORMATION_REUSE","TL_FORMATION_VERIFY")}')
 sys.argv[0]=str(p)
 if stage in ('profile','rolling_profile') or os.getenv('TL_FULL_PROFILE')=='1':
  import cProfile
