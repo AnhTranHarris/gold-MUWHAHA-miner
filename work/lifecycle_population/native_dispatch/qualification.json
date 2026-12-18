@@ -1,0 +1,622 @@
+{
+  "parent_commit": "66e453a1956872c28f05e9d72baf4850cec20d17",
+  "scope": "Chronological January prefix QC; no training campaign, no external new model fit, inherited causal runtime learning continues; not MT5 forward performance",
+  "synthetic_stack_fixture": {
+    "comparisons": 1354,
+    "native_stats": {
+      "packed": 201348,
+      "mixed": 101328,
+      "fallback": 6,
+      "checked": 1348,
+      "banks": 0,
+      "heads": 0
+    },
+    "kernel_benchmark": [
+      {
+        "numpy_seconds": 0.10681452800000102,
+        "native_seconds": 0.007925650499998937,
+        "speedup": 13.477067655205758
+      },
+      {
+        "numpy_seconds": 0.08773870299998521,
+        "native_seconds": 0.03884961000002818,
+        "speedup": 2.2584191450035553
+      }
+    ]
+  },
+  "traced": {
+    "parity30k": {
+      "quotes": 30000,
+      "elapsed_parent_s": 37.998686365000026,
+      "elapsed_candidate_s": 36.50674019499996,
+      "parent_quotesPerSec": 789.5009767398832,
+      "candidate_quotesPerSec": 821.7660585348253,
+      "delta_pct": 4.086769078890273,
+      "trades_exact": true,
+      "receipt_exact": true,
+      "trade_sha256": "dcbb7c474ab430f2960b6e5d876dd4b4ee7260161531826f2746141f28227bc7",
+      "opportunities": 223,
+      "entries": 66,
+      "settled": 65,
+      "balance_cents": 9998982.0,
+      "max_drawdown_cents": 1272.0,
+      "config": {
+        "starting_capital": 100000,
+        "lot": 0.01,
+        "positions": 1,
+        "exit_policy": "original native lifecycle",
+        "profit_weight": 4,
+        "loss_entry_authority": 0,
+        "fit_called": true,
+        "retrospective_direction": false
+      },
+      "rolling120": {
+        "total_entries": 66,
+        "live_anchors": 3,
+        "resident_anchors": 3,
+        "max_resident": 4,
+        "loss_live_anchors": 3,
+        "loss_max_resident": 4,
+        "expired_anchors": 63,
+        "receiver": {
+          "snapshot_calls": 223,
+          "book0_max_visible": 3,
+          "book1_max_visible": 6,
+          "book2_max_visible": 6,
+          "native_expired_anchor_count": 63,
+          "connections": 223,
+          "max_live_offer_rows": 11
+        }
+      },
+      "native_dispatch": {
+        "native": {
+          "packed": 209456,
+          "mixed": 70859,
+          "fallback": 43407,
+          "checked": 209456,
+          "banks": 6431,
+          "heads": 23396
+        },
+        "groups": {
+          "infer2": 776,
+          "infer2/parity": 776,
+          "infer3": 776,
+          "infer3/parity": 776,
+          "infer": 2551,
+          "infer/parity": 2551,
+          "v5": 776,
+          "v5/parity": 776,
+          "v7_narrow_0": 395,
+          "v7_narrow_0/parity": 395,
+          "v7_broad_0": 466,
+          "v7_broad_0/parity": 466,
+          "v7_narrow_1": 381,
+          "v7_narrow_1/parity": 381,
+          "v7_broad_1": 310,
+          "v7_broad_1/parity": 310
+        },
+        "packet_checks": {
+          "infer2_packet": 776,
+          "infer3_packet": 776,
+          "infer_packet": 2551,
+          "v5_packet": 776,
+          "v7_packet": 776
+        },
+        "stage": "both"
+      },
+      "exact_trace": true,
+      "trace_callbacks": 85666,
+      "trace_categories": 26
+    },
+    "deep_parity30k": {
+      "quotes": 30000,
+      "elapsed_parent_s": 37.998686365000026,
+      "elapsed_candidate_s": 42.27146209599994,
+      "parent_quotesPerSec": 789.5009767398832,
+      "candidate_quotesPerSec": 709.6986598634552,
+      "delta_pct": -10.107944033959104,
+      "trades_exact": true,
+      "receipt_exact": true,
+      "trade_sha256": "dcbb7c474ab430f2960b6e5d876dd4b4ee7260161531826f2746141f28227bc7",
+      "opportunities": 223,
+      "entries": 66,
+      "settled": 65,
+      "balance_cents": 9998982.0,
+      "max_drawdown_cents": 1272.0,
+      "config": {
+        "starting_capital": 100000,
+        "lot": 0.01,
+        "positions": 1,
+        "exit_policy": "original native lifecycle",
+        "profit_weight": 4,
+        "loss_entry_authority": 0,
+        "fit_called": true,
+        "retrospective_direction": false
+      },
+      "rolling120": {
+        "total_entries": 66,
+        "live_anchors": 3,
+        "resident_anchors": 3,
+        "max_resident": 4,
+        "loss_live_anchors": 3,
+        "loss_max_resident": 4,
+        "expired_anchors": 63,
+        "receiver": {
+          "snapshot_calls": 223,
+          "book0_max_visible": 3,
+          "book1_max_visible": 6,
+          "book2_max_visible": 6,
+          "native_expired_anchor_count": 63,
+          "connections": 223,
+          "max_live_offer_rows": 11
+        }
+      },
+      "native_dispatch": {
+        "native": {
+          "packed": 229099,
+          "mixed": 70859,
+          "fallback": 23764,
+          "checked": 229099,
+          "banks": 6431,
+          "heads": 23396,
+          "multirow": 2571,
+          "strided": 17072,
+          "clip_calls": 55012,
+          "clip_checked": 55012,
+          "clip_fallback": 34260
+        },
+        "groups": {
+          "infer2": 776,
+          "infer2/parity": 776,
+          "infer3": 776,
+          "infer3/parity": 776,
+          "infer": 2551,
+          "infer/parity": 2551,
+          "v5": 776,
+          "v5/parity": 776,
+          "v7_narrow_0": 395,
+          "v7_narrow_0/parity": 395,
+          "v7_broad_0": 466,
+          "v7_broad_0/parity": 466,
+          "v7_narrow_1": 381,
+          "v7_narrow_1/parity": 381,
+          "v7_broad_1": 310,
+          "v7_broad_1/parity": 310
+        },
+        "packet_checks": {
+          "infer2_packet": 776,
+          "infer3_packet": 776,
+          "infer_packet": 2551,
+          "v5_packet": 776,
+          "v7_packet": 776
+        },
+        "stage": "deep"
+      },
+      "exact_trace": true,
+      "trace_callbacks": 85666,
+      "trace_categories": 26
+    }
+  },
+  "uninstrumented": {
+    "both100k": {
+      "quotes": 100000,
+      "elapsed_parent_s": 66.15838389200002,
+      "elapsed_candidate_s": 64.32078920999999,
+      "parent_quotesPerSec": 1511.5242259128427,
+      "candidate_quotesPerSec": 1554.7072918137164,
+      "delta_pct": 2.8569218515035466,
+      "trades_exact": true,
+      "receipt_exact": true,
+      "trade_sha256": "8f407ea2fc63de1c6cf133ad54479dc4af0cd6630b66743d5848ce539248cb1e",
+      "opportunities": 300,
+      "entries": 121,
+      "settled": 121,
+      "balance_cents": 9998194.0,
+      "max_drawdown_cents": 2227.0,
+      "config": {
+        "starting_capital": 100000,
+        "lot": 0.01,
+        "positions": 1,
+        "exit_policy": "original native lifecycle",
+        "profit_weight": 4,
+        "loss_entry_authority": 0,
+        "fit_called": true,
+        "retrospective_direction": false
+      },
+      "rolling120": {
+        "total_entries": 121,
+        "live_anchors": 0,
+        "resident_anchors": 0,
+        "max_resident": 5,
+        "loss_live_anchors": 0,
+        "loss_max_resident": 5,
+        "expired_anchors": 121,
+        "receiver": {
+          "snapshot_calls": 300,
+          "book0_max_visible": 3,
+          "book1_max_visible": 6,
+          "book2_max_visible": 6,
+          "native_expired_anchor_count": 120,
+          "connections": 300,
+          "max_live_offer_rows": 11
+        }
+      },
+      "native_dispatch": {
+        "native": {
+          "packed": 500822,
+          "mixed": 178116,
+          "fallback": 101649,
+          "checked": 0,
+          "banks": 15300,
+          "heads": 55575
+        },
+        "groups": {
+          "infer2": 1875,
+          "infer3": 1875,
+          "infer": 5925,
+          "v5": 1875,
+          "v7_narrow_0": 987,
+          "v7_broad_0": 1156,
+          "v7_narrow_1": 888,
+          "v7_broad_1": 719
+        },
+        "packet_checks": {},
+        "stage": "both"
+      },
+      "parent_warm_quotesPerSec": 1920.83761911231,
+      "candidate_warm_quotesPerSec": 1974.76057462091,
+      "warm_delta_pct": 2.807262569832414
+    },
+    "stack100k": {
+      "quotes": 100000,
+      "elapsed_parent_s": 66.15838389200002,
+      "elapsed_candidate_s": 68.42317801399997,
+      "parent_quotesPerSec": 1511.5242259128427,
+      "candidate_quotesPerSec": 1461.4930627679869,
+      "delta_pct": -3.309980897900644,
+      "trades_exact": true,
+      "receipt_exact": true,
+      "trade_sha256": "8f407ea2fc63de1c6cf133ad54479dc4af0cd6630b66743d5848ce539248cb1e",
+      "opportunities": 300,
+      "entries": 121,
+      "settled": 121,
+      "balance_cents": 9998194.0,
+      "max_drawdown_cents": 2227.0,
+      "config": {
+        "starting_capital": 100000,
+        "lot": 0.01,
+        "positions": 1,
+        "exit_policy": "original native lifecycle",
+        "profit_weight": 4,
+        "loss_entry_authority": 0,
+        "fit_called": true,
+        "retrospective_direction": false
+      },
+      "rolling120": {
+        "total_entries": 121,
+        "live_anchors": 0,
+        "resident_anchors": 0,
+        "max_resident": 5,
+        "loss_live_anchors": 0,
+        "loss_max_resident": 5,
+        "expired_anchors": 121,
+        "receiver": {
+          "snapshot_calls": 300,
+          "book0_max_visible": 3,
+          "book1_max_visible": 6,
+          "book2_max_visible": 6,
+          "native_expired_anchor_count": 120,
+          "connections": 300,
+          "max_live_offer_rows": 11
+        }
+      },
+      "native_dispatch": {
+        "native": {
+          "packed": 506447,
+          "mixed": 178116,
+          "fallback": 101649,
+          "checked": 0,
+          "banks": 0,
+          "heads": 0
+        },
+        "groups": {},
+        "packet_checks": {},
+        "stage": "stack"
+      },
+      "parent_warm_quotesPerSec": 1920.83761911231,
+      "candidate_warm_quotesPerSec": 1820.5312143619176,
+      "warm_delta_pct": -5.222013758599109
+    },
+    "deep100k": {
+      "quotes": 100000,
+      "elapsed_parent_s": 66.15838389200002,
+      "elapsed_candidate_s": 64.960815959,
+      "parent_quotesPerSec": 1511.5242259128427,
+      "candidate_quotesPerSec": 1539.3895308075405,
+      "delta_pct": 1.8435235384910431,
+      "trades_exact": true,
+      "receipt_exact": true,
+      "trade_sha256": "8f407ea2fc63de1c6cf133ad54479dc4af0cd6630b66743d5848ce539248cb1e",
+      "opportunities": 300,
+      "entries": 121,
+      "settled": 121,
+      "balance_cents": 9998194.0,
+      "max_drawdown_cents": 2227.0,
+      "config": {
+        "starting_capital": 100000,
+        "lot": 0.01,
+        "positions": 1,
+        "exit_policy": "original native lifecycle",
+        "profit_weight": 4,
+        "loss_entry_authority": 0,
+        "fit_called": true,
+        "retrospective_direction": false
+      },
+      "rolling120": {
+        "total_entries": 121,
+        "live_anchors": 0,
+        "resident_anchors": 0,
+        "max_resident": 5,
+        "loss_live_anchors": 0,
+        "loss_max_resident": 5,
+        "expired_anchors": 121,
+        "receiver": {
+          "snapshot_calls": 300,
+          "book0_max_visible": 3,
+          "book1_max_visible": 6,
+          "book2_max_visible": 6,
+          "native_expired_anchor_count": 120,
+          "connections": 300,
+          "max_live_offer_rows": 11
+        }
+      },
+      "native_dispatch": {
+        "native": {
+          "packed": 546157,
+          "mixed": 178116,
+          "fallback": 56314,
+          "checked": 0,
+          "banks": 15300,
+          "heads": 55575,
+          "multirow": 4085,
+          "strided": 41250,
+          "clip_calls": 124395,
+          "clip_checked": 0,
+          "clip_fallback": 87229
+        },
+        "groups": {
+          "infer2": 1875,
+          "infer3": 1875,
+          "infer": 5925,
+          "v5": 1875,
+          "v7_narrow_0": 987,
+          "v7_broad_0": 1156,
+          "v7_narrow_1": 888,
+          "v7_broad_1": 719
+        },
+        "packet_checks": {},
+        "stage": "deep"
+      },
+      "parent_warm_quotesPerSec": 1920.83761911231,
+      "candidate_warm_quotesPerSec": 1961.22141639916,
+      "warm_delta_pct": 2.1024055799944597
+    },
+    "deep100k_repeat": {
+      "quotes": 100000,
+      "elapsed_parent_s": 65.33476161800002,
+      "elapsed_candidate_s": 61.92695252400006,
+      "parent_quotesPerSec": 1530.578784149869,
+      "candidate_quotesPerSec": 1614.8057658940115,
+      "delta_pct": 5.502949774057186,
+      "trades_exact": true,
+      "receipt_exact": true,
+      "trade_sha256": "8f407ea2fc63de1c6cf133ad54479dc4af0cd6630b66743d5848ce539248cb1e",
+      "opportunities": 300,
+      "entries": 121,
+      "settled": 121,
+      "balance_cents": 9998194.0,
+      "max_drawdown_cents": 2227.0,
+      "config": {
+        "starting_capital": 100000,
+        "lot": 0.01,
+        "positions": 1,
+        "exit_policy": "original native lifecycle",
+        "profit_weight": 4,
+        "loss_entry_authority": 0,
+        "fit_called": true,
+        "retrospective_direction": false
+      },
+      "rolling120": {
+        "total_entries": 121,
+        "live_anchors": 0,
+        "resident_anchors": 0,
+        "max_resident": 5,
+        "loss_live_anchors": 0,
+        "loss_max_resident": 5,
+        "expired_anchors": 121,
+        "receiver": {
+          "snapshot_calls": 300,
+          "book0_max_visible": 3,
+          "book1_max_visible": 6,
+          "book2_max_visible": 6,
+          "native_expired_anchor_count": 120,
+          "connections": 300,
+          "max_live_offer_rows": 11
+        }
+      },
+      "native_dispatch": {
+        "native": {
+          "packed": 546157,
+          "mixed": 178116,
+          "fallback": 56314,
+          "checked": 0,
+          "banks": 15300,
+          "heads": 55575,
+          "multirow": 4085,
+          "strided": 41250,
+          "clip_calls": 124395,
+          "clip_checked": 0,
+          "clip_fallback": 87229
+        },
+        "groups": {
+          "infer2": 1875,
+          "infer3": 1875,
+          "infer": 5925,
+          "v5": 1875,
+          "v7_narrow_0": 987,
+          "v7_broad_0": 1156,
+          "v7_narrow_1": 888,
+          "v7_broad_1": 719
+        },
+        "packet_checks": {},
+        "stage": "deep"
+      },
+      "parent_warm_quotesPerSec": 1936.964264746174,
+      "candidate_warm_quotesPerSec": 2090.285110876452,
+      "warm_delta_pct": 7.915522703273514
+    },
+    "bank100k": {
+      "quotes": 100000,
+      "elapsed_parent_s": 65.33476161800002,
+      "elapsed_candidate_s": 73.28375441899993,
+      "parent_quotesPerSec": 1530.578784149869,
+      "candidate_quotesPerSec": 1364.5589093081928,
+      "delta_pct": -10.846868946631128,
+      "trades_exact": true,
+      "receipt_exact": true,
+      "trade_sha256": "8f407ea2fc63de1c6cf133ad54479dc4af0cd6630b66743d5848ce539248cb1e",
+      "opportunities": 300,
+      "entries": 121,
+      "settled": 121,
+      "balance_cents": 9998194.0,
+      "max_drawdown_cents": 2227.0,
+      "config": {
+        "starting_capital": 100000,
+        "lot": 0.01,
+        "positions": 1,
+        "exit_policy": "original native lifecycle",
+        "profit_weight": 4,
+        "loss_entry_authority": 0,
+        "fit_called": true,
+        "retrospective_direction": false
+      },
+      "rolling120": {
+        "total_entries": 121,
+        "live_anchors": 0,
+        "resident_anchors": 0,
+        "max_resident": 5,
+        "loss_live_anchors": 0,
+        "loss_max_resident": 5,
+        "expired_anchors": 121,
+        "receiver": {
+          "snapshot_calls": 300,
+          "book0_max_visible": 3,
+          "book1_max_visible": 6,
+          "book2_max_visible": 6,
+          "native_expired_anchor_count": 120,
+          "connections": 300,
+          "max_live_offer_rows": 11
+        }
+      },
+      "native_dispatch": {
+        "native": {
+          "packed": 0,
+          "mixed": 0,
+          "fallback": 0,
+          "checked": 0,
+          "banks": 15300,
+          "heads": 55575
+        },
+        "groups": {
+          "infer2": 1875,
+          "infer3": 1875,
+          "infer": 5925,
+          "v5": 1875,
+          "v7_narrow_0": 987,
+          "v7_broad_0": 1156,
+          "v7_narrow_1": 888,
+          "v7_broad_1": 719
+        },
+        "packet_checks": {},
+        "stage": "bank"
+      },
+      "parent_warm_quotesPerSec": 1936.964264746174,
+      "candidate_warm_quotesPerSec": 1713.3484515380753,
+      "warm_delta_pct": -11.544653521906966
+    }
+  },
+  "status": "exact-output engineering candidates; deep is preferred optional January engineering runner, accepted parent remains canonical pending wider qualification",
+  "deep_fixture": {
+    "comparisons": 440,
+    "native_stats": {
+      "packed": 140,
+      "mixed": 119,
+      "fallback": 180,
+      "checked": 140,
+      "banks": 0,
+      "heads": 0,
+      "multirow": 60,
+      "strided": 40,
+      "clip_calls": 64,
+      "clip_checked": 64,
+      "clip_fallback": 56
+    },
+    "clip_kernel_numpy_seconds": 0.26008320300002197,
+    "clip_kernel_native_seconds": 0.023508853999942403,
+    "clip_kernel_speedup": 11.063202102520998
+  },
+  "bundle_fixture": {
+    "bundles": 9,
+    "v14_static": 216,
+    "v14_targets": 216,
+    "v15_targets": 216,
+    "v19_packets": 648,
+    "v20_packets": 648,
+    "stats": {
+      "v14_pack": 216,
+      "v14_labels": 216,
+      "v15_labels": 216,
+      "v19_calibration": 648
+    },
+    "native_dispatch": {
+      "packed": 7653,
+      "mixed": 2301,
+      "fallback": 0,
+      "checked": 7653,
+      "banks": 0,
+      "heads": 0,
+      "multirow": 0,
+      "strided": 0,
+      "clip_calls": 23584,
+      "clip_checked": 23584,
+      "clip_fallback": 0
+    },
+    "scope": "frozen bundles; captured January features and varied parent/target identities; not account replay"
+  },
+  "bank_fixture": {
+    "frozen_banks": 8,
+    "group_comparisons": 512,
+    "head_comparisons": 1600,
+    "native_stats": {
+      "packed": 0,
+      "mixed": 0,
+      "fallback": 0,
+      "checked": 0,
+      "banks": 512,
+      "heads": 1600
+    },
+    "scope": "standalone pinned frozen heads, generated test features including NaN and Inf; not trade replay"
+  },
+  "deep_paired_summary": {
+    "pairs": 2,
+    "parent_qps": 1520.9918298348869,
+    "candidate_qps": 1576.1960541279063,
+    "gain_pct": 3.6294885488643347,
+    "pair_gains_pct": [
+      1.8435235384910431,
+      5.502949774057186
+    ],
+    "note": "two paired prefixes, not proof of a large speedup or full-population throughput"
+  },
+  "selected_engineering_stage": "deep"
+}
