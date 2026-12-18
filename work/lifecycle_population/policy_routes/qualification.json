@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-17",
+  "parent_commit": "239f154206908fd7b3de291f0254d23505a9a4fd",
+  "status": "January engineering and frozen later-bundle source fixtures only",
+  "parity30k": {
+    "quotes": 30000,
+    "offers": 223,
+    "entries": 66,
+    "settled": 65,
+    "net_cash_usd": -10.18,
+    "elapsed_s": [
+      36.670192678000035,
+      36.344242886000075
+    ],
+    "quotes_per_second": [
+      818.1031461554943,
+      825.4402243045789
+    ],
+    "ratio": 1.008968402314016,
+    "trade_journal_equal": true,
+    "native_receipt_equal": true,
+    "direct_routes": {
+      "v9_commits": 549,
+      "v9_calls": 776,
+      "v9_checks": 776,
+      "v10_calls": 776,
+      "v10_checks": 776,
+      "v11_calls": 776,
+      "v11_checks": 776,
+      "union_calls": 1443,
+      "union_checks": 1443
+    },
+    "source_packets": 77322,
+    "trace_equal": true
+  },
+  "benchmark100k": {
+    "quotes": 100000,
+    "offers": 300,
+    "entries": 121,
+    "settled": 121,
+    "net_cash_usd": -18.06,
+    "elapsed_s": [
+      66.21899356900008,
+      65.20442358800005
+    ],
+    "quotes_per_second": [
+      1510.1407407498602,
+      1533.6382793882035
+    ],
+    "ratio": 1.015559833599798,
+    "trade_journal_equal": true,
+    "native_receipt_equal": true,
+    "direct_routes": {
+      "v9_commits": 1571,
+      "v9_calls": 1875,
+      "v10_calls": 1875,
+      "v11_calls": 1875,
+      "union_calls": 4473
+    },
+    "linear_population_hours": [
+      13.206044690383244,
+      13.003709139984908
+    ]
+  },
+  "frozen_bundle_tests": {
+    "fields": 123984,
+    "stats": {
+      "v9_commits": 5823,
+      "v9_calls": 756,
+      "v9_checks": 756,
+      "v10_calls": 756,
+      "v10_checks": 756,
+      "v11_calls": 756,
+      "v11_checks": 756,
+      "union_calls": 1836,
+      "union_checks": 1836,
+      "v10_commits": 5176,
+      "v11_commits": 5176,
+      "union_commits": 13800
+    },
+    "scope": "January captured source inputs exercised under original bundle 1\u20139 coefficient tables; not actual later-month account replay"
+  },
+  "union_benchmark": {
+    "callbacks": 100,
+    "fields": 1400,
+    "rows": 20712,
+    "original_seconds": 0.33888472799981173,
+    "direct_seconds": 0.0018616509998992115,
+    "speedup": 182.03451023750355,
+    "scope": "isolated warm-state V11 union on 12 repeated source fixtures under frozen September thresholds; not whole-engine throughput"
+  },
+  "reversal_test": "PASS reversed frontier and poisoned future witnesses bundle 2\nPASS reversed frontier and poisoned future witnesses bundle 5\nPASS reversed frontier and poisoned future witnesses bundle 9\n{'v9_commits': 951, 'v9_calls': 1431, 'v9_checks': 1431, 'v10_calls': 1431, 'v10_commits': 951, 'v10_checks': 1431, 'v11_calls': 1431, 'v11_commits': 951, 'v11_checks': 1431, 'union_calls': 1908, 'union_commits': 1425, 'union_checks': 1908}\n",
+  "native_sha256": "722b3d1fac0e9e481e56742c5140c7cf96ed31ebc2379386882d569908bf4b82",
+  "original_kernel_sha256": "0c42a2aeae46e1aa23cbd95cb83762732bcfe19f15b941e5afc9bad48fabb3e6",
+  "abi_check": "PASS native 112-byte row layout accepted; packed 108-byte concatenation rejected; 40-byte event layout accepted",
+  "limitations": [
+    "Only January real-quote execution qualified; later bundles use archived January source fixtures and synthetic stress inputs.",
+    "V9 retains original derived decision arrays; only immutable-prefix repacking/checks removed.",
+    "Source cache projections can grow within a bundle; none are new operational trade ledger observations.",
+    "Throughput is a single paired run, not a statistical benchmark or full population time."
+  ]
+}
