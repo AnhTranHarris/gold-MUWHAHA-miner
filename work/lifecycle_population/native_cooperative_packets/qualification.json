@@ -1,0 +1,467 @@
+{
+  "parent_commit": "a1a7db497b60470f524e01d0d3460725e53c71c7",
+  "scope": "January exact chronological engineering only. Nine-month frozen V18 model fixtures are not nine-month market replay. No models fitted or deployed.",
+  "profile": [
+    {
+      "file": "v5_last.py",
+      "name": "cb",
+      "calls": 723,
+      "self_seconds": 0.017205614,
+      "cumulative_seconds": 1.129679511
+    },
+    {
+      "file": "<native V18 frozen direction arms>",
+      "name": "received",
+      "calls": 2962,
+      "self_seconds": 0.173939212,
+      "cumulative_seconds": 0.9093073030000001
+    },
+    {
+      "file": "fast.py",
+      "name": "calculate",
+      "calls": 723,
+      "self_seconds": 0.003748967,
+      "cumulative_seconds": 0.868453099
+    },
+    {
+      "file": "v6_source.py",
+      "name": "calculate",
+      "calls": 723,
+      "self_seconds": 0.081064114,
+      "cumulative_seconds": 0.43652725200000003
+    },
+    {
+      "file": "r5cde_source.py",
+      "name": "calculate_extra",
+      "calls": 723,
+      "self_seconds": 0.07471319800000001,
+      "cumulative_seconds": 0.229875929
+    },
+    {
+      "file": "v18_source.py",
+      "name": "composite",
+      "calls": 5924,
+      "self_seconds": 0.107786241,
+      "cumulative_seconds": 0.12172121100000001
+    },
+    {
+      "file": "fast.py",
+      "name": "calculate",
+      "calls": 1446,
+      "self_seconds": 0.005992219,
+      "cumulative_seconds": 0.043701237000000004
+    },
+    {
+      "file": "lifecycle.py",
+      "name": "gates",
+      "calls": 1446,
+      "self_seconds": 0.041083855,
+      "cumulative_seconds": 0.043356028000000005
+    },
+    {
+      "file": "dual.py",
+      "name": "transform",
+      "calls": 723,
+      "self_seconds": 0.006556345000000001,
+      "cumulative_seconds": 0.031982203
+    },
+    {
+      "file": "fast.py",
+      "name": "calculate",
+      "calls": 723,
+      "self_seconds": 0.003749267,
+      "cumulative_seconds": 0.025708744000000002
+    },
+    {
+      "file": "v18_source.py",
+      "name": "append",
+      "calls": 3208,
+      "self_seconds": 0.009272378000000001,
+      "cumulative_seconds": 0.009272378000000001
+    }
+  ],
+  "traced": {
+    "quotes": 30000,
+    "parent_s": 35.36504759299987,
+    "candidate_s": 37.47930029899999,
+    "parent_qps": 848.295196580993,
+    "candidate_qps": 800.4418375121173,
+    "gain_pct": -5.641121069852328,
+    "offers": 223,
+    "entries": 66,
+    "trade_sha256": "dcbb7c474ab430f2960b6e5d876dd4b4ee7260161531826f2746141f28227bc7",
+    "exact_receipt": true,
+    "exact_trades": true,
+    "packets": {
+      "native": {
+        "cde_calls": 776,
+        "cde_heads": 12416,
+        "v6_calls": 776,
+        "v6_heads": 4656,
+        "v18_calls": 3073,
+        "v18_probe_steps": 3073,
+        "v18_cohort_steps": 1470,
+        "v18_route_steps": 0,
+        "v18_warm": 0
+      },
+      "calls": {
+        "cde_parity": 776,
+        "cde_native": 776,
+        "v6_parity": 776,
+        "v6_native": 776,
+        "v18_native": 3073,
+        "v18_parity": 3073,
+        "v18_teach_parity": 3061
+      },
+      "stage": "all"
+    },
+    "diagnostic_dispatch_delta": {
+      "packed": 9995,
+      "mixed": 3073,
+      "fallback": 0,
+      "checked": 0,
+      "banks": 0,
+      "heads": 0,
+      "multirow": 0,
+      "strided": 0,
+      "clip_calls": 1552,
+      "clip_checked": 0,
+      "clip_fallback": 3073
+    },
+    "rolling120": {
+      "total_entries": 66,
+      "live_anchors": 3,
+      "resident_anchors": 3,
+      "max_resident": 4,
+      "loss_live_anchors": 3,
+      "loss_max_resident": 4,
+      "expired_anchors": 63,
+      "receiver": {
+        "snapshot_calls": 223,
+        "book0_max_visible": 3,
+        "book1_max_visible": 6,
+        "book2_max_visible": 6,
+        "native_expired_anchor_count": 63,
+        "connections": 223,
+        "max_live_offer_rows": 11
+      }
+    },
+    "progress": {
+      "month": 1,
+      "received": 30000,
+      "required": 7699274,
+      "offers": 223,
+      "closed_trades": 65,
+      "balance_cents": 9998982.0,
+      "max_equity_drawdown_cents": 1272.0,
+      "max_equity_drawdown_pct": 0.012719787579547422,
+      "max_open_positions": 1.0,
+      "elapsed_s": 37.453,
+      "full_complete": false,
+      "engineering": true,
+      "complete": false,
+      "open_at_frontier": 1
+    },
+    "exact_source_trace": true,
+    "trace_calls": 85666,
+    "trace_categories": 26,
+    "speed_not_comparable": true
+  },
+  "fixture": {
+    "native": {
+      "cde_calls": 30,
+      "cde_heads": 480,
+      "v6_calls": 36,
+      "v6_heads": 216,
+      "v18_calls": 324,
+      "v18_probe_steps": 324,
+      "v18_cohort_steps": 2160,
+      "v18_route_steps": 1116,
+      "v18_warm": 288
+    },
+    "calls": {
+      "cde_parity": 30,
+      "cde_native": 30,
+      "cde_fallback": 1,
+      "v6_parity": 36,
+      "v6_native": 36,
+      "v6_fallback": 1,
+      "v18_native": 324,
+      "v18_parity": 324,
+      "v18_teach_parity": 324
+    },
+    "stage": "all",
+    "scope": "Constructed finite inputs, nine month bundles, independent BUY/SELL and absent parent, buffer resizing and delayed teach. No performance inference.",
+    "v18_buffer_capacity": 512,
+    "month_bundles": 9,
+    "parent_combinations": 9
+  },
+  "timed": [
+    {
+      "quotes": 60000,
+      "parent_s": 43.63465166700007,
+      "candidate_s": 51.45784289999983,
+      "parent_qps": 1375.0539469844487,
+      "candidate_qps": 1166.0030156452633,
+      "gain_pct": -15.203107616078848,
+      "offers": 286,
+      "entries": 110,
+      "trade_sha256": "2869bda1a3c29d3d3b1d9a27bca13eef6019f1dc68a8a47a530598ff4493c1a1",
+      "exact_receipt": true,
+      "exact_trades": true,
+      "packets": {
+        "native": {
+          "cde_calls": 1313,
+          "cde_heads": 21008,
+          "v6_calls": 1313,
+          "v6_heads": 7878,
+          "v18_calls": 5931,
+          "v18_probe_steps": 5931,
+          "v18_cohort_steps": 1790,
+          "v18_route_steps": 0,
+          "v18_warm": 0
+        },
+        "calls": {
+          "cde_native": 1313,
+          "v6_native": 1313,
+          "v18_native": 5931
+        },
+        "stage": "all"
+      },
+      "diagnostic_dispatch_delta": {
+        "packed": -21008,
+        "mixed": -7878,
+        "fallback": 0,
+        "checked": 0,
+        "banks": 0,
+        "heads": 0,
+        "multirow": 0,
+        "strided": 0,
+        "clip_calls": -5252,
+        "clip_checked": 0,
+        "clip_fallback": 0
+      },
+      "rolling120": {
+        "total_entries": 110,
+        "live_anchors": 0,
+        "resident_anchors": 0,
+        "max_resident": 5,
+        "loss_live_anchors": 0,
+        "loss_max_resident": 5,
+        "expired_anchors": 110,
+        "receiver": {
+          "snapshot_calls": 286,
+          "book0_max_visible": 3,
+          "book1_max_visible": 6,
+          "book2_max_visible": 6,
+          "native_expired_anchor_count": 109,
+          "connections": 286,
+          "max_live_offer_rows": 11
+        }
+      },
+      "progress": {
+        "month": 1,
+        "received": 60000,
+        "required": 7699274,
+        "offers": 286,
+        "closed_trades": 110,
+        "balance_cents": 9998284.0,
+        "max_equity_drawdown_cents": 2119.0,
+        "max_equity_drawdown_pct": 0.021189646132909582,
+        "max_open_positions": 1.0,
+        "elapsed_s": 51.366,
+        "full_complete": false,
+        "engineering": true,
+        "complete": false,
+        "open_at_frontier": 0
+      }
+    },
+    {
+      "quotes": 60000,
+      "parent_s": 51.429156195999894,
+      "candidate_s": 47.6967633029999,
+      "parent_qps": 1166.6534012600957,
+      "candidate_qps": 1257.9469935693999,
+      "gain_pct": 7.8252540309485585,
+      "offers": 286,
+      "entries": 110,
+      "trade_sha256": "2869bda1a3c29d3d3b1d9a27bca13eef6019f1dc68a8a47a530598ff4493c1a1",
+      "exact_receipt": true,
+      "exact_trades": true,
+      "packets": {
+        "native": {
+          "cde_calls": 1313,
+          "cde_heads": 21008,
+          "v6_calls": 1313,
+          "v6_heads": 7878,
+          "v18_calls": 5931,
+          "v18_probe_steps": 5931,
+          "v18_cohort_steps": 1790,
+          "v18_route_steps": 0,
+          "v18_warm": 0
+        },
+        "calls": {
+          "cde_native": 1313,
+          "v6_native": 1313,
+          "v18_native": 5931
+        },
+        "stage": "all"
+      },
+      "diagnostic_dispatch_delta": {
+        "packed": -21008,
+        "mixed": -7878,
+        "fallback": 0,
+        "checked": 0,
+        "banks": 0,
+        "heads": 0,
+        "multirow": 0,
+        "strided": 0,
+        "clip_calls": -5252,
+        "clip_checked": 0,
+        "clip_fallback": 0
+      },
+      "rolling120": {
+        "total_entries": 110,
+        "live_anchors": 0,
+        "resident_anchors": 0,
+        "max_resident": 5,
+        "loss_live_anchors": 0,
+        "loss_max_resident": 5,
+        "expired_anchors": 110,
+        "receiver": {
+          "snapshot_calls": 286,
+          "book0_max_visible": 3,
+          "book1_max_visible": 6,
+          "book2_max_visible": 6,
+          "native_expired_anchor_count": 109,
+          "connections": 286,
+          "max_live_offer_rows": 11
+        }
+      },
+      "progress": {
+        "month": 1,
+        "received": 60000,
+        "required": 7699274,
+        "offers": 286,
+        "closed_trades": 110,
+        "balance_cents": 9998284.0,
+        "max_equity_drawdown_cents": 2119.0,
+        "max_equity_drawdown_pct": 0.021189646132909582,
+        "max_open_positions": 1.0,
+        "elapsed_s": 47.637,
+        "full_complete": false,
+        "engineering": true,
+        "complete": false,
+        "open_at_frontier": 0
+      }
+    }
+  ],
+  "paired": {
+    "parent_qps": 1262.3100494032021,
+    "candidate_qps": 1210.2312196603696,
+    "gain_pct": -4.125676553668778,
+    "pair_gains": [
+      -15.203107616078848,
+      7.8252540309485585
+    ]
+  },
+  "preferred": "parent; experimental candidate not promoted",
+  "post_initial_block": {
+    "parent_qps": 1832.5176726481784,
+    "candidate_qps": 1719.9142594671837,
+    "gain_pct": -6.144738185158738
+  },
+  "isolated_benchmark": {
+    "scope": "Same finite synthetic inputs, repeated serial alternating dispatch, original source models and optimized V18 parent methods; no market evidence; no matured-teach work in timing",
+    "benchmarks": {
+      "R5CDE": {
+        "calls_per_run": 512,
+        "parent_s": [
+          0.10759309900004155,
+          0.08575455900017914,
+          0.08629980799969417,
+          0.09606138999970426,
+          0.0922297309998612,
+          0.08717640899976686
+        ],
+        "candidate_s": [
+          0.02025906600010785,
+          0.018200339000031818,
+          0.01625207799997952,
+          0.01597350300016842,
+          0.02069631099993785,
+          0.020604317999641353
+        ],
+        "pooled_gain_pct": 395.70205601845146,
+        "parent_calls_s": 5533.988492726949,
+        "candidate_calls_s": 27432.094738271997
+      },
+      "V6": {
+        "calls_per_run": 512,
+        "parent_s": [
+          0.30020153000032224,
+          0.25900223700000424,
+          0.29931915500037576,
+          0.284785637999903,
+          0.2301863580000827,
+          0.2415712590000112
+        ],
+        "candidate_s": [
+          0.11825610899995809,
+          0.1205103259999305,
+          0.11664469699962865,
+          0.12421499599986419,
+          0.10785812199992506,
+          0.11306667600001674
+        ],
+        "pooled_gain_pct": 130.54229422319818,
+        "parent_calls_s": 1902.0892417578443,
+        "candidate_calls_s": 4385.120176121169
+      },
+      "V18_month1": {
+        "calls_per_run": 512,
+        "parent_s": [
+          0.11882339100020545,
+          0.11816488400017988,
+          0.11701495699981024,
+          0.12747049900008278,
+          0.11542078999991645,
+          0.11682087799999863
+        ],
+        "candidate_s": [
+          0.04352996300031009,
+          0.039327204000073834,
+          0.029941429999780667,
+          0.03132907000008345,
+          0.030679735999910918,
+          0.034729899000012665
+        ],
+        "pooled_gain_pct": 240.6149607670375,
+        "parent_calls_s": 4304.236680760152,
+        "candidate_calls_s": 14660.874081491627
+      },
+      "V18_month5": {
+        "calls_per_run": 512,
+        "parent_s": [
+          0.28237192100004904,
+          0.27081506399963473,
+          0.2690464020001855,
+          0.24845888200025001,
+          0.25295265299973835,
+          0.2161065499999495
+        ],
+        "candidate_s": [
+          0.14318851300004098,
+          0.1992418230001931,
+          0.14296770999999353,
+          0.13339230800011137,
+          0.11616726000011113,
+          0.11765114100035134
+        ],
+        "pooled_gain_pct": 80.59296986674265,
+        "parent_calls_s": 1995.127172055975,
+        "candidate_calls_s": 3603.059412634242
+      }
+    }
+  }
+}
