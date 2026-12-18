@@ -1,0 +1,762 @@
+{
+  "work_unit": "WU11",
+  "approved_runtime": "WU08 full protected foundation",
+  "candidate_approval": false,
+  "runs": {
+    "wu11_control": {
+      "elapsed_wall_s": 62.177,
+      "cpu_s": 119.756,
+      "whole_qps": 482.49352654518555,
+      "engine_elapsed_s": 54.897,
+      "initial_125_s": 16.302,
+      "tail_qps": 774.0639979271926,
+      "offers": 267,
+      "settled_trades": 41,
+      "exact_parity": true,
+      "diagnostic": false,
+      "causal_scheduler": null,
+      "causal_callback_timing": null
+    },
+    "wu11_resident": {
+      "elapsed_wall_s": 60.655,
+      "cpu_s": 119.794,
+      "whole_qps": 494.600610007419,
+      "engine_elapsed_s": 54.32,
+      "initial_125_s": 15.106,
+      "tail_qps": 761.8452593461519,
+      "offers": 267,
+      "settled_trades": 41,
+      "exact_parity": true,
+      "diagnostic": false,
+      "causal_scheduler": {
+        "native": {
+          "owner_select": {
+            "calls": 0,
+            "wall_seconds": 0.0
+          },
+          "actual_advance": {
+            "calls": 0,
+            "wall_seconds": 0.0
+          },
+          "offer_handoff": {
+            "calls": 0,
+            "wall_seconds": 0.0
+          },
+          "observer_advance": {
+            "calls": 0,
+            "wall_seconds": 0.0
+          },
+          "matured_delivery": {
+            "calls": 0,
+            "wall_seconds": 0.0
+          },
+          "ambient_restore": {
+            "calls": 0,
+            "wall_seconds": 0.0
+          },
+          "pair_total": {
+            "calls": 0,
+            "wall_seconds": 0.0
+          },
+          "reserved": {
+            "calls": 0,
+            "wall_seconds": 0.0
+          }
+        },
+        "outer": {}
+      },
+      "causal_callback_timing": null
+    },
+    "wu11_resident_trace": {
+      "elapsed_wall_s": 60.246,
+      "cpu_s": 118.976,
+      "whole_qps": 497.9583706802111,
+      "engine_elapsed_s": 53.206,
+      "initial_125_s": 15.213,
+      "tail_qps": 786.3290606164293,
+      "offers": 267,
+      "settled_trades": 41,
+      "exact_parity": true,
+      "diagnostic": true,
+      "causal_scheduler": {
+        "native": {
+          "owner_select": {
+            "calls": 59998,
+            "wall_seconds": 0.02836267
+          },
+          "actual_advance": {
+            "calls": 29999,
+            "wall_seconds": 34.591874387
+          },
+          "offer_handoff": {
+            "calls": 29999,
+            "wall_seconds": 0.001077353
+          },
+          "observer_advance": {
+            "calls": 29999,
+            "wall_seconds": 0.072748349
+          },
+          "matured_delivery": {
+            "calls": 29999,
+            "wall_seconds": 0.002028882
+          },
+          "ambient_restore": {
+            "calls": 225,
+            "wall_seconds": 0.000176258
+          },
+          "pair_total": {
+            "calls": 225,
+            "wall_seconds": 34.702768696
+          },
+          "reserved": {
+            "calls": 0,
+            "wall_seconds": 0.0
+          }
+        },
+        "outer": {
+          "native_pair": {
+            "calls": 225,
+            "wall_seconds": 34.70527408,
+            "cpu_seconds": 66.507696235
+          },
+          "chronological_commit": {
+            "calls": 225,
+            "wall_seconds": 0.003489223,
+            "cpu_seconds": 0.003598045
+          },
+          "menus": {
+            "calls": 225,
+            "wall_seconds": 1.081259488,
+            "cpu_seconds": 7.168101298
+          },
+          "research_capture": {
+            "calls": 225,
+            "wall_seconds": 3.473823449,
+            "cpu_seconds": 22.741641822
+          },
+          "trade_checkpoint": {
+            "calls": 2,
+            "wall_seconds": 0.009244509,
+            "cpu_seconds": 0.034127248
+          }
+        }
+      },
+      "causal_callback_timing": null
+    },
+    "wu11_control_trace": {
+      "elapsed_wall_s": 60.786,
+      "cpu_s": 119.612,
+      "whole_qps": 493.5346954890929,
+      "engine_elapsed_s": 53.603,
+      "initial_125_s": 15.23,
+      "tail_qps": 778.5422041539623,
+      "offers": 267,
+      "settled_trades": 41,
+      "exact_parity": true,
+      "diagnostic": true,
+      "causal_scheduler": {
+        "native": {
+          "owner_select": {
+            "calls": 0,
+            "wall_seconds": 0.0
+          },
+          "actual_advance": {
+            "calls": 29999,
+            "wall_seconds": 35.269774715
+          },
+          "offer_handoff": {
+            "calls": 29999,
+            "wall_seconds": 0.001131928
+          },
+          "observer_advance": {
+            "calls": 29999,
+            "wall_seconds": 0.085344751
+          },
+          "matured_delivery": {
+            "calls": 29999,
+            "wall_seconds": 0.002234664
+          },
+          "ambient_restore": {
+            "calls": 0,
+            "wall_seconds": 0.0
+          },
+          "pair_total": {
+            "calls": 225,
+            "wall_seconds": 35.362599049
+          },
+          "reserved": {
+            "calls": 0,
+            "wall_seconds": 0.0
+          }
+        },
+        "outer": {
+          "native_pair": {
+            "calls": 225,
+            "wall_seconds": 35.364565118,
+            "cpu_seconds": 66.956609072
+          },
+          "chronological_commit": {
+            "calls": 225,
+            "wall_seconds": 0.003394299,
+            "cpu_seconds": 0.003519925
+          },
+          "menus": {
+            "calls": 225,
+            "wall_seconds": 1.141413499,
+            "cpu_seconds": 7.739645883
+          },
+          "research_capture": {
+            "calls": 225,
+            "wall_seconds": 3.20233628,
+            "cpu_seconds": 22.387210085
+          },
+          "trade_checkpoint": {
+            "calls": 2,
+            "wall_seconds": 0.009206756,
+            "cpu_seconds": 0.034468241
+          }
+        }
+      },
+      "causal_callback_timing": {
+        "lc_cb": {
+          "calls": 759,
+          "inclusive_wall_s": 3.956664429,
+          "exclusive_wall_s": 3.956664429,
+          "exclusive_cpu_s": 4.557970187
+        },
+        "v18_cb": {
+          "calls": 2955,
+          "inclusive_wall_s": 2.222162323,
+          "exclusive_wall_s": 2.222162323,
+          "exclusive_cpu_s": 4.506082483
+        },
+        "v5_cb": {
+          "calls": 759,
+          "inclusive_wall_s": 1.335534651,
+          "exclusive_wall_s": 1.335534651,
+          "exclusive_cpu_s": 2.614517679
+        },
+        "v21_cb": {
+          "calls": 3153,
+          "inclusive_wall_s": 1.241947804,
+          "exclusive_wall_s": 1.241947804,
+          "exclusive_cpu_s": 2.488806425
+        },
+        "ev_cb": {
+          "calls": 852,
+          "inclusive_wall_s": 1.054057784,
+          "exclusive_wall_s": 1.054057784,
+          "exclusive_cpu_s": 2.819327067
+        },
+        "v9_policy": {
+          "calls": 759,
+          "inclusive_wall_s": 1.028503855,
+          "exclusive_wall_s": 1.028503855,
+          "exclusive_cpu_s": 2.098243274
+        },
+        "v17_cb": {
+          "calls": 2955,
+          "inclusive_wall_s": 0.97371357,
+          "exclusive_wall_s": 0.97371357,
+          "exclusive_cpu_s": 2.213855435
+        },
+        "oracle": {
+          "calls": 40,
+          "inclusive_wall_s": 0.747108692,
+          "exclusive_wall_s": 0.747108692,
+          "exclusive_cpu_s": 0.746387658
+        },
+        "v16_cb": {
+          "calls": 267,
+          "inclusive_wall_s": 0.724101773,
+          "exclusive_wall_s": 0.724101773,
+          "exclusive_cpu_s": 1.884820216
+        },
+        "v12_cb": {
+          "calls": 1337,
+          "inclusive_wall_s": 0.690599607,
+          "exclusive_wall_s": 0.690599607,
+          "exclusive_cpu_s": 1.479291585
+        },
+        "execution": {
+          "calls": 529,
+          "inclusive_wall_s": 0.681235399,
+          "exclusive_wall_s": 0.681235399,
+          "exclusive_cpu_s": 0.69709194
+        },
+        "v15_cb": {
+          "calls": 2956,
+          "inclusive_wall_s": 0.669260674,
+          "exclusive_wall_s": 0.669260674,
+          "exclusive_cpu_s": 1.208954859
+        },
+        "v4path_cb": {
+          "calls": 1061,
+          "inclusive_wall_s": 0.65602367,
+          "exclusive_wall_s": 0.65602367,
+          "exclusive_cpu_s": 0.784567689
+        },
+        "v11_cb": {
+          "calls": 759,
+          "inclusive_wall_s": 0.654178772,
+          "exclusive_wall_s": 0.654178772,
+          "exclusive_cpu_s": 1.282299395
+        },
+        "v10_cb": {
+          "calls": 759,
+          "inclusive_wall_s": 0.639318767,
+          "exclusive_wall_s": 0.639318767,
+          "exclusive_cpu_s": 1.360535707
+        },
+        "v8_cb": {
+          "calls": 759,
+          "inclusive_wall_s": 0.596181915,
+          "exclusive_wall_s": 0.596181915,
+          "exclusive_cpu_s": 1.399244333
+        },
+        "v14_cb": {
+          "calls": 2956,
+          "inclusive_wall_s": 0.571199173,
+          "exclusive_wall_s": 0.571199173,
+          "exclusive_cpu_s": 1.246606191
+        },
+        "v15_teach": {
+          "calls": 5823,
+          "inclusive_wall_s": 0.55642952,
+          "exclusive_wall_s": 0.55642952,
+          "exclusive_cpu_s": 1.17553151
+        },
+        "v19_cb": {
+          "calls": 8864,
+          "inclusive_wall_s": 0.546508204,
+          "exclusive_wall_s": 0.546508204,
+          "exclusive_cpu_s": 0.89879779
+        },
+        "v13_cb": {
+          "calls": 1742,
+          "inclusive_wall_s": 0.543690978,
+          "exclusive_wall_s": 0.543690978,
+          "exclusive_cpu_s": 1.124361316
+        },
+        "v13_policy": {
+          "calls": 1741,
+          "inclusive_wall_s": 0.514183084,
+          "exclusive_wall_s": 0.514183084,
+          "exclusive_cpu_s": 1.081684278
+        },
+        "v15_policy": {
+          "calls": 2955,
+          "inclusive_wall_s": 0.472742429,
+          "exclusive_wall_s": 0.472742429,
+          "exclusive_cpu_s": 0.957030106
+        },
+        "v7_cb": {
+          "calls": 759,
+          "inclusive_wall_s": 0.451154097,
+          "exclusive_wall_s": 0.451154097,
+          "exclusive_cpu_s": 1.09235025
+        },
+        "memory_cb": {
+          "calls": 759,
+          "inclusive_wall_s": 0.419190471,
+          "exclusive_wall_s": 0.419190471,
+          "exclusive_cpu_s": 0.895978513
+        },
+        "v17_policy": {
+          "calls": 2955,
+          "inclusive_wall_s": 0.381068622,
+          "exclusive_wall_s": 0.381068622,
+          "exclusive_cpu_s": 0.948047185
+        },
+        "v12_policy": {
+          "calls": 1337,
+          "inclusive_wall_s": 0.373312248,
+          "exclusive_wall_s": 0.373312248,
+          "exclusive_cpu_s": 0.915954335
+        },
+        "v17_teach": {
+          "calls": 5826,
+          "inclusive_wall_s": 0.372730537,
+          "exclusive_wall_s": 0.372730537,
+          "exclusive_cpu_s": 0.752637567
+        },
+        "tr_cb": {
+          "calls": 2168,
+          "inclusive_wall_s": 0.36620373,
+          "exclusive_wall_s": 0.36620373,
+          "exclusive_cpu_s": 0.603971114
+        },
+        "v6_cb": {
+          "calls": 759,
+          "inclusive_wall_s": 0.351065867,
+          "exclusive_wall_s": 0.351065867,
+          "exclusive_cpu_s": 0.643408567
+        },
+        "v14_teach": {
+          "calls": 5861,
+          "inclusive_wall_s": 0.318656297,
+          "exclusive_wall_s": 0.318656297,
+          "exclusive_cpu_s": 0.653278194
+        },
+        "v16_policy": {
+          "calls": 267,
+          "inclusive_wall_s": 0.261812022,
+          "exclusive_wall_s": 0.261812022,
+          "exclusive_cpu_s": 0.720804322
+        },
+        "r5cde_cb": {
+          "calls": 759,
+          "inclusive_wall_s": 0.246951939,
+          "exclusive_wall_s": 0.246951939,
+          "exclusive_cpu_s": 0.631581027
+        },
+        "v13_teach": {
+          "calls": 3461,
+          "inclusive_wall_s": 0.220953071,
+          "exclusive_wall_s": 0.220953071,
+          "exclusive_cpu_s": 0.482633919
+        },
+        "v12_teach": {
+          "calls": 1331,
+          "inclusive_wall_s": 0.157126819,
+          "exclusive_wall_s": 0.157126819,
+          "exclusive_cpu_s": 0.328666696
+        },
+        "v14_policy": {
+          "calls": 2955,
+          "inclusive_wall_s": 0.149125011,
+          "exclusive_wall_s": 0.149125011,
+          "exclusive_cpu_s": 0.470424177
+        },
+        "v21_target": {
+          "calls": 2970,
+          "inclusive_wall_s": 0.136989103,
+          "exclusive_wall_s": 0.136989103,
+          "exclusive_cpu_s": 0.223118321
+        },
+        "ev_union": {
+          "calls": 1337,
+          "inclusive_wall_s": 0.119801555,
+          "exclusive_wall_s": 0.119801555,
+          "exclusive_cpu_s": 0.127472376
+        },
+        "v10_policy": {
+          "calls": 759,
+          "inclusive_wall_s": 0.102986182,
+          "exclusive_wall_s": 0.102986182,
+          "exclusive_cpu_s": 0.415401722
+        },
+        "r2": {
+          "calls": 759,
+          "inclusive_wall_s": 0.087295782,
+          "exclusive_wall_s": 0.087295782,
+          "exclusive_cpu_s": 0.114977241
+        },
+        "r3": {
+          "calls": 759,
+          "inclusive_wall_s": 0.059944744,
+          "exclusive_wall_s": 0.059944744,
+          "exclusive_cpu_s": 0.115349513
+        },
+        "v9_cb": {
+          "calls": 759,
+          "inclusive_wall_s": 0.057840076,
+          "exclusive_wall_s": 0.057840076,
+          "exclusive_cpu_s": 0.057857411
+        },
+        "v4_cb": {
+          "calls": 759,
+          "inclusive_wall_s": 0.05745228,
+          "exclusive_wall_s": 0.05745228,
+          "exclusive_cpu_s": 0.118068522
+        },
+        "v11_policy": {
+          "calls": 759,
+          "inclusive_wall_s": 0.055129074,
+          "exclusive_wall_s": 0.055129074,
+          "exclusive_cpu_s": 0.092532714
+        },
+        "r1": {
+          "calls": 267,
+          "inclusive_wall_s": 0.038927058,
+          "exclusive_wall_s": 0.038927058,
+          "exclusive_cpu_s": 0.098943179
+        },
+        "r5a_cb": {
+          "calls": 759,
+          "inclusive_wall_s": 0.036971633,
+          "exclusive_wall_s": 0.036971633,
+          "exclusive_cpu_s": 0.068958537
+        },
+        "history": {
+          "calls": 267,
+          "inclusive_wall_s": 0.030754386,
+          "exclusive_wall_s": 0.030754386,
+          "exclusive_cpu_s": 0.058813619
+        },
+        "v16_teach": {
+          "calls": 505,
+          "inclusive_wall_s": 0.025669258,
+          "exclusive_wall_s": 0.025669258,
+          "exclusive_cpu_s": 0.057711182
+        },
+        "v18_teach": {
+          "calls": 2939,
+          "inclusive_wall_s": 0.022023442,
+          "exclusive_wall_s": 0.022023442,
+          "exclusive_cpu_s": 0.022085105
+        },
+        "r5b_cb": {
+          "calls": 759,
+          "inclusive_wall_s": 0.020956714,
+          "exclusive_wall_s": 0.020956714,
+          "exclusive_cpu_s": 0.02095263
+        },
+        "r1label": {
+          "calls": 529,
+          "inclusive_wall_s": 0.010633319,
+          "exclusive_wall_s": 0.010633319,
+          "exclusive_cpu_s": 0.01067277
+        },
+        "grade": {
+          "calls": 40,
+          "inclusive_wall_s": 0.002632412,
+          "exclusive_wall_s": 0.002632412,
+          "exclusive_cpu_s": 0.002639057
+        }
+      }
+    },
+    "wu11_prefix_verify": {
+      "elapsed_wall_s": 60.47,
+      "cpu_s": 119.297,
+      "whole_qps": 496.113775425831,
+      "engine_elapsed_s": 53.676,
+      "initial_125_s": 15.612,
+      "tail_qps": 784.8623371164355,
+      "offers": 267,
+      "settled_trades": 41,
+      "exact_parity": true,
+      "diagnostic": true,
+      "causal_scheduler": {
+        "native": {
+          "owner_select": {
+            "calls": 59998,
+            "wall_seconds": 0.036803672
+          },
+          "actual_advance": {
+            "calls": 29999,
+            "wall_seconds": 34.925081823
+          },
+          "offer_handoff": {
+            "calls": 29999,
+            "wall_seconds": 0.001239521
+          },
+          "observer_advance": {
+            "calls": 29999,
+            "wall_seconds": 0.074701234
+          },
+          "matured_delivery": {
+            "calls": 29999,
+            "wall_seconds": 0.002148942
+          },
+          "ambient_restore": {
+            "calls": 225,
+            "wall_seconds": 0.000235126
+          },
+          "pair_total": {
+            "calls": 225,
+            "wall_seconds": 35.046971556
+          },
+          "reserved": {
+            "calls": 0,
+            "wall_seconds": 0.0
+          }
+        },
+        "outer": {
+          "native_pair": {
+            "calls": 225,
+            "wall_seconds": 35.053037796,
+            "cpu_seconds": 67.683282147
+          },
+          "chronological_commit": {
+            "calls": 225,
+            "wall_seconds": 0.003517986,
+            "cpu_seconds": 0.003628004
+          },
+          "menus": {
+            "calls": 225,
+            "wall_seconds": 1.103998923,
+            "cpu_seconds": 7.141900759
+          },
+          "research_capture": {
+            "calls": 225,
+            "wall_seconds": 3.359538999,
+            "cpu_seconds": 22.385974076
+          },
+          "trade_checkpoint": {
+            "calls": 2,
+            "wall_seconds": 0.01310912,
+            "cpu_seconds": 0.067645873
+          }
+        },
+        "v5_projection": {
+          "packets": 759,
+          "historical_rows_shared": 176577,
+          "duplicate_probe_inspections_avoided": 181823,
+          "verified_packets": 759
+        }
+      },
+      "causal_callback_timing": null
+    },
+    "wu11_prefix": {
+      "elapsed_wall_s": 60.865,
+      "cpu_s": 119.079,
+      "whole_qps": 492.8941099153865,
+      "engine_elapsed_s": 53.507,
+      "initial_125_s": 14.038,
+      "tail_qps": 756.923154881046,
+      "offers": 267,
+      "settled_trades": 41,
+      "exact_parity": true,
+      "diagnostic": false,
+      "causal_scheduler": {
+        "native": {
+          "owner_select": {
+            "calls": 0,
+            "wall_seconds": 0.0
+          },
+          "actual_advance": {
+            "calls": 0,
+            "wall_seconds": 0.0
+          },
+          "offer_handoff": {
+            "calls": 0,
+            "wall_seconds": 0.0
+          },
+          "observer_advance": {
+            "calls": 0,
+            "wall_seconds": 0.0
+          },
+          "matured_delivery": {
+            "calls": 0,
+            "wall_seconds": 0.0
+          },
+          "ambient_restore": {
+            "calls": 0,
+            "wall_seconds": 0.0
+          },
+          "pair_total": {
+            "calls": 0,
+            "wall_seconds": 0.0
+          },
+          "reserved": {
+            "calls": 0,
+            "wall_seconds": 0.0
+          }
+        },
+        "outer": {},
+        "v5_projection": {
+          "packets": 759,
+          "historical_rows_shared": 176577,
+          "duplicate_probe_inspections_avoided": 181823,
+          "verified_packets": 0
+        }
+      },
+      "causal_callback_timing": null
+    }
+  },
+  "gates": {
+    "wu11_resident": {
+      "whole_beats_all_controls": true,
+      "tail_beats_all_controls": false,
+      "control_count": 1,
+      "approved": false
+    },
+    "wu11_prefix": {
+      "whole_beats_all_controls": true,
+      "tail_beats_all_controls": false,
+      "control_count": 1,
+      "approved": false
+    }
+  },
+  "exact_comparison": {
+    "trades_exact": true,
+    "native_arrays_exact": 17,
+    "m08_30000_menus": {
+      "files": 83,
+      "fields": 1660
+    },
+    "bounded_export": {
+      "files": 5,
+      "fields": 85
+    },
+    "research_evidence": {
+      "evidence": 87015,
+      "lane_packets": 870,
+      "frontiers": 225
+    },
+    "account_paths": {
+      "evidence": 3685,
+      "lane_packets": 0,
+      "frontiers": 1
+    },
+    "all_lifecycle_receipts_exact": true,
+    "canonical_hft_receipts_exact": true,
+    "native_menu_memory": {
+      "published_anchors": 524,
+      "retired_anchors": 492,
+      "resident_rows": 798,
+      "retired_rows": 5672,
+      "peak_rows": 1126,
+      "peak_vector_payload_bytes": 1491216,
+      "resident_family_anchors": 65
+    },
+    "optimization_counters": {
+      "historical_fill_copies_avoided": 32480,
+      "observer_scratch_allocations": 1,
+      "native_expiry_frontiers": 225,
+      "cadence_rows_avoided": 7683,
+      "duplicate_protection_binds_avoided": 83,
+      "menu_archive_bytes": 1771724,
+      "menu_archive_files": 83,
+      "menu_archive_seconds": 0.41966368200155557,
+      "retained_history_packets": 870
+    },
+    "benchmarks": {
+      "control": {
+        "processing_s": 57.97885961200018,
+        "processing_qps": 517.4299770772095,
+        "offers": 267,
+        "settled_trades": 41,
+        "menus_bytes": 1771724
+      },
+      "candidate": {
+        "processing_s": 56.55485837700007,
+        "processing_qps": 530.4584055363933,
+        "offers": 267,
+        "settled_trades": 41,
+        "menus_bytes": 1771724
+      }
+    },
+    "throughput_delta_pct": 2.5179114153333737
+  },
+  "direct_prefix_verification": {
+    "packets": 759,
+    "historical_rows_shared": 176577,
+    "duplicate_probe_inspections_avoided": 181823,
+    "verified_packets": 759
+  },
+  "profile": {
+    "actual_share_native_pair": 0.9968044535589812,
+    "callback_paths": 51,
+    "callback_calls": 88863,
+    "exclusive_callback_wall_s": 26.010704822
+  },
+  "scope": "Fixed contiguous first 30,000 real August Coinexx quotes; not a random sample, not nine-month replay. Engineering parity/throughput only. No model training, new trade rules, profit claim or live walk-forward validation.",
+  "decisions": [
+    "Native owner selection transfers 83 mechanically enumerated context slots with ambient restoration per block. Actual advance, issued-side handoff, observer advance, then matured evidence delivery retained in order.",
+    "V5 and Local share only one stack-lifetime, identically filtered and ordered matured source packet. Original sequence scanner, callback ABIs, predictors, separate adaptive states and output checks retained.",
+    "No causal extrapolation beyond received frontier; no rounding or cross-quote prefix cache.",
+    "Diagnostic instrumentation excluded from throughput approval. Opt-in scheduler/prefix flags remain off unless separately approved; original control always available."
+  ]
+}

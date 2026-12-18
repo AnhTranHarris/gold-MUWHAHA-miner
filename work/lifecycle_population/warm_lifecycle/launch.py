@@ -86,6 +86,11 @@ if os.getenv('TL_REPORT_CODEC_REUSE')=='1':
  one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.report_codec import STATS as codec_stats\n r['report_codec_reuse']=dict(codec_stats)\n atomic_json(OUT/'receipt.json',r)")
 if stage.startswith('rolling'):
  native_name='engine_recipient_batch.so' if os.getenv('TL_RECIPIENT_BATCH')=='1' else ('engine_menu_bounded.so' if os.getenv('TL_MENU_BOUNDED')=='1' else 'engine_policy_projection.so')
+ if os.getenv('TL_CAUSAL_ENGINE')=='1':
+  if stage!='rolling_delivery' or os.getenv('TL_RECIPIENT_BATCH')!='1':raise ValueError('causal scheduler requires complete qualified bounded delivery')
+  native_name='engine_causal_prefix.so' if os.getenv('TL_CAUSAL_V5_PACKET')=='1' else 'engine_causal_scheduler.so'
+  if os.getenv('TL_CAUSAL_V5_VERIFY')=='1' and os.getenv('TL_CAUSAL_V5_PACKET')!='1':raise ValueError('V5 packet verification requires V5 packet')
+ elif any(os.getenv(k)=='1' for k in ('TL_CAUSAL_RESIDENT','TL_CAUSAL_TRACE','TL_CAUSAL_CALLBACK_TRACE','TL_CAUSAL_V5_PACKET','TL_CAUSAL_V5_VERIFY')):raise ValueError('causal scheduler flags require causal engine')
  if os.getenv('TL_RECIPIENT_BATCH')=='1' and (stage!='rolling_delivery' or os.getenv('TL_MENU_BOUNDED')!='1' or os.getenv('TL_MENU_EFFICIENT')!='1' or os.getenv('TL_RESEARCH_SPOOL')!='1'):raise ValueError('recipient batch requires bounded native menu and disk-backed delivery')
  one("D/'engine_protected_population.so',OUT=OUT",f"D/'warm_lifecycle/{native_name}',OUT=OUT")
  one("D/'engine_protected_population.so',D/'ARTIFACT_PINS.json'",f"D/'warm_lifecycle/{native_name}',D/'ARTIFACT_PINS.json'")
@@ -126,6 +131,21 @@ if os.getenv('TL_MENU_EFFICIENT')=='1':
   one(" atomic_json(OUT/'receipt.json',r)", " r['report_key_cache']=menu_report_cache.cache_info()._asdict()\n atomic_json(OUT/'receipt.json',r)")
  one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.menu_efficiency import STATS as menu_stats\n r['menu_efficiency']=dict(menu_stats)\n atomic_json(OUT/'receipt.json',r)")
  one("    streaming.finish_spool(OUT)" if False else "    streaming.checkpoint(OUT)", "    streaming.checkpoint(OUT)\n    proof['native_menu_memory']=getattr(streaming,'menu_memory',None)")
+if os.getenv('TL_CAUSAL_ENGINE')=='1':
+ one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.causal_phase import receipt as causal_receipt\n r['causal_scheduler']=causal_receipt(ns['ENGINE'])\n atomic_json(OUT/'receipt.json',r)")
+ if os.getenv('TL_CAUSAL_TRACE')=='1':
+  one('from downstream import Downstream','from downstream import Downstream\nfrom warm_lifecycle.causal_phase import phase as causal_phase')
+  one('ns=dict(base.ns,Downstream=Downstream','ns=dict(base.ns,causal_phase=causal_phase,Downstream=Downstream')
+  one("assert B('hg_forward_protected_pair',[P,P,I])(corrective,h,end)", "assert causal_phase('native_pair',B('hg_forward_protected_pair',[P,P,I]),corrective,h,end)")
+  one('replay.commit_native_block(block)',"causal_phase('chronological_commit',replay.commit_native_block,block)")
+  one('   menus.advance(end)\n   streaming.capture(end)',"   causal_phase('menus',menus.advance,end)\n   causal_phase('research_capture',streaming.capture,end)")
+  one('FLUSH(lib,h,end,bank.count)',"causal_phase('trade_checkpoint',FLUSH,lib,h,end,bank.count)")
+ if os.getenv('TL_CAUSAL_CALLBACK_TRACE')=='1':
+  if os.getenv('TL_CAUSAL_TRACE')!='1':raise ValueError('callback tracing requires diagnostic mode')
+  one('  ns=callbacks();ACCEL(ns);port=', '  ns=callbacks();ACCEL(ns);causal_callbacks(ns);port=')
+  one('from downstream import Downstream','from downstream import Downstream\nfrom warm_lifecycle.causal_phase import install_callbacks as causal_callbacks,callback_receipt as causal_callback_receipt')
+  one('ns=dict(base.ns,','ns=dict(base.ns,causal_callbacks=causal_callbacks,')
+  one(" atomic_json(OUT/'receipt.json',r)", " r['causal_callback_timing']=causal_callback_receipt()\n atomic_json(OUT/'receipt.json',r)")
 if os.getenv('TL_POINTER_TRANSPORT')=='1':
  if stage!='rolling_delivery' or os.getenv('TL_FORMATION_REUSE')!='1':raise ValueError('address transport requires protected formation runtime')
  one('  install_formation_reuse(ns)', '  install_formation_reuse(ns)\n  from warm_lifecycle.pointer_transport import install as install_pointer_transport\n  install_pointer_transport(ns)')
@@ -153,7 +173,7 @@ one('from downstream import Downstream','from downstream import Downstream\nfrom
 one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.timing import receipt as timing_receipt\n r['inclusive_stage_timing']=timing_receipt()\n atomic_json(OUT/'receipt.json',r)")
 # Pin newly connected code and binaries as part of future restart witness.
 one('scope=restart_scope(', "source_files.extend(x for folder in ('warm_lifecycle','speed9','speed10','coop_compute','native_dispatch','native_packets','native_source_packets','native_v5v7','rolling120','policy_routes') for x in (D/folder).iterdir() if x.is_file() and x.suffix in ('.py','.cpp','.so') and not x.name.startswith('test_'))\nscope=restart_scope(")
-one('"TL_SPEED8_CAPSULE_INTERVAL")}', '"TL_SPEED8_CAPSULE_INTERVAL","TL_HFT_CANONICAL_MENU","TL_HFT_SHARE_LIVE","TL_RESEARCH_SPOOL","TL_BOUNDED_FINAL","TL_MENU_EFFICIENT","TL_MENU_BOUNDED","TL_MENU_REPORT_CACHE","TL_RECIPIENT_BATCH","TL_SURFACE_COOP","TL_SURFACE_VERIFY","TL_HAZARD_COOP","TL_HAZARD_COOP_VERIFY","TL_STATE_REUSE","TL_STATE_REUSE_VERIFY","TL_JIT_TIMING","TL_COMPILED_REUSE","TL_COMPILED_VERIFY","TL_FORMATION_REUSE","TL_FORMATION_VERIFY","TL_V17_SCORE_REUSE","TL_V17_SCORE_VERIFY","TL_COOPERATIVE_SCORE_REUSE","TL_COOPERATIVE_SCORE_VERIFY","TL_REPORT_CODEC_REUSE","TL_FEATURE_PACKET_REUSE","TL_FEATURE_PACKET_VERIFY")}')
+one('"TL_SPEED8_CAPSULE_INTERVAL")}', '"TL_SPEED8_CAPSULE_INTERVAL","TL_HFT_CANONICAL_MENU","TL_HFT_SHARE_LIVE","TL_RESEARCH_SPOOL","TL_BOUNDED_FINAL","TL_MENU_EFFICIENT","TL_MENU_BOUNDED","TL_MENU_REPORT_CACHE","TL_RECIPIENT_BATCH","TL_SURFACE_COOP","TL_SURFACE_VERIFY","TL_HAZARD_COOP","TL_HAZARD_COOP_VERIFY","TL_STATE_REUSE","TL_STATE_REUSE_VERIFY","TL_JIT_TIMING","TL_COMPILED_REUSE","TL_COMPILED_VERIFY","TL_FORMATION_REUSE","TL_FORMATION_VERIFY","TL_V17_SCORE_REUSE","TL_V17_SCORE_VERIFY","TL_COOPERATIVE_SCORE_REUSE","TL_COOPERATIVE_SCORE_VERIFY","TL_REPORT_CODEC_REUSE","TL_FEATURE_PACKET_REUSE","TL_FEATURE_PACKET_VERIFY","TL_OBSERVER_SCHEDULE","TL_OBSERVER_SCHEDULE_VERIFY","TL_POINTER_TRANSPORT","TL_POINTER_VERIFY","TL_CAUSAL_ENGINE","TL_CAUSAL_RESIDENT","TL_CAUSAL_TRACE","TL_CAUSAL_CALLBACK_TRACE","TL_CAUSAL_V5_PACKET","TL_CAUSAL_V5_VERIFY")}')
 sys.argv[0]=str(p)
 if stage in ('profile','rolling_profile') or os.getenv('TL_FULL_PROFILE')=='1':
  import cProfile

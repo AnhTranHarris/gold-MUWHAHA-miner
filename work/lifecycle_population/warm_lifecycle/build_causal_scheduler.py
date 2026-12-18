@@ -1,0 +1,33 @@
+from pathlib import Path
+import os,subprocess,shutil
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent.parent/"rolling120"))
+from patch_window import ROOT,generate
+D=Path(__file__).resolve().parent.parent/"policy_projection"; WORK=D.parent.parent; P=D.parent/"warm_lifecycle"/"native_overlay_wu11"; C=D.parent/"warm_lifecycle"/"c42_overlay_wu11"
+if P.exists():
+    # This is an isolated generated directory, not an original source tree.
+    if P.is_symlink() or not P.is_dir():raise RuntimeError("unsafe overlay path")
+    shutil.rmtree(P)
+P.mkdir();C.mkdir(exist_ok=True)
+# All original immutable assets are linked; only patched files are materialized.
+subprocess.run(['cp','-as',str(ROOT)+'/.' ,str(P)],check=True)
+generate(P)
+subprocess.run([sys.executable,str(D.parent/"rolling120_learning"/"patch_derived.py"),str(P)],check=True)
+subprocess.run([sys.executable,str(D.parent/"source_compact"/"patch_sources.py"),str(P)],check=True)
+subprocess.run([sys.executable,str(D.parent/"policy_delta"/"patch_delta.py"),str(P)],check=True)
+subprocess.run([sys.executable,str(D.parent/"policy_stream"/"patch_stream.py"),str(P)],check=True)
+subprocess.run([sys.executable,str(D/"patch_projection.py"),str(P)],check=True)
+subprocess.run([sys.executable,str(D.parent/"warm_lifecycle/patch_recipient_batch.py"),"headers",str(P)],check=True)
+shutil.copy2(WORK/'c42/c42/patch_engine.py',C/'patch_engine.py')
+s=(P/'parent/advanced_sources/advanced_sources.hpp').read_text()
+mark=' bool enabled()const{return active;}'
+assert s.count(mark)==1
+s=s.replace(mark,mark+'\n bool forward_grow_supported()const{return active&&!families.enabled();}\n void grow_forward(size_t n){if(!forward_grow_supported()||n<frames.size()||n<targets.size())throw std::logic_error("advanced forward growth domain");frames.resize(n);targets.resize(n);}')
+(C/'advanced_sources.hpp').write_text(s)
+s=(P/'build_h06r4r_event_engine.sh').read_text()
+s=s.replace('python add_h06r4r_event_engine.py "$scratch/engine.cpp"','\n'.join(f'python add_h06r4{k}_{name}_engine.py "$scratch/engine.cpp"' for k,name in [('r','event'),('t','fill'),('u','contract'),('w','memory'),('n','hypothesis'),('b','hazard'),('d','surface'),('e','atlas'),('f','sequence')]))
+s=s.replace('cd "$(dirname "$0")"','')
+s=s.replace('g++ -O2 -std=c++17','python add_hft08_active_guard_engine.py "$scratch/engine.cpp"\npython add_plerci_cliff_observer.py "$scratch/engine.cpp"\npython "$C42_ROOT/patch_engine.py" "$scratch/engine.cpp"\npython "$HOLD_PARENT/patch_hold.py" "$scratch/engine.cpp"\npython "$HOLD_SOURCE/patch_protected.py" "$scratch/engine.cpp"\npython "$HOLD_SOURCE/patch_menus.py" "$scratch/engine.cpp"\npython "$HOLD_ROOT/patch_performance.py" "$scratch/engine.cpp"\npython "$HOLD_ROOT/patch_protected_growth.py" "$scratch/engine.cpp"\npython "$ROLL_OUT/patch_menu_bounded.py" "$scratch/engine.cpp"\npython "$ROLL_OUT/patch_recipient_batch.py" engine "$scratch/engine.cpp"\npython "$ROLL_OUT/patch_causal_scheduler.py" "$scratch/engine.cpp"\ng++ -O2 -fno-fast-math -ffp-contract=off -std=c++17 -I"$C42_ROOT"')
+s=s.replace('mv "$scratch/engine.so" engine_aovl_h06r4r_event.so','mv "$scratch/engine.so" "$ROLL_OUT/engine_causal_scheduler.so"')
+env=dict(os.environ,HOLD_SOURCE=str(WORK/'hold_wu03'),HOLD_PARENT=str(WORK/'hold_wu01'),C42_ROOT=str(C),HOLD_ROOT=str(D.parent),ROLL_OUT=str(D.parent/"warm_lifecycle"))
+subprocess.run(['bash','-s'],input=s,text=True,check=True,cwd=P,env=env)
