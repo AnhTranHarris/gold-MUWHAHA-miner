@@ -37,7 +37,7 @@ def install_v15(v):
     p=b[s]@H[f'global_{s}'];ac=b[s]@H[f'actual_{s}'];V=b[s]@H[f'perfect_{s}'];vv=np.clip(V[:,0],0,1);ww=np.clip(p[:,0],0,1);mm=np.clip(p[:,1],0,1);cash=.5+.5*np.tanh(p[:,2]);failure=np.clip(p[:,3],0,1);exclusive=np.clip(p[:,4],0,1);best=np.clip(p[:,5],0,1);a0=np.clip(ac[:,0],0,1);a1=.5+.5*np.tanh(ac[:,2])
     pr[0,:,s]=.68*ww+.17*mm+.15*cash;pr[1,:,s]=.57*ww+.18*mm+.18*cash-.04*failure+.07*exclusive;pr[2,:,s]=.55*ww+.15*mm+.12*cash+.07*a0+.04*a1+.04*vv+.03*best;pr[3,:,s]=.39*ww+.17*mm+.33*cash+.06*a1+.05*vv
     raw.append(np.column_stack([p,ac,V]))
-   adj=v.s['adjust'](a,x,z,pr[2],v.cohort[mode,m]);out.append(np.column_stack([pr.transpose(1,0,2).reshape(1,8),cost,*raw,*craw,adj,np.tile(v.cost[mode,m][0],(1,1)),np.tile(v.cost[mode,m][1],(1,1))]))
+   adj=v._tl_cohort_adjust(m,mode,a,x,z,pr[2],groups) if hasattr(v,'_tl_cohort_adjust') else v.s['adjust'](a,x,z,pr[2],v.cohort[mode,m]);out.append(np.column_stack([pr.transpose(1,0,2).reshape(1,8),cost,*raw,*craw,adj,np.tile(v.cost[mode,m][0],(1,1)),np.tile(v.cost[mode,m][1],(1,1))]))
   ans=np.column_stack(out);assert ans.shape==(1,887) and np.isfinite(ans).all()
   if PARITY:eq(ans,orig(m,pop,mask,old,x,z))
   STATS['v15_static']+=1;return ans

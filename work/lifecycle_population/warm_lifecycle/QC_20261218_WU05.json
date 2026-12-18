@@ -1,0 +1,849 @@
+{
+  "build": "WU05",
+  "date": "2026-12-18",
+  "parent_commit": "4c76311736b5ae4ac3bf68c2bcca7e9adf296d62",
+  "qualification": "opt-in engineering candidate approved; exact replay and conservatively faster than both same-host controls; parent retained, not full population or live qualification",
+  "scope": {
+    "month": 8,
+    "contiguous_chronological_quotes": 30000,
+    "capital_usd": 100000,
+    "lot": 0.01,
+    "one_position": true,
+    "original_protected_folds": true,
+    "max_loss_entry_authority_unchanged": 0,
+    "profit_weight_unchanged": 4.0,
+    "native_specialist_mode_unchanged": 13,
+    "full_inherited_lifecycle": true,
+    "no_new_fit": true,
+    "rounding": false,
+    "full_population_complete": false
+  },
+  "runs": {
+    "wu05_control": {
+      "quotes": 30000,
+      "offers": 267,
+      "settled_trades": 41,
+      "processing_s": 75.449428727,
+      "processing_qps": 397.6173246924046,
+      "first_125_checkpoint_s": 24.826,
+      "post_125_including_terminal_reporting_qps": 590.1417733103126,
+      "process_wall_user_system_s": [
+        80.387,
+        76.564,
+        2.43
+      ],
+      "jit_compile_timing": null,
+      "state_reuse": null,
+      "progress": {
+        "month": 8,
+        "received": 30000,
+        "required": 7468061,
+        "offers": 267,
+        "closed_trades": 41,
+        "balance_cents": 10000159.0,
+        "max_equity_drawdown_cents": 790.0,
+        "max_equity_drawdown_pct": 0.007899261419057318,
+        "max_open_positions": 1.0,
+        "elapsed_s": 72.39,
+        "full_complete": false,
+        "engineering": true,
+        "initial_balance_cents": 10000000,
+        "complete": false,
+        "terminal_open": 0,
+        "corrective_terminal_open": 0
+      }
+    },
+    "wu05_verify": {
+      "quotes": 30000,
+      "offers": 267,
+      "settled_trades": 41,
+      "processing_s": 78.50368817900005,
+      "processing_qps": 382.14765058675397,
+      "first_125_checkpoint_s": 24.427,
+      "post_125_including_terminal_reporting_qps": 552.4561693036807,
+      "process_wall_user_system_s": [
+        83.118,
+        139.065,
+        3.671
+      ],
+      "jit_compile_timing": {
+        "calls": 14,
+        "wall_seconds": 15.269338188000006,
+        "events": [
+          {
+            "function": "memory_last",
+            "file": "online.py",
+            "wall_seconds": 4.674352214999999
+          },
+          {
+            "function": "advance",
+            "file": "research.py",
+            "wall_seconds": 0.37765234100004363
+          },
+          {
+            "function": "online",
+            "file": "local_authority.py",
+            "wall_seconds": 0.8849028470000349
+          },
+          {
+            "function": "advance",
+            "file": "local_authority.py",
+            "wall_seconds": 0.5887045589998934
+          },
+          {
+            "function": "relscore",
+            "file": "research.py",
+            "wall_seconds": 0.26698891499995625
+          },
+          {
+            "function": "route_next",
+            "file": "research.py",
+            "wall_seconds": 0.6975209839999934
+          },
+          {
+            "function": "allocate_next",
+            "file": "adaptive.py",
+            "wall_seconds": 2.793902931000048
+          },
+          {
+            "function": "paths",
+            "file": "entry_whatif.py",
+            "wall_seconds": 0.547740410000074
+          },
+          {
+            "function": "ema",
+            "file": "v9_exact.py",
+            "wall_seconds": 0.0720766150000145
+          },
+          {
+            "function": "route_next",
+            "file": "research.py",
+            "wall_seconds": 0.9186056010000812
+          },
+          {
+            "function": "allocate_next",
+            "file": "adaptive.py",
+            "wall_seconds": 0.9838252409999768
+          },
+          {
+            "function": "actual",
+            "file": "grade.py",
+            "wall_seconds": 0.7551447569999254
+          },
+          {
+            "function": "advance",
+            "file": "local_authority.py",
+            "wall_seconds": 1.0106285519999574
+          },
+          {
+            "function": "oracle",
+            "file": "aovl30.py",
+            "wall_seconds": 0.6972922200000085
+          }
+        ]
+      },
+      "state_reuse": {
+        "v15_frozen_books": 16,
+        "v15_adjustments": 5912,
+        "v15_existing_group_uses": 11824,
+        "v15_adjustments_verified": 5912,
+        "v17_native_side_packets": 5910,
+        "v17_design_rows_built": 41370,
+        "v17_designs_verified": 41370,
+        "v17_state_requests": 82740,
+        "v17_packet_hits": 5910,
+        "v17_static_events": 2955,
+        "v17_full_packets_verified": 2955,
+        "hazard_single_group_predictions": 9104,
+        "hazard_empty_group_calls_avoided": 45520,
+        "hazard_prediction_fields_verified": 282224,
+        "hazard_predictions_verified": 9104
+      },
+      "progress": {
+        "month": 8,
+        "received": 30000,
+        "required": 7468061,
+        "offers": 267,
+        "closed_trades": 41,
+        "balance_cents": 10000159.0,
+        "max_equity_drawdown_cents": 790.0,
+        "max_equity_drawdown_pct": 0.007899261419057318,
+        "max_open_positions": 1.0,
+        "elapsed_s": 75.579,
+        "full_complete": false,
+        "engineering": true,
+        "initial_balance_cents": 10000000,
+        "complete": false,
+        "terminal_open": 0,
+        "corrective_terminal_open": 0
+      }
+    },
+    "wu05_candidate": {
+      "quotes": 30000,
+      "offers": 267,
+      "settled_trades": 41,
+      "processing_s": 65.97111500800008,
+      "processing_qps": 454.7444740984294,
+      "first_125_checkpoint_s": 22.616,
+      "post_125_including_terminal_reporting_qps": 689.0767097374169,
+      "process_wall_user_system_s": [
+        69.73,
+        125.156,
+        3.619
+      ],
+      "jit_compile_timing": {
+        "calls": 14,
+        "wall_seconds": 13.361111553,
+        "events": [
+          {
+            "function": "memory_last",
+            "file": "online.py",
+            "wall_seconds": 3.7993094409999912
+          },
+          {
+            "function": "advance",
+            "file": "research.py",
+            "wall_seconds": 0.7357001720000653
+          },
+          {
+            "function": "online",
+            "file": "local_authority.py",
+            "wall_seconds": 0.5714736250000669
+          },
+          {
+            "function": "advance",
+            "file": "local_authority.py",
+            "wall_seconds": 0.5215847729999723
+          },
+          {
+            "function": "relscore",
+            "file": "research.py",
+            "wall_seconds": 0.2186065209999697
+          },
+          {
+            "function": "route_next",
+            "file": "research.py",
+            "wall_seconds": 0.6850843790000454
+          },
+          {
+            "function": "allocate_next",
+            "file": "adaptive.py",
+            "wall_seconds": 2.558306949000098
+          },
+          {
+            "function": "paths",
+            "file": "entry_whatif.py",
+            "wall_seconds": 0.47057341999993696
+          },
+          {
+            "function": "ema",
+            "file": "v9_exact.py",
+            "wall_seconds": 0.33907995899994603
+          },
+          {
+            "function": "route_next",
+            "file": "research.py",
+            "wall_seconds": 0.5676659769999333
+          },
+          {
+            "function": "allocate_next",
+            "file": "adaptive.py",
+            "wall_seconds": 0.887758888999997
+          },
+          {
+            "function": "actual",
+            "file": "grade.py",
+            "wall_seconds": 0.8338449640000363
+          },
+          {
+            "function": "advance",
+            "file": "local_authority.py",
+            "wall_seconds": 0.48683691500002624
+          },
+          {
+            "function": "oracle",
+            "file": "aovl30.py",
+            "wall_seconds": 0.685285568999916
+          }
+        ]
+      },
+      "state_reuse": {
+        "v15_frozen_books": 16,
+        "v15_adjustments": 5912,
+        "v15_existing_group_uses": 11824,
+        "v17_native_side_packets": 5910,
+        "v17_design_rows_built": 41370,
+        "v17_state_requests": 82740,
+        "v17_packet_hits": 5910,
+        "v17_static_events": 2955,
+        "hazard_single_group_predictions": 9104,
+        "hazard_empty_group_calls_avoided": 45520
+      },
+      "progress": {
+        "month": 8,
+        "received": 30000,
+        "required": 7468061,
+        "offers": 267,
+        "closed_trades": 41,
+        "balance_cents": 10000159.0,
+        "max_equity_drawdown_cents": 790.0,
+        "max_equity_drawdown_pct": 0.007899261419057318,
+        "max_open_positions": 1.0,
+        "elapsed_s": 62.949,
+        "full_complete": false,
+        "engineering": true,
+        "initial_balance_cents": 10000000,
+        "complete": false,
+        "terminal_open": 0,
+        "corrective_terminal_open": 0
+      }
+    },
+    "wu05_control_repeat": {
+      "quotes": 30000,
+      "offers": 267,
+      "settled_trades": 41,
+      "processing_s": 72.17719781200003,
+      "processing_qps": 415.64373388588746,
+      "first_125_checkpoint_s": 20.58,
+      "post_125_including_terminal_reporting_qps": 579.0043116072464,
+      "process_wall_user_system_s": [
+        75.77,
+        132.464,
+        3.292
+      ],
+      "jit_compile_timing": {
+        "calls": 14,
+        "wall_seconds": 12.908254829999919,
+        "events": [
+          {
+            "function": "memory_last",
+            "file": "online.py",
+            "wall_seconds": 3.4975552540000763
+          },
+          {
+            "function": "advance",
+            "file": "research.py",
+            "wall_seconds": 0.31562699500000235
+          },
+          {
+            "function": "online",
+            "file": "local_authority.py",
+            "wall_seconds": 0.7057945560000007
+          },
+          {
+            "function": "advance",
+            "file": "local_authority.py",
+            "wall_seconds": 0.4460001940000211
+          },
+          {
+            "function": "relscore",
+            "file": "research.py",
+            "wall_seconds": 0.19774514099992757
+          },
+          {
+            "function": "route_next",
+            "file": "research.py",
+            "wall_seconds": 0.6583473769999273
+          },
+          {
+            "function": "allocate_next",
+            "file": "adaptive.py",
+            "wall_seconds": 2.301202020000005
+          },
+          {
+            "function": "paths",
+            "file": "entry_whatif.py",
+            "wall_seconds": 0.58530152000003
+          },
+          {
+            "function": "ema",
+            "file": "v9_exact.py",
+            "wall_seconds": 0.06752130500001385
+          },
+          {
+            "function": "route_next",
+            "file": "research.py",
+            "wall_seconds": 0.9516110089999756
+          },
+          {
+            "function": "allocate_next",
+            "file": "adaptive.py",
+            "wall_seconds": 0.90718880299994
+          },
+          {
+            "function": "actual",
+            "file": "grade.py",
+            "wall_seconds": 0.5598248180000382
+          },
+          {
+            "function": "advance",
+            "file": "local_authority.py",
+            "wall_seconds": 0.8228892639999685
+          },
+          {
+            "function": "oracle",
+            "file": "aovl30.py",
+            "wall_seconds": 0.8916465739999921
+          }
+        ]
+      },
+      "state_reuse": null,
+      "progress": {
+        "month": 8,
+        "received": 30000,
+        "required": 7468061,
+        "offers": 267,
+        "closed_trades": 41,
+        "balance_cents": 10000159.0,
+        "max_equity_drawdown_cents": 790.0,
+        "max_equity_drawdown_pct": 0.007899261419057318,
+        "max_open_positions": 1.0,
+        "elapsed_s": 69.2,
+        "full_complete": false,
+        "engineering": true,
+        "initial_balance_cents": 10000000,
+        "complete": false,
+        "terminal_open": 0,
+        "corrective_terminal_open": 0
+      }
+    },
+    "wu05_profile": {
+      "quotes": 30000,
+      "offers": 267,
+      "settled_trades": 41,
+      "processing_s": 102.51533002099995,
+      "processing_qps": 292.6391593711359,
+      "first_125_checkpoint_s": 35.89,
+      "post_125_including_terminal_reporting_qps": 448.4030321588435,
+      "process_wall_user_system_s": [
+        108.716,
+        165.081,
+        4.742
+      ],
+      "jit_compile_timing": {
+        "calls": 14,
+        "wall_seconds": 24.793433620000087,
+        "events": [
+          {
+            "function": "memory_last",
+            "file": "online.py",
+            "wall_seconds": 6.157727580000028
+          },
+          {
+            "function": "advance",
+            "file": "research.py",
+            "wall_seconds": 0.5571271290000368
+          },
+          {
+            "function": "online",
+            "file": "local_authority.py",
+            "wall_seconds": 0.9033997589999672
+          },
+          {
+            "function": "advance",
+            "file": "local_authority.py",
+            "wall_seconds": 0.8823859870000206
+          },
+          {
+            "function": "relscore",
+            "file": "research.py",
+            "wall_seconds": 0.5239064149999422
+          },
+          {
+            "function": "route_next",
+            "file": "research.py",
+            "wall_seconds": 1.9605472150000196
+          },
+          {
+            "function": "allocate_next",
+            "file": "adaptive.py",
+            "wall_seconds": 4.243502826000054
+          },
+          {
+            "function": "paths",
+            "file": "entry_whatif.py",
+            "wall_seconds": 1.2415409679999811
+          },
+          {
+            "function": "ema",
+            "file": "v9_exact.py",
+            "wall_seconds": 0.1944678870000871
+          },
+          {
+            "function": "route_next",
+            "file": "research.py",
+            "wall_seconds": 1.6796420489999946
+          },
+          {
+            "function": "allocate_next",
+            "file": "adaptive.py",
+            "wall_seconds": 2.205008297999939
+          },
+          {
+            "function": "actual",
+            "file": "grade.py",
+            "wall_seconds": 1.3540814059999775
+          },
+          {
+            "function": "advance",
+            "file": "local_authority.py",
+            "wall_seconds": 0.7391496440000083
+          },
+          {
+            "function": "oracle",
+            "file": "aovl30.py",
+            "wall_seconds": 2.150946457000032
+          }
+        ]
+      },
+      "state_reuse": {
+        "v15_frozen_books": 16,
+        "v15_adjustments": 5912,
+        "v15_existing_group_uses": 11824,
+        "v17_native_side_packets": 5910,
+        "v17_design_rows_built": 41370,
+        "v17_state_requests": 82740,
+        "v17_packet_hits": 5910,
+        "v17_static_events": 2955,
+        "hazard_single_group_predictions": 9104,
+        "hazard_empty_group_calls_avoided": 45520
+      },
+      "progress": {
+        "month": 8,
+        "received": 30000,
+        "required": 7468061,
+        "offers": 267,
+        "closed_trades": 41,
+        "balance_cents": 10000159.0,
+        "max_equity_drawdown_cents": 790.0,
+        "max_equity_drawdown_pct": 0.007899261419057318,
+        "max_open_positions": 1.0,
+        "elapsed_s": 96.478,
+        "full_complete": false,
+        "engineering": true,
+        "initial_balance_cents": 10000000,
+        "complete": false,
+        "terminal_open": 0,
+        "corrective_terminal_open": 0
+      }
+    }
+  },
+  "candidate_speedup_vs_first_pct": 14.367369291621834,
+  "candidate_speedup_vs_repeat_pct": 9.407272869720874,
+  "conservative_improvement_pct": 9.407272869720874,
+  "parity": {
+    "wu05_verify": {
+      "trades_exact": true,
+      "native_arrays_exact": 17,
+      "m08_30000_menus": {
+        "files": 83,
+        "fields": 1660
+      },
+      "bounded_export": {
+        "files": 5,
+        "fields": 85
+      },
+      "research_evidence": {
+        "evidence": 87015,
+        "lane_packets": 870,
+        "frontiers": 225
+      },
+      "account_paths": {
+        "evidence": 3685,
+        "lane_packets": 0,
+        "frontiers": 1
+      },
+      "all_lifecycle_receipts_exact": true,
+      "canonical_hft_receipts_exact": true,
+      "native_menu_memory": {
+        "published_anchors": 524,
+        "retired_anchors": 492,
+        "resident_rows": 798,
+        "retired_rows": 5672,
+        "peak_rows": 1126,
+        "peak_vector_payload_bytes": 1491216,
+        "resident_family_anchors": 65
+      },
+      "optimization_counters": {
+        "historical_fill_copies_avoided": 32480,
+        "observer_scratch_allocations": 1,
+        "native_expiry_frontiers": 225,
+        "cadence_rows_avoided": 7683,
+        "duplicate_protection_binds_avoided": 83,
+        "menu_archive_bytes": 1771724,
+        "menu_archive_files": 83,
+        "menu_archive_seconds": 0.6768457020000369,
+        "retained_history_packets": 870
+      },
+      "benchmarks": {
+        "control": {
+          "processing_s": 75.449428727,
+          "processing_qps": 397.6173246924046,
+          "offers": 267,
+          "settled_trades": 41,
+          "menus_bytes": 1771724
+        },
+        "candidate": {
+          "processing_s": 78.50368817900005,
+          "processing_qps": 382.14765058675397,
+          "offers": 267,
+          "settled_trades": 41,
+          "menus_bytes": 1771724
+        }
+      },
+      "throughput_delta_pct": -3.8905935795473523
+    },
+    "wu05_candidate": {
+      "trades_exact": true,
+      "native_arrays_exact": 17,
+      "m08_30000_menus": {
+        "files": 83,
+        "fields": 1660
+      },
+      "bounded_export": {
+        "files": 5,
+        "fields": 85
+      },
+      "research_evidence": {
+        "evidence": 87015,
+        "lane_packets": 870,
+        "frontiers": 225
+      },
+      "account_paths": {
+        "evidence": 3685,
+        "lane_packets": 0,
+        "frontiers": 1
+      },
+      "all_lifecycle_receipts_exact": true,
+      "canonical_hft_receipts_exact": true,
+      "native_menu_memory": {
+        "published_anchors": 524,
+        "retired_anchors": 492,
+        "resident_rows": 798,
+        "retired_rows": 5672,
+        "peak_rows": 1126,
+        "peak_vector_payload_bytes": 1491216,
+        "resident_family_anchors": 65
+      },
+      "optimization_counters": {
+        "historical_fill_copies_avoided": 32480,
+        "observer_scratch_allocations": 1,
+        "native_expiry_frontiers": 225,
+        "cadence_rows_avoided": 7683,
+        "duplicate_protection_binds_avoided": 83,
+        "menu_archive_bytes": 1771724,
+        "menu_archive_files": 83,
+        "menu_archive_seconds": 0.5763755930006482,
+        "retained_history_packets": 870
+      },
+      "benchmarks": {
+        "control": {
+          "processing_s": 72.17719781200003,
+          "processing_qps": 415.64373388588746,
+          "offers": 267,
+          "settled_trades": 41,
+          "menus_bytes": 1771724
+        },
+        "candidate": {
+          "processing_s": 65.97111500800008,
+          "processing_qps": 454.7444740984294,
+          "offers": 267,
+          "settled_trades": 41,
+          "menus_bytes": 1771724
+        }
+      },
+      "throughput_delta_pct": 9.407272869720874
+    },
+    "wu05_profile": {
+      "trades_exact": true,
+      "native_arrays_exact": 17,
+      "m08_30000_menus": {
+        "files": 83,
+        "fields": 1660
+      },
+      "bounded_export": {
+        "files": 5,
+        "fields": 85
+      },
+      "research_evidence": {
+        "evidence": 87015,
+        "lane_packets": 870,
+        "frontiers": 225
+      },
+      "account_paths": {
+        "evidence": 3685,
+        "lane_packets": 0,
+        "frontiers": 1
+      },
+      "all_lifecycle_receipts_exact": true,
+      "canonical_hft_receipts_exact": true,
+      "native_menu_memory": {
+        "published_anchors": 524,
+        "retired_anchors": 492,
+        "resident_rows": 798,
+        "retired_rows": 5672,
+        "peak_rows": 1126,
+        "peak_vector_payload_bytes": 1491216,
+        "resident_family_anchors": 65
+      },
+      "optimization_counters": {
+        "historical_fill_copies_avoided": 32480,
+        "observer_scratch_allocations": 1,
+        "native_expiry_frontiers": 225,
+        "cadence_rows_avoided": 7683,
+        "duplicate_protection_binds_avoided": 83,
+        "menu_archive_bytes": 1771724,
+        "menu_archive_files": 83,
+        "menu_archive_seconds": 0.9451095740001847,
+        "retained_history_packets": 870
+      },
+      "benchmarks": {
+        "control": {
+          "processing_s": 75.449428727,
+          "processing_qps": 397.6173246924046,
+          "offers": 267,
+          "settled_trades": 41,
+          "menus_bytes": 1771724
+        },
+        "candidate": {
+          "processing_s": 102.51533002099995,
+          "processing_qps": 292.6391593711359,
+          "offers": 267,
+          "settled_trades": 41,
+          "menus_bytes": 1771724
+        }
+      },
+      "throughput_delta_pct": -26.40180867432762
+    }
+  },
+  "parity_first_control": {
+    "trades_exact": true,
+    "native_arrays_exact": 17,
+    "m08_30000_menus": {
+      "files": 83,
+      "fields": 1660
+    },
+    "bounded_export": {
+      "files": 5,
+      "fields": 85
+    },
+    "research_evidence": {
+      "evidence": 87015,
+      "lane_packets": 870,
+      "frontiers": 225
+    },
+    "account_paths": {
+      "evidence": 3685,
+      "lane_packets": 0,
+      "frontiers": 1
+    },
+    "all_lifecycle_receipts_exact": true,
+    "canonical_hft_receipts_exact": true,
+    "native_menu_memory": {
+      "published_anchors": 524,
+      "retired_anchors": 492,
+      "resident_rows": 798,
+      "retired_rows": 5672,
+      "peak_rows": 1126,
+      "peak_vector_payload_bytes": 1491216,
+      "resident_family_anchors": 65
+    },
+    "optimization_counters": {
+      "historical_fill_copies_avoided": 32480,
+      "observer_scratch_allocations": 1,
+      "native_expiry_frontiers": 225,
+      "cadence_rows_avoided": 7683,
+      "duplicate_protection_binds_avoided": 83,
+      "menu_archive_bytes": 1771724,
+      "menu_archive_files": 83,
+      "menu_archive_seconds": 0.5763755930006482,
+      "retained_history_packets": 870
+    },
+    "benchmarks": {
+      "control": {
+        "processing_s": 75.449428727,
+        "processing_qps": 397.6173246924046,
+        "offers": 267,
+        "settled_trades": 41,
+        "menus_bytes": 1771724
+      },
+      "candidate": {
+        "processing_s": 65.97111500800008,
+        "processing_qps": 454.7444740984294,
+        "offers": 267,
+        "settled_trades": 41,
+        "menus_bytes": 1771724
+      }
+    },
+    "throughput_delta_pct": 14.367369291621813
+  },
+  "independent_fixtures": {
+    "v17_raw_events": 256,
+    "v17_packet_fields_per_event": 1340,
+    "v17_all_folds_events": 432,
+    "v17_further_mutated_buffer_and_multirow": 14,
+    "v15_adjustments": 768,
+    "v15_float64_offsets_all_groups_all_books": 3456,
+    "h06r4b_single_group_predictions": 3072,
+    "h06r4b_exact_forecast_fields": 95232,
+    "h06r4b_fallback_cases": 32
+  },
+  "whole_profile": {
+    "prior_scope": "earlier WU02 protected control profiled during WU04, not the uninstrumented WU04 candidate",
+    "prior_calls": 84269147,
+    "wu05_calls": 67843832,
+    "call_reduction_pct_across_combined_WU03_WU04_WU05": 19.491493132118688,
+    "wu05_profile_seconds": 98.63829303099982,
+    "selected": [
+      {
+        "function": "basis",
+        "source": [
+          "HybridGate_H06R_CYCLE4A_APEEG_GRID_DIAGNOSTIC_20261128",
+          "run.py"
+        ],
+        "calls": 9104,
+        "cumulative_s": 0.125930091
+      },
+      {
+        "function": "state_rows",
+        "source": [
+          "warm_lifecycle",
+          "state_reuse.py"
+        ],
+        "calls": 11820,
+        "cumulative_s": 0.20727763200000002
+      },
+      {
+        "function": "form",
+        "source": [
+          "original_v13",
+          "research.py"
+        ],
+        "calls": 31344,
+        "cumulative_s": 0.381143706
+      },
+      {
+        "function": "take_along_axis",
+        "source": [
+          "lib",
+          "_shape_base_impl.py"
+        ],
+        "calls": 6669,
+        "cumulative_s": 0.15271421400000001
+      }
+    ]
+  },
+  "next_target": "V13 source form(mask,side) depends only on current mask; 31,344 invocations: 20,892 incremental, 6,968 static, 3,484 basis. Share separately for each side within the same snapshot; retain adaptive routes. Also investigate source exact persistent native compilation for memory_last/allocate_next; current JIT timings separate, not optimized away.",
+  "sha256": {
+    "work/lifecycle_population/warm_lifecycle/launch.py": "c5495cce2f4fe59d676fabfb9f3d66b84b56640e03850405cbf8997acd2a2b97",
+    "work/lifecycle_population/warm_lifecycle/state_reuse.py": "28dbf980ca7babc140b06943b96e0bc4ca61fe7401b2cc52da95327bf221e75c",
+    "work/lifecycle_population/warm_lifecycle/state_packet.cpp": "d90c9e98c87d38917231df8911e1d7bc4db516cc363af4dfa8f26ec3d383c8f8",
+    "work/lifecycle_population/warm_lifecycle/_state_packet.so": "40171ed5c5cfae898ce585659cb90d636f84cb764e90ebe3f96d5368a9271c76",
+    "work/lifecycle_population/warm_lifecycle/jit_observe.py": "328c618432596803d41a13523d5069781f382e2f238d1edeaf968d647ba6f1be",
+    "work/lifecycle_population/warm_lifecycle/compare_state_reuse.py": "af0fb316222ca74d7b20d05caed5dd6352b376bae2f55b10473e96a53d288b0c",
+    "work/lifecycle_population/warm_lifecycle/test_state_reuse.py": "ecde5de76aeffe45a42386abecbe06f1322a689ee14319b93b556ee164ba1f30",
+    "work/lifecycle_population/warm_lifecycle/test_hazard_group_reuse.py": "6204ad8faccd871d711603cfc9a64a0fc6bde600486b8a3215652fdf37a61115",
+    "work/lifecycle_population/warm_lifecycle/wu05_profile_summary.json": "1520bdfb20c12aa56447069355c07753728d282934a7d75fed6d7173bd339485",
+    "work/lifecycle_population/coop_compute/fast.py": "84c24629b6e33bb36364d37db85ddc84085cdecb614366605f0b46b09f1401ad"
+  }
+}
