@@ -5,7 +5,7 @@ frontier commits. Separate database for each replay; safe restart witnesses.
 from collections.abc import MutableMapping,Mapping
 from pathlib import Path
 from dataclasses import fields,is_dataclass
-import sqlite3,json,struct,hashlib,zlib
+import sqlite3,json,struct,hashlib,zlib,os
 import numpy as np
 
 # Two known typed recipient structs; type names never dynamically imported.
@@ -54,6 +54,12 @@ class EvidenceStore:
         if create and self.path.exists():raise FileExistsError(self.path)
         if not create and not self.path.exists():raise FileNotFoundError(self.path)
         self.db=sqlite3.connect(self.path);self.pending={};self.pending_bytes=0
+        self.codec=None
+        if os.getenv('TL_REPORT_CODEC_REUSE')=='1':
+            from .report_codec import Codec
+            self.codec=Codec()
+        self.compress=zlib.compress if self.codec is None else self.codec.compress
+        self.decompress=zlib.decompress if self.codec is None else self.codec.decompress
         self.db.execute('PRAGMA journal_mode=WAL')
         self.db.execute('PRAGMA synchronous=FULL')
         self.db.execute('PRAGMA cache_size=-8192')
@@ -71,19 +77,19 @@ class EvidenceStore:
         return DiskMap(self,str(group))
     def lane_packet(self,packet):
         raw=encode(packet);digest=hashlib.sha256(raw).digest()
-        self.db.execute('INSERT OR IGNORE INTO lane_packets VALUES(?,?)',(digest,zlib.compress(raw,1)))
+        self.db.execute('INSERT OR IGNORE INTO lane_packets VALUES(?,?)',(digest,self.compress(raw,1)))
         return digest.hex()
     def decode_value(self,v):
         if v.startswith(b'R'):
             family=v[41:].decode('ascii');idx=struct.unpack_from('<q',v,33)[0]
             record=('receipt-ref',v[1:33].hex(),family,idx)
-        else:record=decode(zlib.decompress(v))
+        else:record=decode(self.decompress(v))
         if isinstance(record,tuple) and len(record)==4 and isinstance(record[0],str) and record[0]=='receipt-ref':
             from lifecycle_ordinary_consumers import Receipt
             _,digest,family,i=record
             row=self.db.execute('SELECT value FROM lane_packets WHERE digest=?',(bytes.fromhex(digest),)).fetchone()
             if row is None:raise ValueError('missing shared lane packet')
-            key,lane,ident,hist,path,r1,recipient,teacher=decode(zlib.decompress(row[0]))
+            key,lane,ident,hist,path,r1,recipient,teacher=decode(self.decompress(row[0]))
             source=self.map(f'source:{family}')[i]
             return Receipt(key,lane,ident,hist,path,r1,source,recipient,teacher)
         return record
@@ -105,15 +111,19 @@ class EvidenceStore:
         # Count through the index only at final receipt; no O(population) work per commit.
         self.db.execute('INSERT INTO frontiers VALUES(?,?)',(int(ordinal),-1))
         self.db.commit()
+        if self.codec is not None:self.codec.clear()
     def finish(self):
         self.flush();self.db.commit()
+        if self.codec is not None:self.codec.clear()
         self.db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
         return {'records':self.db.execute('SELECT count(*) FROM evidence').fetchone()[0],
                 'frontiers':self.db.execute('SELECT count(*) FROM frontiers').fetchone()[0],
                 'bytes':self.path.stat().st_size,
                 'shared_lane_packets':self.db.execute('SELECT count(*) FROM lane_packets').fetchone()[0],
                 'max_frontier':self.db.execute('SELECT max(ordinal) FROM frontiers').fetchone()[0]}
-    def close(self):self.db.close()
+    def close(self):
+        if self.codec is not None:self.codec.clear()
+        self.db.close()
 
 class DiskMap(MutableMapping):
     """Identity keyed immutable record map, iteration in insertion order."""
@@ -127,7 +137,7 @@ class DiskMap(MutableMapping):
     def __contains__(self,key):
         k=encode(key);return (self.group,k) in self.s.pending or self.s.db.execute('SELECT 1 FROM evidence WHERE group_id=? AND key=?',(self.group,k)).fetchone() is not None
     def __setitem__(self,key,value):
-        k,v=encode(key),zlib.compress(encode(value),1)
+        k,v=encode(key),self.s.compress(encode(value),1)
         self.s.put(self.group,k,v)
     def receipt_ref(self,key,digest,source):
         self.s.put(self.group,encode(key),b'R'+bytes.fromhex(digest)+struct.pack('<q',source.index)+source.family.encode('ascii'))

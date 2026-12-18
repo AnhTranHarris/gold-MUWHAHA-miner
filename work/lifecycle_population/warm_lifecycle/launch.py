@@ -73,6 +73,13 @@ if os.getenv('TL_STATE_REUSE')=='1':
 if os.getenv('TL_V17_SCORE_REUSE')=='1':
  if stage!='rolling_delivery' or os.getenv('TL_STATE_REUSE')!='1':raise ValueError('V17 score packet requires qualified state reuse')
  one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.v17_score_reuse import STATS as v17_score_stats\n r['v17_score_reuse']=dict(v17_score_stats)\n atomic_json(OUT/'receipt.json',r)")
+if os.getenv('TL_COOPERATIVE_SCORE_REUSE')=='1':
+ if stage!='rolling_delivery' or os.getenv('TL_STATE_REUSE')!='1':raise ValueError('cooperative scoring requires qualified rolling state reuse')
+ one('  install_coop(ns)', '  install_coop(ns)\n  from warm_lifecycle.cooperative_score_reuse import install_regime\n  install_regime(ns["v17"])')
+ one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.cooperative_score_reuse import STATS as cooperative_score_stats\n r['cooperative_score_reuse']=dict(cooperative_score_stats)\n atomic_json(OUT/'receipt.json',r)")
+if os.getenv('TL_REPORT_CODEC_REUSE')=='1':
+ if stage!='rolling_delivery' or os.getenv('TL_RESEARCH_SPOOL')!='1':raise ValueError('report codec requires disk-backed rolling delivery')
+ one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.report_codec import STATS as codec_stats\n r['report_codec_reuse']=dict(codec_stats)\n atomic_json(OUT/'receipt.json',r)")
 if stage.startswith('rolling'):
  native_name='engine_recipient_batch.so' if os.getenv('TL_RECIPIENT_BATCH')=='1' else ('engine_menu_bounded.so' if os.getenv('TL_MENU_BOUNDED')=='1' else 'engine_policy_projection.so')
  if os.getenv('TL_RECIPIENT_BATCH')=='1' and (stage!='rolling_delivery' or os.getenv('TL_MENU_BOUNDED')!='1' or os.getenv('TL_MENU_EFFICIENT')!='1' or os.getenv('TL_RESEARCH_SPOOL')!='1'):raise ValueError('recipient batch requires bounded native menu and disk-backed delivery')
@@ -135,7 +142,7 @@ one('from downstream import Downstream','from downstream import Downstream\nfrom
 one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.timing import receipt as timing_receipt\n r['inclusive_stage_timing']=timing_receipt()\n atomic_json(OUT/'receipt.json',r)")
 # Pin newly connected code and binaries as part of future restart witness.
 one('scope=restart_scope(', "source_files.extend(x for folder in ('warm_lifecycle','speed9','speed10','coop_compute','native_dispatch','native_packets','native_source_packets','native_v5v7','rolling120','policy_routes') for x in (D/folder).iterdir() if x.is_file() and x.suffix in ('.py','.cpp','.so') and not x.name.startswith('test_'))\nscope=restart_scope(")
-one('"TL_SPEED8_CAPSULE_INTERVAL")}', '"TL_SPEED8_CAPSULE_INTERVAL","TL_HFT_CANONICAL_MENU","TL_HFT_SHARE_LIVE","TL_RESEARCH_SPOOL","TL_BOUNDED_FINAL","TL_MENU_EFFICIENT","TL_MENU_BOUNDED","TL_MENU_REPORT_CACHE","TL_RECIPIENT_BATCH","TL_SURFACE_COOP","TL_SURFACE_VERIFY","TL_HAZARD_COOP","TL_HAZARD_COOP_VERIFY","TL_STATE_REUSE","TL_STATE_REUSE_VERIFY","TL_JIT_TIMING","TL_COMPILED_REUSE","TL_COMPILED_VERIFY","TL_FORMATION_REUSE","TL_FORMATION_VERIFY","TL_V17_SCORE_REUSE","TL_V17_SCORE_VERIFY")}')
+one('"TL_SPEED8_CAPSULE_INTERVAL")}', '"TL_SPEED8_CAPSULE_INTERVAL","TL_HFT_CANONICAL_MENU","TL_HFT_SHARE_LIVE","TL_RESEARCH_SPOOL","TL_BOUNDED_FINAL","TL_MENU_EFFICIENT","TL_MENU_BOUNDED","TL_MENU_REPORT_CACHE","TL_RECIPIENT_BATCH","TL_SURFACE_COOP","TL_SURFACE_VERIFY","TL_HAZARD_COOP","TL_HAZARD_COOP_VERIFY","TL_STATE_REUSE","TL_STATE_REUSE_VERIFY","TL_JIT_TIMING","TL_COMPILED_REUSE","TL_COMPILED_VERIFY","TL_FORMATION_REUSE","TL_FORMATION_VERIFY","TL_V17_SCORE_REUSE","TL_V17_SCORE_VERIFY","TL_COOPERATIVE_SCORE_REUSE","TL_COOPERATIVE_SCORE_VERIFY","TL_REPORT_CODEC_REUSE")}')
 sys.argv[0]=str(p)
 if stage in ('profile','rolling_profile') or os.getenv('TL_FULL_PROFILE')=='1':
  import cProfile

@@ -1,0 +1,1729 @@
+{
+  "wu": "WU08",
+  "parent_commit": "27ecb08204348388539de4476b8af329d73bf632",
+  "scope": "30,000 contiguous August Coinexx quotes; complete protected inherited lifecycle benchmarks, not nine-month performance or trading training.",
+  "restored_parent_archive_sha256": "25ea52cbb84f2839a75364fba34cffa66700ae55c27371a780ac3d984f015392",
+  "restored_parent_native_arrays_and_trades_exact": 17,
+  "fixture": "512 V15 raw and 512 regime raw packets passed\nfrozen fold 1 passed\nfrozen fold 2 passed\nfrozen fold 3 passed\nfrozen fold 4 passed\nfrozen fold 5 passed\nfrozen fold 6 passed\nfrozen fold 7 passed\nfrozen fold 8 passed\nfrozen fold 9 passed\nscore verification {'regime_fields_verified': 4096, 'regime_side_packets': 2048, 'regime_independent_products_retained': 8192, 'regime_offset_subtractions_avoided': 2048, 'v15_fields_verified': 8448, 'v15_schedule_packets': 768, 'v15_independent_products_retained': 6912, 'v15_clip_dispatches_native': 13056, 'regime_fallback': 4}\ncodec exact compressed bytes, bounded eviction, fresh decode and durable keys passed {'compress_misses': 5057, 'compress_peak_accounted_bytes': 1048549, 'compress_peak_entries': 273, 'decompress_misses': 5054, 'decompress_peak_accounted_bytes': 1048549, 'decompress_peak_entries': 273, 'compress_hits': 4143, 'decompress_hits': 3948, 'compress_evictions': 4813, 'decompress_evictions': 4813}\n",
+  "microbench": {
+    "scope": "768 full static callbacks per arm; 8 active frozen folds; 4 alternating AB/BA pairs; exact prior parity",
+    "v15": {
+      "runs": [
+        {
+          "control_s": 0.34193223099998704,
+          "candidate_s": 0.13783104800000956,
+          "speedup_pct": 148.08070167177667,
+          "events": 768
+        },
+        {
+          "control_s": 0.3669193300000302,
+          "candidate_s": 0.1284465779999664,
+          "speedup_pct": 185.65909323028146,
+          "events": 768
+        },
+        {
+          "control_s": 0.36302279000000226,
+          "candidate_s": 0.13776388900004122,
+          "speedup_pct": 163.51084644532187,
+          "events": 768
+        },
+        {
+          "control_s": 0.3638994149999917,
+          "candidate_s": 0.132221598000001,
+          "speedup_pct": 175.21934427081192,
+          "events": 768
+        }
+      ],
+      "median_speedup_pct": 169.3650953580669
+    },
+    "v17": {
+      "runs": [
+        {
+          "control_s": 0.25042886699998235,
+          "candidate_s": 0.23908574699999008,
+          "speedup_pct": 4.744373155791992,
+          "events": 768
+        },
+        {
+          "control_s": 0.24307571100001724,
+          "candidate_s": 0.22946364399996355,
+          "speedup_pct": 5.932123609113371,
+          "events": 768
+        },
+        {
+          "control_s": 0.28354827900000146,
+          "candidate_s": 0.2527799750000099,
+          "speedup_pct": 12.171970505175622,
+          "events": 768
+        },
+        {
+          "control_s": 0.216625170000043,
+          "candidate_s": 0.2655587099999934,
+          "speedup_pct": -18.426637183149307,
+          "events": 768
+        }
+      ],
+      "median_speedup_pct": 5.338248382452681
+    }
+  },
+  "runs": {
+    "wu08_control": {
+      "quotes": 30000,
+      "offers": 267,
+      "settled_trades": 41,
+      "elapsed_s": 61.557195673000024,
+      "qps": 487.35163569445194,
+      "process_wall_s": 66.16,
+      "cpu_user_s": 122.958,
+      "cpu_system_s": 2.158,
+      "first_125_s": 16.842,
+      "final_engine_checkpoint_s": 58.687,
+      "post_first_125_engine_qps": 713.9443183176007,
+      "jit_wall_s": 6.93374019099997,
+      "stage_timings": {
+        "LifecycleEntryBank.receive": {
+          "calls": 267,
+          "wall_seconds": 0.6003801700002782,
+          "cpu_seconds": 1.220599728000046
+        },
+        "Protected.issue": {
+          "calls": 267,
+          "wall_seconds": 0.05265247400052431,
+          "cpu_seconds": 0.09486903900009125
+        },
+        "Menus.advance": {
+          "calls": 225,
+          "wall_seconds": 1.6531140779999305,
+          "cpu_seconds": 11.655389444999994
+        },
+        "Prefix.__call__": {
+          "calls": 993,
+          "wall_seconds": 0.017875677000859014,
+          "cpu_seconds": 0.018398502000216865
+        },
+        "Protected.forecast": {
+          "calls": 374,
+          "wall_seconds": 0.16479699900008882,
+          "cpu_seconds": 0.1642683430001881
+        },
+        "FastHoldPort.forecast": {
+          "calls": 910,
+          "wall_seconds": 0.36182620899995754,
+          "cpu_seconds": 0.5959207910000259
+        },
+        "HoldPipeline.receipt": {
+          "calls": 1,
+          "wall_seconds": 1.8403894639999976,
+          "cpu_seconds": 1.8397800940000053
+        }
+      },
+      "target_cache": {
+        "cache_relative": "lifecycle_population/warm_lifecycle/compiled_cache_wu06/e78c6d77c55255a0b37d2651",
+        "stats": {
+          "verified_cache_files_at_start": 16
+        },
+        "dispatchers": {
+          "memory_last": {
+            "cache_hits": 1,
+            "cache_misses": 0,
+            "signatures": [
+              "(Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(float32, 2, 'C', False, aligned=True), Array(float32, 3, 'C', False, aligned=True), Array(float32, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 5, 'C', False, aligned=True), Array(int64, 4, 'C', False, aligned=True), int64, int64)"
+            ]
+          },
+          "route_next": {
+            "cache_hits": 2,
+            "cache_misses": 0,
+            "signatures": [
+              "(Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 1, 'C', False, aligned=True), Array(int32, 2, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), int64)",
+              "(Array(int64, 1, 'A', False, aligned=True), Array(int64, 1, 'A', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 1, 'A', False, aligned=True), Array(int32, 2, 'A', False, aligned=True), Array(int32, 1, 'A', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), int64)"
+            ]
+          },
+          "allocate_next": {
+            "cache_hits": 2,
+            "cache_misses": 0,
+            "signatures": [
+              "(Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 2, 'C', False, aligned=True), Array(int32, 2, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 3, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), Array(float64, 4, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64)",
+              "(Array(int64, 1, 'A', False, aligned=True), Array(int64, 1, 'A', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 2, 'A', False, aligned=True), Array(int32, 2, 'A', False, aligned=True), Array(int32, 1, 'A', False, aligned=True), Array(int32, 3, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), Array(float64, 4, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64)"
+            ]
+          },
+          "ema": {
+            "cache_hits": 1,
+            "cache_misses": 0,
+            "signatures": [
+              "(float64, int64, int64, float64, float64)"
+            ]
+          }
+        },
+        "cache_file_count": 16,
+        "cache_bytes": 981655
+      }
+    },
+    "wu08_control_repeat": {
+      "quotes": 30000,
+      "offers": 267,
+      "settled_trades": 41,
+      "elapsed_s": 57.35445025700005,
+      "qps": 523.0631601483885,
+      "process_wall_s": 61.107,
+      "cpu_user_s": 117.515,
+      "cpu_system_s": 3.156,
+      "first_125_s": 14.274,
+      "final_engine_checkpoint_s": 54.539,
+      "post_first_125_engine_qps": 741.9595181919782,
+      "jit_wall_s": 5.964030483000101,
+      "stage_timings": {
+        "LifecycleEntryBank.receive": {
+          "calls": 267,
+          "wall_seconds": 0.5903786040005343,
+          "cpu_seconds": 1.2087472649999746
+        },
+        "Protected.issue": {
+          "calls": 267,
+          "wall_seconds": 0.05836929599922769,
+          "cpu_seconds": 0.10132704800003012
+        },
+        "Menus.advance": {
+          "calls": 225,
+          "wall_seconds": 1.3020005120014275,
+          "cpu_seconds": 8.936229539000042
+        },
+        "Prefix.__call__": {
+          "calls": 993,
+          "wall_seconds": 0.01682800200114798,
+          "cpu_seconds": 0.01728634799995632
+        },
+        "Protected.forecast": {
+          "calls": 374,
+          "wall_seconds": 0.16963535299953492,
+          "cpu_seconds": 0.2267059330000336
+        },
+        "FastHoldPort.forecast": {
+          "calls": 910,
+          "wall_seconds": 0.35053964600092513,
+          "cpu_seconds": 0.4969393549997534
+        },
+        "HoldPipeline.receipt": {
+          "calls": 1,
+          "wall_seconds": 1.869862959000102,
+          "cpu_seconds": 1.8692553279999942
+        }
+      },
+      "target_cache": {
+        "cache_relative": "lifecycle_population/warm_lifecycle/compiled_cache_wu06/e78c6d77c55255a0b37d2651",
+        "stats": {
+          "verified_cache_files_at_start": 16
+        },
+        "dispatchers": {
+          "memory_last": {
+            "cache_hits": 1,
+            "cache_misses": 0,
+            "signatures": [
+              "(Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(float32, 2, 'C', False, aligned=True), Array(float32, 3, 'C', False, aligned=True), Array(float32, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 5, 'C', False, aligned=True), Array(int64, 4, 'C', False, aligned=True), int64, int64)"
+            ]
+          },
+          "route_next": {
+            "cache_hits": 2,
+            "cache_misses": 0,
+            "signatures": [
+              "(Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 1, 'C', False, aligned=True), Array(int32, 2, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), int64)",
+              "(Array(int64, 1, 'A', False, aligned=True), Array(int64, 1, 'A', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 1, 'A', False, aligned=True), Array(int32, 2, 'A', False, aligned=True), Array(int32, 1, 'A', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), int64)"
+            ]
+          },
+          "allocate_next": {
+            "cache_hits": 2,
+            "cache_misses": 0,
+            "signatures": [
+              "(Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 2, 'C', False, aligned=True), Array(int32, 2, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 3, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), Array(float64, 4, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64)",
+              "(Array(int64, 1, 'A', False, aligned=True), Array(int64, 1, 'A', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 2, 'A', False, aligned=True), Array(int32, 2, 'A', False, aligned=True), Array(int32, 1, 'A', False, aligned=True), Array(int32, 3, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), Array(float64, 4, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64)"
+            ]
+          },
+          "ema": {
+            "cache_hits": 1,
+            "cache_misses": 0,
+            "signatures": [
+              "(float64, int64, int64, float64, float64)"
+            ]
+          }
+        },
+        "cache_file_count": 16,
+        "cache_bytes": 981655
+      }
+    },
+    "wu08_candidate": {
+      "quotes": 30000,
+      "offers": 267,
+      "settled_trades": 41,
+      "elapsed_s": 61.96486877299998,
+      "qps": 484.14530029751205,
+      "process_wall_s": 66.162,
+      "cpu_user_s": 122.459,
+      "cpu_system_s": 3.331,
+      "first_125_s": 16.622,
+      "final_engine_checkpoint_s": 58.771,
+      "post_first_125_engine_qps": 708.7949892049634,
+      "jit_wall_s": 6.8755794820000915,
+      "stage_timings": {
+        "LifecycleEntryBank.receive": {
+          "calls": 267,
+          "wall_seconds": 0.5866957069997625,
+          "cpu_seconds": 0.992389128999946
+        },
+        "Protected.issue": {
+          "calls": 267,
+          "wall_seconds": 0.062196129000142264,
+          "cpu_seconds": 0.06230399399993658
+        },
+        "Menus.advance": {
+          "calls": 225,
+          "wall_seconds": 1.6742030850003289,
+          "cpu_seconds": 11.827613270999969
+        },
+        "Prefix.__call__": {
+          "calls": 993,
+          "wall_seconds": 0.01944119699953717,
+          "cpu_seconds": 0.0476815149998977
+        },
+        "Protected.forecast": {
+          "calls": 374,
+          "wall_seconds": 0.16146683699980713,
+          "cpu_seconds": 0.1607889199999306
+        },
+        "FastHoldPort.forecast": {
+          "calls": 910,
+          "wall_seconds": 0.34791654300039454,
+          "cpu_seconds": 0.6102779450000924
+        },
+        "HoldPipeline.receipt": {
+          "calls": 1,
+          "wall_seconds": 2.0757053590000396,
+          "cpu_seconds": 2.0755393310000017
+        }
+      },
+      "target_cache": {
+        "cache_relative": "lifecycle_population/warm_lifecycle/compiled_cache_wu06/e78c6d77c55255a0b37d2651",
+        "stats": {
+          "verified_cache_files_at_start": 16
+        },
+        "dispatchers": {
+          "memory_last": {
+            "cache_hits": 1,
+            "cache_misses": 0,
+            "signatures": [
+              "(Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(float32, 2, 'C', False, aligned=True), Array(float32, 3, 'C', False, aligned=True), Array(float32, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 5, 'C', False, aligned=True), Array(int64, 4, 'C', False, aligned=True), int64, int64)"
+            ]
+          },
+          "route_next": {
+            "cache_hits": 2,
+            "cache_misses": 0,
+            "signatures": [
+              "(Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 1, 'C', False, aligned=True), Array(int32, 2, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), int64)",
+              "(Array(int64, 1, 'A', False, aligned=True), Array(int64, 1, 'A', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 1, 'A', False, aligned=True), Array(int32, 2, 'A', False, aligned=True), Array(int32, 1, 'A', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), int64)"
+            ]
+          },
+          "allocate_next": {
+            "cache_hits": 2,
+            "cache_misses": 0,
+            "signatures": [
+              "(Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 2, 'C', False, aligned=True), Array(int32, 2, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 3, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), Array(float64, 4, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64)",
+              "(Array(int64, 1, 'A', False, aligned=True), Array(int64, 1, 'A', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 2, 'A', False, aligned=True), Array(int32, 2, 'A', False, aligned=True), Array(int32, 1, 'A', False, aligned=True), Array(int32, 3, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), Array(float64, 4, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64)"
+            ]
+          },
+          "ema": {
+            "cache_hits": 1,
+            "cache_misses": 0,
+            "signatures": [
+              "(float64, int64, int64, float64, float64)"
+            ]
+          }
+        },
+        "cache_file_count": 16,
+        "cache_bytes": 981655
+      }
+    },
+    "wu08_candidate_repeat": {
+      "quotes": 30000,
+      "offers": 267,
+      "settled_trades": 41,
+      "elapsed_s": 59.601633171,
+      "qps": 503.3419120232584,
+      "process_wall_s": 63.432,
+      "cpu_user_s": 120.059,
+      "cpu_system_s": 3.18,
+      "first_125_s": 14.415,
+      "final_engine_checkpoint_s": 56.091,
+      "post_first_125_engine_qps": 716.839427968135,
+      "jit_wall_s": 6.009394343000054,
+      "stage_timings": {
+        "LifecycleEntryBank.receive": {
+          "calls": 267,
+          "wall_seconds": 0.5665407169999526,
+          "cpu_seconds": 1.254657729999984
+        },
+        "Protected.issue": {
+          "calls": 267,
+          "wall_seconds": 0.055234298000527815,
+          "cpu_seconds": 0.18728881199998781
+        },
+        "Menus.advance": {
+          "calls": 225,
+          "wall_seconds": 1.4656585690001975,
+          "cpu_seconds": 10.100177770000005
+        },
+        "Prefix.__call__": {
+          "calls": 993,
+          "wall_seconds": 0.02133283100135941,
+          "cpu_seconds": 0.04575626199973826
+        },
+        "Protected.forecast": {
+          "calls": 374,
+          "wall_seconds": 0.1794347480002898,
+          "cpu_seconds": 0.17916369000008103
+        },
+        "FastHoldPort.forecast": {
+          "calls": 910,
+          "wall_seconds": 0.3765673689997584,
+          "cpu_seconds": 0.5677028970001885
+        },
+        "HoldPipeline.receipt": {
+          "calls": 1,
+          "wall_seconds": 2.260435986999937,
+          "cpu_seconds": 2.2590552660000043
+        }
+      },
+      "target_cache": {
+        "cache_relative": "lifecycle_population/warm_lifecycle/compiled_cache_wu06/e78c6d77c55255a0b37d2651",
+        "stats": {
+          "verified_cache_files_at_start": 16
+        },
+        "dispatchers": {
+          "memory_last": {
+            "cache_hits": 1,
+            "cache_misses": 0,
+            "signatures": [
+              "(Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(float32, 2, 'C', False, aligned=True), Array(float32, 3, 'C', False, aligned=True), Array(float32, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 5, 'C', False, aligned=True), Array(int64, 4, 'C', False, aligned=True), int64, int64)"
+            ]
+          },
+          "route_next": {
+            "cache_hits": 2,
+            "cache_misses": 0,
+            "signatures": [
+              "(Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 1, 'C', False, aligned=True), Array(int32, 2, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), int64)",
+              "(Array(int64, 1, 'A', False, aligned=True), Array(int64, 1, 'A', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 1, 'A', False, aligned=True), Array(int32, 2, 'A', False, aligned=True), Array(int32, 1, 'A', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), int64)"
+            ]
+          },
+          "allocate_next": {
+            "cache_hits": 2,
+            "cache_misses": 0,
+            "signatures": [
+              "(Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 2, 'C', False, aligned=True), Array(int32, 2, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 3, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), Array(float64, 4, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64)",
+              "(Array(int64, 1, 'A', False, aligned=True), Array(int64, 1, 'A', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 2, 'A', False, aligned=True), Array(int32, 2, 'A', False, aligned=True), Array(int32, 1, 'A', False, aligned=True), Array(int32, 3, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), Array(float64, 4, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64)"
+            ]
+          },
+          "ema": {
+            "cache_hits": 1,
+            "cache_misses": 0,
+            "signatures": [
+              "(float64, int64, int64, float64, float64)"
+            ]
+          }
+        },
+        "cache_file_count": 16,
+        "cache_bytes": 981655
+      }
+    },
+    "wu08_score_only": {
+      "quotes": 30000,
+      "offers": 267,
+      "settled_trades": 41,
+      "elapsed_s": 56.60648577799998,
+      "qps": 529.9746060487552,
+      "process_wall_s": 60.544,
+      "cpu_user_s": 116.089,
+      "cpu_system_s": 3.131,
+      "first_125_s": 14.667,
+      "final_engine_checkpoint_s": 53.774,
+      "post_first_125_engine_qps": 763.9297312501599,
+      "jit_wall_s": 6.228980917999706,
+      "stage_timings": {
+        "LifecycleEntryBank.receive": {
+          "calls": 267,
+          "wall_seconds": 0.574595269000497,
+          "cpu_seconds": 1.1663888249999914
+        },
+        "Protected.issue": {
+          "calls": 267,
+          "wall_seconds": 0.052122912000072574,
+          "cpu_seconds": 0.09875535299998361
+        },
+        "Menus.advance": {
+          "calls": 225,
+          "wall_seconds": 1.1468588919999547,
+          "cpu_seconds": 7.561899756000059
+        },
+        "Prefix.__call__": {
+          "calls": 993,
+          "wall_seconds": 0.0156396579976672,
+          "cpu_seconds": 0.05597762499984427
+        },
+        "Protected.forecast": {
+          "calls": 374,
+          "wall_seconds": 0.16492695000022195,
+          "cpu_seconds": 0.16470287199992129
+        },
+        "FastHoldPort.forecast": {
+          "calls": 910,
+          "wall_seconds": 0.3478052130001288,
+          "cpu_seconds": 0.4964260830002871
+        },
+        "HoldPipeline.receipt": {
+          "calls": 1,
+          "wall_seconds": 1.9390569270000242,
+          "cpu_seconds": 1.9389819960000096
+        }
+      },
+      "target_cache": {
+        "cache_relative": "lifecycle_population/warm_lifecycle/compiled_cache_wu06/e78c6d77c55255a0b37d2651",
+        "stats": {
+          "verified_cache_files_at_start": 16
+        },
+        "dispatchers": {
+          "memory_last": {
+            "cache_hits": 1,
+            "cache_misses": 0,
+            "signatures": [
+              "(Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(float32, 2, 'C', False, aligned=True), Array(float32, 3, 'C', False, aligned=True), Array(float32, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 5, 'C', False, aligned=True), Array(int64, 4, 'C', False, aligned=True), int64, int64)"
+            ]
+          },
+          "route_next": {
+            "cache_hits": 2,
+            "cache_misses": 0,
+            "signatures": [
+              "(Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 1, 'C', False, aligned=True), Array(int32, 2, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), int64)",
+              "(Array(int64, 1, 'A', False, aligned=True), Array(int64, 1, 'A', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 1, 'A', False, aligned=True), Array(int32, 2, 'A', False, aligned=True), Array(int32, 1, 'A', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), int64)"
+            ]
+          },
+          "allocate_next": {
+            "cache_hits": 2,
+            "cache_misses": 0,
+            "signatures": [
+              "(Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 2, 'C', False, aligned=True), Array(int32, 2, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 3, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), Array(float64, 4, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64)",
+              "(Array(int64, 1, 'A', False, aligned=True), Array(int64, 1, 'A', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 2, 'A', False, aligned=True), Array(int32, 2, 'A', False, aligned=True), Array(int32, 1, 'A', False, aligned=True), Array(int32, 3, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), Array(float64, 4, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64)"
+            ]
+          },
+          "ema": {
+            "cache_hits": 1,
+            "cache_misses": 0,
+            "signatures": [
+              "(float64, int64, int64, float64, float64)"
+            ]
+          }
+        },
+        "cache_file_count": 16,
+        "cache_bytes": 981655
+      }
+    },
+    "wu08_verify": {
+      "quotes": 30000,
+      "offers": 267,
+      "settled_trades": 41,
+      "elapsed_s": 56.02858410799996,
+      "qps": 535.4409803069875,
+      "process_wall_s": 59.542,
+      "cpu_user_s": 115.01,
+      "cpu_system_s": 2.712,
+      "first_125_s": 15.076,
+      "final_engine_checkpoint_s": 53.196,
+      "post_first_125_engine_qps": 783.7093389296957,
+      "jit_wall_s": 6.268874457000038,
+      "stage_timings": {
+        "LifecycleEntryBank.receive": {
+          "calls": 267,
+          "wall_seconds": 0.5576156100009939,
+          "cpu_seconds": 1.3453176019999482
+        },
+        "Protected.issue": {
+          "calls": 267,
+          "wall_seconds": 0.0500956040004894,
+          "cpu_seconds": 0.13009475300001938
+        },
+        "Menus.advance": {
+          "calls": 225,
+          "wall_seconds": 1.0716590609994228,
+          "cpu_seconds": 7.1140799409999005
+        },
+        "Prefix.__call__": {
+          "calls": 993,
+          "wall_seconds": 0.01673636900159181,
+          "cpu_seconds": 0.029131073999973722
+        },
+        "Protected.forecast": {
+          "calls": 374,
+          "wall_seconds": 0.15246761700041134,
+          "cpu_seconds": 0.1875430330000114
+        },
+        "FastHoldPort.forecast": {
+          "calls": 910,
+          "wall_seconds": 0.34920671999907427,
+          "cpu_seconds": 0.5434630370000377
+        },
+        "HoldPipeline.receipt": {
+          "calls": 1,
+          "wall_seconds": 1.8984179619999395,
+          "cpu_seconds": 1.8977463720000003
+        }
+      },
+      "target_cache": {
+        "cache_relative": "lifecycle_population/warm_lifecycle/compiled_cache_wu06/e78c6d77c55255a0b37d2651",
+        "stats": {
+          "verified_cache_files_at_start": 16
+        },
+        "dispatchers": {
+          "memory_last": {
+            "cache_hits": 1,
+            "cache_misses": 0,
+            "signatures": [
+              "(Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(float32, 2, 'C', False, aligned=True), Array(float32, 3, 'C', False, aligned=True), Array(float32, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 5, 'C', False, aligned=True), Array(int64, 4, 'C', False, aligned=True), int64, int64)"
+            ]
+          },
+          "route_next": {
+            "cache_hits": 2,
+            "cache_misses": 0,
+            "signatures": [
+              "(Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 1, 'C', False, aligned=True), Array(int32, 2, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), int64)",
+              "(Array(int64, 1, 'A', False, aligned=True), Array(int64, 1, 'A', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 1, 'A', False, aligned=True), Array(int32, 2, 'A', False, aligned=True), Array(int32, 1, 'A', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), int64)"
+            ]
+          },
+          "allocate_next": {
+            "cache_hits": 2,
+            "cache_misses": 0,
+            "signatures": [
+              "(Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 2, 'C', False, aligned=True), Array(int32, 2, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), Array(int32, 3, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), Array(float64, 4, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64)",
+              "(Array(int64, 1, 'A', False, aligned=True), Array(int64, 1, 'A', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(int32, 1, 'C', False, aligned=True), float64, Array(int32, 2, 'A', False, aligned=True), Array(int32, 2, 'A', False, aligned=True), Array(int32, 1, 'A', False, aligned=True), Array(int32, 3, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), int64, Array(int8, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True), Array(float64, 4, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64)"
+            ]
+          },
+          "ema": {
+            "cache_hits": 1,
+            "cache_misses": 0,
+            "signatures": [
+              "(float64, int64, int64, float64, float64)"
+            ]
+          }
+        },
+        "cache_file_count": 16,
+        "cache_bytes": 981655
+      }
+    }
+  },
+  "verification": {
+    "v15_fields_verified": 65032,
+    "v15_schedule_packets": 5912,
+    "v15_independent_products_retained": 53208,
+    "v15_clip_dispatches_native": 100504,
+    "regime_fields_verified": 23640,
+    "regime_side_packets": 11820,
+    "regime_independent_products_retained": 47280,
+    "regime_offset_subtractions_avoided": 11820
+  },
+  "candidate_counters": {
+    "v15_schedule_packets": 5912,
+    "v15_independent_products_retained": 53208,
+    "v15_clip_dispatches_native": 100504,
+    "regime_side_packets": 11820,
+    "regime_independent_products_retained": 47280,
+    "regime_offset_subtractions_avoided": 11820
+  },
+  "codec_counters": {
+    "compress_misses": 24204,
+    "compress_peak_accounted_bytes": 1048576,
+    "compress_peak_entries": 777,
+    "compress_hits": 9496,
+    "compress_evictions": 6120,
+    "decompress_misses": 3626,
+    "decompress_peak_accounted_bytes": 1048576,
+    "decompress_peak_entries": 1053,
+    "decompress_evictions": 2059,
+    "decompress_hits": 4105
+  },
+  "parity": {
+    "wu08_score_only_parity": {
+      "trades_exact": true,
+      "native_arrays_exact": 17,
+      "m08_30000_menus": {
+        "files": 83,
+        "fields": 1660
+      },
+      "bounded_export": {
+        "files": 5,
+        "fields": 85
+      },
+      "research_evidence": {
+        "evidence": 87015,
+        "lane_packets": 870,
+        "frontiers": 225
+      },
+      "account_paths": {
+        "evidence": 3685,
+        "lane_packets": 0,
+        "frontiers": 1
+      },
+      "all_lifecycle_receipts_exact": true,
+      "canonical_hft_receipts_exact": true,
+      "native_menu_memory": {
+        "published_anchors": 524,
+        "retired_anchors": 492,
+        "resident_rows": 798,
+        "retired_rows": 5672,
+        "peak_rows": 1126,
+        "peak_vector_payload_bytes": 1491216,
+        "resident_family_anchors": 65
+      },
+      "optimization_counters": {
+        "historical_fill_copies_avoided": 32480,
+        "observer_scratch_allocations": 1,
+        "native_expiry_frontiers": 225,
+        "cadence_rows_avoided": 7683,
+        "duplicate_protection_binds_avoided": 83,
+        "menu_archive_bytes": 1771724,
+        "menu_archive_files": 83,
+        "menu_archive_seconds": 0.5239824679996445,
+        "retained_history_packets": 870
+      },
+      "benchmarks": {
+        "control": {
+          "processing_s": 57.35445025700005,
+          "processing_qps": 523.0631601483885,
+          "offers": 267,
+          "settled_trades": 41,
+          "menus_bytes": 1771724
+        },
+        "candidate": {
+          "processing_s": 56.60648577799998,
+          "processing_qps": 529.9746060487552,
+          "offers": 267,
+          "settled_trades": 41,
+          "menus_bytes": 1771724
+        }
+      },
+      "throughput_delta_pct": 1.3213406003217631
+    },
+    "wu08_candidate_repeat_parity": {
+      "trades_exact": true,
+      "native_arrays_exact": 17,
+      "m08_30000_menus": {
+        "files": 83,
+        "fields": 1660
+      },
+      "bounded_export": {
+        "files": 5,
+        "fields": 85
+      },
+      "research_evidence": {
+        "evidence": 87015,
+        "lane_packets": 870,
+        "frontiers": 225
+      },
+      "account_paths": {
+        "evidence": 3685,
+        "lane_packets": 0,
+        "frontiers": 1
+      },
+      "all_lifecycle_receipts_exact": true,
+      "canonical_hft_receipts_exact": true,
+      "native_menu_memory": {
+        "published_anchors": 524,
+        "retired_anchors": 492,
+        "resident_rows": 798,
+        "retired_rows": 5672,
+        "peak_rows": 1126,
+        "peak_vector_payload_bytes": 1491216,
+        "resident_family_anchors": 65
+      },
+      "optimization_counters": {
+        "historical_fill_copies_avoided": 32480,
+        "observer_scratch_allocations": 1,
+        "native_expiry_frontiers": 225,
+        "cadence_rows_avoided": 7683,
+        "duplicate_protection_binds_avoided": 83,
+        "menu_archive_bytes": 1771724,
+        "menu_archive_files": 83,
+        "menu_archive_seconds": 0.6321431449998727,
+        "retained_history_packets": 870
+      },
+      "benchmarks": {
+        "control": {
+          "processing_s": 57.35445025700005,
+          "processing_qps": 523.0631601483885,
+          "offers": 267,
+          "settled_trades": 41,
+          "menus_bytes": 1771724
+        },
+        "candidate": {
+          "processing_s": 59.601633171,
+          "processing_qps": 503.3419120232584,
+          "offers": 267,
+          "settled_trades": 41,
+          "menus_bytes": 1771724
+        }
+      },
+      "throughput_delta_pct": -3.7703378153291056
+    },
+    "wu08_candidate_parity": {
+      "trades_exact": true,
+      "native_arrays_exact": 17,
+      "m08_30000_menus": {
+        "files": 83,
+        "fields": 1660
+      },
+      "bounded_export": {
+        "files": 5,
+        "fields": 85
+      },
+      "research_evidence": {
+        "evidence": 87015,
+        "lane_packets": 870,
+        "frontiers": 225
+      },
+      "account_paths": {
+        "evidence": 3685,
+        "lane_packets": 0,
+        "frontiers": 1
+      },
+      "all_lifecycle_receipts_exact": true,
+      "canonical_hft_receipts_exact": true,
+      "native_menu_memory": {
+        "published_anchors": 524,
+        "retired_anchors": 492,
+        "resident_rows": 798,
+        "retired_rows": 5672,
+        "peak_rows": 1126,
+        "peak_vector_payload_bytes": 1491216,
+        "resident_family_anchors": 65
+      },
+      "optimization_counters": {
+        "historical_fill_copies_avoided": 32480,
+        "observer_scratch_allocations": 1,
+        "native_expiry_frontiers": 225,
+        "cadence_rows_avoided": 7683,
+        "duplicate_protection_binds_avoided": 83,
+        "menu_archive_bytes": 1771724,
+        "menu_archive_files": 83,
+        "menu_archive_seconds": 0.7464625849996764,
+        "retained_history_packets": 870
+      },
+      "benchmarks": {
+        "control": {
+          "processing_s": 61.557195673000024,
+          "processing_qps": 487.35163569445194,
+          "offers": 267,
+          "settled_trades": 41,
+          "menus_bytes": 1771724
+        },
+        "candidate": {
+          "processing_s": 61.96486877299998,
+          "processing_qps": 484.14530029751205,
+          "offers": 267,
+          "settled_trades": 41,
+          "menus_bytes": 1771724
+        }
+      },
+      "throughput_delta_pct": -0.6579100514089831
+    },
+    "wu08_verify_parity": {
+      "trades_exact": true,
+      "native_arrays_exact": 17,
+      "m08_30000_menus": {
+        "files": 83,
+        "fields": 1660
+      },
+      "bounded_export": {
+        "files": 5,
+        "fields": 85
+      },
+      "research_evidence": {
+        "evidence": 87015,
+        "lane_packets": 870,
+        "frontiers": 225
+      },
+      "account_paths": {
+        "evidence": 3685,
+        "lane_packets": 0,
+        "frontiers": 1
+      },
+      "all_lifecycle_receipts_exact": true,
+      "canonical_hft_receipts_exact": true,
+      "native_menu_memory": {
+        "published_anchors": 524,
+        "retired_anchors": 492,
+        "resident_rows": 798,
+        "retired_rows": 5672,
+        "peak_rows": 1126,
+        "peak_vector_payload_bytes": 1491216,
+        "resident_family_anchors": 65
+      },
+      "optimization_counters": {
+        "historical_fill_copies_avoided": 32480,
+        "observer_scratch_allocations": 1,
+        "native_expiry_frontiers": 225,
+        "cadence_rows_avoided": 7683,
+        "duplicate_protection_binds_avoided": 83,
+        "menu_archive_bytes": 1771724,
+        "menu_archive_files": 83,
+        "menu_archive_seconds": 0.4850919669995619,
+        "retained_history_packets": 870
+      },
+      "benchmarks": {
+        "control": {
+          "processing_s": 61.557195673000024,
+          "processing_qps": 487.35163569445194,
+          "offers": 267,
+          "settled_trades": 41,
+          "menus_bytes": 1771724
+        },
+        "candidate": {
+          "processing_s": 56.02858410799996,
+          "processing_qps": 535.4409803069875,
+          "offers": 267,
+          "settled_trades": 41,
+          "menus_bytes": 1771724
+        }
+      },
+      "throughput_delta_pct": 9.867483987000615
+    },
+    "wu08_repeat_parity": {
+      "trades_exact": true,
+      "native_arrays_exact": 17,
+      "m08_30000_menus": {
+        "files": 83,
+        "fields": 1660
+      },
+      "bounded_export": {
+        "files": 5,
+        "fields": 85
+      },
+      "research_evidence": {
+        "evidence": 87015,
+        "lane_packets": 870,
+        "frontiers": 225
+      },
+      "account_paths": {
+        "evidence": 3685,
+        "lane_packets": 0,
+        "frontiers": 1
+      },
+      "all_lifecycle_receipts_exact": true,
+      "canonical_hft_receipts_exact": true,
+      "native_menu_memory": {
+        "published_anchors": 524,
+        "retired_anchors": 492,
+        "resident_rows": 798,
+        "retired_rows": 5672,
+        "peak_rows": 1126,
+        "peak_vector_payload_bytes": 1491216,
+        "resident_family_anchors": 65
+      },
+      "optimization_counters": {
+        "historical_fill_copies_avoided": 32480,
+        "observer_scratch_allocations": 1,
+        "native_expiry_frontiers": 225,
+        "cadence_rows_avoided": 7683,
+        "duplicate_protection_binds_avoided": 83,
+        "menu_archive_bytes": 1771724,
+        "menu_archive_files": 83,
+        "menu_archive_seconds": 0.7464625849996764,
+        "retained_history_packets": 870
+      },
+      "benchmarks": {
+        "control": {
+          "processing_s": 57.35445025700005,
+          "processing_qps": 523.0631601483885,
+          "offers": 267,
+          "settled_trades": 41,
+          "menus_bytes": 1771724
+        },
+        "candidate": {
+          "processing_s": 61.96486877299998,
+          "processing_qps": 484.14530029751205,
+          "offers": 267,
+          "settled_trades": 41,
+          "menus_bytes": 1771724
+        }
+      },
+      "throughput_delta_pct": -7.440374856419973
+    }
+  },
+  "comparison_to_fastest_fresh_control": {
+    "wu08_candidate": {
+      "whole_pct": -7.440374856419984,
+      "tail_pct": -4.469856936107619
+    },
+    "wu08_candidate_repeat": {
+      "whole_pct": -3.7703378153291056,
+      "tail_pct": -3.385641616277968
+    },
+    "wu08_score_only": {
+      "whole_pct": 1.321340600321741,
+      "tail_pct": 2.961106707239125
+    }
+  },
+  "preferred_flags": [
+    "TL_STATE_REUSE=1",
+    "TL_FORMATION_REUSE=1",
+    "TL_COMPILED_REUSE=1",
+    "TL_V17_SCORE_REUSE=1",
+    "TL_COOPERATIVE_SCORE_REUSE=1",
+    "TL_REPORT_CODEC_REUSE=0"
+  ],
+  "engineering_approval": "score-only limited engineering qualification; modest one-run advantage over both fresh controls, repeat further before claiming sustained gain. Codec exact but not approved for performance; remains disabled. WU07 rollback intact.",
+  "notes": [
+    "Two uninstrumented controls and two combined candidates, one scoring-only candidate, one direct verification replay. Timing in direct verification is diagnostic only. Tail excludes first 125 quotes and terminal export. No rounding, no new models, no loss of evidence, no raw tick duplication.",
+    "Host was restored with checksum-pinned archive chain. Speed is host-dependent and the fresh controls vary; not a generalizable speedup claim. Exact output is the approval gate; sustained performance needs further qualification."
+  ],
+  "source_and_native_sha256": {
+    "work/lifecycle_population/warm_lifecycle/launch.py": "0239b1a5d16fa2d22f3a85e481ecf49be284897218c0aacf3b0a56fbf8e7b334",
+    "work/lifecycle_population/warm_lifecycle/cooperative_score_packet.cpp": "e099fac91298e3603117d7daca9f8d5adabbf57148a2450f15940a587df3ece4",
+    "work/lifecycle_population/warm_lifecycle/cooperative_score_reuse.py": "40eb630019cc540a87468e153837a4bb4a0fff9d0e87bb9020b2641309dfb3b8",
+    "work/lifecycle_population/warm_lifecycle/report_codec.py": "6c4c9f7d1fb2ee0d8423a0091ac7568660668ba7815e13d2d4aec8c309ca4d8e",
+    "work/lifecycle_population/warm_lifecycle/report_spool.py": "50fbcd47bbb66b8f10a4741595bb57ed54a0be3bc850fcd5cc64a68f73038bc8",
+    "work/lifecycle_population/warm_lifecycle/test_cooperative_score_reuse.py": "e626b73162ef4de8315bce4d0327f55cfdba357bbd02f5eceaf403a39013cd2f",
+    "work/lifecycle_population/warm_lifecycle/bench_cooperative_score_reuse.py": "d2ade588bfb7f316ad370099c9e0bdfa4aea03ed53a31cc7cd9b9a3483107c0a",
+    "work/lifecycle_population/warm_lifecycle/_cooperative_score_packet.so": "29f68397afe1e0835c3fbde4d312d9029b8a34da6c717197448e1d85b74078f6",
+    "work/lifecycle_population/warm_lifecycle/profile_tail.py": "0740162357a76e4bb827c785ac909793c0665e85715a89f0d881006c7ea51e38",
+    "work/lifecycle_population/warm_lifecycle/profile_tail.sh": "00bcf8f4dc7006fa65d114eb6e945d01f77cd97484bec529fa0de2db586602ff",
+    "work/lifecycle_population/coop_compute/fast.py": "9dae2db3cf2f192380a39c85439145d45fd1cce55085cb5ab45187a8688a0247"
+  },
+  "tail_profile": {
+    "scope": "Instrumented 125-to-12000 quote contiguous August prefix; 144 offers, zero settled trades. Entry-side diagnostic only; not a downstream trading-cost representative benchmark.",
+    "total_profile_s": 14.304836206000012,
+    "total_calls": 7311031,
+    "primitive_calls": 7222196,
+    "top_self": [
+      {
+        "file": "ffi.py",
+        "line": 210,
+        "function": "__call__",
+        "calls": 1917,
+        "primitive_calls": 1917,
+        "self_s": 0.382217383,
+        "inclusive_s": 0.39971524700000005
+      },
+      {
+        "file": "einsumfunc.py",
+        "line": 1049,
+        "function": "_einsum_dispatcher",
+        "calls": 5080,
+        "primitive_calls": 5080,
+        "self_s": 0.279322083,
+        "inclusive_s": 0.279322083
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method native_dispatch._deep.predict>",
+        "calls": 3012,
+        "primitive_calls": 3012,
+        "self_s": 0.268620543,
+        "inclusive_s": 0.268620543
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'commit' of 'sqlite3.Connection' objects>",
+        "calls": 98,
+        "primitive_calls": 98,
+        "self_s": 0.24072187900000003,
+        "inclusive_s": 0.24072187900000003
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'reduce' of 'numpy.ufunc' objects>",
+        "calls": 91473,
+        "primitive_calls": 91473,
+        "self_s": 0.23608335100000002,
+        "inclusive_s": 0.23608335100000002
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method posix.fsync>",
+        "calls": 87,
+        "primitive_calls": 87,
+        "self_s": 0.227129342,
+        "inclusive_s": 0.227129342
+      },
+      {
+        "file": "v16_source.py",
+        "line": 28,
+        "function": "static",
+        "calls": 140,
+        "primitive_calls": 140,
+        "self_s": 0.21324440700000002,
+        "inclusive_s": 0.487279426
+      },
+      {
+        "file": "basic.py",
+        "line": 1216,
+        "function": "__inner_predict_np2d",
+        "calls": 3929,
+        "primitive_calls": 3929,
+        "self_s": 0.212610656,
+        "inclusive_s": 0.29274075800000005
+      },
+      {
+        "file": "v14_source.py",
+        "line": 1,
+        "function": "static",
+        "calls": 1270,
+        "primitive_calls": 1270,
+        "self_s": 0.21086108,
+        "inclusive_s": 0.26268647100000003
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'astype' of 'numpy.ndarray' objects>",
+        "calls": 227760,
+        "primitive_calls": 227760,
+        "self_s": 0.19599217300000002,
+        "inclusive_s": 0.19599217300000002
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method torch._C._nn.linear>",
+        "calls": 7620,
+        "primitive_calls": 7620,
+        "self_s": 0.169437887,
+        "inclusive_s": 0.169437887
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method native_packets._packets.v20>",
+        "calls": 3810,
+        "primitive_calls": 3810,
+        "self_s": 0.158731652,
+        "inclusive_s": 0.158731652
+      },
+      {
+        "file": "_internal.py",
+        "line": 263,
+        "function": "__init__",
+        "calls": 384393,
+        "primitive_calls": 384393,
+        "self_s": 0.156162837,
+        "inclusive_s": 0.156162837
+      },
+      {
+        "file": "v13_source.py",
+        "line": 1,
+        "function": "static",
+        "calls": 764,
+        "primitive_calls": 764,
+        "self_s": 0.151086305,
+        "inclusive_s": 0.267008731
+      },
+      {
+        "file": "v12_source.py",
+        "line": 26,
+        "function": "static",
+        "calls": 584,
+        "primitive_calls": 584,
+        "self_s": 0.147492611,
+        "inclusive_s": 0.35097558500000003
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method native_packets._packets.v19>",
+        "calls": 3810,
+        "primitive_calls": 3810,
+        "self_s": 0.1467604,
+        "inclusive_s": 0.1467604
+      },
+      {
+        "file": "v17_source.py",
+        "line": 64,
+        "function": "admit",
+        "calls": 1270,
+        "primitive_calls": 1270,
+        "self_s": 0.142226328,
+        "inclusive_s": 0.18174509700000002
+      },
+      {
+        "file": "<V9 exact projected row step>",
+        "line": 1,
+        "function": "one",
+        "calls": 583,
+        "primitive_calls": 583,
+        "self_s": 0.141544751,
+        "inclusive_s": 0.468461253
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method native_dispatch._deep.column_stack>",
+        "calls": 124620,
+        "primitive_calls": 124620,
+        "self_s": 0.138014726,
+        "inclusive_s": 0.169353637
+      },
+      {
+        "file": "v13_source.py",
+        "line": 1,
+        "function": "incremental",
+        "calls": 764,
+        "primitive_calls": 764,
+        "self_s": 0.12554989700000002,
+        "inclusive_s": 0.33970309200000004
+      },
+      {
+        "file": "feature_exact.py",
+        "line": 16,
+        "function": "static",
+        "calls": 1270,
+        "primitive_calls": 1270,
+        "self_s": 0.12206357600000001,
+        "inclusive_s": 0.583378312
+      },
+      {
+        "file": "dispatch_exact.py",
+        "line": 22,
+        "function": "fast",
+        "calls": 10169,
+        "primitive_calls": 10169,
+        "self_s": 0.116341734,
+        "inclusive_s": 0.31851156
+      },
+      {
+        "file": "lgbm_fast.py",
+        "line": 22,
+        "function": "predict",
+        "calls": 3261,
+        "primitive_calls": 3261,
+        "self_s": 0.111636047,
+        "inclusive_s": 0.12059476300000001
+      },
+      {
+        "file": "research.py",
+        "line": 36,
+        "function": "mix_pred",
+        "calls": 2540,
+        "primitive_calls": 2540,
+        "self_s": 0.11112717200000001,
+        "inclusive_s": 0.23764061900000003
+      },
+      {
+        "file": "research.py",
+        "line": 27,
+        "function": "eligible",
+        "calls": 5076,
+        "primitive_calls": 5076,
+        "self_s": 0.108435316,
+        "inclusive_s": 0.12382496900000001
+      },
+      {
+        "file": "research.py",
+        "line": 45,
+        "function": "scores",
+        "calls": 718,
+        "primitive_calls": 718,
+        "self_s": 0.107946897,
+        "inclusive_s": 0.16211878500000002
+      },
+      {
+        "file": "_type_check_impl.py",
+        "line": 373,
+        "function": "nan_to_num",
+        "calls": 9704,
+        "primitive_calls": 9704,
+        "self_s": 0.10335279300000001,
+        "inclusive_s": 0.22977028200000002
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'copy' of 'numpy.ndarray' objects>",
+        "calls": 111902,
+        "primitive_calls": 111902,
+        "self_s": 0.10032294400000001,
+        "inclusive_s": 0.10032294400000001
+      },
+      {
+        "file": "v15_source.py",
+        "line": 46,
+        "function": "policy",
+        "calls": 1270,
+        "primitive_calls": 1270,
+        "self_s": 0.099579922,
+        "inclusive_s": 0.273037093
+      },
+      {
+        "file": "research.py",
+        "line": 50,
+        "function": "predictions",
+        "calls": 1166,
+        "primitive_calls": 1166,
+        "self_s": 0.093323744,
+        "inclusive_s": 0.138648723
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method numpy.ascontiguousarray>",
+        "calls": 81703,
+        "primitive_calls": 81703,
+        "self_s": 0.090037502,
+        "inclusive_s": 0.090037502
+      },
+      {
+        "file": "research.py",
+        "line": 23,
+        "function": "basis",
+        "calls": 1168,
+        "primitive_calls": 1168,
+        "self_s": 0.08902599600000001,
+        "inclusive_s": 0.10464373900000001
+      },
+      {
+        "file": "cooperative_score_reuse.py",
+        "line": 37,
+        "function": "v15_mode",
+        "calls": 2540,
+        "primitive_calls": 2540,
+        "self_s": 0.087536083,
+        "inclusive_s": 0.16178651700000002
+      },
+      {
+        "file": "_methods.py",
+        "line": 98,
+        "function": "_clip",
+        "calls": 21915,
+        "primitive_calls": 21915,
+        "self_s": 0.087165642,
+        "inclusive_s": 0.087165642
+      },
+      {
+        "file": "grad_mode.py",
+        "line": 273,
+        "function": "__exit__",
+        "calls": 1270,
+        "primitive_calls": 1270,
+        "self_s": 0.08289896000000001,
+        "inclusive_s": 0.5894619130000001
+      },
+      {
+        "file": "_index_tricks_impl.py",
+        "line": 344,
+        "function": "__getitem__",
+        "calls": 6792,
+        "primitive_calls": 6792,
+        "self_s": 0.08138548400000001,
+        "inclusive_s": 0.11568982900000001
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method numpy.array>",
+        "calls": 84393,
+        "primitive_calls": 84393,
+        "self_s": 0.080252114,
+        "inclusive_s": 0.082053134
+      },
+      {
+        "file": "research.py",
+        "line": 39,
+        "function": "predict",
+        "calls": 2540,
+        "primitive_calls": 2540,
+        "self_s": 0.079390004,
+        "inclusive_s": 0.274408482
+      },
+      {
+        "file": "_stride_tricks_impl.py",
+        "line": 340,
+        "function": "_broadcast_to",
+        "calls": 11250,
+        "primitive_calls": 11250,
+        "self_s": 0.07843541600000001,
+        "inclusive_s": 0.10879905000000001
+      },
+      {
+        "file": "research.py",
+        "line": 20,
+        "function": "statefeat",
+        "calls": 4438,
+        "primitive_calls": 4438,
+        "self_s": 0.078149702,
+        "inclusive_s": 0.13934353700000002
+      }
+    ],
+    "top_inclusive": [
+      {
+        "file": "local_transport.py",
+        "line": 124,
+        "function": "cb",
+        "calls": 359,
+        "primitive_calls": 359,
+        "self_s": 0.0033230440000000003,
+        "inclusive_s": 1.4089629060000002
+      },
+      {
+        "file": "local_transport.py",
+        "line": 68,
+        "function": "__call__",
+        "calls": 359,
+        "primitive_calls": 359,
+        "self_s": 0.018033619,
+        "inclusive_s": 1.401452973
+      },
+      {
+        "file": "timing.py",
+        "line": 9,
+        "function": "measure",
+        "calls": 419,
+        "primitive_calls": 378,
+        "self_s": 0.0042818100000000005,
+        "inclusive_s": 1.1474078490000001
+      },
+      {
+        "file": "maturity_online.py",
+        "line": 58,
+        "function": "__call__",
+        "calls": 718,
+        "primitive_calls": 718,
+        "self_s": 0.022998745,
+        "inclusive_s": 0.8400106350000001
+      },
+      {
+        "file": "fast.py",
+        "line": 64,
+        "function": "freeze",
+        "calls": 1270,
+        "primitive_calls": 1270,
+        "self_s": 0.005648373,
+        "inclusive_s": 0.795112094
+      },
+      {
+        "file": "v18_source.py",
+        "line": 51,
+        "function": "frozen",
+        "calls": 1270,
+        "primitive_calls": 1270,
+        "self_s": 0.025844858000000002,
+        "inclusive_s": 0.788245274
+      },
+      {
+        "file": "jit_observe.py",
+        "line": 10,
+        "function": "observe",
+        "calls": 1,
+        "primitive_calls": 1,
+        "self_s": 2.6299e-05,
+        "inclusive_s": 0.7583123850000001
+      },
+      {
+        "file": "dispatcher.py",
+        "line": 342,
+        "function": "_compile_for_args",
+        "calls": 1,
+        "primitive_calls": 1,
+        "self_s": 9.992900000000001e-05,
+        "inclusive_s": 0.758247709
+      },
+      {
+        "file": "dispatcher.py",
+        "line": 873,
+        "function": "compile",
+        "calls": 3,
+        "primitive_calls": 1,
+        "self_s": 8.406200000000001e-05,
+        "inclusive_s": 0.757818422
+      },
+      {
+        "file": "dispatcher.py",
+        "line": 79,
+        "function": "compile",
+        "calls": 1,
+        "primitive_calls": 1,
+        "self_s": 1.9020000000000002e-06,
+        "inclusive_s": 0.757504516
+      },
+      {
+        "file": "dispatcher.py",
+        "line": 86,
+        "function": "_compile_cached",
+        "calls": 1,
+        "primitive_calls": 1,
+        "self_s": 6.2590000000000006e-06,
+        "inclusive_s": 0.7575026140000001
+      },
+      {
+        "file": "dispatcher.py",
+        "line": 101,
+        "function": "_compile_core",
+        "calls": 1,
+        "primitive_calls": 1,
+        "self_s": 0.00014533500000000002,
+        "inclusive_s": 0.757486069
+      },
+      {
+        "file": "compiler.py",
+        "line": 713,
+        "function": "compile_extra",
+        "calls": 1,
+        "primitive_calls": 1,
+        "self_s": 6.86e-06,
+        "inclusive_s": 0.757210751
+      },
+      {
+        "file": "compiler.py",
+        "line": 433,
+        "function": "compile_extra",
+        "calls": 3,
+        "primitive_calls": 1,
+        "self_s": 3.7418e-05,
+        "inclusive_s": 0.756244408
+      },
+      {
+        "file": "compiler.py",
+        "line": 500,
+        "function": "_compile_bytecode",
+        "calls": 3,
+        "primitive_calls": 1,
+        "self_s": 2.1472e-05,
+        "inclusive_s": 0.7549177
+      },
+      {
+        "file": "compiler.py",
+        "line": 456,
+        "function": "_compile_core",
+        "calls": 3,
+        "primitive_calls": 1,
+        "self_s": 5.5469e-05,
+        "inclusive_s": 0.754908156
+      },
+      {
+        "file": "compiler_machinery.py",
+        "line": 342,
+        "function": "run",
+        "calls": 3,
+        "primitive_calls": 1,
+        "self_s": 0.000287907,
+        "inclusive_s": 0.754372091
+      },
+      {
+        "file": "compiler_lock.py",
+        "line": 32,
+        "function": "_acquire_compile_lock",
+        "calls": 131,
+        "primitive_calls": 28,
+        "self_s": 0.00034427700000000004,
+        "inclusive_s": 0.7541892490000001
+      },
+      {
+        "file": "compiler_machinery.py",
+        "line": 267,
+        "function": "_runPass",
+        "calls": 81,
+        "primitive_calls": 27,
+        "self_s": 0.0020592310000000003,
+        "inclusive_s": 0.753718769
+      },
+      {
+        "file": "compiler_machinery.py",
+        "line": 271,
+        "function": "check",
+        "calls": 243,
+        "primitive_calls": 81,
+        "self_s": 0.000306247,
+        "inclusive_s": 0.750210319
+      },
+      {
+        "file": "<bounded original menu preparation>",
+        "line": 1,
+        "function": "advance",
+        "calls": 98,
+        "primitive_calls": 98,
+        "self_s": 0.012668712,
+        "inclusive_s": 0.7383671380000001
+      },
+      {
+        "file": "run_native.py",
+        "line": 392,
+        "function": "v21_cb",
+        "calls": 1370,
+        "primitive_calls": 1370,
+        "self_s": 0.011212089000000001,
+        "inclusive_s": 0.730228239
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.exec>",
+        "calls": 3090,
+        "primitive_calls": 3090,
+        "self_s": 0.0055582240000000005,
+        "inclusive_s": 0.719638627
+      },
+      {
+        "file": "<speed9 OriginalV21>",
+        "line": 1,
+        "function": "stage",
+        "calls": 1370,
+        "primitive_calls": 1370,
+        "self_s": 0.068771305,
+        "inclusive_s": 0.71424789
+      },
+      {
+        "file": "typed_passes.py",
+        "line": 439,
+        "function": "run_pass",
+        "calls": 3,
+        "primitive_calls": 1,
+        "self_s": 0.0005665080000000001,
+        "inclusive_s": 0.6357478790000001
+      },
+      {
+        "file": "run_native.py",
+        "line": 245,
+        "function": "ev_cb",
+        "calls": 369,
+        "primitive_calls": 369,
+        "self_s": 0.0034241370000000003,
+        "inclusive_s": 0.6199274290000001
+      },
+      {
+        "file": "lgbm_fast.py",
+        "line": 28,
+        "function": "pred",
+        "calls": 7190,
+        "primitive_calls": 7190,
+        "self_s": 0.042457695000000004,
+        "inclusive_s": 0.618537169
+      },
+      {
+        "file": "v11_event_source.py",
+        "line": 21,
+        "function": "static",
+        "calls": 369,
+        "primitive_calls": 369,
+        "self_s": 0.020851785,
+        "inclusive_s": 0.614739041
+      },
+      {
+        "file": "run_native.py",
+        "line": 346,
+        "function": "v17_cb",
+        "calls": 1270,
+        "primitive_calls": 1270,
+        "self_s": 0.009847397,
+        "inclusive_s": 0.610640358
+      },
+      {
+        "file": "state_reuse.py",
+        "line": 133,
+        "function": "static",
+        "calls": 1270,
+        "primitive_calls": 1270,
+        "self_s": 0.00954878,
+        "inclusive_s": 0.5982020650000001
+      },
+      {
+        "file": "grad_mode.py",
+        "line": 273,
+        "function": "__exit__",
+        "calls": 1270,
+        "primitive_calls": 1270,
+        "self_s": 0.08289896000000001,
+        "inclusive_s": 0.5894619130000001
+      },
+      {
+        "file": "feature_exact.py",
+        "line": 16,
+        "function": "static",
+        "calls": 1270,
+        "primitive_calls": 1270,
+        "self_s": 0.12206357600000001,
+        "inclusive_s": 0.583378312
+      },
+      {
+        "file": "v5_last.py",
+        "line": 66,
+        "function": "cb",
+        "calls": 359,
+        "primitive_calls": 359,
+        "self_s": 0.009233796,
+        "inclusive_s": 0.51364233
+      },
+      {
+        "file": "run_native.py",
+        "line": 216,
+        "function": "v9_policy",
+        "calls": 359,
+        "primitive_calls": 359,
+        "self_s": 0.00391328,
+        "inclusive_s": 0.509329664
+      },
+      {
+        "file": "local_transport.py",
+        "line": 33,
+        "function": "row",
+        "calls": 576,
+        "primitive_calls": 576,
+        "self_s": 0.005314622000000001,
+        "inclusive_s": 0.49891646300000003
+      },
+      {
+        "file": "run_native.py",
+        "line": 328,
+        "function": "v16_cb",
+        "calls": 140,
+        "primitive_calls": 140,
+        "self_s": 0.0012580220000000001,
+        "inclusive_s": 0.49828078700000006
+      },
+      {
+        "file": "v16_frozen_domain.py",
+        "line": 28,
+        "function": "static",
+        "calls": 140,
+        "primitive_calls": 140,
+        "self_s": 0.001668923,
+        "inclusive_s": 0.496550158
+      },
+      {
+        "file": "v5_local_source.py",
+        "line": 9,
+        "function": "calculate",
+        "calls": 263,
+        "primitive_calls": 263,
+        "self_s": 0.008865982000000001,
+        "inclusive_s": 0.49086737900000005
+      },
+      {
+        "file": "direct.py",
+        "line": 102,
+        "function": "v9",
+        "calls": 359,
+        "primitive_calls": 359,
+        "self_s": 0.004062865000000001,
+        "inclusive_s": 0.48825862800000003
+      },
+      {
+        "file": "v16_source.py",
+        "line": 28,
+        "function": "static",
+        "calls": 140,
+        "primitive_calls": 140,
+        "self_s": 0.21324440700000002,
+        "inclusive_s": 0.487279426
+      }
+    ],
+    "notes": [
+      "One deferred compiler invocation still took 0.758 seconds in the tail; do not attribute that to sustained inference.",
+      "Profile includes all original protected code and callbacks. No timing comparison to uninstrumented runs.",
+      "Candidate targets: exact array conversion/stacking ownership and dtype reuse; native dispatch and ffi packing; V12/V13/V14/V16 source inference; durable commit/fsync scheduling without weakening durability. Prioritize by measured lifecycle on a longer mixed lifecycle window with settled trades."
+    ]
+  }
+}
