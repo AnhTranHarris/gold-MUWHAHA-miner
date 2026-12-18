@@ -1,0 +1,172 @@
+{
+  "date": "2026-12-17",
+  "parent_commit": "4413604b74eabd382dbd1e250b5f42c4116cc769",
+  "status": "January quote engineering plus frozen later-bundle source fixtures; not production qualification",
+  "parity30k": {
+    "quotes": 30000,
+    "offers": 223,
+    "entries": 66,
+    "settled": 65,
+    "net_cash_usd": -10.18,
+    "elapsed_s": [
+      36.344242886000075,
+      37.998686365000026
+    ],
+    "quotes_per_second": [
+      825.4402243045789,
+      789.5009767398832
+    ],
+    "ratio": 0.9564605085789536,
+    "trade_journal_equal": true,
+    "native_receipt_equal": true,
+    "coop_compute": {
+      "v15_static": 3074,
+      "v20_bound_owner": 1,
+      "v18_features": 3073,
+      "v18_cold_frozen": 3073,
+      "v20_cold_main": 9216,
+      "v20_cold_passage": 9216,
+      "v16_fused": 223
+    },
+    "source_packets": 77322,
+    "trace_equal": true
+  },
+  "benchmark100k": {
+    "quotes": 100000,
+    "offers": 300,
+    "entries": 121,
+    "settled": 121,
+    "net_cash_usd": -18.06,
+    "elapsed_s": [
+      67.50834571400003,
+      65.93271374599999
+    ],
+    "quotes_per_second": [
+      1481.298333448301,
+      1516.6977713861627
+    ],
+    "ratio": 1.0238975749439045,
+    "trade_journal_equal": true,
+    "native_receipt_equal": true,
+    "coop_compute": {
+      "v15_static": 9364,
+      "v20_bound_owner": 1,
+      "v18_features": 9363,
+      "v18_cold_frozen": 9363,
+      "v20_cold_main": 28089,
+      "v20_cold_passage": 28089,
+      "v16_fused": 300
+    },
+    "linear_population_hours": [
+      13.4631800095839,
+      13.148951945043425
+    ]
+  },
+  "fixtures": {
+    "bundles": 9,
+    "v16_offers": 2016,
+    "v16_mature_branches": 2016,
+    "v19_stage_packets": 648,
+    "v20_stage_packets": 648,
+    "stats": {
+      "v15_static": 216,
+      "v18_features": 216,
+      "v18_cold_frozen": 24,
+      "v16_fused": 2016,
+      "v20_cold_main": 72,
+      "v20_cold_passage": 72,
+      "v19_basis": 1828,
+      "v20_predictions": 5724
+    },
+    "scope": "captured features, frozen models, synthetic stage parent combinations; not later-month replay"
+  },
+  "native_sha256": "b4f38d1f8569535111eadb5a5ad9071b22493e9aa08ab38d3f72054865a3209f",
+  "limitations": [
+    "The 30k timing includes extra per-call parity and concurrent fixture testing; not a throughput comparison.",
+    "The 100k benchmark is a single serial paired run on the same host, including initialization.",
+    "No later-month account replay, profitability improvement, or MT5 walk-forward qualification claimed.",
+    "Original cold-start fallbacks remain as pinned; later months use their own frozen models."
+  ],
+  "component_benchmark": {
+    "v15_static_bundle1": {
+      "parent_us": 140.80471199997646,
+      "candidate_us": 21.757913999977063,
+      "speedup": 6.471425155928316,
+      "repetitions": 3000
+    },
+    "v15_static_bundle9": {
+      "parent_us": 1088.7201350000169,
+      "candidate_us": 650.7780670000329,
+      "speedup": 1.6729514871618463,
+      "repetitions": 3000
+    },
+    "v16_policy_224_offers_bundle9": {
+      "parent_us": 93757.95329999618,
+      "candidate_us": 64968.38570000137,
+      "speedup": 1.4431319524073416,
+      "repetitions": 30
+    },
+    "v18_features_and_frozen_bundle1": {
+      "parent_us": 51.55127600005471,
+      "candidate_us": 21.67516400004388,
+      "speedup": 2.3783569065475283,
+      "repetitions": 3000
+    },
+    "v18_features_and_frozen_bundle9": {
+      "parent_us": 162.38874099997247,
+      "candidate_us": 165.95879199996943,
+      "speedup": 0.9784883285966698,
+      "repetitions": 3000
+    },
+    "v19_geometry_bundle1": {
+      "parent_us": 19.76864999994632,
+      "candidate_us": 11.997431999930086,
+      "speedup": 1.6477401163900343,
+      "repetitions": 3000
+    },
+    "v19_geometry_bundle9": {
+      "parent_us": 117.02677799996763,
+      "candidate_us": 76.56676300007348,
+      "speedup": 1.528427915907263,
+      "repetitions": 3000
+    },
+    "v20_active_heads_bundle1": {
+      "parent_us": 5.460693000031824,
+      "candidate_us": 2.766570999938267,
+      "speedup": 1.9738127090010245,
+      "repetitions": 3000
+    },
+    "v20_active_heads_bundle9": {
+      "parent_us": 263.0761940000639,
+      "candidate_us": 247.55279499993324,
+      "speedup": 1.0627074277231847,
+      "repetitions": 3000
+    }
+  },
+  "settings": {
+    "starting_capital": 100000,
+    "lot": 0.01,
+    "positions": 1,
+    "exit_policy": "original native lifecycle",
+    "profit_weight": 4,
+    "loss_entry_authority": 0,
+    "rolling120": {
+      "total_entries": 121,
+      "live_anchors": 0,
+      "resident_anchors": 0,
+      "max_resident": 5,
+      "loss_live_anchors": 0,
+      "loss_max_resident": 5,
+      "expired_anchors": 121,
+      "receiver": {
+        "snapshot_calls": 300,
+        "book0_max_visible": 3,
+        "book1_max_visible": 6,
+        "book2_max_visible": 6,
+        "native_expired_anchor_count": 120,
+        "connections": 300,
+        "max_live_offer_rows": 11
+      }
+    }
+  }
+}
