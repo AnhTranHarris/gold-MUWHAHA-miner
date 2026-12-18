@@ -43,6 +43,9 @@ def install_v17(v, verify=False):
     old=v.static;parent=v.pred;scope=parent.__globals__;original=scope['statefeat']
     pin(original,V17_PIN)
     pin(parent,V17_PIN)
+    score_enabled=os.getenv('TL_V17_SCORE_REUSE')=='1'
+    if score_enabled:
+        from .v17_score_reuse import packet as score_packet
     context=ContextVar('v17_current_event',default=None)
     def state_rows(b):
         cache=context.get()
@@ -59,7 +62,7 @@ def install_v17(v, verify=False):
             if len(cache)>=2:
                 STATS['v17_fallback']+=1
                 return tuple(original(b,st) for st in range(7))
-            design=packet(b);rows=tuple(design[i:i+1] for i in range(7))
+            design=packet(b);rows=design.reshape(7,1,269) if score_enabled else tuple(design[i:i+1] for i in range(7))
             value=(b,rows)
             cache[key]=value
             STATS['v17_native_side_packets']+=1
@@ -102,7 +105,27 @@ def install_v17(v, verify=False):
                 return ast.copy_location(ast.parse('_tl_rows[st]',mode='eval').body,n)
             return self.generic_visit(n)
     Hoist().visit(st)
-    chunk.body.insert(chunk.body.index(st),ast.copy_location(ast.parse('_tl_rows=_tl_state_rows(B)').body[0],st))
+    if score_enabled:
+        i=next(i for i,n in enumerate(chunk.body) if isinstance(n,ast.Assign)
+               and ast.unparse(n.targets[0])=='corr[ix, s]')
+        assert [ast.unparse(x.targets[0]) for x in chunk.body[i:-1]]==['corr[ix, s]','quality','sc[0, ix, :, s]']
+        assert chunk.body[-1] is st
+        original_tail=chunk.body[i:]
+        dispatch=ast.parse('''
+_tl_rows=_tl_state_rows(B)
+_tl_result=_tl_score_packet(_tl_rows,G,g,ac,vi,rt)
+if _tl_result is not None:
+    sc[:,ix,:,s]=_tl_result[:21].reshape(3,1,7)
+    corr[ix,s]=_tl_result[21]
+else:
+    pass
+''').body
+        dispatch[-1].orelse=original_tail
+        chunk.body[i:]=dispatch
+        if '_tl_score_packet' in scope:raise RuntimeError('score packet installed twice')
+        scope['_tl_score_packet']=score_packet
+    else:
+        chunk.body.insert(chunk.body.index(st),ast.copy_location(ast.parse('_tl_rows=_tl_state_rows(B)').body[0],st))
     if '_tl_state_rows' in scope:raise RuntimeError('state packet installed twice')
     scope['_tl_state_rows']=state_rows
     fast=types.FunctionType(compile_node(),scope,parent.__name__)
