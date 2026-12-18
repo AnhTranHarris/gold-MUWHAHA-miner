@@ -1,0 +1,414 @@
+{
+  "work_unit": "WU12",
+  "approved": false,
+  "baseline": "WU08 complete protected runtime; WU09/WU10/WU11 opt-ins off",
+  "candidate_flags": [
+    "TL_MATH_LOCAL",
+    "TL_MATH_V21",
+    "TL_MATH_V18",
+    "TL_MATH_EARLY_THREADS"
+  ],
+  "runs": {
+    "wu12_control": {
+      "elapsed_wall_s": 58.885,
+      "cpu_s": 117.292,
+      "whole_qps": 509.46760635136286,
+      "engine_elapsed_s": 52.455,
+      "initial_125_s": 15.186,
+      "tail_qps": 801.6045506989724,
+      "offers": 267,
+      "settled_trades": 41,
+      "exact_parity": true,
+      "diagnostic": false,
+      "specialist_math": null
+    },
+    "wu12_verify": {
+      "elapsed_wall_s": 63.776,
+      "cpu_s": 122.872,
+      "whole_qps": 470.3963873557451,
+      "engine_elapsed_s": 56.699,
+      "initial_125_s": 15.769,
+      "tail_qps": 729.904715367701,
+      "offers": 267,
+      "settled_trades": 41,
+      "exact_parity": true,
+      "diagnostic": true,
+      "specialist_math": {
+        "local_cluster_verified": 597,
+        "local_cluster_certified": 597,
+        "local_verified": 597,
+        "local_static_rows": 597,
+        "local_empty_products_avoided": 18507,
+        "local_basis_avoided": 597,
+        "local_fusion_reuses": 759,
+        "v21_renewal_verified": 3153,
+        "v21_renewal_reuses": 3153,
+        "v21_mix_verified": 5910,
+        "v21_mix_calls": 5910,
+        "v21_center_norm_rows_reused": 472800,
+        "v21_stage_verified": 3153,
+        "v18": {
+          "native": {
+            "cde_calls": 0,
+            "cde_heads": 0,
+            "v6_calls": 0,
+            "v6_heads": 0,
+            "v18_calls": 2955,
+            "v18_probe_steps": 2955,
+            "v18_cohort_steps": 1255,
+            "v18_route_steps": 11820,
+            "v18_warm": 2955
+          },
+          "calls": {
+            "v18_native": 2955,
+            "v18_parity": 2955,
+            "v18_teach_parity": 2939
+          },
+          "stage": "all"
+        }
+      }
+    },
+    "wu12_candidate": {
+      "elapsed_wall_s": 60.212,
+      "cpu_s": 119.748,
+      "whole_qps": 498.23955357735997,
+      "engine_elapsed_s": 53.174,
+      "initial_125_s": 15.778,
+      "tail_qps": 798.8822333939459,
+      "offers": 267,
+      "settled_trades": 41,
+      "exact_parity": true,
+      "diagnostic": false,
+      "specialist_math": {
+        "local_cluster_certified": 597,
+        "local_static_rows": 597,
+        "local_empty_products_avoided": 18507,
+        "local_basis_avoided": 597,
+        "local_fusion_reuses": 759,
+        "v21_renewal_reuses": 3153,
+        "v21_mix_calls": 5910,
+        "v21_center_norm_rows_reused": 472800,
+        "v18": {
+          "native": {
+            "cde_calls": 0,
+            "cde_heads": 0,
+            "v6_calls": 0,
+            "v6_heads": 0,
+            "v18_calls": 2955,
+            "v18_probe_steps": 2955,
+            "v18_cohort_steps": 1255,
+            "v18_route_steps": 11820,
+            "v18_warm": 2955
+          },
+          "calls": {
+            "v18_native": 2955
+          },
+          "stage": "all"
+        }
+      }
+    },
+    "wu12_early": {
+      "elapsed_wall_s": 71.342,
+      "cpu_s": 70.45,
+      "whole_qps": 420.50965770513864,
+      "engine_elapsed_s": 63.586,
+      "initial_125_s": 23.561,
+      "tail_qps": 746.4084946908183,
+      "offers": 267,
+      "settled_trades": 41,
+      "exact_parity": true,
+      "diagnostic": false,
+      "specialist_math": {
+        "local_cluster_certified": 597,
+        "local_static_rows": 597,
+        "local_empty_products_avoided": 18507,
+        "local_basis_avoided": 597,
+        "local_fusion_reuses": 759,
+        "v21_renewal_reuses": 3153,
+        "v21_mix_calls": 5910,
+        "v21_center_norm_rows_reused": 472800,
+        "threadpools": {
+          "at_install": [
+            {
+              "api": "openblas",
+              "threads": 1
+            },
+            {
+              "api": "openblas",
+              "threads": 1
+            },
+            {
+              "api": "openmp",
+              "threads": 1
+            },
+            {
+              "api": "openmp",
+              "threads": 1
+            },
+            {
+              "api": "openmp",
+              "threads": 1
+            }
+          ],
+          "at_receipt": [
+            {
+              "api": "openblas",
+              "threads": 1
+            },
+            {
+              "api": "openblas",
+              "threads": 1
+            },
+            {
+              "api": "openmp",
+              "threads": 1
+            },
+            {
+              "api": "openmp",
+              "threads": 1
+            },
+            {
+              "api": "openmp",
+              "threads": 1
+            }
+          ]
+        },
+        "v18": {
+          "native": {
+            "cde_calls": 0,
+            "cde_heads": 0,
+            "v6_calls": 0,
+            "v6_heads": 0,
+            "v18_calls": 2955,
+            "v18_probe_steps": 2955,
+            "v18_cohort_steps": 1255,
+            "v18_route_steps": 11820,
+            "v18_warm": 2955
+          },
+          "calls": {
+            "v18_native": 2955
+          },
+          "stage": "all"
+        }
+      }
+    },
+    "wu12_threads4": {
+      "elapsed_wall_s": 60.483,
+      "cpu_s": 82.48599999999999,
+      "whole_qps": 496.00714250285205,
+      "engine_elapsed_s": 53.155,
+      "initial_125_s": 14.759,
+      "tail_qps": 778.0758412334618,
+      "offers": 267,
+      "settled_trades": 41,
+      "exact_parity": true,
+      "diagnostic": false,
+      "specialist_math": {
+        "local_cluster_certified": 597,
+        "local_static_rows": 597,
+        "local_empty_products_avoided": 18507,
+        "local_basis_avoided": 597,
+        "local_fusion_reuses": 759,
+        "v21_renewal_reuses": 3153,
+        "v21_mix_calls": 5910,
+        "v21_center_norm_rows_reused": 472800,
+        "threadpools": {
+          "at_install": [
+            {
+              "api": "openblas",
+              "threads": 4
+            },
+            {
+              "api": "openblas",
+              "threads": 1
+            },
+            {
+              "api": "openmp",
+              "threads": 1
+            },
+            {
+              "api": "openmp",
+              "threads": 1
+            },
+            {
+              "api": "openmp",
+              "threads": 1
+            }
+          ],
+          "at_receipt": [
+            {
+              "api": "openblas",
+              "threads": 4
+            },
+            {
+              "api": "openblas",
+              "threads": 1
+            },
+            {
+              "api": "openmp",
+              "threads": 1
+            },
+            {
+              "api": "openmp",
+              "threads": 1
+            },
+            {
+              "api": "openmp",
+              "threads": 1
+            }
+          ]
+        },
+        "v18": {
+          "native": {
+            "cde_calls": 0,
+            "cde_heads": 0,
+            "v6_calls": 0,
+            "v6_heads": 0,
+            "v18_calls": 2955,
+            "v18_probe_steps": 2955,
+            "v18_cohort_steps": 1255,
+            "v18_route_steps": 11820,
+            "v18_warm": 2955
+          },
+          "calls": {
+            "v18_native": 2955
+          },
+          "stage": "all"
+        }
+      }
+    }
+  },
+  "gates": {
+    "wu12_candidate": {
+      "whole_beats_all_controls": false,
+      "tail_beats_all_controls": false
+    },
+    "wu12_early": {
+      "whole_beats_all_controls": false,
+      "tail_beats_all_controls": false
+    },
+    "wu12_threads4": {
+      "whole_beats_all_controls": false,
+      "tail_beats_all_controls": false
+    }
+  },
+  "direct_verify": {
+    "local_cluster_verified": 597,
+    "local_cluster_certified": 597,
+    "local_verified": 597,
+    "local_static_rows": 597,
+    "local_empty_products_avoided": 18507,
+    "local_basis_avoided": 597,
+    "local_fusion_reuses": 759,
+    "v21_renewal_verified": 3153,
+    "v21_renewal_reuses": 3153,
+    "v21_mix_verified": 5910,
+    "v21_mix_calls": 5910,
+    "v21_center_norm_rows_reused": 472800,
+    "v21_stage_verified": 3153,
+    "v18": {
+      "native": {
+        "cde_calls": 0,
+        "cde_heads": 0,
+        "v6_calls": 0,
+        "v6_heads": 0,
+        "v18_calls": 2955,
+        "v18_probe_steps": 2955,
+        "v18_cohort_steps": 1255,
+        "v18_route_steps": 11820,
+        "v18_warm": 2955
+      },
+      "calls": {
+        "v18_native": 2955,
+        "v18_parity": 2955,
+        "v18_teach_parity": 2939
+      },
+      "stage": "all"
+    }
+  },
+  "fixture": {
+    "cluster": {
+      "actual_model_fixture_rows": 575,
+      "certified": 563,
+      "original_fallback": 12,
+      "minimum_certified_margin": 0.00903891843415039,
+      "error_bound": 9.140350546860292e-09,
+      "edge_fallbacks": 4
+    },
+    "renewal": {
+      "months": 9,
+      "original_states": 8748,
+      "exact": true
+    }
+  },
+  "exact_comparison": {
+    "trades_exact": true,
+    "native_arrays_exact": 17,
+    "m08_30000_menus": {
+      "files": 83,
+      "fields": 1660
+    },
+    "bounded_export": {
+      "files": 5,
+      "fields": 85
+    },
+    "research_evidence": {
+      "evidence": 87015,
+      "lane_packets": 870,
+      "frontiers": 225
+    },
+    "account_paths": {
+      "evidence": 3685,
+      "lane_packets": 0,
+      "frontiers": 1
+    },
+    "all_lifecycle_receipts_exact": true,
+    "canonical_hft_receipts_exact": true,
+    "native_menu_memory": {
+      "published_anchors": 524,
+      "retired_anchors": 492,
+      "resident_rows": 798,
+      "retired_rows": 5672,
+      "peak_rows": 1126,
+      "peak_vector_payload_bytes": 1491216,
+      "resident_family_anchors": 65
+    },
+    "optimization_counters": {
+      "historical_fill_copies_avoided": 32480,
+      "observer_scratch_allocations": 1,
+      "native_expiry_frontiers": 225,
+      "cadence_rows_avoided": 7683,
+      "duplicate_protection_binds_avoided": 83,
+      "menu_archive_bytes": 1771724,
+      "menu_archive_files": 83,
+      "menu_archive_seconds": 0.5444296860007398,
+      "retained_history_packets": 870
+    },
+    "benchmarks": {
+      "control": {
+        "processing_s": 55.15299501599998,
+        "processing_qps": 543.9414485341539,
+        "offers": 267,
+        "settled_trades": 41,
+        "menus_bytes": 1771724
+      },
+      "candidate": {
+        "processing_s": 59.67105867299995,
+        "processing_qps": 502.756288679263,
+        "offers": 267,
+        "settled_trades": 41,
+        "menus_bytes": 1771724
+      }
+    },
+    "throughput_delta_pct": -7.571616387366542
+  },
+  "scope": "Fixed contiguous first 30,000 August Coinexx quotes, source-preserving engineering parity and speed only. Not full population or live out-of-sample validation.",
+  "decisions": [
+    "Local singleton retains exact selected matrix multiplication, original adaptive online state and all output fields. Exact static basis and fusion probability reused per row; cached current-row probability from original computation. Native closest-cluster selection uses conservative rounding-error margin and routes ambiguous/nonfinite/unqualified queries through original KMeans. All exercised labels independently compared; synthetic tie and domain cases fallback.",
+    "V21 original native forest retained. Reuse fixed centroid norms, frozen renewal score packets and original immutable calibration rows. Exact original scalar correction, same wait-state update; independent original stage oracle.",
+    "V18 reconnects existing verified native packet to the actual live owner; preserved cohort/probe/policy updates, teacher calls, frozen independent predictors, exact original threshold memory layout.",
+    "Initial V21 calibration integration encountered preexisting Cal wrapper; corrected to use its original .loc API. No original source or WU08 default changed.",
+    "The original launcher set intended thread counts after some numerical imports. Compared early one-thread and four-thread BLAS allocation independently of trading equations; do not promote a thread mode that fails protected parity or reliable speed.",
+    "No new training, changed trade logic, shadow teacher, rounding, or historical trade cache."
+  ]
+}
