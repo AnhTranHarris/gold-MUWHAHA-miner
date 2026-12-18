@@ -1,0 +1,343 @@
+{
+  "work_unit": "WU15",
+  "protected_parent": "WU14",
+  "approved": false,
+  "runs": {
+    "wu15_control": {
+      "elapsed_wall_s": 59.93,
+      "cpu_s": 118.649,
+      "whole_qps": 500.58401468379776,
+      "engine_elapsed_s": 52.545,
+      "initial_125_s": 14.555,
+      "tail_qps": 786.3911555672545,
+      "offers": 267,
+      "settled_trades": 41,
+      "exact_parity": true,
+      "diagnostic": false,
+      "matured_trajectory": null
+    },
+    "wu15_verify": {
+      "elapsed_wall_s": 64.433,
+      "cpu_s": 122.482,
+      "whole_qps": 465.5999255040119,
+      "engine_elapsed_s": 57.584,
+      "initial_125_s": 15.102,
+      "tail_qps": 703.2390188785839,
+      "offers": 267,
+      "settled_trades": 41,
+      "exact_parity": true,
+      "diagnostic": true,
+      "matured_trajectory": {
+        "lanes": {
+          "v12": {
+            "requests": 1331,
+            "hits": 0,
+            "builds": 1331,
+            "fallbacks": 0,
+            "verified": 1331,
+            "original_visits": 135028
+          },
+          "v18": {
+            "requests": 2061,
+            "hits": 882,
+            "builds": 1179,
+            "fallbacks": 0,
+            "verified": 2061,
+            "original_visits": 242122
+          }
+        },
+        "work": {
+          "new_visits": 276554,
+          "high_water": 51,
+          "expired": 2462,
+          "maximum_observation_age_ms": 41176
+        },
+        "verify": true
+      }
+    },
+    "wu15_candidate": {
+      "elapsed_wall_s": 60.557,
+      "cpu_s": 118.50200000000001,
+      "whole_qps": 495.4010271314629,
+      "engine_elapsed_s": 54.051,
+      "initial_125_s": 14.781,
+      "tail_qps": 760.758848994143,
+      "offers": 267,
+      "settled_trades": 41,
+      "exact_parity": true,
+      "diagnostic": false,
+      "matured_trajectory": {
+        "lanes": {
+          "v12": {
+            "requests": 1331,
+            "hits": 0,
+            "builds": 1331,
+            "fallbacks": 0,
+            "verified": 0,
+            "original_visits": 135028
+          },
+          "v18": {
+            "requests": 2061,
+            "hits": 882,
+            "builds": 1179,
+            "fallbacks": 0,
+            "verified": 0,
+            "original_visits": 242122
+          }
+        },
+        "work": {
+          "new_visits": 276554,
+          "high_water": 51,
+          "expired": 2462,
+          "maximum_observation_age_ms": 41176
+        },
+        "verify": false
+      }
+    },
+    "wu15_selective_verify": {
+      "elapsed_wall_s": 63.72,
+      "cpu_s": 122.45200000000001,
+      "whole_qps": 470.8097928436912,
+      "engine_elapsed_s": 56.306,
+      "initial_125_s": 16.091,
+      "tail_qps": 742.8820092005471,
+      "offers": 267,
+      "settled_trades": 41,
+      "exact_parity": true,
+      "diagnostic": true,
+      "matured_trajectory": {
+        "lanes": {
+          "v12": {
+            "requests": 1331,
+            "hits": 0,
+            "builds": 882,
+            "fallbacks": 449,
+            "verified": 882,
+            "original_visits": 135028
+          },
+          "v18": {
+            "requests": 2061,
+            "hits": 882,
+            "builds": 0,
+            "fallbacks": 1179,
+            "verified": 882,
+            "original_visits": 242122
+          }
+        },
+        "work": {
+          "new_visits": 100596,
+          "high_water": 18,
+          "expired": 865,
+          "maximum_observation_age_ms": 36458,
+          "fallback_visits": 175958
+        },
+        "mode": "selective",
+        "verify": true
+      }
+    },
+    "wu15_selective_candidate": {
+      "elapsed_wall_s": 64.719,
+      "cpu_s": 123.99199999999999,
+      "whole_qps": 463.5423909516526,
+      "engine_elapsed_s": 57.468,
+      "initial_125_s": 17.109,
+      "tail_qps": 740.2314229787655,
+      "offers": 267,
+      "settled_trades": 41,
+      "exact_parity": true,
+      "diagnostic": false,
+      "matured_trajectory": {
+        "lanes": {
+          "v12": {
+            "requests": 1331,
+            "hits": 0,
+            "builds": 882,
+            "fallbacks": 449,
+            "verified": 0,
+            "original_visits": 135028
+          },
+          "v18": {
+            "requests": 2061,
+            "hits": 882,
+            "builds": 0,
+            "fallbacks": 1179,
+            "verified": 0,
+            "original_visits": 242122
+          }
+        },
+        "work": {
+          "new_visits": 100596,
+          "high_water": 18,
+          "expired": 865,
+          "maximum_observation_age_ms": 36458,
+          "fallback_visits": 175958
+        },
+        "mode": "selective",
+        "verify": false
+      }
+    }
+  },
+  "speed_gates": [
+    {
+      "control": "wu15_control",
+      "candidate": "wu15_candidate",
+      "whole_pct": -1.0353881467047632,
+      "tail_pct": -3.2594856124267935
+    },
+    {
+      "control": "wu15_control",
+      "candidate": "wu15_selective_candidate",
+      "whole_pct": -7.399681700891536,
+      "tail_pct": -5.869818380039149
+    }
+  ],
+  "exact_comparison": {
+    "trades_exact": true,
+    "native_arrays_exact": 17,
+    "m08_30000_menus": {
+      "files": 83,
+      "fields": 1660
+    },
+    "bounded_export": {
+      "files": 5,
+      "fields": 85
+    },
+    "research_evidence": {
+      "evidence": 87015,
+      "lane_packets": 870,
+      "frontiers": 225
+    },
+    "account_paths": {
+      "evidence": 3685,
+      "lane_packets": 0,
+      "frontiers": 1
+    },
+    "all_lifecycle_receipts_exact": true,
+    "canonical_hft_receipts_exact": true,
+    "native_menu_memory": {
+      "published_anchors": 524,
+      "retired_anchors": 492,
+      "resident_rows": 798,
+      "retired_rows": 5672,
+      "peak_rows": 1126,
+      "peak_vector_payload_bytes": 1491216,
+      "resident_family_anchors": 65
+    },
+    "optimization_counters": {
+      "historical_fill_copies_avoided": 32480,
+      "observer_scratch_allocations": 1,
+      "native_expiry_frontiers": 225,
+      "cadence_rows_avoided": 7683,
+      "duplicate_protection_binds_avoided": 83,
+      "menu_archive_bytes": 1771724,
+      "menu_archive_files": 83,
+      "menu_archive_seconds": 0.6966717050001989,
+      "retained_history_packets": 870
+    },
+    "benchmarks": {
+      "control": {
+        "processing_s": 55.90426872399996,
+        "processing_qps": 536.6316505830772,
+        "offers": 267,
+        "settled_trades": 41,
+        "menus_bytes": 1771724
+      },
+      "candidate": {
+        "processing_s": 60.455572837000034,
+        "processing_qps": 496.2321683872854,
+        "offers": 267,
+        "settled_trades": 41,
+        "menus_bytes": 1771724
+      }
+    },
+    "throughput_delta_pct": -7.528345029946659
+  },
+  "direct_verify": {
+    "lanes": {
+      "v12": {
+        "requests": 1331,
+        "hits": 0,
+        "builds": 1331,
+        "fallbacks": 0,
+        "verified": 1331,
+        "original_visits": 135028
+      },
+      "v18": {
+        "requests": 2061,
+        "hits": 882,
+        "builds": 1179,
+        "fallbacks": 0,
+        "verified": 2061,
+        "original_visits": 242122
+      }
+    },
+    "work": {
+      "new_visits": 276554,
+      "high_water": 51,
+      "expired": 2462,
+      "maximum_observation_age_ms": 41176
+    },
+    "verify": true
+  },
+  "workload": {
+    "requests": 3392,
+    "hits": 882,
+    "builds": 2510,
+    "fallbacks": 0,
+    "verified": 3392,
+    "original_visits": 377150,
+    "new_visits": 276554,
+    "avoided_visits": 100596,
+    "visit_reduction_pct": 26.67267665385125
+  },
+  "selective_verify": {
+    "lanes": {
+      "v12": {
+        "requests": 1331,
+        "hits": 0,
+        "builds": 882,
+        "fallbacks": 449,
+        "verified": 882,
+        "original_visits": 135028
+      },
+      "v18": {
+        "requests": 2061,
+        "hits": 882,
+        "builds": 0,
+        "fallbacks": 1179,
+        "verified": 882,
+        "original_visits": 242122
+      }
+    },
+    "work": {
+      "new_visits": 100596,
+      "high_water": 18,
+      "expired": 865,
+      "maximum_observation_age_ms": 36458,
+      "fallback_visits": 175958
+    },
+    "mode": "selective",
+    "verify": true
+  },
+  "selective_workload": {
+    "requests": 3392,
+    "hits": 882,
+    "builds": 882,
+    "fallbacks": 1628,
+    "verified": 1764,
+    "original_visits": 377150,
+    "new_visits": 276554,
+    "avoided_visits": 100596,
+    "visit_reduction_pct": 26.67267665385125
+  },
+  "fixture": "random mature dual-format exact=13614 incomplete=7276 expiry PASS\nexact horizons, thresholds, sentinel floors, sparse paths, owner separation and causal expiry PASS\ncapacity pressure and exact recomputation PASS\n",
+  "selective_fixture": "selective exact=4503 V18-only fallback=7101 invalid V12 fallback=6918 incomplete=2371 expiry PASS\ncapacity eviction preserves original fallback and exact rebuild PASS\n",
+  "scope": "Fixed contiguous 30,000 real Coinexx August quotes for protected engineering throughput and parity only; no fitting or full-population/walk-forward evaluation.",
+  "decisions": [
+    "Host reset restored all 22 checksum-pinned predecessor archives and WU14; pinned numerical packages reinstalled from prior chain. Original August tape remained unchanged. Fresh WU14 control matches archived approved WU14 trades, 17 native arrays and WU13/WU14 receipts.",
+    "V12 and V18 receive separate original targets from the same completed-fill accumulator. V12 own 5s/15s peaks, -100000 floor, 30001 timing sentinel and positive duration; V18 six horizon peaks, INT32_MIN floor, 31000 timing sentinel, positive occurrence count and peak time. Shared primitive price differences, first passage and trough/peak recurrence preserve exact casts and tie rules.",
+    "Per-owner source-bound, 120-second/4096-entry cache, same-fill identity and strict post-horizon witness checks; no incomplete prefix hits, quote tape or future price reads. Unsupported/expired queries take original routines. WU14 and WU13 unchanged.",
+    "The all-fill candidate did not pass its initial speed gate. The selective variant avoids constructing V12 packets for invalid labels and avoids all V18-only target packet builds, falling back to the intact specialist code. Approval requires two positive selective timing comparisons.",
+    "Independent fixture compared both original formats, including sparse, extreme sentinel, exact horizons, tied timestamps, expiry, owner isolation and pressure. Full diagnostic replay independently compares every returned native V12 and V18 packet against original loops (integer and floating bytes). Workload counts are linear accumulator quote visits, not total engine instruction counts."
+  ]
+}

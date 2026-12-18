@@ -106,6 +106,10 @@ if stage.startswith('rolling'):
   if os.getenv('TL_DEP_GROUPS')!='1' or stage!='rolling_delivery':raise ValueError('matured witness requires approved WU13')
   native_name='engine_matured_witness.so'
  elif os.getenv('TL_WITNESS_VERIFY')=='1':raise ValueError('witness verification requires witness engine')
+ if os.getenv('TL_TRAJECTORY')=='1':
+  if os.getenv('TL_WITNESS')!='1' or os.getenv('TL_DEP_GROUPS')!='1' or stage!='rolling_delivery':raise ValueError('trajectory accumulator requires approved WU14')
+  native_name='engine_matured_trajectory_selective.so' if os.getenv('TL_TRAJECTORY_SELECTIVE')=='1' else 'engine_matured_trajectory.so'
+ elif os.getenv('TL_TRAJECTORY_VERIFY')=='1':raise ValueError('trajectory verification requires trajectory engine')
  if os.getenv('TL_RECIPIENT_BATCH')=='1' and (stage!='rolling_delivery' or os.getenv('TL_MENU_BOUNDED')!='1' or os.getenv('TL_MENU_EFFICIENT')!='1' or os.getenv('TL_RESEARCH_SPOOL')!='1'):raise ValueError('recipient batch requires bounded native menu and disk-backed delivery')
  one("D/'engine_protected_population.so',OUT=OUT",f"D/'warm_lifecycle/{native_name}',OUT=OUT")
  one("D/'engine_protected_population.so',D/'ARTIFACT_PINS.json'",f"D/'warm_lifecycle/{native_name}',D/'ARTIFACT_PINS.json'")
@@ -156,6 +160,12 @@ if os.getenv('TL_WITNESS')=='1':
  one('from warm_lifecycle.dependency_groups import install as dependency_install,r132_class','from warm_lifecycle.dependency_groups import install as dependency_install,r132_class\nfrom warm_lifecycle.matured_witness import configure as witness_config')
  one('ns=dict(base.ns,dependency_install=dependency_install,','ns=dict(base.ns,dependency_install=dependency_install,witness_config=witness_config,')
  one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.matured_witness import receipt as witness_receipt\n r['matured_witness']=witness_receipt(ns['ENGINE'])\n atomic_json(OUT/'receipt.json',r)")
+if os.getenv('TL_TRAJECTORY')=='1':
+ trajectory_module='matured_trajectory_selective' if os.getenv('TL_TRAJECTORY_SELECTIVE')=='1' else 'matured_trajectory'
+ one('  ns=callbacks();ACCEL(ns);dependency_install(ns,ENGINE);witness_config(ENGINE);port=', '  ns=callbacks();ACCEL(ns);dependency_install(ns,ENGINE);witness_config(ENGINE);trajectory_config(ENGINE);port=')
+ one('from warm_lifecycle.matured_witness import configure as witness_config',f'from warm_lifecycle.matured_witness import configure as witness_config\nfrom warm_lifecycle.{trajectory_module} import configure as trajectory_config')
+ one('ns=dict(base.ns,dependency_install=dependency_install,witness_config=witness_config,','ns=dict(base.ns,dependency_install=dependency_install,witness_config=witness_config,trajectory_config=trajectory_config,')
+ one(" atomic_json(OUT/'receipt.json',r)", f" from warm_lifecycle.{trajectory_module} import receipt as trajectory_receipt\n r['matured_trajectory']=trajectory_receipt(ns['ENGINE'])\n atomic_json(OUT/'receipt.json',r)")
 if os.getenv('TL_CAUSAL_ENGINE')=='1':
  one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.causal_phase import receipt as causal_receipt\n r['causal_scheduler']=causal_receipt(ns['ENGINE'])\n atomic_json(OUT/'receipt.json',r)")
  if os.getenv('TL_CAUSAL_TRACE')=='1':
@@ -202,7 +212,7 @@ one('from downstream import Downstream','from downstream import Downstream\nfrom
 one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.timing import receipt as timing_receipt\n r['inclusive_stage_timing']=timing_receipt()\n atomic_json(OUT/'receipt.json',r)")
 # Pin newly connected code and binaries as part of future restart witness.
 one('scope=restart_scope(', "source_files.extend(x for folder in ('warm_lifecycle','speed9','speed10','coop_compute','native_dispatch','native_packets','native_source_packets','native_v5v7','rolling120','policy_routes') for x in (D/folder).iterdir() if x.is_file() and x.suffix in ('.py','.cpp','.so') and not x.name.startswith('test_'))\nscope=restart_scope(")
-one('"TL_SPEED8_CAPSULE_INTERVAL")}', '"TL_SPEED8_CAPSULE_INTERVAL","TL_HFT_CANONICAL_MENU","TL_HFT_SHARE_LIVE","TL_RESEARCH_SPOOL","TL_BOUNDED_FINAL","TL_MENU_EFFICIENT","TL_MENU_BOUNDED","TL_MENU_REPORT_CACHE","TL_RECIPIENT_BATCH","TL_SURFACE_COOP","TL_SURFACE_VERIFY","TL_HAZARD_COOP","TL_HAZARD_COOP_VERIFY","TL_STATE_REUSE","TL_STATE_REUSE_VERIFY","TL_JIT_TIMING","TL_COMPILED_REUSE","TL_COMPILED_VERIFY","TL_FORMATION_REUSE","TL_FORMATION_VERIFY","TL_V17_SCORE_REUSE","TL_V17_SCORE_VERIFY","TL_COOPERATIVE_SCORE_REUSE","TL_COOPERATIVE_SCORE_VERIFY","TL_REPORT_CODEC_REUSE","TL_FEATURE_PACKET_REUSE","TL_FEATURE_PACKET_VERIFY","TL_OBSERVER_SCHEDULE","TL_OBSERVER_SCHEDULE_VERIFY","TL_POINTER_TRANSPORT","TL_POINTER_VERIFY","TL_CAUSAL_ENGINE","TL_CAUSAL_RESIDENT","TL_CAUSAL_TRACE","TL_CAUSAL_CALLBACK_TRACE","TL_CAUSAL_V5_PACKET","TL_CAUSAL_V5_VERIFY","TL_MATH_LOCAL","TL_MATH_V21","TL_MATH_V18","TL_MATH_VERIFY","TL_MATH_EARLY_THREADS","TL_DEP_GROUPS","TL_DEP_VERIFY","TL_WITNESS","TL_WITNESS_VERIFY","TL_WITNESS_BLOCKS")}')
+one('"TL_SPEED8_CAPSULE_INTERVAL")}', '"TL_SPEED8_CAPSULE_INTERVAL","TL_HFT_CANONICAL_MENU","TL_HFT_SHARE_LIVE","TL_RESEARCH_SPOOL","TL_BOUNDED_FINAL","TL_MENU_EFFICIENT","TL_MENU_BOUNDED","TL_MENU_REPORT_CACHE","TL_RECIPIENT_BATCH","TL_SURFACE_COOP","TL_SURFACE_VERIFY","TL_HAZARD_COOP","TL_HAZARD_COOP_VERIFY","TL_STATE_REUSE","TL_STATE_REUSE_VERIFY","TL_JIT_TIMING","TL_COMPILED_REUSE","TL_COMPILED_VERIFY","TL_FORMATION_REUSE","TL_FORMATION_VERIFY","TL_V17_SCORE_REUSE","TL_V17_SCORE_VERIFY","TL_COOPERATIVE_SCORE_REUSE","TL_COOPERATIVE_SCORE_VERIFY","TL_REPORT_CODEC_REUSE","TL_FEATURE_PACKET_REUSE","TL_FEATURE_PACKET_VERIFY","TL_OBSERVER_SCHEDULE","TL_OBSERVER_SCHEDULE_VERIFY","TL_POINTER_TRANSPORT","TL_POINTER_VERIFY","TL_CAUSAL_ENGINE","TL_CAUSAL_RESIDENT","TL_CAUSAL_TRACE","TL_CAUSAL_CALLBACK_TRACE","TL_CAUSAL_V5_PACKET","TL_CAUSAL_V5_VERIFY","TL_MATH_LOCAL","TL_MATH_V21","TL_MATH_V18","TL_MATH_VERIFY","TL_MATH_EARLY_THREADS","TL_DEP_GROUPS","TL_DEP_VERIFY","TL_WITNESS","TL_WITNESS_VERIFY","TL_WITNESS_BLOCKS","TL_TRAJECTORY","TL_TRAJECTORY_VERIFY","TL_TRAJECTORY_SELECTIVE")}')
 sys.argv[0]=str(p)
 if stage in ('profile','rolling_profile') or os.getenv('TL_FULL_PROFILE')=='1':
  import cProfile
