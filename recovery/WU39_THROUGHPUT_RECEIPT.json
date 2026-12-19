@@ -1,0 +1,100 @@
+{
+  "parent_git": "aad1d366ba57aad98ae509d95335cfd285f98262",
+  "quotes": 45000,
+  "target_qps": 2000,
+  "aspirational_target_qps": 30000,
+  "target_met": false,
+  "control": {
+    "quotes": 45000,
+    "source": "same April received tape",
+    "entries": 122,
+    "settled_trades": 121,
+    "offers": 1059,
+    "wall_seconds": 108.052,
+    "engine_seconds": 104.21100512800012,
+    "user_cpu_seconds": 100.866,
+    "system_cpu_seconds": 6.057,
+    "whole_qps": 416.46614592973754,
+    "warm_qps": 544.2662779397474,
+    "report_bytes": 91000832,
+    "extrapolated_72m_warm_hours": 36.746719042942594
+  },
+  "native_only": {
+    "whole_qps": 421.02899486344626,
+    "warm_qps": 554.079790259949,
+    "wall_seconds": 106.881,
+    "user_cpu_seconds": 99.767,
+    "sys_cpu_seconds": 5.814,
+    "engine_seconds": 103.0035151889997,
+    "offers": 1059,
+    "entries": 122,
+    "settled_trades": 121,
+    "forecasts": null
+  },
+  "native_forecast": {
+    "whole_qps": 432.73807806594925,
+    "warm_qps": 575.8646838810843,
+    "wall_seconds": 103.989,
+    "user_cpu_seconds": 97.094,
+    "sys_cpu_seconds": 5.668,
+    "engine_seconds": 99.82817244800026,
+    "offers": 1059,
+    "entries": 122,
+    "settled_trades": 121,
+    "forecasts": {
+      "packets": 16120,
+      "predictions": 64480
+    }
+  },
+  "fixture": {
+    "fields": 619632,
+    "events": 2648,
+    "reference_seconds": 0.4253429620011957,
+    "native_seconds": 0.05875524297607626,
+    "speedup": 7.2392341594840355
+  },
+  "native_qc": {
+    "exact_native_arrays": 17,
+    "trades_exact": true,
+    "downstream_receipts_exact": true,
+    "journals_exact": true,
+    "full_report_rows": {
+      "evidence": 281571,
+      "lane_packets": 2549,
+      "frontiers": 279,
+      "surface": 193957,
+      "atlas": 11112,
+      "seq": 6540,
+      "paths": 244
+    },
+    "control_internal_seconds": 104.21100512800012,
+    "candidate_internal_seconds": 103.0035151889997,
+    "control_report_bytes": 91000832,
+    "candidate_report_bytes": 91000832
+  },
+  "forecast_qc": {
+    "exact_native_arrays": 17,
+    "trades_exact": true,
+    "downstream_receipts_exact": true,
+    "journals_exact": true,
+    "full_report_rows": {
+      "evidence": 281571,
+      "lane_packets": 2549,
+      "frontiers": 279,
+      "surface": 193957,
+      "atlas": 11112,
+      "seq": 6540,
+      "paths": 244
+    },
+    "control_internal_seconds": 104.21100512800012,
+    "candidate_internal_seconds": 99.82817244800026,
+    "control_report_bytes": 91000832,
+    "candidate_report_bytes": 91000832
+  },
+  "limitations": [
+    "host-specific -march=native binary; rebuild for target machine",
+    "NumPy bundled OpenBLAS ILP64 scipy_cblas_sgemv64_ ABI required in forecast candidate",
+    "forecast kernel fixture exact over all eight nonempty frozen folds including 1208 real April event geometries; full candidate trade and report parity, no full per-coordinate original forecast recomputation for timed run",
+    "2k target unmet; no nine-month run or live trading claim"
+  ]
+}

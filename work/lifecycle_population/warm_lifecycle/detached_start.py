@@ -114,6 +114,10 @@ del _detached
         one("scope=restart_scope(", "source_files.extend(D/'warm_lifecycle'/x for x in ('upstream_checkpoint.py','upstream_recovery.py'))\nscope=restart_scope(")
         one("from warm_lifecycle.cooperative_checkpoint import CooperativeCheckpoint as ComponentCheckpoint","from warm_lifecycle.upstream_checkpoint import UpstreamCheckpoint as ComponentCheckpoint")
         one("  setup_cooperation(OUT)\n  pipeline=HoldPipeline","  setup_cooperation(OUT)\n  from warm_lifecycle.upstream_recovery import setup as setup_upstream\n  setup_upstream(OUT)\n  pipeline=HoldPipeline")
+        if os.getenv("TL_WU39_FORECAST")=="1":
+            one("  setup_upstream(OUT)\n  pipeline=HoldPipeline","  setup_upstream(OUT)\n  from warm_lifecycle.observer_forecasts import install as setup_forecasts\n  setup_forecasts()\n  pipeline=HoldPipeline")
+            one("scope=restart_scope(", "source_files.extend(D/'warm_lifecycle'/x for x in ('observer_forecasts.py','observer_forecasts.cpp','_observer_forecasts.so'))\nscope=restart_scope(")
+            one(" r['component_recovery']=component.receipt()", " from warm_lifecycle.observer_forecasts import STATS as forecast_stats\n r['wu39_native_forecasts']=dict(forecast_stats)\n r['component_recovery']=component.receipt()")
         if os.getenv("TL_WU37_BENCHMARK")=="1":
             one("from warm_lifecycle.upstream_checkpoint import UpstreamCheckpoint as ComponentCheckpoint","from warm_lifecycle.upstream_checkpoint import BenchmarkCheckpoint as ComponentCheckpoint")
     return text
