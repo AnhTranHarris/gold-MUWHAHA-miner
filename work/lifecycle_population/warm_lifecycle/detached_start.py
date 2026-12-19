@@ -127,7 +127,8 @@ del _detached
             one("  pipeline=HoldPipeline(lib,h,ReceivedQuoteInput(raw,month),month,n,extended=True,received=received)","  pipeline=HoldPipeline(lib,h,ReceivedQuoteInput(raw,month),month,n,extended=True,received=received)\n  from warm_lifecycle.wu40_resolution_batch import bind as bind_wu40\n  bind_wu40(pipeline)")
             one(" r['component_recovery']=component.receipt()", " from warm_lifecycle.wu40_resolution_batch import receipt as wu40_receipt\n r['wu40_resolution_batch']=wu40_receipt()\n r['component_recovery']=component.receipt()")
         if os.getenv("TL_WU40_NATIVE_PROFILE")=="1":
-            one(" r['component_recovery']=component.receipt()", " from warm_lifecycle.wu40_native_profile import report as wu40_native_report\n wu40_native_report(lib,h,corrective,OUT)\n r['component_recovery']=component.receipt()")
+            one("ns=dict(base.ns,", "from warm_lifecycle.wu40_native_profile import report as wu40_native_report\nns=dict(base.ns,wu40_native_report=wu40_native_report,")
+            one("  lane_data={};proof={}", "  wu40_native_report(B('hg_wu40_native_profile',[P,P]),h,corrective,OUT)\\n  lane_data={};proof={}")
         if os.getenv("TL_WU37_BENCHMARK")=="1":
             one("from warm_lifecycle.upstream_checkpoint import UpstreamCheckpoint as ComponentCheckpoint","from warm_lifecycle.upstream_checkpoint import BenchmarkCheckpoint as ComponentCheckpoint")
     return text
