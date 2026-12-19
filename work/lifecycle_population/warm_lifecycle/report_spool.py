@@ -78,6 +78,12 @@ class EvidenceStore:
             import zstandard
             self._zstd_encoder=zstandard.ZstdCompressor(level=3)
             self.compress=lambda raw,level=1:b'Z'+self._zstd_encoder.compress(raw)
+        self.frontier_codec=None
+        if create and os.getenv('TL_WU50_REPORT_TRANSPORT')=='1':
+            if os.getenv('TL_WU38_ZSTD')!='1' or self.codec is not None or os.getenv('TL_MENU_PAYLOAD_REUSE')=='1':
+                raise ValueError('WU50 requires protected ordinary zstd report scope')
+            from .wu50_report_transport import FrontierCodec
+            self.frontier_codec=FrontierCodec(self._zstd_encoder)
         self.db.execute('PRAGMA journal_mode=WAL')
         self.db.execute('PRAGMA synchronous=FULL')
         self.db.execute('PRAGMA cache_size=-8192')
@@ -110,6 +116,7 @@ class EvidenceStore:
         if v.startswith(b'R'):
             family=v[41:].decode('ascii');idx=struct.unpack_from('<q',v,33)[0]
             record=('receipt-ref',v[1:33].hex(),family,idx)
+        elif v.startswith(b'U') and self.frontier_codec is not None:record=decode(v[1:])
         else:record=decode(self.decompress(v))
         if isinstance(record,tuple) and len(record)==4 and isinstance(record[0],str) and record[0]=='receipt-ref':
             from lifecycle_ordinary_consumers import Receipt
@@ -125,11 +132,22 @@ class EvidenceStore:
         if ident in self.pending:
             if self.pending[ident]!=value:raise ValueError('conflicting buffered evidence')
             return
+        if self.frontier_codec is not None:self.frontier_codec.add(ident)
         self.pending[ident]=value;self.pending_bytes+=len(key)+len(value)
         if len(self.pending)>=4096 or self.pending_bytes>=8*1024*1024:self.flush()
+    def contains(self,group,key):
+        ident=(group,key)
+        if ident in self.pending:return True
+        if self.frontier_codec is not None and not self.frontier_codec.maybe(ident):
+            self.frontier_codec.stats['negative_sql_lookups_avoided']+=1
+            return False
+        return self.db.execute('SELECT 1 FROM evidence WHERE group_id=? AND key=?',ident).fetchone() is not None
+    def put_encoded(self,group,key,raw):
+        self.put(group,key,b'U'+raw if self.frontier_codec is not None else self.compress(raw,1))
     def flush(self):
         if not self.pending:return
-        self.db.executemany('INSERT INTO evidence VALUES(?,?,?) ON CONFLICT(group_id,key) DO UPDATE SET value=CASE WHEN evidence.value=excluded.value THEN evidence.value ELSE NULL END',((g,k,v) for (g,k),v in self.pending.items()))
+        rows=(self.frontier_codec.compress_rows(self.pending) if self.frontier_codec is not None else ((g,k,v) for (g,k),v in self.pending.items()))
+        self.db.executemany('INSERT INTO evidence VALUES(?,?,?) ON CONFLICT(group_id,key) DO UPDATE SET value=CASE WHEN evidence.value=excluded.value THEN evidence.value ELSE NULL END',rows)
         self.pending.clear();self.pending_bytes=0
     def commit(self,ordinal):
         self.flush()
@@ -150,6 +168,7 @@ class EvidenceStore:
                 'shared_lane_packets':self.db.execute('SELECT count(*) FROM lane_packets').fetchone()[0],
                 'max_frontier':self.db.execute('SELECT max(ordinal) FROM frontiers').fetchone()[0]}
         if self.menu_payload is not None:result['shared_menu_payloads']=self.menu_payload.finish()
+        if self.frontier_codec is not None:result['frontier_transport']=dict(self.frontier_codec.stats)
         return result
     def close(self):
         if self.codec is not None:self.codec.clear()
@@ -166,10 +185,9 @@ class DiskMap(MutableMapping):
         if row is None:raise KeyError(key)
         return self.s.decode_value(row[0])
     def __contains__(self,key):
-        k=encode(key);return (self.group,k) in self.s.pending or self.s.db.execute('SELECT 1 FROM evidence WHERE group_id=? AND key=?',(self.group,k)).fetchone() is not None
+        k=encode(key);return self.s.contains(self.group,k)
     def __setitem__(self,key,value):
-        k,v=encode(key),self.s.compress(encode(value),1)
-        self.s.put(self.group,k,v)
+        k=encode(key);self.s.put_encoded(self.group,k,encode(value))
     def receipt_ref(self,key,digest,source):
         self.s.put(self.group,encode(key),b'R'+bytes.fromhex(digest)+struct.pack('<q',source.index)+source.family.encode('ascii'))
     def __delitem__(self,k):raise TypeError('immutable report evidence')
