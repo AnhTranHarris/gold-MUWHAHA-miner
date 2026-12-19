@@ -100,4 +100,8 @@ del _detached
         one("scope=restart_scope(", "source_files.extend(D/'warm_lifecycle'/x for x in ('native_reconstruct_checkpoint.py','native_reconstruct.cpp','patch_native_reconstruct.py','build_native_reconstruct.py'))\nscope=restart_scope(")
         one("from warm_lifecycle.observer_checkpoint import ObserverCheckpoint as ComponentCheckpoint","from warm_lifecycle.native_reconstruct_checkpoint import NativeReconstructCheckpoint as ComponentCheckpoint")
         one("witness=RestartWitness(args.verify_restart_from,scope)","scope['native_dispatch_recovery_contract']=dict(version=1,independent_native_observer_dispatch=True,whole_runtime_restore=False)\nwitness=RestartWitness(args.verify_restart_from,scope)")
+    if os.getenv('TL_NATIVE_JOURNAL')=='1':
+        if os.getenv('TL_NATIVE_RECONSTRUCT')!='1':raise ValueError('journal recovery requires WU34')
+        one("scope=restart_scope(", "source_files.extend(D/'warm_lifecycle'/x for x in ('native_journal_checkpoint.py','h06_journal_spool.hpp','patch_native_journal.py','build_native_journal.py','contract_recovery.py'))\nscope=restart_scope(")
+        one("from warm_lifecycle.native_reconstruct_checkpoint import NativeReconstructCheckpoint as ComponentCheckpoint","from warm_lifecycle.native_journal_checkpoint import NativeJournalCheckpoint as ComponentCheckpoint")
     return text
