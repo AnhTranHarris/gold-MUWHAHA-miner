@@ -144,6 +144,8 @@ if stage.startswith('rolling'):
     if os.getenv('TL_WU40_BATCH')=='1':
      if os.getenv('TL_WU39_NATIVE')!='1':raise ValueError('WU40 requires WU39 parent')
      native_name='engine_wu40_batch.so'
+     if os.getenv('TL_WU41_SOURCE')=='1':native_name='engine_wu41_source.so'
+     if os.getenv('TL_WU42_REUSE')=='1':native_name='engine_wu42_reuse.so'
      if os.getenv('TL_WU40_NATIVE_PROFILE')=='1':native_name='engine_wu40_native_profile.so'
  elif os.getenv('TL_WITNESS_VERIFY')=='1':raise ValueError('witness verification requires witness engine')
  if os.getenv('TL_TRAJECTORY')=='1':
