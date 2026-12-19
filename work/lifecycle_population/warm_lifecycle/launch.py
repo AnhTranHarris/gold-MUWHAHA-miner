@@ -145,6 +145,7 @@ if stage.startswith('rolling'):
      if os.getenv('TL_WU39_NATIVE')!='1':raise ValueError('WU40 requires WU39 parent')
      native_name='engine_wu40_batch.so'
      if os.getenv('TL_WU40_NATIVE_PROFILE')=='1':native_name='engine_wu40_native_profile.so'
+     if os.getenv('TL_WU52_GRAPH')=='1':native_name='engine_wu52_graph.so'
  elif os.getenv('TL_WITNESS_VERIFY')=='1':raise ValueError('witness verification requires witness engine')
  if os.getenv('TL_TRAJECTORY')=='1':
   if os.getenv('TL_WITNESS')!='1' or os.getenv('TL_DEP_GROUPS')!='1' or stage!='rolling_delivery':raise ValueError('trajectory accumulator requires approved WU14')
@@ -225,9 +226,6 @@ if os.getenv('TL_CAUSAL_ENGINE')=='1':
   one('from downstream import Downstream','from downstream import Downstream\nfrom warm_lifecycle.causal_phase import install_callbacks as causal_callbacks,callback_receipt as causal_callback_receipt')
   one('ns=dict(base.ns,','ns=dict(base.ns,causal_callbacks=causal_callbacks,')
   one(" atomic_json(OUT/'receipt.json',r)", " r['causal_callback_timing']=causal_callback_receipt()\n atomic_json(OUT/'receipt.json',r)")
-if os.getenv('TL_WU40_LOCAL')=='1':
- if os.getenv('TL_WU40_BATCH')!='1':raise ValueError('WU40 local requires WU40 parent')
- os.environ['TL_MATH_LOCAL']='1'
 if any(os.getenv(k)=='1' for k in ('TL_MATH_LOCAL','TL_MATH_V21','TL_MATH_V18')):
  if stage!='rolling_delivery' or os.getenv('TL_COOPERATIVE_SCORE_REUSE')!='1':raise ValueError('specialist math requires the complete qualified protected path')
  one('  install_window(ns)', '  install_window(ns)\n  from warm_lifecycle.specialist_math import install as install_specialist_math\n  install_specialist_math(ns,compact)')
@@ -276,6 +274,8 @@ elif os.getenv("TL_ATTACH_PROBE")=="1":
  if stage!="rolling_delivery" or os.getenv("TL_RESIDENT_HOLD_NATIVE")!="1":raise ValueError("attachment probe requires approved protected WU16")
  from warm_lifecycle.attach_start import patch_driver
  s=patch_driver(s)
+if os.getenv('TL_WU52_GRAPH')=='1':
+ one(" atomic_json(OUT/'receipt.json',r)"," from warm_lifecycle.wu52_graph_receipt import receipt as graph_receipt\n r['wu52_calendar']=graph_receipt(ns['ENGINE'])\n atomic_json(OUT/'receipt.json',r)")
 if os.getenv('TL_WU40_PROFILE')=='1':
  one('from downstream import Downstream','from downstream import Downstream\nfrom warm_lifecycle.critical_profile import begin as wu40_begin,phase as wu40_phase,finish as wu40_finish')
  one('ns=dict(base.ns,','ns=dict(base.ns,wu40_begin=wu40_begin,wu40_phase=wu40_phase,wu40_finish=wu40_finish,')
