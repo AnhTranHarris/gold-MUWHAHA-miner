@@ -137,6 +137,7 @@ if stage.startswith('rolling'):
     if os.getenv('TL_NATIVE_RECONSTRUCT')=='1':native_name='engine_native_reconstruct.so'
     if os.getenv('TL_NATIVE_JOURNAL')=='1':native_name='engine_native_journal.so'
     if os.getenv('TL_COOPERATIVE_RECOVERY')=='1':native_name='engine_cooperative_recovery.so'
+    if os.getenv('TL_UPSTREAM_RECOVERY')=='1':native_name='engine_upstream_recovery.so'
  elif os.getenv('TL_WITNESS_VERIFY')=='1':raise ValueError('witness verification requires witness engine')
  if os.getenv('TL_TRAJECTORY')=='1':
   if os.getenv('TL_WITNESS')!='1' or os.getenv('TL_DEP_GROUPS')!='1' or stage!='rolling_delivery':raise ValueError('trajectory accumulator requires approved WU14')
