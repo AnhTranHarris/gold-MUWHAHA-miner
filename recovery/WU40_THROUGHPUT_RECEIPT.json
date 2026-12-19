@@ -1,0 +1,111 @@
+{
+  "parent_git": "2538a2f61fdea41ecd394de1232403d5a6e75fcf",
+  "quotes": 45000,
+  "received_tape_sha256": "bc868e6b8bd4c85584dce70196ee9cbd52826d71134c5eb01955a33c2b2d79fb",
+  "target_qps": 2000,
+  "aspirational_qps": 30000,
+  "target_met": false,
+  "control": {
+    "whole_qps": 432.73807806594925,
+    "warm_qps": 575.8646838810843,
+    "wall_seconds": 103.989,
+    "user_cpu_seconds": 97.094,
+    "sys_cpu_seconds": 5.668,
+    "offers": 1059,
+    "settled_trades": 121,
+    "entries": 122
+  },
+  "candidate": {
+    "whole_qps": 437.55165540376294,
+    "warm_qps": 583.1955743573055,
+    "wall_seconds": 102.845,
+    "user_cpu_seconds": 95.294,
+    "sys_cpu_seconds": 6.193,
+    "offers": 1059,
+    "settled_trades": 121,
+    "entries": 122
+  },
+  "settlement_batch": {
+    "packets": 27466,
+    "records": 102916
+  },
+  "exact_qc": {
+    "exact_native_arrays": 17,
+    "trades_exact": true,
+    "downstream_receipts_exact": true,
+    "journals_exact": true,
+    "full_report_rows": {
+      "evidence": 281571,
+      "lane_packets": 2549,
+      "frontiers": 279,
+      "surface": 193957,
+      "atlas": 11112,
+      "seq": 6540,
+      "paths": 244
+    },
+    "control_internal_seconds": 99.82817244800026,
+    "candidate_internal_seconds": 98.6833428839991,
+    "control_report_bytes": 91000832,
+    "candidate_report_bytes": 91000832
+  },
+  "observer_files_exact": {
+    "wu33_observer_events.jsonl": "825bdcc6808139afdd661e1339d67426dca792b0a4b4a5263a5a90edb41895d5",
+    "wu33_grid_witnesses.jsonl": "bf2e8ee0d7470b1a16d7e28081ca441c5589360a3fca55ddff2a9f946ac85397"
+  },
+  "diagnostic_profile": {
+    "early": {
+      "quotes": 25093,
+      "native_pair_wall": 30.37110542600294,
+      "native_pair_cpu": 30.332946450999984,
+      "native_pair_calls": 180,
+      "chronological_commit_wall": 0.0024320720076502766,
+      "chronological_commit_cpu": 0.002557024999976676,
+      "chronological_commit_calls": 180,
+      "menus_wall": 1.951288015998216,
+      "menus_cpu": 1.6505076200000168,
+      "menus_calls": 178,
+      "research_capture_wall": 0.33046472699516016,
+      "research_capture_cpu": 0.178637464999996,
+      "research_capture_calls": 178,
+      "trade_checkpoint_wall": 0.004393111999888788,
+      "trade_checkpoint_cpu": 0.0014176689999985115,
+      "trade_checkpoint_calls": 1
+    },
+    "mature": {
+      "quotes": 19906,
+      "native_pair_wall": 50.09114376899561,
+      "native_pair_cpu": 50.06597599699996,
+      "native_pair_calls": 101,
+      "chronological_commit_wall": 0.0016418419963883935,
+      "chronological_commit_cpu": 0.0016972740000085196,
+      "chronological_commit_calls": 101,
+      "menus_wall": 1.4751451050024116,
+      "menus_cpu": 1.317285203999944,
+      "menus_calls": 101,
+      "research_capture_wall": 10.791248516999076,
+      "research_capture_cpu": 10.387419587000053,
+      "research_capture_calls": 101,
+      "trade_checkpoint_wall": 0.005863692000275478,
+      "trade_checkpoint_cpu": 0.002733597000002419,
+      "trade_checkpoint_calls": 1
+    }
+  },
+  "experimental_forced_grid": {
+    "events": 15693,
+    "coordinates_exact": 627720,
+    "natural_and_forced_slots_exact": true,
+    "original_rows_calculated": 226739,
+    "forced_rows_calculated": 15693,
+    "original_kernel_s": 0.238221442,
+    "forced_kernel_s": 0.097131223,
+    "kernel_speedup": 2.4525732781105822
+  },
+  "limitations": [
+    "single 45k April tape, not nine-month or live validation",
+    "profiled diagnostic run has instrumentation overhead; not throughput data",
+    "forced grid fixture not enabled in candidate",
+    "learned-banks or active recovery recorder uses original scalar callback",
+    "target not met; candidate not promoted",
+    "source pin added after exact run; no decision change"
+  ]
+}

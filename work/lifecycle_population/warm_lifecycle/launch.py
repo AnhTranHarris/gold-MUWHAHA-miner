@@ -141,6 +141,10 @@ if stage.startswith('rolling'):
     if os.getenv('TL_WU39_NATIVE')=='1':
      if os.getenv('TL_UPSTREAM_RECOVERY')!='1':raise ValueError('WU39 optimizer requires WU37 parent')
      native_name='engine_wu39_optimized.so'
+    if os.getenv('TL_WU40_BATCH')=='1':
+     if os.getenv('TL_WU39_NATIVE')!='1':raise ValueError('WU40 requires WU39 parent')
+     native_name='engine_wu40_batch.so'
+     if os.getenv('TL_WU40_NATIVE_PROFILE')=='1':native_name='engine_wu40_native_profile.so'
  elif os.getenv('TL_WITNESS_VERIFY')=='1':raise ValueError('witness verification requires witness engine')
  if os.getenv('TL_TRAJECTORY')=='1':
   if os.getenv('TL_WITNESS')!='1' or os.getenv('TL_DEP_GROUPS')!='1' or stage!='rolling_delivery':raise ValueError('trajectory accumulator requires approved WU14')
@@ -269,6 +273,16 @@ elif os.getenv("TL_ATTACH_PROBE")=="1":
  if stage!="rolling_delivery" or os.getenv("TL_RESIDENT_HOLD_NATIVE")!="1":raise ValueError("attachment probe requires approved protected WU16")
  from warm_lifecycle.attach_start import patch_driver
  s=patch_driver(s)
+if os.getenv('TL_WU40_PROFILE')=='1':
+ one('from downstream import Downstream','from downstream import Downstream\nfrom warm_lifecycle.critical_profile import begin as wu40_begin,phase as wu40_phase,finish as wu40_finish')
+ one('ns=dict(base.ns,','ns=dict(base.ns,wu40_begin=wu40_begin,wu40_phase=wu40_phase,wu40_finish=wu40_finish,')
+ one('   j,end=block.start,block.end',r'   j,end=block.start,block.end\n   wu40_begin(j,end)')
+ one("assert B('hg_forward_protected_pair',[P,P,I])(corrective,h,end)", "assert wu40_phase('native_pair',B('hg_forward_protected_pair',[P,P,I]),corrective,h,end)")
+ one('replay.commit_native_block(block)',"wu40_phase('chronological_commit',replay.commit_native_block,block)")
+ one('menus.advance(end)',"wu40_phase('menus',menus.advance,end)")
+ one('streaming.capture(end)',"wu40_phase('research_capture',streaming.capture,end)")
+ one('FLUSH(lib,h,end,bank.count)',"wu40_phase('trade_checkpoint',FLUSH,lib,h,end,bank.count)")
+ one("  lane_data={};proof={}","  wu40_finish(OUT)\\n  lane_data={};proof={}")
 sys.argv[0]=str(p)
 if stage in ('profile','rolling_profile') or os.getenv('TL_FULL_PROFILE')=='1':
  import cProfile
