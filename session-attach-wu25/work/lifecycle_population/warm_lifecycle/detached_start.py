@@ -1,0 +1,48 @@
+"""Opt-in external quote replay; frozen source id selected by actual decision clock.
+
+Fixed-bundle engineering run, flat simulation; does not claim broker hydration,
+cross-bundle downstream transition, or persisted native restart.
+"""
+def patch_driver(text):
+    def one(a,b):
+        nonlocal text
+        if text.count(a)!=1:raise RuntimeError(('detached source hook',a,text.count(a)))
+        text=text.replace(a,b,1)
+    one("ap.add_argument('--month',type=int,choices=range(2,10),required=True)",
+        "ap.add_argument('--month',type=int,choices=range(2,10),required=False)\nap.add_argument('--received-tape',type=pathlib.Path,required=True)")
+    one("m=args.month;chunk=args.chunk;OUT=args.out.resolve();OUT.mkdir(parents=True,exist_ok=True)",'''from inherited_dual_entry.model_catalog import ModelCatalog
+_qt=np.dtype([('t','<i8'),('b','<i4'),('a','<i4')])
+qs=args.received_tape.resolve()
+if qs.stat().st_size%_qt.itemsize:raise ValueError('malformed received tape')
+_detached=np.memmap(qs,_qt,'r')
+if len(_detached)<2:raise ValueError('bounded received replay required')
+n=args.engineering_prefix or len(_detached)
+if not 1<n<=len(_detached):raise ValueError('invalid received count')
+args.engineering_prefix=n
+catalog=ModelCatalog.approved_archive()
+m=catalog.select(int(_detached['t'][0])).source_id
+if m<2:raise ValueError('January uses its separately qualified preserved launcher')
+if args.month not in (None,m):raise ValueError('manual month conflicts with causal source bundle')
+if catalog.select(int(_detached['t'][n-1])).source_id!=m:raise ValueError('cross-bundle downstream transition not yet qualified')
+from received_quote_input import ReceivedQuoteInput
+ReceivedQuoteInput(_detached[:n],m)
+chunk=args.chunk;OUT=args.out.resolve();OUT.mkdir(parents=True,exist_ok=True)
+'''.rstrip())
+    a=text.index("qs=pathlib.Path(os.environ.get('TL_RAW_DIR'")
+    b=text.index("os.environ['TL_FORWARD_DYNAMIC']='1'",a)
+    text=text[:a]+'''with qs.open('rb') as f: _received_sha=hashlib.file_digest(f,'sha256').hexdigest()
+pin=dict(quotes=len(_detached),sha256=_received_sha)
+attach_metadata=dict(mode='detached_received_replay',actual_first_utc_ms=int(_detached['t'][0]),actual_last_utc_ms=int(_detached['t'][n-1]),received_tape_sha256=_received_sha,session_local_ordinals=True,frozen_fold_source_id=m,broker_authority=False)
+del _detached
+'''+text[b:]
+    one("patch(\"raw=np.memmap(path,QT,'r')[:n];assert len(raw)==n\"", "patch(\"r145.source.raw=path.parent; assert sha(path)==r145.source.rawpins[path.name]\",\"assert sha(path)==RECEIVED_TAPE_SHA\")\npatch(\"raw=np.memmap(path,QT,'r')[:n];assert len(raw)==n\"")
+    one("guard=ActiveGuardReceiver(lib,h,q,np.memmap(path,QT,'r'),month,out)", "guard=ActiveGuardReceiver(lib,h,q,raw,month,out,received_reference={})")
+    one("ns=dict(base.ns,", "ns=dict(base.ns,RECEIVED_TAPE_SHA=_received_sha,")
+    one("  pipeline=HoldPipeline(lib,h,path,month,n,extended=True)",
+        "  from warm_lifecycle.received_trace import ReceivedTracePair\n  from received_quote_input import ReceivedQuoteInput\n  received=ReceivedTracePair(raw,month)\n  received.bind(ns['v16'],ns['v12'])\n  pipeline=HoldPipeline(lib,h,ReceivedQuoteInput(raw,month),month,n,extended=True,received=received)")
+    one("   protector.issue(k,d,result,port.source.rows[-1])","   received.offer(d)\\n   protector.issue(k,d,result,port.source.rows[-1])")
+    one("scope=restart_scope(", "source_files.extend(W/x for x in ('received_quote_input.py','h06r4c_pretraining.py','h06r4r_pretraining.py','h06r4u_pretraining.py','h06r4n_source.py','h06r4b_event_connection.py','h06r4e_event_connection.py','h06r4e_runtime_connection.py','h06r4t_event_connection.py','h06r4v_event_connection.py','hft08_active_guard_connection.py'))\nsource_files.append(D.parent/'hold_wu01/pipeline.py')\nscope=restart_scope(")
+    one("witness=RestartWitness(args.verify_restart_from,scope) if args.verify_restart_from else None",
+        "scope['attachment_probe']=attach_metadata\nscope['received_recovery_contract']=dict(account='fresh_flat_simulated',native_restore=False,verified_replay_only=True,archive_read_barrier=os.getenv('TL_DETACHED_DENY_ARCHIVE')=='1')\nwitness=RestartWitness(args.verify_restart_from,scope) if args.verify_restart_from else None")
+    one(" atomic_json(OUT/'receipt.json',r)", " r['attachment_probe']=attach_metadata\n r['received_trace_mode']=True\n atomic_json(OUT/'receipt.json',r)")
+    return text
