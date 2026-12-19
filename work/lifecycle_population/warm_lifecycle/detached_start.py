@@ -118,12 +118,16 @@ del _detached
             one("  setup_upstream(OUT)\n  pipeline=HoldPipeline","  setup_upstream(OUT)\n  from warm_lifecycle.observer_forecasts import install as setup_forecasts\n  setup_forecasts()\n  pipeline=HoldPipeline")
             one("scope=restart_scope(", "source_files.extend(D/'warm_lifecycle'/x for x in ('observer_forecasts.py','observer_forecasts.cpp','_observer_forecasts.so'))\nscope=restart_scope(")
             one(" r['component_recovery']=component.receipt()", " from warm_lifecycle.observer_forecasts import STATS as forecast_stats\n r['wu39_native_forecasts']=dict(forecast_stats)\n r['component_recovery']=component.receipt()")
+        if os.getenv("TL_WU44_EVENT")=="1":
+            one("  setup_forecasts()\n  pipeline=HoldPipeline","  setup_forecasts()\n  from warm_lifecycle.wu44_observer_event import install as install_wu44\n  install_wu44()\n  pipeline=HoldPipeline")
+            one("scope=restart_scope(", "source_files.extend(D/'warm_lifecycle'/x for x in ('wu44_observer_event.py','wu44_observer_event.cpp','_wu44_observer_event.so'))\nscope=restart_scope(")
+            one(" r['component_recovery']=component.receipt()", " from warm_lifecycle.wu44_observer_event import STATS as wu44_stats\n r['wu44_event']=dict(wu44_stats)\n r['component_recovery']=component.receipt()")
         if os.getenv("TL_WU40_BATCH")=="1":
             one("scope=restart_scope(", "source_files.extend(D/'warm_lifecycle'/x for x in ('wu40_resolution_batch.py','patch_wu40_batch.py','build_wu40.py'))\nscope=restart_scope(")
             one("  pipeline=HoldPipeline(lib,h,ReceivedQuoteInput(raw,month),month,n,extended=True,received=received)","  pipeline=HoldPipeline(lib,h,ReceivedQuoteInput(raw,month),month,n,extended=True,received=received)\n  from warm_lifecycle.wu40_resolution_batch import bind as bind_wu40\n  bind_wu40(pipeline)")
             one(" r['component_recovery']=component.receipt()", " from warm_lifecycle.wu40_resolution_batch import receipt as wu40_receipt\n r['wu40_resolution_batch']=wu40_receipt()\n r['component_recovery']=component.receipt()")
         if os.getenv("TL_WU40_NATIVE_PROFILE")=="1":
-            one("  lane_data={};proof={}", "  from warm_lifecycle.wu40_native_profile import report as wu40_native_report\\n  wu40_native_report(lib,h,corrective,OUT)\\n  lane_data={};proof={}")
+            one(" r['component_recovery']=component.receipt()", " from warm_lifecycle.wu40_native_profile import report as wu40_native_report\n wu40_native_report(lib,h,corrective,OUT)\n r['component_recovery']=component.receipt()")
         if os.getenv("TL_WU37_BENCHMARK")=="1":
             one("from warm_lifecycle.upstream_checkpoint import UpstreamCheckpoint as ComponentCheckpoint","from warm_lifecycle.upstream_checkpoint import BenchmarkCheckpoint as ComponentCheckpoint")
     return text
