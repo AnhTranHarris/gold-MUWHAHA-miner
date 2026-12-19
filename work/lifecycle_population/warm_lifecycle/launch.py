@@ -144,6 +144,7 @@ if stage.startswith('rolling'):
     if os.getenv('TL_WU40_BATCH')=='1':
      if os.getenv('TL_WU39_NATIVE')!='1':raise ValueError('WU40 requires WU39 parent')
      native_name='engine_wu40_batch.so'
+     if os.getenv('TL_WU49_FRONTIER')=='1':native_name='engine_wu49_frontier.so'
      if os.getenv('TL_WU40_NATIVE_PROFILE')=='1':native_name='engine_wu40_native_profile.so'
  elif os.getenv('TL_WITNESS_VERIFY')=='1':raise ValueError('witness verification requires witness engine')
  if os.getenv('TL_TRAJECTORY')=='1':
@@ -286,6 +287,8 @@ if os.getenv('TL_WU40_PROFILE')=='1':
  one('streaming.capture(end)',"wu40_phase('research_capture',streaming.capture,end)")
  one('FLUSH(lib,h,end,bank.count)',"wu40_phase('trade_checkpoint',FLUSH,lib,h,end,bank.count)")
  one("  lane_data={};proof={}","  wu40_finish(OUT)\\n  lane_data={};proof={}")
+if os.getenv('TL_WU49_FRONTIER')=='1':
+ one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.wu49_frontier_receipt import receipt as wu49_frontier_receipt\n r['wu49_frontier']=wu49_frontier_receipt(ns['ENGINE'])\n atomic_json(OUT/'receipt.json',r)")
 sys.argv[0]=str(p)
 if stage in ('profile','rolling_profile') or os.getenv('TL_FULL_PROFILE')=='1':
  import cProfile
