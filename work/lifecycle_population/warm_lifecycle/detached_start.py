@@ -104,4 +104,9 @@ del _detached
         if os.getenv('TL_NATIVE_RECONSTRUCT')!='1':raise ValueError('journal recovery requires WU34')
         one("scope=restart_scope(", "source_files.extend(D/'warm_lifecycle'/x for x in ('native_journal_checkpoint.py','h06_journal_spool.hpp','patch_native_journal.py','build_native_journal.py','contract_recovery.py'))\nscope=restart_scope(")
         one("from warm_lifecycle.native_reconstruct_checkpoint import NativeReconstructCheckpoint as ComponentCheckpoint","from warm_lifecycle.native_journal_checkpoint import NativeJournalCheckpoint as ComponentCheckpoint")
+    if os.getenv('TL_COOPERATIVE_RECOVERY')=='1':
+        if os.getenv('TL_NATIVE_JOURNAL')!='1':raise ValueError('cooperative recovery requires WU35')
+        one("scope=restart_scope(", "source_files.extend(D/'warm_lifecycle'/x for x in ('cooperative_checkpoint.py','cooperative_recovery.py','research_report_range.py','build_cooperative_recovery.py','patch_cooperative_recovery.py'))\nscope=restart_scope(")
+        one("from warm_lifecycle.native_journal_checkpoint import NativeJournalCheckpoint as ComponentCheckpoint","from warm_lifecycle.cooperative_checkpoint import CooperativeCheckpoint as ComponentCheckpoint")
+        one("  setup_observers(raw,OUT)\n  pipeline=HoldPipeline", "  from warm_lifecycle.research_report_range import setup as setup_reports\n  setup_reports(OUT)\n  setup_observers(raw,OUT)\n  from warm_lifecycle.cooperative_recovery import setup as setup_cooperation\n  setup_cooperation(OUT)\n  pipeline=HoldPipeline")
     return text
