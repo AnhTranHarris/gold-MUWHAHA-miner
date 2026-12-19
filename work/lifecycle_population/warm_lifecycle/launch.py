@@ -144,6 +144,7 @@ if stage.startswith('rolling'):
     if os.getenv('TL_WU40_BATCH')=='1':
      if os.getenv('TL_WU39_NATIVE')!='1':raise ValueError('WU40 requires WU39 parent')
      native_name='engine_wu40_batch.so'
+     if os.getenv('TL_WU46_BANK')=='1':native_name='engine_wu46_bank.so'
      if os.getenv('TL_WU40_NATIVE_PROFILE')=='1':native_name='engine_wu40_native_profile.so'
  elif os.getenv('TL_WITNESS_VERIFY')=='1':raise ValueError('witness verification requires witness engine')
  if os.getenv('TL_TRAJECTORY')=='1':
@@ -225,9 +226,6 @@ if os.getenv('TL_CAUSAL_ENGINE')=='1':
   one('from downstream import Downstream','from downstream import Downstream\nfrom warm_lifecycle.causal_phase import install_callbacks as causal_callbacks,callback_receipt as causal_callback_receipt')
   one('ns=dict(base.ns,','ns=dict(base.ns,causal_callbacks=causal_callbacks,')
   one(" atomic_json(OUT/'receipt.json',r)", " r['causal_callback_timing']=causal_callback_receipt()\n atomic_json(OUT/'receipt.json',r)")
-if os.getenv('TL_WU40_LOCAL')=='1':
- if os.getenv('TL_WU40_BATCH')!='1':raise ValueError('WU40 local requires WU40 parent')
- os.environ['TL_MATH_LOCAL']='1'
 if any(os.getenv(k)=='1' for k in ('TL_MATH_LOCAL','TL_MATH_V21','TL_MATH_V18')):
  if stage!='rolling_delivery' or os.getenv('TL_COOPERATIVE_SCORE_REUSE')!='1':raise ValueError('specialist math requires the complete qualified protected path')
  one('  install_window(ns)', '  install_window(ns)\n  from warm_lifecycle.specialist_math import install as install_specialist_math\n  install_specialist_math(ns,compact)')
@@ -267,7 +265,7 @@ one('from downstream import Downstream','from downstream import Downstream\nfrom
 one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.timing import receipt as timing_receipt\n r['inclusive_stage_timing']=timing_receipt()\n atomic_json(OUT/'receipt.json',r)")
 # Pin newly connected code and binaries as part of future restart witness.
 one('scope=restart_scope(', "source_files.extend(x for folder in ('warm_lifecycle','speed9','speed10','coop_compute','native_dispatch','native_packets','native_source_packets','native_v5v7','rolling120','policy_routes') for x in (D/folder).iterdir() if x.is_file() and x.suffix in ('.py','.cpp','.so') and not x.name.startswith('test_'))\nscope=restart_scope(")
-one('"TL_SPEED8_CAPSULE_INTERVAL")}', '"TL_SPEED8_CAPSULE_INTERVAL","TL_HFT_CANONICAL_MENU","TL_HFT_SHARE_LIVE","TL_RESEARCH_SPOOL","TL_BOUNDED_FINAL","TL_MENU_EFFICIENT","TL_MENU_BOUNDED","TL_MENU_REPORT_CACHE","TL_RECIPIENT_BATCH","TL_SURFACE_COOP","TL_SURFACE_VERIFY","TL_HAZARD_COOP","TL_HAZARD_COOP_VERIFY","TL_STATE_REUSE","TL_STATE_REUSE_VERIFY","TL_JIT_TIMING","TL_COMPILED_REUSE","TL_COMPILED_VERIFY","TL_FORMATION_REUSE","TL_FORMATION_VERIFY","TL_V17_SCORE_REUSE","TL_V17_SCORE_VERIFY","TL_COOPERATIVE_SCORE_REUSE","TL_COOPERATIVE_SCORE_VERIFY","TL_REPORT_CODEC_REUSE","TL_FEATURE_PACKET_REUSE","TL_FEATURE_PACKET_VERIFY","TL_OBSERVER_SCHEDULE","TL_OBSERVER_SCHEDULE_VERIFY","TL_POINTER_TRANSPORT","TL_POINTER_VERIFY","TL_CAUSAL_ENGINE","TL_CAUSAL_RESIDENT","TL_CAUSAL_TRACE","TL_CAUSAL_CALLBACK_TRACE","TL_CAUSAL_V5_PACKET","TL_CAUSAL_V5_VERIFY","TL_MATH_LOCAL","TL_MATH_V21","TL_MATH_V18","TL_MATH_VERIFY","TL_MATH_EARLY_THREADS","TL_DEP_GROUPS","TL_DEP_VERIFY","TL_WITNESS","TL_WITNESS_VERIFY","TL_WITNESS_BLOCKS","TL_TRAJECTORY","TL_TRAJECTORY_VERIFY","TL_TRAJECTORY_SELECTIVE","TL_RESIDENT_HOLD","TL_RESIDENT_HOLD_VERIFY","TL_RESIDENT_HOLD_NATIVE","TL_GRID_INCREMENTAL","TL_GRID_VERIFY","TL_MENU_PAYLOAD_REUSE","TL_V16_STATE_PACKET","TL_V16_STATE_VERIFY","TL_GRID_WITNESS_ONLY","TL_GRID_WITNESS_VERIFY","TL_DEP_NATIVE_PACKET","TL_DEP_DESTINATION","TL_DEP_V21_RENEWAL","TL_DEP_PACKET_VERIFY","TL_H06_PACKET","TL_H06_VERIFY","TL_WU21_CODEC","TL_WU21_CODEC_VERIFY","TL_WU21_CODEC_TINY")}')
+one('"TL_SPEED8_CAPSULE_INTERVAL")}', '"TL_SPEED8_CAPSULE_INTERVAL","TL_HFT_CANONICAL_MENU","TL_HFT_SHARE_LIVE","TL_RESEARCH_SPOOL","TL_BOUNDED_FINAL","TL_MENU_EFFICIENT","TL_MENU_BOUNDED","TL_MENU_REPORT_CACHE","TL_RECIPIENT_BATCH","TL_SURFACE_COOP","TL_SURFACE_VERIFY","TL_HAZARD_COOP","TL_HAZARD_COOP_VERIFY","TL_STATE_REUSE","TL_STATE_REUSE_VERIFY","TL_JIT_TIMING","TL_COMPILED_REUSE","TL_COMPILED_VERIFY","TL_FORMATION_REUSE","TL_FORMATION_VERIFY","TL_V17_SCORE_REUSE","TL_V17_SCORE_VERIFY","TL_COOPERATIVE_SCORE_REUSE","TL_COOPERATIVE_SCORE_VERIFY","TL_REPORT_CODEC_REUSE","TL_FEATURE_PACKET_REUSE","TL_FEATURE_PACKET_VERIFY","TL_OBSERVER_SCHEDULE","TL_OBSERVER_SCHEDULE_VERIFY","TL_POINTER_TRANSPORT","TL_POINTER_VERIFY","TL_CAUSAL_ENGINE","TL_CAUSAL_RESIDENT","TL_CAUSAL_TRACE","TL_CAUSAL_CALLBACK_TRACE","TL_CAUSAL_V5_PACKET","TL_CAUSAL_V5_VERIFY","TL_MATH_LOCAL","TL_MATH_V21","TL_MATH_V18","TL_MATH_VERIFY","TL_MATH_EARLY_THREADS","TL_DEP_GROUPS","TL_DEP_VERIFY","TL_WITNESS","TL_WITNESS_VERIFY","TL_WITNESS_BLOCKS","TL_TRAJECTORY","TL_TRAJECTORY_VERIFY","TL_TRAJECTORY_SELECTIVE","TL_RESIDENT_HOLD","TL_RESIDENT_HOLD_VERIFY","TL_RESIDENT_HOLD_NATIVE","TL_GRID_INCREMENTAL","TL_GRID_VERIFY","TL_MENU_PAYLOAD_REUSE","TL_V16_STATE_PACKET","TL_V16_STATE_VERIFY","TL_GRID_WITNESS_ONLY","TL_GRID_WITNESS_VERIFY","TL_DEP_NATIVE_PACKET","TL_DEP_DESTINATION","TL_DEP_V21_RENEWAL","TL_DEP_PACKET_VERIFY","TL_H06_PACKET","TL_H06_VERIFY","TL_WU21_CODEC","TL_WU21_CODEC_VERIFY","TL_WU21_CODEC_TINY","TL_WU46_RESIDENT","TL_WU46_BANK")}')
 if os.getenv("TL_DETACHED_RECEIVED")=="1":
  if stage!="rolling_delivery" or os.getenv("TL_RESIDENT_HOLD_NATIVE")!="1" or os.getenv("TL_ATTACH_PROBE")=="1":raise ValueError("detached received probe requires WU16, no archive attachment")
  from warm_lifecycle.detached_start import patch_driver
@@ -286,6 +284,16 @@ if os.getenv('TL_WU40_PROFILE')=='1':
  one('streaming.capture(end)',"wu40_phase('research_capture',streaming.capture,end)")
  one('FLUSH(lib,h,end,bank.count)',"wu40_phase('trade_checkpoint',FLUSH,lib,h,end,bank.count)")
  one("  lane_data={};proof={}","  wu40_finish(OUT)\\n  lane_data={};proof={}")
+if os.getenv('TL_WU46_BANK')=='1':
+ one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.wu46_bank_receipt import receipt as wu46_bank_receipt\n r['wu46_bank']=wu46_bank_receipt(ns['ENGINE'])\n atomic_json(OUT/'receipt.json',r)")
+if os.getenv('TL_WU46_RESIDENT')=='1':
+ from warm_lifecycle.wu46_resident import install as wu46_install
+ # Install after the original report-key setup, but before any report owner exists.
+ one('from downstream import Downstream','from downstream import Downstream\nfrom warm_lifecycle.wu46_resident import pair as wu46_pair,install as wu46_install')
+ one('menu_report_cache=install_report_cache()', 'menu_report_cache=install_report_cache()\nwu46_install()')
+ one('ns=dict(base.ns,','ns=dict(base.ns,wu46_pair=wu46_pair,')
+ one("assert B('hg_forward_protected_pair',[P,P,I])(corrective,h,end)", "assert wu46_pair(ENGINE,corrective,h,end)")
+ one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.wu46_resident import receipt as wu46_receipt\n r['wu46_resident']=wu46_receipt()\n atomic_json(OUT/'receipt.json',r)")
 sys.argv[0]=str(p)
 if stage in ('profile','rolling_profile') or os.getenv('TL_FULL_PROFILE')=='1':
  import cProfile
