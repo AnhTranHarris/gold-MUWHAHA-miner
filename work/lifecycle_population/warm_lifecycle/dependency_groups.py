@@ -26,9 +26,28 @@ def original_body(source,name,ns):
     exec(compile(ast.fix_missing_locations(ast.Module(body=[fn],type_ignores=[])),'<original callback body>','exec'),ns,namespace)
     return namespace[fn.name]
 
-def bind(lib,stage,original,fn):
+def bind(lib,stage,original,fn,array_fn=None):
     abi=lib.hg_dependency_abi;abi.argtypes=[];abi.restype=C.c_int
     assert abi()==C.sizeof(Call)==136
+    if array_fn is not None:
+        from . import dependency_packet as packet
+        assert packet.native.abi()==abi()
+        RawBatch=C.CFUNCTYPE(C.c_int,C.c_void_p,C.c_int)
+        @RawBatch
+        def raw_batch(addr,n):
+            try:
+                if not packet.native.dispatch(stage,addr,n,array_fn):return 0
+                PY_COUNTS[stage][0]+=1;PY_COUNTS[stage][1]+=n
+                return 1
+            except BaseException:
+                import traceback
+                traceback.print_exc()
+                return 0
+        f=lib.hg_dependency_bind
+        f.argtypes=[C.c_int,C.c_void_p,RawBatch,C.c_int];f.restype=C.c_int
+        assert f(stage,C.cast(original,C.c_void_p),raw_batch,int(os.getenv('TL_DEP_VERIFY')=='1'))
+        KEEP.append((original,raw_batch,array_fn,lib))
+        return
     ni,na={19:(9,2),20:(9,4),21:(6,5)}[stage]
     @Batch
     def batch(ptr,n):
@@ -52,9 +71,15 @@ def install(ns,engine):
     # remain visible to the original callback body (including arr transport).
     source=(Path(ns['W'])/'run_native.py').read_text()
     lib=C.CDLL(str(Path(engine).resolve()))
+    native=os.getenv('TL_DEP_NATIVE_PACKET')=='1'
+    if native:
+        from . import dependency_packet as packet
+        packet.prepare(ns)
     for stage in (19,21):
         name=f'v{stage}_cb'
-        bind(lib,stage,ns[name],original_body(source,name,ns))
+        fn=original_body(source,name,ns)
+        array_fn=(packet.callback19(ns) if stage==19 else packet.callback21(ns)) if native else None
+        bind(lib,stage,ns[name],fn,array_fn)
 
 def r132_class(base):
     class GroupR132(base):
@@ -64,7 +89,12 @@ def r132_class(base):
             # accidentally substitute the unused early OriginalV20 instance.
             ns=dict(vars(inspect.getmodule(base)),self=self)
             body=original_body(Path(inspect.getfile(base)).read_text(),'cb',ns)
-            bind(lib,20,self.callback,body)
+            array_fn=None
+            if os.getenv('TL_DEP_NATIVE_PACKET')=='1':
+                from . import dependency_packet as packet
+                packet.pin(inspect.getfile(base))
+                array_fn=packet.callback20(self)
+            bind(lib,20,self.callback,body,array_fn)
     return GroupR132
 
 def receipt(engine):

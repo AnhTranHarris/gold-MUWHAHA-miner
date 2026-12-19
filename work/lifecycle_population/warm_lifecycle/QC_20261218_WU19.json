@@ -1,0 +1,725 @@
+{
+  "work_unit": "WU19",
+  "protected_parent": "WU16",
+  "approved": {
+    "combined": false,
+    "transport_only": false
+  },
+  "runs": {
+    "wu19_control": {
+      "month": 4,
+      "quotes": 30000,
+      "wall_seconds": 68.849,
+      "cpu_seconds": 221.54100000000003,
+      "whole_qps": 435.7361762698078,
+      "engine_elapsed_s": 62.359,
+      "initial_checkpoint_quotes": 196,
+      "initial_checkpoint_s": 15.239,
+      "tail_qps": 632.5127334465195,
+      "offers": 736,
+      "settled_trades": 27,
+      "exact_parity": true,
+      "diagnostic": false,
+      "dependency_packet": null,
+      "dependency_groups": {
+        "19": {
+          "packets": 8566,
+          "rows": 9727,
+          "crossings_avoided": 1161,
+          "geometry_reused": 1161,
+          "geometry_verified": 0
+        },
+        "20": {
+          "packets": 8566,
+          "rows": 9727,
+          "crossings_avoided": 1161,
+          "geometry_reused": 1161,
+          "geometry_verified": 0
+        },
+        "21": {
+          "packets": 3762,
+          "rows": 3811,
+          "crossings_avoided": 49,
+          "geometry_reused": 3243,
+          "geometry_verified": 0
+        }
+      }
+    },
+    "wu19_verify": {
+      "month": 4,
+      "quotes": 30000,
+      "wall_seconds": 68.486,
+      "cpu_seconds": 221.648,
+      "whole_qps": 438.0457319744181,
+      "engine_elapsed_s": 63.27,
+      "initial_checkpoint_quotes": 196,
+      "initial_checkpoint_s": 14.798,
+      "tail_qps": 614.8704406667766,
+      "offers": 736,
+      "settled_trades": 27,
+      "exact_parity": true,
+      "diagnostic": true,
+      "dependency_packet": {
+        "native": {
+          "19": {
+            "packets": 8566,
+            "rows": 9727,
+            "scalar_fields": 87543,
+            "input_views": 19454,
+            "output_views": 29181,
+            "borrowed_input_bytes": 2879192,
+            "borrowed_output_bytes": 70190032
+          },
+          "20": {
+            "packets": 8566,
+            "rows": 9727,
+            "scalar_fields": 87543,
+            "input_views": 38908,
+            "output_views": 29181,
+            "borrowed_input_bytes": 10193896,
+            "borrowed_output_bytes": 57272576
+          },
+          "21": {
+            "packets": 3762,
+            "rows": 3811,
+            "scalar_fields": 22866,
+            "input_views": 19055,
+            "output_views": 11433,
+            "borrowed_input_bytes": 3719536,
+            "borrowed_output_bytes": 19237928
+          }
+        },
+        "stage": {
+          "19": {
+            "rows": 9727,
+            "direct_output_arrays": 29181,
+            "output_copy_bytes_avoided": 70190032
+          },
+          "20": {
+            "rows": 9727,
+            "direct_output_arrays": 29181,
+            "output_copy_bytes_avoided": 57272576
+          },
+          "21": {
+            "rows": 3811,
+            "direct_output_arrays": 11433,
+            "output_copy_bytes_avoided": 19237928
+          }
+        },
+        "checks": {
+          "original_view_coordinates_exact": 4198156,
+          "original_views_exact": 77417
+        },
+        "direct_kernel": {
+          "v19_packets": 9727,
+          "v20_packets": 9727,
+          "v19_warm_packets": 9727,
+          "v20_warm_packets": 9727,
+          "v19_heads": 103752,
+          "v20_heads": 64042,
+          "v19_gate_heads": 3848,
+          "v20_gate_heads": 2272,
+          "v19_direct": 9727,
+          "v20_direct": 9727
+        },
+        "v21_renewal": {
+          "v21_renewal_verified": 3811,
+          "v21_renewal_reuses": 3811,
+          "v21_mix_verified": 6486,
+          "v21_mix_calls": 6486,
+          "v21_center_norm_rows_reused": 518880,
+          "v21_stage_verified": 3811
+        }
+      },
+      "dependency_groups": {
+        "19": {
+          "packets": 8566,
+          "rows": 9727,
+          "crossings_avoided": 1161,
+          "geometry_reused": 1161,
+          "geometry_verified": 0
+        },
+        "20": {
+          "packets": 8566,
+          "rows": 9727,
+          "crossings_avoided": 1161,
+          "geometry_reused": 1161,
+          "geometry_verified": 0
+        },
+        "21": {
+          "packets": 3762,
+          "rows": 3811,
+          "crossings_avoided": 49,
+          "geometry_reused": 3243,
+          "geometry_verified": 0
+        }
+      }
+    },
+    "wu19_candidate": {
+      "month": 4,
+      "quotes": 30000,
+      "wall_seconds": 77.275,
+      "cpu_seconds": 231.459,
+      "whole_qps": 388.22387576835973,
+      "engine_elapsed_s": 69.66,
+      "initial_checkpoint_quotes": 196,
+      "initial_checkpoint_s": 14.121,
+      "tail_qps": 536.6319163110608,
+      "offers": 736,
+      "settled_trades": 27,
+      "exact_parity": true,
+      "diagnostic": false,
+      "dependency_packet": {
+        "native": {
+          "19": {
+            "packets": 8566,
+            "rows": 9727,
+            "scalar_fields": 87543,
+            "input_views": 19454,
+            "output_views": 29181,
+            "borrowed_input_bytes": 2879192,
+            "borrowed_output_bytes": 70190032
+          },
+          "20": {
+            "packets": 8566,
+            "rows": 9727,
+            "scalar_fields": 87543,
+            "input_views": 38908,
+            "output_views": 29181,
+            "borrowed_input_bytes": 10193896,
+            "borrowed_output_bytes": 57272576
+          },
+          "21": {
+            "packets": 3762,
+            "rows": 3811,
+            "scalar_fields": 22866,
+            "input_views": 19055,
+            "output_views": 11433,
+            "borrowed_input_bytes": 3719536,
+            "borrowed_output_bytes": 19237928
+          }
+        },
+        "stage": {
+          "19": {
+            "rows": 9727,
+            "direct_output_arrays": 29181,
+            "output_copy_bytes_avoided": 70190032
+          },
+          "20": {
+            "rows": 9727,
+            "direct_output_arrays": 29181,
+            "output_copy_bytes_avoided": 57272576
+          },
+          "21": {
+            "rows": 3811,
+            "direct_output_arrays": 11433,
+            "output_copy_bytes_avoided": 19237928
+          }
+        },
+        "checks": {},
+        "direct_kernel": {
+          "v19_packets": 9727,
+          "v20_packets": 9727,
+          "v19_warm_packets": 9727,
+          "v20_warm_packets": 9727,
+          "v19_heads": 103752,
+          "v20_heads": 64042,
+          "v19_gate_heads": 3848,
+          "v20_gate_heads": 2272,
+          "v19_direct": 9727,
+          "v20_direct": 9727
+        },
+        "v21_renewal": {
+          "v21_renewal_reuses": 3811,
+          "v21_mix_calls": 6486,
+          "v21_center_norm_rows_reused": 518880
+        }
+      },
+      "dependency_groups": {
+        "19": {
+          "packets": 8566,
+          "rows": 9727,
+          "crossings_avoided": 1161,
+          "geometry_reused": 1161,
+          "geometry_verified": 0
+        },
+        "20": {
+          "packets": 8566,
+          "rows": 9727,
+          "crossings_avoided": 1161,
+          "geometry_reused": 1161,
+          "geometry_verified": 0
+        },
+        "21": {
+          "packets": 3762,
+          "rows": 3811,
+          "crossings_avoided": 49,
+          "geometry_reused": 3243,
+          "geometry_verified": 0
+        }
+      }
+    },
+    "wu19_control_repeat": {
+      "month": 4,
+      "quotes": 30000,
+      "wall_seconds": 71.858,
+      "cpu_seconds": 224.5,
+      "whole_qps": 417.49004982047927,
+      "engine_elapsed_s": 65.557,
+      "initial_checkpoint_quotes": 196,
+      "initial_checkpoint_s": 15.048,
+      "tail_qps": 590.0730562869984,
+      "offers": 736,
+      "settled_trades": 27,
+      "exact_parity": true,
+      "diagnostic": false,
+      "dependency_packet": null,
+      "dependency_groups": {
+        "19": {
+          "packets": 8566,
+          "rows": 9727,
+          "crossings_avoided": 1161,
+          "geometry_reused": 1161,
+          "geometry_verified": 0
+        },
+        "20": {
+          "packets": 8566,
+          "rows": 9727,
+          "crossings_avoided": 1161,
+          "geometry_reused": 1161,
+          "geometry_verified": 0
+        },
+        "21": {
+          "packets": 3762,
+          "rows": 3811,
+          "crossings_avoided": 49,
+          "geometry_reused": 3243,
+          "geometry_verified": 0
+        }
+      }
+    },
+    "wu19_candidate_repeat": {
+      "month": 4,
+      "quotes": 30000,
+      "wall_seconds": 69.95,
+      "cpu_seconds": 223.076,
+      "whole_qps": 428.87776983559684,
+      "engine_elapsed_s": 63.35,
+      "initial_checkpoint_quotes": 196,
+      "initial_checkpoint_s": 14.329,
+      "tail_qps": 607.9843332449358,
+      "offers": 736,
+      "settled_trades": 27,
+      "exact_parity": true,
+      "diagnostic": false,
+      "dependency_packet": {
+        "native": {
+          "19": {
+            "packets": 8566,
+            "rows": 9727,
+            "scalar_fields": 87543,
+            "input_views": 19454,
+            "output_views": 29181,
+            "borrowed_input_bytes": 2879192,
+            "borrowed_output_bytes": 70190032
+          },
+          "20": {
+            "packets": 8566,
+            "rows": 9727,
+            "scalar_fields": 87543,
+            "input_views": 38908,
+            "output_views": 29181,
+            "borrowed_input_bytes": 10193896,
+            "borrowed_output_bytes": 57272576
+          },
+          "21": {
+            "packets": 3762,
+            "rows": 3811,
+            "scalar_fields": 22866,
+            "input_views": 19055,
+            "output_views": 11433,
+            "borrowed_input_bytes": 3719536,
+            "borrowed_output_bytes": 19237928
+          }
+        },
+        "stage": {
+          "19": {
+            "rows": 9727,
+            "direct_output_arrays": 29181,
+            "output_copy_bytes_avoided": 70190032
+          },
+          "20": {
+            "rows": 9727,
+            "direct_output_arrays": 29181,
+            "output_copy_bytes_avoided": 57272576
+          },
+          "21": {
+            "rows": 3811,
+            "direct_output_arrays": 11433,
+            "output_copy_bytes_avoided": 19237928
+          }
+        },
+        "checks": {},
+        "direct_kernel": {
+          "v19_packets": 9727,
+          "v20_packets": 9727,
+          "v19_warm_packets": 9727,
+          "v20_warm_packets": 9727,
+          "v19_heads": 103752,
+          "v20_heads": 64042,
+          "v19_gate_heads": 3848,
+          "v20_gate_heads": 2272,
+          "v19_direct": 9727,
+          "v20_direct": 9727
+        },
+        "v21_renewal": {
+          "v21_renewal_reuses": 3811,
+          "v21_mix_calls": 6486,
+          "v21_center_norm_rows_reused": 518880
+        }
+      },
+      "dependency_groups": {
+        "19": {
+          "packets": 8566,
+          "rows": 9727,
+          "crossings_avoided": 1161,
+          "geometry_reused": 1161,
+          "geometry_verified": 0
+        },
+        "20": {
+          "packets": 8566,
+          "rows": 9727,
+          "crossings_avoided": 1161,
+          "geometry_reused": 1161,
+          "geometry_verified": 0
+        },
+        "21": {
+          "packets": 3762,
+          "rows": 3811,
+          "crossings_avoided": 49,
+          "geometry_reused": 3243,
+          "geometry_verified": 0
+        }
+      }
+    },
+    "wu19_transport_only": {
+      "month": 4,
+      "quotes": 30000,
+      "wall_seconds": 71.044,
+      "cpu_seconds": 224.82399999999998,
+      "whole_qps": 422.2735206350994,
+      "engine_elapsed_s": 65.495,
+      "initial_checkpoint_quotes": 196,
+      "initial_checkpoint_s": 16.622,
+      "tail_qps": 609.8254660037239,
+      "offers": 736,
+      "settled_trades": 27,
+      "exact_parity": true,
+      "diagnostic": false,
+      "dependency_packet": {
+        "native": {
+          "19": {
+            "packets": 8566,
+            "rows": 9727,
+            "scalar_fields": 87543,
+            "input_views": 19454,
+            "output_views": 29181,
+            "borrowed_input_bytes": 2879192,
+            "borrowed_output_bytes": 70190032
+          },
+          "20": {
+            "packets": 8566,
+            "rows": 9727,
+            "scalar_fields": 87543,
+            "input_views": 38908,
+            "output_views": 29181,
+            "borrowed_input_bytes": 10193896,
+            "borrowed_output_bytes": 57272576
+          },
+          "21": {
+            "packets": 3762,
+            "rows": 3811,
+            "scalar_fields": 22866,
+            "input_views": 19055,
+            "output_views": 11433,
+            "borrowed_input_bytes": 3719536,
+            "borrowed_output_bytes": 19237928
+          }
+        },
+        "stage": {
+          "19": {
+            "rows": 9727,
+            "direct_output_arrays": 29181,
+            "output_copy_bytes_avoided": 70190032
+          },
+          "20": {
+            "rows": 9727,
+            "direct_output_arrays": 29181,
+            "output_copy_bytes_avoided": 57272576
+          },
+          "21": {
+            "rows": 3811,
+            "copied_output_arrays": 11433,
+            "copied_output_bytes": 19237928
+          }
+        },
+        "checks": {},
+        "direct_kernel": {
+          "v19_packets": 9727,
+          "v20_packets": 9727,
+          "v19_warm_packets": 9727,
+          "v20_warm_packets": 9727,
+          "v19_heads": 103752,
+          "v20_heads": 64042,
+          "v19_gate_heads": 3848,
+          "v20_gate_heads": 2272,
+          "v19_direct": 9727,
+          "v20_direct": 9727
+        }
+      },
+      "dependency_groups": {
+        "19": {
+          "packets": 8566,
+          "rows": 9727,
+          "crossings_avoided": 1161,
+          "geometry_reused": 1161,
+          "geometry_verified": 0
+        },
+        "20": {
+          "packets": 8566,
+          "rows": 9727,
+          "crossings_avoided": 1161,
+          "geometry_reused": 1161,
+          "geometry_verified": 0
+        },
+        "21": {
+          "packets": 3762,
+          "rows": 3811,
+          "crossings_avoided": 49,
+          "geometry_reused": 3243,
+          "geometry_verified": 0
+        }
+      }
+    },
+    "wu19_transport_only_repeat": {
+      "month": 4,
+      "quotes": 30000,
+      "wall_seconds": 71.195,
+      "cpu_seconds": 225.83800000000002,
+      "whole_qps": 421.37790575180844,
+      "engine_elapsed_s": 65.471,
+      "initial_checkpoint_quotes": 196,
+      "initial_checkpoint_s": 14.984,
+      "tail_qps": 590.3301840077644,
+      "offers": 736,
+      "settled_trades": 27,
+      "exact_parity": true,
+      "diagnostic": false,
+      "dependency_packet": {
+        "native": {
+          "19": {
+            "packets": 8566,
+            "rows": 9727,
+            "scalar_fields": 87543,
+            "input_views": 19454,
+            "output_views": 29181,
+            "borrowed_input_bytes": 2879192,
+            "borrowed_output_bytes": 70190032
+          },
+          "20": {
+            "packets": 8566,
+            "rows": 9727,
+            "scalar_fields": 87543,
+            "input_views": 38908,
+            "output_views": 29181,
+            "borrowed_input_bytes": 10193896,
+            "borrowed_output_bytes": 57272576
+          },
+          "21": {
+            "packets": 3762,
+            "rows": 3811,
+            "scalar_fields": 22866,
+            "input_views": 19055,
+            "output_views": 11433,
+            "borrowed_input_bytes": 3719536,
+            "borrowed_output_bytes": 19237928
+          }
+        },
+        "stage": {
+          "19": {
+            "rows": 9727,
+            "direct_output_arrays": 29181,
+            "output_copy_bytes_avoided": 70190032
+          },
+          "20": {
+            "rows": 9727,
+            "direct_output_arrays": 29181,
+            "output_copy_bytes_avoided": 57272576
+          },
+          "21": {
+            "rows": 3811,
+            "copied_output_arrays": 11433,
+            "copied_output_bytes": 19237928
+          }
+        },
+        "checks": {},
+        "direct_kernel": {
+          "v19_packets": 9727,
+          "v20_packets": 9727,
+          "v19_warm_packets": 9727,
+          "v20_warm_packets": 9727,
+          "v19_heads": 103752,
+          "v20_heads": 64042,
+          "v19_gate_heads": 3848,
+          "v20_gate_heads": 2272,
+          "v19_direct": 9727,
+          "v20_direct": 9727
+        }
+      },
+      "dependency_groups": {
+        "19": {
+          "packets": 8566,
+          "rows": 9727,
+          "crossings_avoided": 1161,
+          "geometry_reused": 1161,
+          "geometry_verified": 0
+        },
+        "20": {
+          "packets": 8566,
+          "rows": 9727,
+          "crossings_avoided": 1161,
+          "geometry_reused": 1161,
+          "geometry_verified": 0
+        },
+        "21": {
+          "packets": 3762,
+          "rows": 3811,
+          "crossings_avoided": 49,
+          "geometry_reused": 3243,
+          "geometry_verified": 0
+        }
+      }
+    }
+  },
+  "dependency_fixture": {
+    "folds": 9,
+    "rows": {
+      "19": 243,
+      "20": 243,
+      "21": 162
+    },
+    "coordinates_exact": 527796,
+    "diagnostic": {
+      "native": {
+        "19": {
+          "packets": 27,
+          "rows": 243,
+          "scalar_fields": 2187,
+          "input_views": 486,
+          "output_views": 729,
+          "borrowed_input_bytes": 71928,
+          "borrowed_output_bytes": 1753488
+        },
+        "20": {
+          "packets": 27,
+          "rows": 243,
+          "scalar_fields": 2187,
+          "input_views": 972,
+          "output_views": 729,
+          "borrowed_input_bytes": 254664,
+          "borrowed_output_bytes": 1430784
+        },
+        "21": {
+          "packets": 18,
+          "rows": 162,
+          "scalar_fields": 972,
+          "input_views": 810,
+          "output_views": 486,
+          "borrowed_input_bytes": 158112,
+          "borrowed_output_bytes": 817776
+        }
+      },
+      "stage": {
+        "19": {
+          "rows": 243,
+          "direct_output_arrays": 729,
+          "output_copy_bytes_avoided": 1753488
+        },
+        "20": {
+          "rows": 243,
+          "direct_output_arrays": 729,
+          "output_copy_bytes_avoided": 1430784
+        },
+        "21": {
+          "rows": 162,
+          "direct_output_arrays": 486,
+          "output_copy_bytes_avoided": 817776
+        }
+      },
+      "checks": {},
+      "direct_kernel": {
+        "v19_packets": 243,
+        "v20_packets": 243,
+        "v19_warm_packets": 216,
+        "v20_warm_packets": 216,
+        "v19_heads": 2304,
+        "v20_heads": 1936,
+        "v19_gate_heads": 336,
+        "v20_gate_heads": 224,
+        "v19_direct": 243,
+        "v20_direct": 243
+      }
+    },
+    "pairs": [
+      {
+        "control_s": 0.20536674700008462,
+        "candidate_s": 0.08087427500004196,
+        "speedup": 2.539333391241876
+      },
+      {
+        "control_s": 0.11323416300001554,
+        "candidate_s": 0.07983246099990993,
+        "speedup": 1.4183974987335453
+      },
+      {
+        "control_s": 0.10499157699996431,
+        "candidate_s": 0.07517663499993432,
+        "speedup": 1.3965985176119686
+      },
+      {
+        "control_s": 0.11227735399995709,
+        "candidate_s": 0.07604994999996961,
+        "speedup": 1.4763632849200026
+      }
+    ],
+    "median_speedup": 1.447380391826774
+  },
+  "restoration": {
+    "native_outputs.npz": {
+      "wu18": "4dc3d5053e2aebe62a7ce652efabddd4c16563ae5e2f344859c4aea119a0118f",
+      "wu19": "4dc3d5053e2aebe62a7ce652efabddd4c16563ae5e2f344859c4aea119a0118f"
+    },
+    "trades.csv": {
+      "wu18": "a3e618796db881e814d3934d833e072ee150b1c5346763a9331eb0eedba01ccc",
+      "wu19": "a3e618796db881e814d3934d833e072ee150b1c5346763a9331eb0eedba01ccc"
+    }
+  },
+  "comparison": {
+    "controls": [
+      "wu19_control",
+      "wu19_control_repeat"
+    ],
+    "options": {
+      "combined": [
+        "wu19_candidate",
+        "wu19_candidate_repeat"
+      ],
+      "transport_only": [
+        "wu19_transport_only",
+        "wu19_transport_only_repeat"
+      ]
+    },
+    "strict_both_metrics_vs_all_matched_controls": true,
+    "scope": "Complete protected 30,000 chronological April quotes. Captured source feature fixture across nine frozen original decision folds; no future information, not trading performance research."
+  }
+}

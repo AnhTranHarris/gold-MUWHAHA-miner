@@ -92,7 +92,7 @@ def install_local(owner,compact):
  class ExactLocal(CompactLocal):pass
  ExactLocal.__call__=env['__call__'];ExactLocal.row=row
  compact.__class__=ExactLocal
-def install_v21(v):
+def install_v21(v,direct=False):
  source=Path(inspect.getfile(type(v)));pin(source,'327df708bab90417fead8c213f0da41f31d68baf4e62618653dc84fd3b196219')
  pin(source.parent/'original_v21/research.py','5648bb3abca3f298b2cf2b241084e028d9faefbc2ef877aa8c1cd71b400d11df')
  pin(source.parent/'original_v21/renewal_research.py','49c419515b9400099906ffa3a7023410c453c17708ae67fc80043c59f84744aa')
@@ -148,6 +148,14 @@ def install_v21(v):
  assert '.loc[' not in s
  s=one(s,"def corr(score,th):return int(self.correct(np.array([pa],'i1'),score[None,:],th)[0])",
        "def corr(score,th):\n    d=score[0]-score[1]\n    return 0 if pa==1 and d>th[0] else 1 if pa==0 and -d>th[1] else pa")
+ if direct:
+  # Same native receiver arrays, original f8 assembly order. No change to
+  # renewal/forest/mixture predictions or role ownership. Unbound calls use
+  # original fresh output allocations.
+  s=one(s,"o=np.full(38,-1,'i4');pr=np.ones(38,'f4')",
+       "_dest=getattr(self,'_tl_packet_dest',None);o=np.full(38,-1,'i4') if _dest is None else _dest[1];o.fill(-1);pr=np.ones(38,'f4') if _dest is None else _dest[2];pr.fill(1)")
+  z="np.concatenate((du,reg,morph,basis,pred.ravel(),sc.ravel(),dist.ravel(),a.ravel(),np.array([state]),gates),dtype='f8')"
+  s=one(s,z,"("+z+" if _dest is None else np.concatenate((du,reg,morph,basis,pred.ravel(),sc.ravel(),dist.ravel(),a.ravel(),np.array([state]),gates),out=_dest[0]))")
  fast=types.MethodType(compile_stage(s,tl_packet=packet,tl_main=main,tl_renew=renew),v)
  if VERIFY:
   import copy
