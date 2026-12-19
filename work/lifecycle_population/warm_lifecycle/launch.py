@@ -225,6 +225,9 @@ if os.getenv('TL_CAUSAL_ENGINE')=='1':
   one('from downstream import Downstream','from downstream import Downstream\nfrom warm_lifecycle.causal_phase import install_callbacks as causal_callbacks,callback_receipt as causal_callback_receipt')
   one('ns=dict(base.ns,','ns=dict(base.ns,causal_callbacks=causal_callbacks,')
   one(" atomic_json(OUT/'receipt.json',r)", " r['causal_callback_timing']=causal_callback_receipt()\n atomic_json(OUT/'receipt.json',r)")
+if os.getenv('TL_WU40_LOCAL')=='1':
+ if os.getenv('TL_WU40_BATCH')!='1':raise ValueError('WU40 local requires WU40 parent')
+ os.environ['TL_MATH_LOCAL']='1'
 if any(os.getenv(k)=='1' for k in ('TL_MATH_LOCAL','TL_MATH_V21','TL_MATH_V18')):
  if stage!='rolling_delivery' or os.getenv('TL_COOPERATIVE_SCORE_REUSE')!='1':raise ValueError('specialist math requires the complete qualified protected path')
  one('  install_window(ns)', '  install_window(ns)\n  from warm_lifecycle.specialist_math import install as install_specialist_math\n  install_specialist_math(ns,compact)')
