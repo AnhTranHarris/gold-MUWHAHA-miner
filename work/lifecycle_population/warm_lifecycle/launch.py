@@ -92,6 +92,10 @@ if os.getenv('TL_FEATURE_PACKET_REUSE')=='1':
  if stage!='rolling_delivery' or os.getenv('TL_COOPERATIVE_SCORE_REUSE')!='1':raise ValueError('feature packet requires WU08 protected scoring')
  one('  install_coop(ns)', '  install_coop(ns)\n  from warm_lifecycle.feature_packet_reuse import install as install_feature_packet\n  install_feature_packet(ns)')
  one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.feature_packet_reuse import STATS as feature_packet_stats\n r['feature_packet_reuse']=dict(feature_packet_stats)\n atomic_json(OUT/'receipt.json',r)")
+if os.getenv('TL_WU43_V16')=='1':
+ if stage!='rolling_delivery' or os.getenv('TL_V16_STATE_PACKET')=='1':raise ValueError('WU43 V16 requires original WU40 static owner')
+ one('  install_coop(ns)', '  install_coop(ns)\n  from warm_lifecycle.v16_wu43 import install as install_wu43_v16\n  install_wu43_v16(ns,os.getenv("TL_WU43_VERIFY")=="1")')
+ one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.v16_wu43 import STATS as wu43_v16_stats\n r['wu43_v16']=dict(wu43_v16_stats)\n atomic_json(OUT/'receipt.json',r)")
 if os.getenv('TL_V16_STATE_PACKET')=='1':
  if stage!='rolling_delivery' or os.getenv('TL_RESIDENT_HOLD_NATIVE')!='1' or os.getenv('TL_FEATURE_PACKET_REUSE')=='1':raise ValueError('V16 state packet requires isolated protected WU16')
  one('  install_coop(ns)', '  install_coop(ns)\n  from warm_lifecycle.v16_state_packet import install as install_v16_state_packet\n  install_v16_state_packet(ns,os.getenv("TL_V16_STATE_VERIFY")=="1")')
@@ -194,6 +198,8 @@ if os.getenv('TL_DEP_NATIVE_PACKET')=='1':
  if os.getenv('TL_DEP_GROUPS')!='1' or os.getenv('TL_RESIDENT_HOLD_NATIVE')!='1' or os.getenv('TL_PACKET_TRANSPORT')!='allocated' or stage!='rolling_delivery':raise ValueError('dependency packets require protected WU16 allocated baseline')
  one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.dependency_packet import receipt as dep_packet_receipt\n r['dependency_packet']=dep_packet_receipt()\n atomic_json(OUT/'receipt.json',r)")
 elif os.getenv('TL_DEP_DESTINATION')=='1' or os.getenv('TL_DEP_V21_RENEWAL')=='1':raise ValueError('destination/renewal requires native dependency packet')
+if os.getenv('TL_WU45_MATH')=='1':
+ one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.wu45_math import receipt as wu45_receipt\n r['wu45_native_math']=wu45_receipt()\n atomic_json(OUT/'receipt.json',r)")
 if os.getenv('TL_DEP_GROUPS')=='1':
  one('  ns=callbacks();ACCEL(ns);port=', '  ns=callbacks();ACCEL(ns);dependency_install(ns,ENGINE);port=')
  one('from r132_native_connection import R132Runtime','from r132_native_connection import R132Runtime\nfrom warm_lifecycle.dependency_groups import install as dependency_install,r132_class\nR132Runtime=r132_class(R132Runtime)')
@@ -225,9 +231,6 @@ if os.getenv('TL_CAUSAL_ENGINE')=='1':
   one('from downstream import Downstream','from downstream import Downstream\nfrom warm_lifecycle.causal_phase import install_callbacks as causal_callbacks,callback_receipt as causal_callback_receipt')
   one('ns=dict(base.ns,','ns=dict(base.ns,causal_callbacks=causal_callbacks,')
   one(" atomic_json(OUT/'receipt.json',r)", " r['causal_callback_timing']=causal_callback_receipt()\n atomic_json(OUT/'receipt.json',r)")
-if os.getenv('TL_WU40_LOCAL')=='1':
- if os.getenv('TL_WU40_BATCH')!='1':raise ValueError('WU40 local requires WU40 parent')
- os.environ['TL_MATH_LOCAL']='1'
 if any(os.getenv(k)=='1' for k in ('TL_MATH_LOCAL','TL_MATH_V21','TL_MATH_V18')):
  if stage!='rolling_delivery' or os.getenv('TL_COOPERATIVE_SCORE_REUSE')!='1':raise ValueError('specialist math requires the complete qualified protected path')
  one('  install_window(ns)', '  install_window(ns)\n  from warm_lifecycle.specialist_math import install as install_specialist_math\n  install_specialist_math(ns,compact)')

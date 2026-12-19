@@ -75,6 +75,9 @@ def install(ns,engine):
     if native:
         from . import dependency_packet as packet
         packet.prepare(ns)
+    if os.getenv("TL_WU45_MATH")=="1":
+        from . import wu45_math
+        wu45_math.install()
     for stage in (19,21):
         name=f'v{stage}_cb'
         fn=original_body(source,name,ns)

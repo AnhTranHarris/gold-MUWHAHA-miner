@@ -1,0 +1,84 @@
+{
+  "status": "REJECTED FOR THROUGHPUT; KEEP WU44 UNCHANGED",
+  "parent_commit": "049cf3a516079bd95761552272af5bad46a61a66",
+  "tape_sha256": "bc868e6b8bd4c85584dce70196ee9cbd52826d71134c5eb01955a33c2b2d79fb",
+  "control": {
+    "quotes": 45000,
+    "offers": 1059,
+    "settled": 121,
+    "warm_seconds": 83.11,
+    "warm_qps": 539.0927686199013,
+    "wall_seconds": 112.23599999999999,
+    "full_qps": 400.9408745856945
+  },
+  "generic_rejected": {
+    "quotes": 45000,
+    "offers": 1059,
+    "settled": 121,
+    "warm_seconds": 88.842,
+    "warm_qps": 504.3110240651944,
+    "wall_seconds": 120.201,
+    "full_qps": 374.3729253500387
+  },
+  "native_packet_rejected": {
+    "quotes": 45000,
+    "offers": 1059,
+    "settled": 121,
+    "warm_seconds": 90.41999999999999,
+    "warm_qps": 495.5098429550985,
+    "wall_seconds": 120.966,
+    "full_qps": 372.00535687713904
+  },
+  "measured_native_calls": {
+    "packets": {
+      "v19_packets": 13931,
+      "v20_packets": 13931,
+      "v19_warm_packets": 13931,
+      "v20_warm_packets": 13931,
+      "v19_heads": 148596,
+      "v20_heads": 91686,
+      "v19_gate_heads": 5516,
+      "v20_gate_heads": 3240,
+      "v19_direct": 0,
+      "v20_direct": 0
+    },
+    "math": {
+      "blas_products": 372698,
+      "ufunc_loops": 275182,
+      "generic_products": 0,
+      "generic_fallback": 0
+    }
+  },
+  "parity": {
+    "exact_native_arrays": 17,
+    "trades_exact": true,
+    "downstream_receipts_exact": true,
+    "journals_exact": true,
+    "full_report_rows": {
+      "evidence": 281571,
+      "lane_packets": 2549,
+      "frontiers": 279,
+      "surface": 193957,
+      "atlas": 11112,
+      "seq": 6540,
+      "paths": 244
+    },
+    "control_internal_seconds": 107.818261484,
+    "candidate_internal_seconds": 116.36077812700023,
+    "control_report_bytes": 91000832,
+    "candidate_report_bytes": 91000832
+  },
+  "observer_hashes": {
+    "wu33_grid_witnesses.jsonl": "bf2e8ee0d7470b1a16d7e28081ca441c5589360a3fca55ddff2a9f946ac85397",
+    "wu33_observer_events.jsonl": "825bdcc6808139afdd661e1339d67426dca792b0a4b4a5263a5a90edb41895d5"
+  },
+  "causal_catalog": "PASS 66 native/Python eligibility cases; January 2027 uses bundle 9; delayed activation and pre-eligibility rejection pass.",
+  "scope": "45,000 exact received April Coinexx quotes, all existing entry and downstream evaluation; not nine-month or live proof",
+  "notes": [
+    "First generic replay did not route V19/V20 to new backend; generic route rejected and restored to original sources.",
+    "Second replay used active independent V19/V20 owners, verified by measured per-stage calls. Both candidates exact but slower.",
+    "Existing catalog already selects latest eligible causal model ID, not wall calendar month. Legacy unbound and cross-bundle downstream transitions remain unqualified.",
+    "No new trading model fitted, no fixed dates inserted for new decision code.",
+    "Final V15 source restored to pinned WU44 byte-identical source. The second benchmark loaded semantically identical initialization with assignments in swapped order."
+  ]
+}
