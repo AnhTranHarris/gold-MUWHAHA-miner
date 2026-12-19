@@ -12,6 +12,10 @@ if early_threads!='0':
  for key in ('OMP_NUM_THREADS','NUMBA_NUM_THREADS'):os.environ[key]='1'
 D=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(D))
+if os.getenv('TL_DETACHED_DENY_ARCHIVE')=='1':
+ if os.getenv('TL_DETACHED_RECEIVED')!='1':raise ValueError('archive barrier only for detached received candidate')
+ from warm_lifecycle.archive_read_barrier import install
+ install()
 from speed8.launch import source_patch as speed8_patch
 p=D/'run_coinexx_protected_month.py'
 stage=os.getenv('TL_WARM_STAGE','reference')
@@ -121,6 +125,16 @@ if stage.startswith('rolling'):
  if os.getenv('TL_WITNESS')=='1':
   if os.getenv('TL_DEP_GROUPS')!='1' or stage!='rolling_delivery':raise ValueError('matured witness requires approved WU13')
   native_name='engine_matured_witness.so'
+  if os.getenv('TL_RECOVERY_BOUNDARY')=='1':
+   if os.getenv('TL_DETACHED_RECEIVED')!='1' or os.getenv('TL_TRAJECTORY')=='1':raise ValueError('recovery boundary requires received WU16 candidate')
+   native_name='engine_recovery_boundary.so'
+   if os.getenv('TL_COMPONENT_STATE')=='1':native_name='engine_component_state.so'
+   if os.getenv('TL_LIFECYCLE_STATE')=='1':
+    if os.getenv('TL_COMPONENT_STATE')!='1':raise ValueError('lifecycle state requires component recovery')
+    native_name='engine_lifecycle_state.so'
+    if os.getenv('TL_INFERENCE_STATE')=='1':native_name='engine_inference_state.so'
+    if os.getenv('TL_STORAGE_STATE')=='1':native_name='engine_storage_state.so'
+    if os.getenv('TL_NATIVE_RECONSTRUCT')=='1':native_name='engine_native_reconstruct.so'
  elif os.getenv('TL_WITNESS_VERIFY')=='1':raise ValueError('witness verification requires witness engine')
  if os.getenv('TL_TRAJECTORY')=='1':
   if os.getenv('TL_WITNESS')!='1' or os.getenv('TL_DEP_GROUPS')!='1' or stage!='rolling_delivery':raise ValueError('trajectory accumulator requires approved WU14')
@@ -241,6 +255,14 @@ one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.timing import re
 # Pin newly connected code and binaries as part of future restart witness.
 one('scope=restart_scope(', "source_files.extend(x for folder in ('warm_lifecycle','speed9','speed10','coop_compute','native_dispatch','native_packets','native_source_packets','native_v5v7','rolling120','policy_routes') for x in (D/folder).iterdir() if x.is_file() and x.suffix in ('.py','.cpp','.so') and not x.name.startswith('test_'))\nscope=restart_scope(")
 one('"TL_SPEED8_CAPSULE_INTERVAL")}', '"TL_SPEED8_CAPSULE_INTERVAL","TL_HFT_CANONICAL_MENU","TL_HFT_SHARE_LIVE","TL_RESEARCH_SPOOL","TL_BOUNDED_FINAL","TL_MENU_EFFICIENT","TL_MENU_BOUNDED","TL_MENU_REPORT_CACHE","TL_RECIPIENT_BATCH","TL_SURFACE_COOP","TL_SURFACE_VERIFY","TL_HAZARD_COOP","TL_HAZARD_COOP_VERIFY","TL_STATE_REUSE","TL_STATE_REUSE_VERIFY","TL_JIT_TIMING","TL_COMPILED_REUSE","TL_COMPILED_VERIFY","TL_FORMATION_REUSE","TL_FORMATION_VERIFY","TL_V17_SCORE_REUSE","TL_V17_SCORE_VERIFY","TL_COOPERATIVE_SCORE_REUSE","TL_COOPERATIVE_SCORE_VERIFY","TL_REPORT_CODEC_REUSE","TL_FEATURE_PACKET_REUSE","TL_FEATURE_PACKET_VERIFY","TL_OBSERVER_SCHEDULE","TL_OBSERVER_SCHEDULE_VERIFY","TL_POINTER_TRANSPORT","TL_POINTER_VERIFY","TL_CAUSAL_ENGINE","TL_CAUSAL_RESIDENT","TL_CAUSAL_TRACE","TL_CAUSAL_CALLBACK_TRACE","TL_CAUSAL_V5_PACKET","TL_CAUSAL_V5_VERIFY","TL_MATH_LOCAL","TL_MATH_V21","TL_MATH_V18","TL_MATH_VERIFY","TL_MATH_EARLY_THREADS","TL_DEP_GROUPS","TL_DEP_VERIFY","TL_WITNESS","TL_WITNESS_VERIFY","TL_WITNESS_BLOCKS","TL_TRAJECTORY","TL_TRAJECTORY_VERIFY","TL_TRAJECTORY_SELECTIVE","TL_RESIDENT_HOLD","TL_RESIDENT_HOLD_VERIFY","TL_RESIDENT_HOLD_NATIVE","TL_GRID_INCREMENTAL","TL_GRID_VERIFY","TL_MENU_PAYLOAD_REUSE","TL_V16_STATE_PACKET","TL_V16_STATE_VERIFY","TL_GRID_WITNESS_ONLY","TL_GRID_WITNESS_VERIFY","TL_DEP_NATIVE_PACKET","TL_DEP_DESTINATION","TL_DEP_V21_RENEWAL","TL_DEP_PACKET_VERIFY","TL_H06_PACKET","TL_H06_VERIFY","TL_WU21_CODEC","TL_WU21_CODEC_VERIFY","TL_WU21_CODEC_TINY")}')
+if os.getenv("TL_DETACHED_RECEIVED")=="1":
+ if stage!="rolling_delivery" or os.getenv("TL_RESIDENT_HOLD_NATIVE")!="1" or os.getenv("TL_ATTACH_PROBE")=="1":raise ValueError("detached received probe requires WU16, no archive attachment")
+ from warm_lifecycle.detached_start import patch_driver
+ s=patch_driver(s)
+elif os.getenv("TL_ATTACH_PROBE")=="1":
+ if stage!="rolling_delivery" or os.getenv("TL_RESIDENT_HOLD_NATIVE")!="1":raise ValueError("attachment probe requires approved protected WU16")
+ from warm_lifecycle.attach_start import patch_driver
+ s=patch_driver(s)
 sys.argv[0]=str(p)
 if stage in ('profile','rolling_profile') or os.getenv('TL_FULL_PROFILE')=='1':
  import cProfile
