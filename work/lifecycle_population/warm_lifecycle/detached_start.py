@@ -89,4 +89,10 @@ del _detached
         one("from warm_lifecycle.downstream_checkpoint import DownstreamCheckpoint as ComponentCheckpoint","from warm_lifecycle.scanner_checkpoint import ScannerCheckpoint as ComponentCheckpoint")
         one("  pipeline=HoldPipeline(lib,h,ReceivedQuoteInput(raw,month),month,n,extended=True,received=received)","  from warm_lifecycle.scanner_checkpoint import setup_scanners\n  setup_scanners()\n  pipeline=HoldPipeline(lib,h,ReceivedQuoteInput(raw,month),month,n,extended=True,received=received)")
         one("witness=RestartWitness(args.verify_restart_from,scope)","scope['scanner_recovery_contract']=dict(version=1,independent_r61_suffix=True,independent_grid_suffix=os.getenv('TL_GRID_STATE')=='1',whole_runtime_restore=False)\nwitness=RestartWitness(args.verify_restart_from,scope)")
+    if os.getenv('TL_OBSERVER_STATE')=='1':
+        if os.getenv('TL_SCANNER_STATE')!='1':raise ValueError('observer state requires WU32')
+        one("scope=restart_scope(", "source_files.extend(D/'warm_lifecycle'/x for x in ('observer_context.py','observer_checkpoint.py'))\nscope=restart_scope(")
+        one("from warm_lifecycle.scanner_checkpoint import ScannerCheckpoint as ComponentCheckpoint","from warm_lifecycle.observer_checkpoint import ObserverCheckpoint as ComponentCheckpoint")
+        one("  setup_scanners()\n  pipeline=HoldPipeline", "  setup_scanners()\n  from warm_lifecycle.observer_context import setup as setup_observers\n  setup_observers(raw,OUT)\n  pipeline=HoldPipeline")
+        one("witness=RestartWitness(args.verify_restart_from,scope)","scope['observer_recovery_contract']=dict(version=1,causal_bounded_context=True,whole_runtime_restore=False)\nwitness=RestartWitness(args.verify_restart_from,scope)")
     return text
