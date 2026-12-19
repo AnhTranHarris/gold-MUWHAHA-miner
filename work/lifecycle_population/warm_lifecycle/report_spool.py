@@ -60,6 +60,24 @@ class EvidenceStore:
             self.codec=Codec()
         self.compress=zlib.compress if self.codec is None else self.codec.compress
         self.decompress=zlib.decompress if self.codec is None else self.codec.decompress
+        # Lossless reporting codec: retain canonical typed bytes, identities,
+        # all matured recipient records, and existing transaction semantics.
+        # Reader detects the codec regardless of runtime settings.
+        _previous_decompress=self.decompress
+        self._zstd_decoder=None
+        def decode_codec(data):
+            if data.startswith(b'Z'):
+                if self._zstd_decoder is None:
+                    import zstandard
+                    self._zstd_decoder=zstandard.ZstdDecompressor()
+                return self._zstd_decoder.decompress(data[1:])
+            return _previous_decompress(data)
+        self.decompress=decode_codec
+        if create and os.getenv('TL_WU38_ZSTD')=='1':
+            if self.codec is not None:raise ValueError('select exactly one report codec')
+            import zstandard
+            self._zstd_encoder=zstandard.ZstdCompressor(level=3)
+            self.compress=lambda raw,level=1:b'Z'+self._zstd_encoder.compress(raw)
         self.db.execute('PRAGMA journal_mode=WAL')
         self.db.execute('PRAGMA synchronous=FULL')
         self.db.execute('PRAGMA cache_size=-8192')
