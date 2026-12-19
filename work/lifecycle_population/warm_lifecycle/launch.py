@@ -283,6 +283,14 @@ if os.getenv('TL_WU40_PROFILE')=='1':
  one('streaming.capture(end)',"wu40_phase('research_capture',streaming.capture,end)")
  one('FLUSH(lib,h,end,bank.count)',"wu40_phase('trade_checkpoint',FLUSH,lib,h,end,bank.count)")
  one("  lane_data={};proof={}","  wu40_finish(OUT)\\n  lane_data={};proof={}")
+if os.getenv('TL_WU48_SAMPLE')=='1':
+ one('from downstream import Downstream','from downstream import Downstream\nfrom warm_lifecycle.wu48_sampler import start as wu48_start,finish as wu48_finish')
+ one('ns=dict(base.ns,','ns=dict(base.ns,wu48_start=wu48_start,wu48_finish=wu48_finish,')
+ one('   j,end=block.start,block.end',r'   j,end=block.start,block.end\n   wu48_start(OUT)')
+ one("  lane_data={};proof={}","  wu48_finish(OUT)\\n  lane_data={};proof={}")
+if os.getenv('TL_WU48_NATIVE_PACKET')=='1':
+ one('  setup_forecasts()\n  from warm_lifecycle.wu44_observer_event import install as install_wu44','  setup_forecasts()\n  from warm_lifecycle.wu48_source_packet import install as wu48_packet_install\n  wu48_packet_install(ns)\n  from warm_lifecycle.wu44_observer_event import install as install_wu44')
+ one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.wu48_source_packet import receipt as wu48_packet_receipt\n r['wu48_source_packet']=wu48_packet_receipt()\n atomic_json(OUT/'receipt.json',r)")
 if os.getenv('TL_WU47_GROUP_ROUTE')=='1':
  one('  setup_forecasts()\n  from warm_lifecycle.wu44_observer_event import install as install_wu44','  setup_forecasts()\n  from warm_lifecycle.wu47_group_route import install as wu47_group_install\n  wu47_group_install()\n  from warm_lifecycle.wu44_observer_event import install as install_wu44')
  one(" atomic_json(OUT/'receipt.json',r)", " from warm_lifecycle.wu47_group_route import receipt as wu47_group_receipt\n r['wu47_group_route']=wu47_group_receipt()\n atomic_json(OUT/'receipt.json',r)")

@@ -1,0 +1,184 @@
+Total: 21521
+9002 python3.12
+5290 _multiarray_umath.cpython-312-x86_64-linux-gnu.so
+2837 libc.so.6
+890 engine_wu40_batch.so
+417 lib_lightgbm.so
+380 ld-linux-x86-64.so.2
+344 libscipy_openblas64_-fdde5778.so
+279 _ctypes.cpython-312-x86_64-linux-gnu.so
+274 libllvmlite.so
+274 libm.so.6
+206 backend_c.cpython-312-x86_64-linux-gnu.so
+197 _sqlite3.cpython-312-x86_64-linux-gnu.so
+190 libtorch_cpu.so
+139 libstdc++.so.6.0.33
+125 v10_scan.so
+81 zlib.cpython-312-x86_64-linux-gnu.so
+64 v13_owner_state.so
+48 libtorch_python.so
+44 _packets.so
+32 <unmapped>
+31 libgomp.so.1.0.0
+31 _deep.so
+31 hazard_grid_state.so
+27 libc10.so
+23 v18_owner_state.so
+
+ python3.12 9002
+3381 _PyEval_EvalFrameDefault
+525 _PyObject_Malloc
+296 _PyObject_Free
+254 PyDict_GetItemWithError
+200 tupledealloc
+171 _PyObject_GenericGetAttrWithDict
+124 PyObject_GenericGetAttr
+124 _PyObject_LookupAttr
+118 gc_collect_main
+114 deduce_unreachable.warm
+
+ _multiarray_umath.cpython-312-x86_64-linux-gnu.so 5290
+341 ufunc_generic_fastcall
+308 PyArray_NewFromDescr_int
+141 array_dealloc
+133 PyArray_DiscoverDTypeAndShape_Recursive
+133 npyiter_fill_axisdata
+117 PyArrayIdentityHash_GetItem
+107 prepare_index
+105 PyUFunc_DefaultLegacyInnerLoopSelector
+103 PyUFunc_GeneralizedFunctionInternal
+101 promote_and_get_info_and_ufuncimpl(_tagPyUFuncObject*, tagPyArrayObject* const*, PyArray_DTypeMeta**, PyArray_DTypeMeta**, unsigned char)
+
+ libc.so.6 2837
+1672 _dl_mcount_wrapper@GLIBC_2.2.5
+338 utmpxname@@GLIBC_2.2.5
+177 __default_morecore@GLIBC_2.2.5
+175 sem_trywait@GLIBC_2.2.5
+96 malloc@@GLIBC_2.2.5
+61 timer_settime@GLIBC_2.2.5
+56 pthread_mutex_lock@@GLIBC_2.2.5
+55 free@@GLIBC_2.2.5
+50 pthread_getspecific@GLIBC_2.2.5
+23 vfprintf@@GLIBC_2.2.5
+
+ engine_wu40_batch.so 890
+75 void hgaovl15::Connection::observe<hgaovl14::Connection, hgaovl13::Connection>(Q const*, int, hgaovl14::Connection const&, hgaovl13::Connection const&)
+67 void hgaovl17::Connection::observe<hgaovl14::Connection, hgaovl16::Connection>(Q const*, int, hgaovl14::Connection const&, hgaovl16::Connection const&)
+43 void hgaovl14::Connection::observe<hgaovl13::Connection>(Q const*, int, hgaovl13::Connection const&)
+35 hgaovl19::Connection::observe(Q const*, int, hgaovl17::Connection const&)
+32 long& std::vector<long, std::allocator<long> >::emplace_back<long>(long&&) [clone .isra.0]
+30 ReplayState::advance(int)
+25 hgaovl18::Connection::observe(Q const*, int, hgaovl17::Connection const&)
+24 lnr1::Window::push(long, double, double, lnr1::C const&)
+23 ln15::Window::push(long, double, double, ln15::C const&)
+21 hgaovl20::Connection::observe(Q const*, int, hgaovl19::Connection const&, hgaovl17::Connection const&)
+
+ lib_lightgbm.so 417
+301 LightGBM::GBDT::PredictRaw(double const*, double*, LightGBM::PredictionEarlyStopInstance const*) const
+22 LGBM_BoosterLoadModelFromString
+19 std::_Function_handler<void (std::vector<std::pair<int, double>, std::allocator<std::pair<int, double> > > const&, double*), LightGBM::Predictor::Predictor(LightGBM::Boosting*, int, int, bool, bool, bool, bool,
+8 LightGBM::GBDT::PredictLeafIndex(double const*, double*) const
+7 std::_Function_handler<std::vector<double, std::allocator<double> > (int), RowFunctionFromDenseMatrix_helper<float>(void const*, int, int, int)::{lambda(int)#1}>::_M_invoke(std::_Any_data const&, int&&)
+7 LGBM_BoosterPredictForMatSingleRowFast
+5 LGBM_BoosterGetNumFeature
+4 std::vector<std::pair<int, double>, std::allocator<std::pair<int, double> > >::reserve(unsigned long)
+4 LightGBM::Config::GetMembersFromString(std::unordered_map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator
+4 RowPairFunctionFromDenseMatrix(void const*, int, int, int, int)
+
+ ld-linux-x86-64.so.2 380
+372 _dl_find_dso_for_object@@GLIBC_PRIVATE
+8 __tls_get_addr@@GLIBC_2.3
+
+ libscipy_openblas64_-fdde5778.so 344
+106 sgemv_kernel_4x8
+71 sgemv_n_SKYLAKEX
+33 scipy_cblas_sgemv64_
+30 sgemv_kernel_4x4
+29 sgemm_kernel_SKYLAKEX
+21 sgemm_itcopy_SKYLAKEX
+13 dgemv_kernel_4x4
+12 sdot_k_SKYLAKEX
+8 dgemv_kernel_4x4.isra.0
+4 sgemm_small_kernel_b0_nn_SKYLAKEX
+
+ _ctypes.cpython-312-x86_64-linux-gnu.so 279
+27 PyCFuncPtr_call
+25 ffi_call_int
+24 _CallPythonObject
+20 classify_argument
+20 _ctypes_callproc
+16 ffi_closure_unix64_inner
+13 ConvParam
+11 _ctypes_get_fielddesc
+9 ffi_prep_cif_machdep
+9 ffi_closure_unix64
+
+ libllvmlite.so 274
+4 llvm::SelectionDAGISel::SelectCodeCommon(llvm::SDNode*, unsigned char const*, unsigned int)
+4 llvm::Value::setValueName(llvm::StringMapEntry<llvm::Value*>*) [clone .localalias]
+4 llvm::ilist_detail::node_base_prevnext<llvm::ilist_node_base<true, llvm::BasicBlock>, true>::isSentinel() const
+3 llvm::simplify_type<llvm::Value const* const>::getSimplifiedValue(llvm::Value const* const&)
+3 llvm::Value::getValueID() const
+3 llvm::PointerIntPair<llvm::ilist_node_base<true, llvm::BasicBlock>*, 1u, unsigned int, llvm::PointerLikeTypeTraits<llvm::ilist_node_base<true, llvm::BasicBlock>*>, llvm::PointerIntPairInfo<llvm::ilist_node_base
+3 llvm::ilist_iterator_w_bits<llvm::ilist_detail::node_options<llvm::Instruction, true, false, void, true, llvm::BasicBlock>, true, true>::operator*() const
+3 llvm::ValueHandleBase::AddToUseList() [clone .localalias]
+2 llvm::ilist_iterator_w_bits<llvm::ilist_detail::node_options<llvm::Instruction, true, false, void, true, llvm::BasicBlock>, true, true>::ilist_iterator_w_bits(llvm::ilist_node_impl<llvm::ilist_detail::node_opti
+2 llvm::simple_ilist<llvm::Instruction, llvm::ilist_iterator_bits<true>, llvm::ilist_parent<llvm::BasicBlock> >::back() const
+
+ libm.so.6 274
+116 fsubl@@GLIBC_2.28
+115 fetestexcept@@GLIBC_2.2.5
+19 tanhf64@@GLIBC_2.27
+8 logp1f64@@GLIBC_2.40
+5 exp2f64@@GLIBC_2.27
+4 asinhf64@@GLIBC_2.27
+4 tanhf@@GLIBC_2.2.5
+1 lroundf64@@GLIBC_2.27
+1 expf@GLIBC_2.2.5
+1 exp@GLIBC_2.2.5
+
+ backend_c.cpython-312-x86_64-linux-gnu.so 206
+53 ZSTD_compressBlock_doubleFast
+49 HUF_buildCTable_wksp
+21 ZSTD_buildCTable.constprop.0
+14 FSE_compress_usingCTable_generic
+11 ZSTD_encodeSequences_bmi2
+10 ZSTD_buildSequencesStatistics
+8 HUF_writeCTable_wksp
+6 FSE_buildCTable_wksp
+6 HUF_compress1X_usingCTable_internal_bmi2
+4 HIST_count_simple
+
+ _sqlite3.cpython-312-x86_64-linux-gnu.so 197
+24 pcache1Fetch
+20 sqlite3VdbeExec
+18 sqlite3BtreeIndexMoveto
+15 vdbeRecordCompareString
+13 walChecksumBytes
+7 getPageNormal
+7 balance
+7 _pysqlite_query_execute
+6 cellSizePtrIdxLeaf
+5 sqlite3PcacheRelease
+
+ libtorch_cpu.so 190
+41 mkl_blas_def_xsgemv
+7 torch::autograd::DifferentiableViewMeta::DifferentiableViewMeta(c10::TensorImpl*, std::optional<torch::autograd::ViewInfo>, std::optional<torch::autograd::ViewInfo>, bool, torch::autograd::CreationMeta)
+5 at::native::layer_norm_with_mean_rstd_out(at::Tensor&, at::Tensor&, at::Tensor&, at::Tensor const&, c10::ArrayRef<long>, at::Tensor const&, at::Tensor const&, double, long, long) [clone .isra.0]
+4 at::TensorIteratorBase::compute_types(at::TensorIteratorConfig const&)
+4 c10::impl::OperatorEntry::lookup(c10::DispatchKeySet) const
+4 void c10::function_ref<void (char**, long const*, long, long)>::callback_fn<at::native::AVX512::VectorizedLoop2d<at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&)::{lambda()#2}::operator()
+3 at::_ops::t::redispatch(c10::DispatchKeySet, at::Tensor const&)
+3 mkl_serv_intel_cpu
+3 at::_ops::copy_::call(at::Tensor&, at::Tensor const&, bool)
+3 at::meta::structured_addmm::meta(at::Tensor const&, at::Tensor const&, at::Tensor const&, c10::Scalar const&, c10::Scalar const&)
+
+ libstdc++.so.6.0.33 139
+108 std::_Rb_tree_increment(std::_Rb_tree_node_base const*)@@GLIBCXX_3.4
+15 std::_Rb_tree_insert_and_rebalance(bool, std::_Rb_tree_node_base*, std::_Rb_tree_node_base*, std::_Rb_tree_node_base&)@@GLIBCXX_3.4
+8 std::_Rb_tree_rebalance_for_erase(std::_Rb_tree_node_base*, std::_Rb_tree_node_base&)@@GLIBCXX_3.4
+2 std::_Hash_bytes(void const*, unsigned long, unsigned long)@@CXXABI_1.3.5
+2 std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::find_last_not_of(char const*, unsigned long, unsigned long) const@@GLIBCXX_3.4.21
+2 std::condition_variable::notify_all()@@GLIBCXX_3.4.11
+1 __cxa_guard_acquire@@CXXABI_1.3
+1 std::__detail::_Prime_rehash_policy::_M_need_rehash(unsigned long, unsigned long, unsigned long) const@@GLIBCXX_3.4.18
