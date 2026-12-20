@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+root="$(realpath "${1:?runtime path}")"
+offset="${2:-5015135}"; n="${3:-90000}"; stem="${4:-active90k}"; batch="${5:-4096}"; active="${6:-1}"
+lgb="$(python -c 'import lightgbm,pathlib; print(next(pathlib.Path(lightgbm.__file__).parent.rglob("lib_lightgbm.so")))')"
+./driver "$root/../tl_range05_scratch/raw/month09.bin" "$offset" "$n" "$root/engine_native_protection_active.so" ../native_execution/tl_directional_native/original_models ../native_execution/tl_directional_native/four.bin ../joined/projection.bin "$stem" "$batch" ../tl_native_source_routes/source_packet.so ../tl_native_source_routes/compiled_bank.bin 9 ../native_lifecycle/hft_9.bin "$root/original_plerci" "$lgb" protection_9.bin "$root/original_plerci/session_windows_2026.csv" "$active"
