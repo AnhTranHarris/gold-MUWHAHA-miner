@@ -1,0 +1,89 @@
+"""One authoritative, native per-quote execution owner.
+Source specialists remain separately bound; the source engine consumes matched
+actual fills/settlements rather than opening and closing its own account.
+"""
+import ctypes as C
+import os,sys,runpy,subprocess,tempfile
+from pathlib import Path
+D=Path(__file__).resolve().parent;R=Path(os.environ['TL_INHERITED_RUNTIME']).resolve()
+P=C.c_void_p;I=C.c_int;L=C.c_int64
+# Match the approved rolling/R03 benchmark, not the compatibility geometry.
+os.environ.setdefault('TL_GEOMETRY_CAP','1');os.environ.setdefault('TL_EVENT_UNION_NATIVE','1')
+class Packet(C.Structure):
+ _fields_=[('d',C.c_int32),('chosen',C.c_int32),('t',L),('frame',C.c_float*16)]
+class Owner:
+ def __init__(self,a,here):
+  import lightgbm
+  self.lib=C.CDLL(str(D/'owner.so'))
+  base=D.parent;root=R;bank=base/'native_execution/tl_directional_native'
+  lgb=next(Path(lightgbm.__file__).parent.rglob('lib_lightgbm.so'))
+  out=here/a.tag
+  args=['owner',root.parent/'tl_range05_scratch/raw/month09.bin',a.offset,a.n,root/'engine_native_trailing_owner.so',bank/'original_models',bank/'four.bin',base/'joined/projection.bin',out,4096,base/'tl_native_source_routes/source_packet.so',base/'tl_native_source_routes/compiled_bank.bin',9,base/'native_lifecycle/hft_9.bin',root/'original_plerci',lgb,base/'native_protection/protection_9.bin',root/'original_plerci/session_windows_2026.csv',1,1]
+  self.argv=(C.c_char_p*len(args))(*[os.fsencode(str(x)) for x in args])
+  self.lib.owner_create.argtypes=[I,C.POINTER(C.c_char_p)];self.lib.owner_create.restype=P
+  self.lib.owner_offer.argtypes=[P,C.POINTER(Packet)];self.lib.owner_offer.restype=I
+  self.lib.owner_step.argtypes=[P,I,I,P,P];self.lib.owner_step.restype=I
+  self.lib.owner_stat.argtypes=[P,I];self.lib.owner_stat.restype=L
+  self.lib.owner_free.argtypes=[P];self.lib.owner_free.restype=None
+  self.h=self.lib.owner_create(len(args),self.argv);assert self.h,'owner initialization'
+  self.step=C.cast(self.lib.owner_step,P);self.views=C.cast(self.lib.owner_views,P);events=(L*18)();snapshot=(L*6)()
+  assert self.lib.owner_step(self.h,0,-1,C.addressof(events),C.addressof(snapshot))==0
+  self.out=out;self.finished=False
+ def offer(self,d,side,t,frame):
+  if d>=0:
+   p=Packet(d,side,t,(C.c_float*16)(*frame));assert self.lib.owner_offer(self.h,C.byref(p)),'owner offer boundary'
+ def bind(self,lib,h):
+  fn=lib.hg_owner_source_bind;fn.argtypes=[P,P,P,P];fn.restype=I
+  assert fn(h,self.step,self.views,self.h),'source projection binding'
+ def finish(self,n):
+  import json
+  stats=[self.lib.owner_stat(self.h,i) for i in range(6)]
+  assert stats[0]==n and stats[3]==0,stats
+  (Path(str(self.out)+'.owner.json')).write_text(json.dumps(dict(quotes=stats[0],projected_actual_fills=stats[1],broad_only_actual_fills=stats[2],completion_status=stats[3],canonical_book_view_deliveries=stats[4],native_owner_step_s=stats[5]/1e9,independent_source_execution=False),indent=2)+'\n')
+  self.finished=True
+ def close(self):
+  if self.h:self.lib.owner_free(self.h);self.h=None
+
+with tempfile.TemporaryDirectory() as t:
+ subprocess.run([sys.executable,str(D.parent/'rolling_ledger_plane/install.py'),str(R),t],check=True)
+ sys.path.insert(0,t)
+ import test_native_forward_entry as live
+ s=(R/'test_native_forward_entry.py').read_text()
+ if os.getenv('TL_R03_GOVERNOR'):
+  s=s.replace("B('configure_leverage',[F],None)(500.);h=",'''B('configure_leverage',[F],None)(500.);calendar=np.ascontiguousarray(np.loadtxt(W/'original_plerci/session_windows_2026.csv',delimiter=',',skiprows=1,dtype='i8'));B('configure_governor',[I,P,I],None)(2,ptr(calendar),len(calendar));h=''')
+  assert 'calendar=np.ascontiguousarray' in s
+ s=s.replace("nb=B('dl41_count',[P])(h);",'rolling=[B("hg_rolling_book_stat",[P,I],L)(h,i) for i in range(8)];print("SOURCE_ROLLING",rolling,flush=True);nb=B(\'dl41_count\',[P])(h);')
+ s=s.replace("raw=np.memmap(path,QT,'r')[:n]","raw=path[:n] if isinstance(path,np.ndarray) else np.memmap(path,QT,'r')[:n]")
+ a=s.index('def run(path,n,chunk):');b=s.index('\nif __name__',a)
+ exec(compile(s[a:b],str(R/'test_native_forward_entry.py'),'exec'),live.__dict__)
+ old=runpy.run_path
+ def run_path(path,*args,**kwargs):
+  p=Path(path)
+  if p.name=='run_graph.py':
+   code=p.read_text()
+   a=code.index('proc=subprocess.Popen(');b=code.index('old=live.callbacks',a)
+   code=code[:a]+'''owner=Owner(a,here)
+def send(d,side,t,frame=None):
+ owner.offer(d,side,t,frame)
+'''+code[b:]
+   code=code.replace("if name!='hg_event_advance':return f",'''if name=='hg3_native_forward_enable':
+  def enable(h):
+   status=f(h)
+   if status:owner.bind(lib,h)
+   return status
+  return enable
+ if name!='hg_event_advance':return f''')
+   code=code.replace('if status:send(-2,-1,end-1);proc.stdin.flush()','if status:send(-2,-1,end-1)')
+   code=code.replace('send(-3,-1,a.n);proc.stdin.flush();proc.stdin.close()\n assert proc.wait()==0','owner.finish(a.n)')
+   code=code.replace("temp=here/(a.tag+'.input.bin');temp.write_bytes(q.tobytes())","temp=None")
+   code=code.replace("live.run(temp,a.n,a.chunk)","live.run(q,a.n,a.chunk)")
+   code=code.replace("temp.unlink(missing_ok=True)","pass")
+   code=code.replace("owner.finish(a.n)","owner.finish(a.n)\n np.savez_compressed(here/(a.tag+'.projection.npz'),actual_profit=engine[-2],loss=engine[-1])")
+   code=code.replace('if proc.poll() is None:proc.kill();proc.wait()','owner.close()')
+   assert 'proc.' not in code
+   g={'__file__':str(p),'__name__':'__main__','Owner':Owner};exec(compile(code,str(p),'exec'),g);return g
+  return old(path,*args,**kwargs)
+ runpy.run_path=run_path
+ p=D.parent/'event_policy_plane/run_geometry.py'
+ code=p.read_text().replace('engine_aovl_event_policy.so','engine_aovl_single_owner.so')
+ exec(compile(code,str(p),'exec'),{'__file__':str(p),'__name__':'__main__'})
