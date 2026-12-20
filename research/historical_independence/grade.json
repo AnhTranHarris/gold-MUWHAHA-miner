@@ -31,8 +31,8 @@
       "max_rows": 12,
       "shift_checks": 24336,
       "future_mutation_checks": 24336,
-      "finite_s": 1.2927176069954385,
-      "full_s": 7.829539895999687
+      "finite_s": 1.246959377995836,
+      "full_s": 7.848440492007285
     },
     "10": {
       "queries": 5184,
@@ -45,8 +45,8 @@
       "max_rows": 12,
       "shift_checks": 10608,
       "future_mutation_checks": 10608,
-      "finite_s": 2.3678937720023896,
-      "full_s": 16.09729586600338
+      "finite_s": 2.0557041340111937,
+      "full_s": 14.133242495993727
     },
     "11": {
       "queries": 5184,
@@ -59,8 +59,8 @@
       "max_rows": 12,
       "shift_checks": 5616,
       "future_mutation_checks": 5616,
-      "finite_s": 1.4645485739963533,
-      "full_s": 9.533599859005108
+      "finite_s": 1.216822723994028,
+      "full_s": 7.335181450001301
     },
     "scope": "648 real archived January probe rows, 8 frozen model IDs, V10 captured static packets; not end-to-end trades or walk-forward evaluation"
   },
@@ -110,8 +110,8 @@
         }
       }
     },
-    "fresh_full_prefix_s": 33.46043562100817,
-    "finite_window_s": 5.125159952994181,
+    "fresh_full_prefix_s": 29.316864438002312,
+    "finite_window_s": 4.5194862360010575,
     "scope": "Policy kernel isolated timings only; prior-probe rewind stress is intentionally artificial; no quote-level speed claim."
   },
   "catalog_test": "pass: no absent catalog, rejects pre-availability, no annual date rollover",
@@ -123,12 +123,18 @@
   "binary": {
     "previous_private_stage_loaded": true,
     "final_source_sha256": "0728dd471e0a58c06e594f6a1e62a2da084fb692cd98c248d24192b148776ebf",
-    "final_build": "in_progress"
+    "final_build": "compiled_O2_and_loaded",
+    "policy_native": "compiled_O3_and_loaded",
+    "inherited_exports_verified": 10,
+    "test_only_reference_exports_absent": true,
+    "final_engine_sha256": "88d524efcad3cb71c113cb5be0229ec8e054e37afef701f8867731f0c04c951e",
+    "final_policy_sha256": "abb770813014a150cbaa8ba60b3f9cd4d93d66ffc7d249792710f7b1620ae8ae",
+    "final_native_policy_fixture_repeated": true
   },
   "integration": {
     "attempted": true,
     "completed": false,
-    "reason": "Parent runner stops importing numba. lightgbm and complete assembled owner/native bank artifacts also unavailable.",
+    "reason": "Exact final candidate runner attempted with native catalog and R03/one-hour configuration. Parent import fails at missing numba before simulation initialization; lightgbm and complete assembled owner/native bank artifacts also unavailable.",
     "full_owner_quotes": 0,
     "new_end_to_end_qps": null,
     "full_profit_or_survival_grade": null
