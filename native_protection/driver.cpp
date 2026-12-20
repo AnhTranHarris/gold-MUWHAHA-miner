@@ -1,0 +1,140 @@
+// A single native received-quote clock: source -> real execution -> settled
+// feedback and independently matured virtual objectives. No training/reweighting.
+#include "execution_core.hpp"
+#include "../native_cooperation/range_books.hpp"
+#include "../native_lifecycle/live_hft.hpp"
+#include "protection.hpp"
+#include "release.hpp"
+extern "C" void scan(const Q*,int,const int*,const int*,const int8_t*,const int*,int,float*,int*,int*,int*,int*,int);
+struct Lifecycle {int64_t id,fill,decision_quote,received_quote,time,side,units,unit_cash,kind;};
+struct Issue {int d=-1,side=-1,group=0,ordinal=-1;I issued=0;Pub pub;};
+struct Receiver {
+ Recip& links;ofstream output;Issue pending,live;bool active=false;size_t fills=0,settled=0;I frontier=0;
+ Receiver(Recip&r,const string&out):links(r),output(out+".lifecycle",ios::binary){}
+ static int receive(void*p,const Lifecycle*e){
+  auto&r=*static_cast<Receiver*>(p);
+  if(e->time!=r.frontier||e->side<0||e->side>1)return 0;
+  if(e->kind==1){if(r.active||e->fill!=r.pending.d+1||e->decision_quote!=r.pending.d||e->id/2!=r.pending.ordinal||e->side!=r.pending.side)return 0;r.live=r.pending;r.active=true;++r.fills;}
+  else if(e->kind==2){if(!r.active||e->id/2!=r.live.ordinal||e->fill!=r.live.d+1||e->side!=r.live.side)return 0;
+   EventEvidence x{r.live.issued,r.live.group,r.live.pub,{}};x.target.ok[ABOOK][e->side][1]=true;x.target.v[ABOOK][e->side][1]=e->unit_cash>0;r.links.publish(x,e->time,ABOOK);r.active=false;++r.settled;
+  }else return 0;
+  r.output.write((const char*)e,sizeof *e);return bool(r.output);
+ }
+};
+struct R61Packet {
+ void* lib;using Infer=int(*)(int,int,const float*,const float*,double*);Infer infer;int month;ofstream out;size_t count=0;
+ R61Packet(const string&libpath,const string&bank,int m,const string&path):month(m),out(path+".r61",ios::binary){
+  lib=dlopen(libpath.c_str(),RTLD_NOW|RTLD_LOCAL);if(!lib)throw runtime_error(dlerror());
+  auto load=reinterpret_cast<int(*)(const char*)>(dlsym(lib,"route_load"));infer=reinterpret_cast<Infer>(dlsym(lib,"native_r61_static"));
+  if(!load||!infer||!load(bank.c_str())||m!=9)throw runtime_error("source bank availability not verified");
+ }
+ void publish(int i,int group,const float*dc,const float*g){if(!group)return;double frame[631];if(!infer(month,group,dc,g,frame))throw runtime_error("R61 native inference");for(double x:frame)if(!isfinite(x))throw runtime_error("R61 finite");int64_t meta[]={i,group};out.write((char*)meta,sizeof meta);out.write((char*)(frame+542),89*sizeof(double));++count;}
+ ~R61Packet(){if(lib)dlclose(lib);}
+};
+struct HoldFrames {
+ const Q*q;struct Ticket{int d;uint64_t epoch;};uint64_t epoch=0;deque<Ticket> waiting;ofstream out;size_t frames=0,actual=0,invalid=0;
+ HoldFrames(const Q*p,const string&path):q(p),out(path+".h06",ios::binary){}
+ void add(int d){waiting.push_back({d,epoch});}
+ void advance(int i,const Receiver&r){
+  if(i&&q[i].t-q[i-1].t>2000)++epoch;
+  while(!waiting.empty()){
+   auto ticket=waiting.front();int d=ticket.d,f=d+1;
+   if(f>=i||q[i].t<q[f].t+5000)break;
+   waiting.pop_front();
+   if(q[i].t>q[f].t+6500||ticket.epoch!=epoch){++invalid;continue;}
+   for(int8_t s=0;s<2;s++){
+    float x[18]{};int obs=-1,ref=0,req[13]{},bar[26]{},oracle=0;
+    scan(q,i+1,nullptr,&f,&s,&ref,1,x,&obs,req,bar,&oracle,0);
+    if(obs!=i-f||oracle!=-1000000000)throw runtime_error("H06 received frontier");
+    bool isActual=r.active&&r.live.d==d&&r.live.side==s;
+    int64_t meta[]={d,i,s,isActual};out.write((char*)meta,sizeof meta);out.write((char*)x,sizeof x);out.write((char*)bar,sizeof bar);++frames;actual+=isActual;
+   }
+  }
+ }
+};
+struct Prediction {
+ DataPlane p;RGeometry geom;InheritedBank heritage;Additive model;SharedDirection&books;Recip&links;int parent_group=0;double pred[2]{};R61Packet&r61;
+ Prediction(const Q*q,const string&projection,const string&models,const string&weights,Recip&l,R61Packet&r,SharedDirection&b):p(q),geom(q,projection),heritage(models),model(weights),books(b),links(l),r61(r){}
+ bool update(Q q,int&chosen,uint64_t&hash,Pub&pub,Peer&peer){
+  geom.advance();if(!p.next(q))return false;
+  bool eligible=q.t>=1780272000000LL;auto f=p.make(&heritage,eligible);auto y=model.predict(f);double score[2];
+  for(int s=0;s<2;s++){auto*z=y.data()+s*T;score[s]=z[0]+.7*z[1]+.6*z[2]+.5*z[3]+.9*(z[4]-.5)+.20*z[7];}
+  double ld=eligible?.25*(f.legacy[5]-f.legacy[4])+.55*(f.legacy[11]-f.legacy[10])+.20*(f.legacy[17]-f.legacy[16]):0;
+  int g=sourceGroup(f.sources,f.primary);double a=score[0]+books.profit(g,0),b=score[1]+.4*clip(ld,-3,3)+books.profit(g,1);chosen=better(a,b);parent_group=g;pred[0]=y[0];pred[1]=y[T];
+  array<Basis,2>x;float dc[160],geo[60];geom.make(f.sources,f.primary,x,geom.reason,dc,geo);hash=1469598103934665603ULL;
+  for(auto&s:x)for(float z:s){uint32_t v;memcpy(&v,&z,4);hash^=v;hash*=1099511628211ULL;}
+  r61.publish(geom.idx,geom.reason,dc,geo);
+  for(int s=0;s<2;s++){
+   auto emp=links.actual(geom.reason,s);pub.ok[ABOOK][s][1]=emp.second;pub.v[ABOOK][s][1]=emp.first;
+   // Existing broad frozen bank late targets only. Early heads unavailable:
+   // do not manufacture a replacement for missing reciprocal fitted banks.
+   pub.ok[PBOOK][s][1]=pub.ok[LBOOK][s][1]=true;pub.v[PBOOK][s][1]=y[s*T+1];pub.v[LBOOK][s][1]=y[s*T+6];
+  }
+  peer=links.infer(pub,geom.reason);return true;
+ }
+};
+struct SessionWindowNative {int64_t start,entry_end,flatten,end;};
+static vector<SessionWindowNative> load_calendar(const string&path,const Q*q,int n){
+ ifstream f(path);string line;getline(f,line);vector<SessionWindowNative>v;
+ while(getline(f,line)){replace(line.begin(),line.end(),',',' ');istringstream ss(line);SessionWindowNative w;if(!(ss>>w.start>>w.entry_end>>w.flatten>>w.end)||!(w.start<w.entry_end&&w.entry_end<w.flatten&&w.flatten<w.end)||(!v.empty()&&w.start<=v.back().end))throw runtime_error("calendar order");v.push_back(w);}
+ if(v.empty()||q[0].t<v.front().start||q[n-1].t>=v.back().end)throw runtime_error("supply the broker session calendar for this quote interval");return v;
+}
+int main(int argc,char**argv){try{
+ if(argc!=19)throw runtime_error("tape offset count engine models weights projection out chunk source-lib source-bank month hft-bank plerci-root lgb-library plerci-bank calendar active");
+ Tape t(argv[1]);int offset=stoi(argv[2]),n=stoi(argv[3]),batch=stoi(argv[9]);if(offset<0||n<2||batch<1||size_t(offset)+n>t.n)throw runtime_error("range");const Q*q=t.q+offset;
+ string bank=filesystem::path(argv[6]).filename().string();if(bank!="four.bin"||q[0].t<1788220800000LL)throw runtime_error("QC bank not available at frontier (September or later)");
+ auto begin=chrono::steady_clock::now();string out=argv[8];Recip links;SharedDirection parent;Receiver sink(links,out);FastVirtual virt(q);HoldFrames hold(q,out);
+ R61Packet r61(argv[10],argv[11],stoi(argv[12]),out);Prediction predictor(q,argv[7],argv[5],argv[6],links,r61,parent);
+ bool active=stoi(argv[18])!=0;
+ unique_ptr<ProtectionBank> pb;unique_ptr<LiveProtection> protection;unique_ptr<ReleasePolicy> release;vector<SessionWindowNative> calendar;
+ if(active){pb=make_unique<ProtectionBank>(argv[14],stoi(argv[12]),argv[15],argv[16]);protection=make_unique<LiveProtection>(q,*pb,out);calendar=load_calendar(argv[17],q,n);release=make_unique<ReleasePolicy>(*pb,argv[14],(filesystem::path(argv[16]).parent_path()/("release_"+string(argv[12])+".bin")).string(),out);ReleasePolicy::current=release.get();}
+ Engine engine(argv[4],q,n,max(512,n/3+64),[&](Engine&e){
+  if(!active)return;
+  if(auto p=getenv("TL_STRESS_CAPITAL_CENTS")){double c=stod(p);if(c<=0)throw runtime_error("stress capital");e.account={c,c,c,0,0,c,1e20,1e20,0,0,0};}
+  e.fn<void(*)(int,const void*,int)>("configure_governor")(3,calendar.data(),calendar.size());
+  e.fn<void(*)(int)>("configure_watchdog")(1);
+  e.fn<void(*)(int,int,int,int,int,int(*)(const double*,int,int))>("configure_release")(-1,-1,-1,0,2,ReleasePolicy::callback);
+  e.fn<void(*)(const float*)>("configure_chain")(pb->chain);
+  e.fn<void(*)(const float*,const float*,int)>("configure_capital")(nullptr,nullptr,1);
+  e.fn<void(*)(const void*,const int*,const int*,int,int)>("configure_cliff")(pb->nodes.data(),pb->roots.data(),pb->ends.data(),6,0);
+  e.fn<void(*)(int,double)>("hg_trail_set_variant")(7,pb->weight);
+  if(!e.fn<int(*)(int,const float*,int,const void*,int,const char*)>("hg_trail_configure")(1,nullptr,0,nullptr,0,nullptr))throw runtime_error("trail observe bind");
+ });
+ if(active){
+  auto capital=[](void* p,int j,int s,float*x)->int{auto&a=*static_cast<LiveProtection*>(p);a.bank.entry_predict(a.q,j,s,x);++a.entry_calls;return 1;};
+  if(!engine.fn<int(*)(void*,decltype(&LiveProtection::callback),decltype(+capital),void*,double,double)>("hg_native_protection_bind")(engine.handle,LiveProtection::callback,+capital,protection.get(),pb->weight,pb->buffer))throw runtime_error("native protection bind");
+ }
+ if(!engine.fn<int(*)(void*,int(*)(void*,const Lifecycle*),void*)>("hg_native_lifecycle_bind")(engine.handle,Receiver::receive,&sink))throw runtime_error("lifecycle bind");
+ LiveHft hft(q,argv[13],out);if(!engine.fn<int(*)(void*,int(*)(void*,int,int,int,int,int,HftMenu*),void*)>("hg_native_hft_bind")(engine.handle,LiveHft::select,&hft))throw runtime_error("HFT bind");
+ auto start=chrono::steady_clock::now();ofstream trace(out+".pred",ios::binary),peers(out+".peer",ios::binary);uint64_t candidates=0,edges[3][3]{};
+ for(int base=0;base<n;base+=batch)for(int i=base;i<min(n,base+batch);i++){
+  links.expire(q[i].t);sink.frontier=q[i].t;hft.advance(i,sink.active?sink.live.d+1:-1,sink.active?sink.live.side:-1,sink.active?2*sink.live.ordinal+sink.live.side:-1);if(i)engine.advance(i+1);virt.advance(i,links,&parent);hold.advance(i,sink);
+  int side;uint64_t hash;Pub pub{};Peer peer{};
+  if(predictor.update(q[i],side,hash,pub,peer)){
+   int64_t rec[]={i,q[i].t,side,predictor.p.prior.events,predictor.p.heritage.mask,int64_t(hash)};trace.write((char*)rec,sizeof rec);++candidates;
+   for(int r=0;r<3;r++)for(int s=0;s<3;s++)if(r!=s&&(peer.ok[r][s][0][1]||peer.ok[r][s][1][1]))++edges[s][r];
+   // Fixed width, zero-initialized payload. Independent book/side/horizon
+   // publications and six directed estimates: never averaged into a single score.
+   peers.write((char*)&rec[0],8);peers.write((char*)&pub,sizeof pub);peers.write((char*)&peer,sizeof peer);
+   virt.add(i,q[i].t,predictor.geom.reason,pub,predictor.parent_group,predictor.pred[0],predictor.pred[1]);hold.add(i);
+   if(i+1<n){sink.pending={i,side,predictor.geom.reason,engine.offer_n,q[i].t,pub};engine.issue(i,side);if(active)protection->issue(i+1);}
+  }
+ }
+ engine.finish();auto done=chrono::steady_clock::now();engine.export_results(out);
+ if(active){
+  int episodes=engine.fn<int(*)(void*)>("hg_event_episode_count")(engine.handle);
+  int size=engine.fn<int(*)()>("hg_trail_episode_size")();
+  vector<char> ep(size_t(episodes)*size);
+  if(episodes&&!engine.fn<int(*)(void*,void*,int)>("hg_event_episodes")(engine.handle,ep.data(),episodes))throw runtime_error("episodes read");
+  ofstream f(out+".trail",ios::binary);f.write(ep.data(),ep.size());f.close();
+  auto stat=engine.fn<int64_t(*)(void*,int,int)>("hg_event_stat");
+  ofstream j(out+".protection.json");
+  j<<"{\"early_native_events\":"<<protection->calls<<",\"buy_events\":"<<protection->side_calls[0]<<",\"sell_events\":"<<protection->side_calls[1]<<",\"early_exits\":"<<engine.diag[19]<<",\"seq_reserve_uses\":"<<engine.diag[7]<<",\"entry_capital_calls\":"<<protection->entry_calls<<",\"watchdog_requests\":"<<stat(engine.handle,3,0)<<",\"session_denied\":"<<stat(engine.handle,2,0)<<",\"session_requests\":"<<stat(engine.handle,2,1)<<",\"trailing_observer_episodes\":"<<episodes<<",\"trail_mode\":1,\"max_open\":"<<engine.account.max_open<<",\"stopouts\":"<<engine.diag[11]<<"}\n";
+ }
+ if(sink.fills!=size_t(engine.diag[15])||sink.settled!=size_t(engine.diag[1]))throw runtime_error("event coverage");
+ double setup=chrono::duration<double>(start-begin).count(),elapsed=chrono::duration<double>(done-start).count();
+ ofstream receipt(out+".json");receipt<<"{\"quotes\":"<<n<<",\"candidates\":"<<candidates<<",\"issued\":"<<engine.offer_n<<",\"setup_s\":"<<setup<<",\"execution_s\":"<<elapsed<<",\"qps\":"<<n/elapsed<<",\"qps_including_setup\":"<<n/(elapsed+setup)<<",\"entries\":"<<sink.fills<<",\"settled\":"<<sink.settled<<",\"end_balance_cents\":"<<engine.account.bal<<",\"maturity\":["<<links.maturity[0]<<","<<links.maturity[1]<<","<<links.maturity[2]<<"],\"r61_packets\":"<<r61.count<<",\"h7_native_events\":"<<hft.h7<<",\"h9_native_events\":"<<hft.h9<<",\"h9_authority_requests\":"<<hft.h9requests<<",\"h7_menu_actions\":"<<hft.h7menus<<",\"h9_menu_actions\":"<<hft.h9menus<<",\"h06_side_frames\":"<<hold.frames<<",\"h06_actual_frames\":"<<hold.actual<<",\"h06_censored\":"<<hold.invalid<<",\"expired_evidence\":"<<links.expired<<",\"rolling_peak\":"<<links.peak<<",\"virtual_censored\":"<<virt.censored<<",\"virtual_pending\":"<<virt.pending.size()<<",\"edge_deliveries\":[";
+ for(int a=0;a<3;a++){if(a)receipt<<",";receipt<<"[";for(int b=0;b<3;b++){if(b)receipt<<",";receipt<<links.delivered[a][b];}receipt<<"]";}receipt<<"],\"edge_available\":[";
+ for(int a=0;a<3;a++){if(a)receipt<<",";receipt<<"[";for(int b=0;b<3;b++){if(b)receipt<<",";receipt<<edges[a][b];}receipt<<"]";}receipt<<"]}\n";
+ cerr<<n<<" quotes "<<n/elapsed<<" qps; "<<sink.fills<<" fills, "<<sink.settled<<" settlements\n";return 0;
+ }catch(exception&e){cerr<<e.what()<<"\n";return 1;}}
