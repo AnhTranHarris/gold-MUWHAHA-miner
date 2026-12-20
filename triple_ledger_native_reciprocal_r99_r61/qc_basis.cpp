@@ -1,0 +1,4 @@
+#define TL_RECIPROCAL_LIBRARY
+#include "reciprocal.cpp"
+
+int main(int argc,char**argv){if(argc!=6)return 2;Tape t(argv[1]);RGeometry g(t.q,argv[2]);R61Frozen r(argv[3]);DataPlane p(t.q);ofstream o(argv[4],ios::binary);size_t n=min(t.n,size_t(stoull(argv[5])));for(size_t i=0;i<n;i++){g.advance();if(!p.next(t.q[i])||i<5000||i%201>5)continue;auto raw=span<const Q>(t.q,i+1);float x[140],d[160],w[60];inherited_V16::feature(raw,i,x);source12::emit(raw,i,g.dc,d);source11::emitfeat(raw,i,g.w,g.es,g.ea,g.em,w);array<Basis,2>b;g.make(p.prior.events,p.heritage.mask,b,g.reason);int32_t meta[4]{int32_t(i),p.prior.events,p.heritage.mask,g.reason};o.write((char*)meta,sizeof meta);o.write((char*)x,sizeof x);o.write((char*)d,sizeof d);o.write((char*)w,sizeof w);o.write((char*)b.data(),sizeof b);for(int s=0;s<2;s++){auto z=r.side(b[s],s,g.reason,t.q[i].t);o.write((char*)z.data(),sizeof z);}}}
