@@ -1,7 +1,7 @@
-# Triple Ledger upstream redesign research checkpoint
+# Triple Ledger V5–V15 shared computation and native policy redesign checkpoint
 This archive extends the authenticated native runtime recovery checkpoint. It contains native libraries, source code, immutable execution manifest, exactness receipts and restoration entrypoint; the original large inherited runtime, original large quote tapes, and dependency packages remain external.
 
-See lineage/upstream_redesign/README.md and receipts/upstream_grade90k.json.
+See lineage/v5_v15_fusion/README.md, receipts/v5_v15_grade90k.json and receipts/v5_v15_alternate_grade.json. The prior causal execution checkpoint is retained. Use --check for per-expression audit mode.
 
 Run in Linux x86_64 CPython 3.12 with the pinned dependencies:
 ```bash

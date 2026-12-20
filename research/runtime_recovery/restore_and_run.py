@@ -55,11 +55,11 @@ def main():
     print("PASS: bundle hashes, inherited inputs, Python versions, native library linkage",flush=True)
     if a.verify_only:return
     env=dict(os.environ,TL_EVIDENCE_LINEAGE=str(lineage),TL_HISTORICAL_STAGE=str(stage),
-        TL_INHERITED_RUNTIME=str(private),TL_QUOTE_TAPE=str(tape),TL_UPSTREAM_CHECK="1" if a.check else "0",TL_R03_GOVERNOR="1",TL_EVENT_UNION_NATIVE="1",TL_GEOMETRY_CAP="1",
+        TL_INHERITED_RUNTIME=str(private),TL_QUOTE_TAPE=str(tape),TL_UPSTREAM_CHECK="1" if a.check else "0",TL_FUSION_CHECK="1" if a.check else "0",TL_R03_GOVERNOR="1",TL_EVENT_UNION_NATIVE="1",TL_GEOMETRY_CAP="1",
         OPENBLAS_NUM_THREADS="1",OMP_NUM_THREADS="1",MKL_NUM_THREADS="1")
     # Clear optional experiment switches rather than inadvertently enabling stress or calibration.
     for k in ("TL_CALIBRATED","TL_STRESS_CAPITAL_CENTS","TL_RESIDENT_CHECK","TL_PLANE_ROUTE_CHECK","TL_EVIDENCE_CHECK"):env.pop(k,None)
     env["PYTHONPATH"]=os.pathsep.join([os.environ.get("PYTHONPATH",""),str(private)]).strip(os.pathsep)
-    subprocess.run([sys.executable,"-u",str(lineage/"upstream_redesign/run.py"),"--offset",str(a.offset),"--n",str(a.n),"--chunk",str(a.chunk),"--tag",a.tag],env=env,check=True)
+    subprocess.run([sys.executable,"-u",str(lineage/"v5_v15_fusion/run.py"),"--offset",str(a.offset),"--n",str(a.n),"--chunk",str(a.chunk),"--tag",a.tag],env=env,check=True)
     subprocess.run([sys.executable,str(lineage/"single_execution_owner/grade.py"),a.tag],env=env,check=True)
 if __name__=="__main__":main()
