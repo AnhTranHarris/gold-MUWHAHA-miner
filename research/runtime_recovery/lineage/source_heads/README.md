@@ -1,37 +1,64 @@
-# V5–V11 structural source-event redesign
+# V5–V11 source-event architecture plus strict finite V5 adaptive evidence
 
-Protected parent: 0bbc85701cfdcc120262b5dfcc801ac767d799ad (finite R62/V13).
-This checkpoint is a **structural** candidate: exact expected outputs, not
-an adaptive policy fit. Use it as the rollback target for the subsequent V5
-finite-horizon behavioral candidate.
+Protected structural checkpoint: 7c855cfc2f238d743e22715d56bcf641cd4e10bb.
+Preserves the previously validated R62/V13 one-hour finite adaptation.
+A **research candidate**, not promoted to live or MT5 deployment.
 
-- The native source owner transports previously issued V5 probabilities (19 plus
-  group) and V5 local predictors (four plus group). The maturity payload shrinks
-  from 240 to 25 doubles; eliminate feature reconstruction and local cache
-  of raw-byte identity keys. The original maturity and validity checks remain.
-- V5 sequence and authority bases use native packing; one exact pure basis
-  shared across V5, local economic, and V6. Prepack immutable expert and threshold
-  coordinates. Local prediction evaluates the actual assigned cluster, not
-  the other 31 empty matrix products. Independent heads and 32 clusters retained.
-- V6–V8 feature transport uses native explicit coordinate packs, preserves
-  distinct trained authority, two sides, structural experts and all thresholds.
-  V6 shares the already normalized coordinates with the cluster head.
-- V9 was already native (graph9 and finite9), so remains unchanged.
-- V10 shared basis packs and actual, virtual and rank projections eliminate
-  redundant matmuls. Keep separate full-native and sliced-native projections
-  because BLAS reduction contracts differ.
-- V11 shares query norm across two independent analog libraries; neither
-  library's trained exemplars or labels are merged. Native exact normalization.
-- Original NumPy nonlinear and BLAS computation retained where necessary
-  for bit equality. No universal specialist or approximation.
-- The structural-only checkpoint keeps V5 old count decay and bounded undo,
-  but no V5 historical feature replay or byte-key cache. The next finite
-  checkpoint separately changes this policy. V6–V8 adaptive tails, inherited
-  Frame/Probe spools, Python orchestration and model availability remain.
+## Native event path
 
-Build the owner in a private staging directory with
-`python build_owner.py /protected/runtime /fresh/stage`. Copy its native binary
-only after verification. Compile packet.so with
-`g++ -std=c++17 -O3 -ffp-contract=off -shared -fPIC packet.cpp -o packet.so`.
-The manifest pins matching binaries and callback ABI; never mix them with
-old teacher transport. See receipts/source_heads_structural_receipt.json.
+The earlier structural redesign replaced raw V5 teacher payloads (240 doubles)
+with already-issued 25-double likelihood and local economic coordinates.
+The new owner emits only newly matured identity-ordered evidence. No 512-row
+maturity prefix, no rewind, no duplicate raw predictor calculations or byte-key
+cache; delta clears after both authorized consumers have received it. The same
+source probe's actual label matures through the inherited 32-second eligibility
+contract; validity checks and both BUY/SELL labels remain unchanged. A future teacher, arbitrary reversed source chronology or incomplete delivery fails closed. The native pre-fill source clock can legitimately evaluate quote j before the entry owner requests frame j-1. The source packet includes preceding quote timestamp and the prefix count already maturity-eligible at that timestamp. V5 processes that prefix first, then seals the current quote and journals only aggregate cells changed by current expiry or teaching. A read-only j-1 view uses those copy-on-write cells. It cannot rewind state or admit a teacher only available at j. No full journal, historical prefix or old raw features; any earlier request fails closed.
+
+V5 main likelihood and local economic authority keep their own cells, counts,
+residuals and original decay factors (.99, .999 global, .985 local). The finite
+engine retains only compact statistical impulses (184 bytes main, 64 bytes
+local) with source fill age under 3,600,000 ms. At the exact boundary, subtract
+that contribution with its original subsequent-event decay weight. Empty cells
+are exactly zeroed. New decisions never reconstruct a historical prefix, and
+late evidence beyond the horizon is counted and discarded. The old V5 undo
+engine has been removed from the runtime bank; only the independent R4 book
+remains in that inherited library. Direct evidence expiry does not imply that
+earlier decisions cannot indirectly affect later causal outcomes.
+
+Distinct specialist functions and directions are retained:
+- V5 sequence, static/context expert and cooperative adaptive authority, 32
+  economic prototypes, three transition clocks.
+- V6–V8 original static heads and native stateful policies; feature packets
+  share pure basis and normalization work. V7 narrow/broad specialists and
+  V8 two distinct opportunity/robustness modes remain.
+- V9 existing native graph and finite policy boundary remains unchanged.
+- V10 four unique score families feeding the original named routes; actual,
+  virtual and rank projections computed once per mode. Full and sliced native
+  linear reductions kept separate for exact inherited numeric semantics.
+- V11 two separate trained analog libraries, grammar, ridge books and meta
+  heads. The shared query norm and native normalization do not merge models.
+
+The original specialist nonlinear NumPy/BLAS precision contracts remain
+where necessary. Source execution is not yet completely C++; V6–V8 native
+policy decay tails, native Frame/Probe research spools, older R4 clocks and
+other specialists remain separate behavioral/retention redesigns. No arbitrary
+calendar model selection, no fitting, no performance or walk-forward claim
+from historical exactness, no live authorization.
+
+## Build and QC
+
+Use the pinned top-level restore entrypoint. Rebuild only in a private stage:
+```bash
+python build_owner.py /protected/runtime /fresh/stage
+g++ -std=c++17 -O3 -ffp-contract=off -shared -fPIC packet.cpp -o packet.so
+g++ -std=c++17 -O3 -ffp-contract=off -shared -fPIC v5_window.cpp -o v5_window.so
+g++ -std=c++20 -O3 -ffp-contract=off -shared -fPIC ../resident_inference/bank.cpp -ldl -o ../resident_inference/bank.so
+python test_window.py /verified/structural/lineage/resident_inference/bank.so
+```
+The data format between the owner and resident callback changed: require
+the matching binary and manifest. Do not run an old callback against the
+new owner. Test_window requires the protected legacy structural checkpoint
+bank for the pre-expiry equivalence test. Check mode compares every touched
+new scalar packet to inherited equations and the V5 finite state to an
+independent direct-sum oracle. The one-quote view is tested independently with expiry and a newly received teacher exactly at the newer frontier. The previous-view check permits only the actual preceding quote ordinal and timestamp. Full receipts include actual trading
+artifacts, uncertainty, and measured timing rather than projected speed.

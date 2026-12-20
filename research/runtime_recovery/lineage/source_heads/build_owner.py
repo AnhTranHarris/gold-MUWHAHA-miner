@@ -37,17 +37,20 @@ with tempfile.TemporaryDirectory(prefix='tl_source_heads_') as td:
         global text
         if text.count(old)!=1:raise RuntimeError('compact maturity ABI anchor: '+old)
         text=text.replace(old,new)
-    replace('MaturityPacket<3,30,210,12,0,double,int32_t> matureV5;', 'MaturityPacket<3,20,5,12,0,double,int32_t> matureV5;')
-    replace('w.data.insert(w.data.end(),p.v5.begin()+342,p.v5.begin()+372);w.seq.insert(w.seq.end(),p.v5.begin()+132,p.v5.begin()+342);',
-        'w.data.insert(w.data.end(),p.v5.begin()+391,p.v5.begin()+411);w.seq.push_back(p.local[106]);w.seq.insert(w.seq.end(),p.local.begin()+111,p.local.begin()+115);')
-    replace('profiling.time(2);receive_mature_v5(q,d);auto&w=matureV5;', 'profiling.time(2);auto&w=matureV5;')
-    replace('w.seq.data()+210*k','w.seq.data()+5*k')
-    # Both consumers now see the same compact V5 evidence.
-    if text.count('w.data.data()+30*k')!=2:raise RuntimeError('v5 packet stride')
-    text=text.replace('w.data.data()+30*k','w.data.data()+20*k')
+    replace('MaturityPacket<3,30,210,12,0,double,int32_t> matureV5;',
+        'struct V5MaturityDelta {size_t cursor=0;int last=-1,frontier=-1;std::vector<int64_t> meta;std::vector<double> data,seq;std::vector<int32_t> label;void clear(){meta.clear();data.clear();seq.clear();label.clear();frontier=-1;}} matureV5;')
+    replace('auto&w=matureV5;for(;w.cursor<probes.size();++w.cursor){',
+        'auto&w=matureV5;if(w.frontier>=0)throw std::logic_error("unconsumed V5 maturity delta");w.frontier=d;int64_t prev=d>0?q[d-1].t:q[d].t;w.meta.push_back(prev);w.meta.push_back(0);for(;w.cursor<probes.size();++w.cursor){')
+    replace('w.ready.push_back(p.v4path.h30);w.due.push_back(q[p.fill].t+32000);w.meta.insert(w.meta.end(),{q[p.decision].t,q[p.fill].t,p.fill});w.data.insert(w.data.end(),p.v5.begin()+342,p.v5.begin()+372);w.seq.insert(w.seq.end(),p.v5.begin()+132,p.v5.begin()+342);w.label.insert(w.label.end(),p.v4path.a30.begin(),p.v4path.a30.end());w.compact();',
+        'if(d>0&&p.v4path.h30<=d-1&&q[p.fill].t+32000<=prev)++w.meta[1];w.meta.insert(w.meta.end(),{q[p.decision].t,q[p.fill].t,p.fill});w.data.insert(w.data.end(),p.v5.begin()+391,p.v5.begin()+411);w.seq.push_back(p.local[106]);w.seq.insert(w.seq.end(),p.local.begin()+111,p.local.begin()+115);w.label.insert(w.label.end(),p.v4path.a30.begin(),p.v4path.a30.end());')
+    replace('profiling.time(2);receive_mature_v5(q,d);auto&w=matureV5;int n=w.visible(d,q[d].t),k=w.offset(n);',
+        'profiling.time(2);auto&w=matureV5;if(w.frontier!=d)throw std::logic_error("V5 delta frontier");int n=(w.meta.size()-2)/3,k=0;')
+    replace('throw std::logic_error("resident local evidence");}', 'throw std::logic_error("resident local evidence");w.clear();}')
+    replace('receive_mature_v5(q,d);auto&w=matureV5;int n=w.visible(d,q[d].t),k=w.offset(n);',
+        'if(!local)throw std::logic_error("V5 cooperative local authority required");receive_mature_v5(q,d);auto&w=matureV5;int n=(w.meta.size()-2)/3,k=0;')
     h.write_text(text)
     # Document the exact final generated header for review and reproduction.
-    copy(h,D/'aovl_native_compact.hpp')
+    copy(h,D/'aovl_native_delta.hpp')
     script=s/'.build_native_retention.sh'
     run('bash',script)
     print('PASS source owner compact teacher build:',s/'engine_aovl_native_retention.so',flush=True)

@@ -1,13 +1,13 @@
 """Single resident inference and adaptive evidence service for original source callbacks."""
 from pathlib import Path
-import ctypes as C, numpy as np, lightgbm as lgb, os
+import ctypes as C, numpy as np, lightgbm as lgb, os, traceback
 P=C.c_void_p;I=C.c_int;L=C.c_int64;F=C.c_float;D=C.c_double
 here=Path(__file__).resolve().parent
 class Resident:
  def __init__(self,check=False):
   self.lib=C.CDLL(str(here/'bank.so'));self.check=check;self.models={};self.refs={};self.compares={};self.maxdiff={};self.errors=[];self.native_calls={};self.old=lgb.Booster.predict
   A=self.lib
-  for n,args,ret in [('bank_init',[C.c_char_p],I),('bank_add',[P,I,I,I,I],I),('bank_predict',[I,P,P],I),('bank_configure',[P,P,P,P,P,F,F],I),('bank_work',[I],C.c_uint64),('evidence_size',[I],I),('evidence_shrink',[I,I],I),('evidence_add',[I,I,P,P,I],I),('evidence_read',[I,I,P,P],I)]:
+  for n,args,ret in [('bank_init',[C.c_char_p],I),('bank_add',[P,I,I,I,I],I),('bank_predict',[I,P,P],I),('bank_configure',[P,P,P,P,P,F,F],I),('bank_work',[I],C.c_uint64)]:
    f=getattr(A,n);f.argtypes=args;f.restype=ret
   assert A.bank_init(os.fsencode(lgb.basic._LIB._name))
   # Every original scalar LightGBM consumer uses the same resident service.
@@ -59,59 +59,88 @@ class Resident:
   assert self.lib.bank_configure(ptr(sc.aovl_r1_feature),ptr(sc2.aovl_r2_feature),ptr(sc.aovl_r1_label),heads.ctypes.data,w.ctypes.data,cal['w'],cal['economic'])
   for name,ty,sym,width in [('r1','R','bank_r1',134),('r2','R','bank_r2',234),('r3','RF','bank_r3',6),('r1label','RL','bank_r1label',24),('memory_cb','MF','bank_memory',8)]:self.direct(ns,name,ns[ty],sym,width,'f4')
  def receipt(self):
+  if hasattr(self,'v5_window'):
+   W,h=self.v5_window;names=('resident','peak','expired','stale','accepted','delivered','impulse_bytes','prior_quote_reads','aggregate_cells_saved')
+   self.compact['finite']={name:{key:W.v5_window_stat(h,k,i) for i,key in enumerate(names)} for k,name in enumerate(('likelihood','local_economic'))}
+   W.v5_window_free(h);del self.v5_window
   return dict(models=len(self.models),native_predictions=self.lib.bank_work(0),reused_predictions=self.lib.bank_work(1),r4_maturity_updates=self.lib.bank_work(2),r4_rewinds=self.lib.bank_work(3),comparisons=self.compares,max_abs=self.maxdiff,errors=self.errors,compact_v5=getattr(self,'compact',{}),dense_calls=[self.dense.dense_work(i) for i in range(3)] if hasattr(self,"dense") else [])
  def install_evidence(self,ns):
-  # Source owner publishes the already-issued sufficient predictors from its
-  # probe exactly once; no historical feature replay or hash-keyed row cache.
-  A=self.lib;ptr=lambda a:a.ctypes.data
-  v5=ns['v5'];lc=ns['lc'];v5online=v5.score.__globals__['online'];lconline=lc.online
-  arr=ns['arr'];self.compact=dict(v5_teachers=0,local_teachers=0,raw_doubles_avoided=0,local_recomputations=0,rewinds=0)
+  # One strictly chronological source-owned delta, two distinct adaptive books.
+  D=here.parent/'source_heads'
+  W=C.CDLL(str(D/'v5_window.so'))
+  for name,args,ret in [('new',[],P),('free',[P],None),('observe',[P,I,L,L,I,P,P,I],I),('read',[P,I,L,I,P,P],I),('stat',[P,I,I],C.c_size_t),('begin',[P,I,L,L,L],I),('seal',[P,I,L,L],I),('preview',[P,I,L,L,I,P,P],I)]:
+   f=getattr(W,'v5_window_'+name);f.argtypes=args;f.restype=ret
+  h=W.v5_window_new();assert h
+  self.v5_window=(W,h)
+  ptr=lambda a:a.ctypes.data;v5=ns['v5'];lc=ns['lc'];v5online=v5.score.__globals__['online'];lconline=lc.online
+  arr=ns['arr'];self.compact=dict(v5_teachers=0,local_teachers=0,raw_doubles_avoided=0,local_recomputations=0,rewinds=0,delta_peak=0)
+  audit=os.getenv('TL_FUSION_CHECK')=='1'
+  if audit:
+   import sys
+   sys.path.insert(0,str(D))
+   from window_reference import Reference
+   oracle=[Reference(0),Reference(1)];previous=[None,None]
+   from copy import deepcopy
+  else:oracle=None
   def packet(n,m,r,y,width):
-   z=min(n,256);return (n-z,arr(m,'i8',z*3).reshape(z,3) if z else np.empty((0,3),'i8'),arr(r,'f8',z*width).reshape(z,width) if z else np.empty((0,width),'f8'),arr(y,'i4',z*12).reshape(z,12) if z else np.empty((0,12),'i4'))
-  def first(type,n,base):
-   old=A.evidence_size(type)
-   if old>n:raise RuntimeError('source V5 maturity frontier reversal')
-   if not base<=old<=n:raise RuntimeError('source V5 maturity overrun')
-   return old-base
-  def read(type,p,grp):
+   header=arr(m,'i8',2+3*n);prev=int(header[0]);prior=int(header[1]);assert 0<=prior<=n
+   return prev,prior,header[2:].reshape(n,3),arr(r,'f8',n*width).reshape(n,width) if n else np.empty((0,width),'f8'),arr(y,'i4',n*12).reshape(n,12) if n else np.empty((0,12),'i4')
+  def read(type,d,dt,mode,p,grp):
    p=np.ascontiguousarray(p,'f8');ans=np.empty(1 if type==0 else 4,'f8')
-   assert A.evidence_read(type,int(grp),ptr(p),ptr(ans));return ans
-  def add(type,g,p,y,valid):
+   if mode==2:assert W.v5_window_preview(h,type,d,dt,int(grp),ptr(p),ptr(ans))
+   else:assert W.v5_window_read(h,type,dt,int(grp),ptr(p),ptr(ans))
+   if oracle is not None:
+    ref=previous[type] if mode==2 else oracle[type]
+    np.testing.assert_allclose(ans,ref.read(dt,int(grp),p),atol=1e-11,rtol=1e-11)
+    self.compact['finite_read_checks']=self.compact.get('finite_read_checks',0)+1
+   return ans
+  def add(type,dt,origin,g,p,y,valid):
    p=np.ascontiguousarray(p,'f8');y=np.ascontiguousarray(y,'f8')
-   assert A.evidence_add(type,int(g),ptr(p),ptr(y),int(valid))
+   assert W.v5_window_observe(h,type,dt,origin,int(g),ptr(p),ptr(y),int(valid))
+   if oracle is not None:oracle[type].add(dt,origin,int(g),p,y,valid)
+  def delivery(type,d,dt,prev,prior,n,meta,pred,yy,valid):
+   mode=W.v5_window_begin(h,type,d,dt,prev);assert mode in (1,2,3)
+   if mode!=1:
+    assert n==0,'revisited quote may not receive new teachers'
+    return mode
+   kgroup=19 if type==0 else 0
+   for k in range(prior):
+    assert int(meta[k,1])+32000<=prev
+    add(type,prev,int(meta[k,1]),int(pred[k,kgroup]),pred[k,:19] if type==0 else pred[k,1:5],yy[k],valid[k])
+   if oracle is not None:
+    oracle[type].advance(prev);previous[type]=deepcopy(oracle[type])
+   assert W.v5_window_seal(h,type,d,dt)
+   for k in range(prior,n):
+    assert int(meta[k,1])+32000<=dt
+    add(type,dt,int(meta[k,1]),int(pred[k,kgroup]),pred[k,:19] if type==0 else pred[k,1:5],yy[k],valid[k])
+   self.compact['v5_teachers' if type==0 else 'local_teachers']+=n
+   if type==1:self.compact['raw_doubles_avoided']+=215*n
+   return mode
   @ns['V5CB']
   def v5call(dt,d,x,seq,v,n,m,r,y,out):
    try:
-    base,meta,predictors,label=packet(n,m,r,y,20);i=first(0,n,base)
-    if i<len(meta):
-     yy=label[i:,:10].reshape(-1,2,5);valid=label[i:,11].astype(bool)&(meta[i:,1]-meta[i:,0]<=2000)&((yy[:,:,1]>0).sum(1)==1)
-     for j,k in enumerate(range(i,len(meta))):
-      if meta[k,1]+32000>dt:raise RuntimeError('V5 teacher not mature')
-      add(0,int(predictors[k,19]),predictors[k,:19],np.array([yy[j,1,1]>0]),valid[j])
-      self.compact['v5_teachers']+=1
+    prev,prior,meta,predictors,label=packet(n,m,r,y,20);self.compact['delta_peak']=max(self.compact['delta_peak'],n)
+    yy=label[:,:10].reshape(-1,2,5);valid=label[:,11].astype(bool)&(meta[:,1]-meta[:,0]<=2000)&((yy[:,:,1]>0).sum(1)==1)
+    mode=delivery(0,d,dt,prev,prior,n,meta,predictors,(yy[:,1,1]>0).reshape(-1,1),valid)
     xx=arr(x,'f4',234).reshape(1,234);ss=arr(seq,'f4',210).reshape(1,210);X,current=v5.raw(xx,ss,arr(v,'f4',329).reshape(1,329),[dt])
-    v5.score.__globals__['online']=lambda pr,t,dt0,valid,ex,truth,group:read(0,pr[0],group[0])
+    v5.score.__globals__['online']=lambda pr,t,dt0,valid,ex,truth,group:read(0,d,dt,mode,pr[0],group[0])
     try:a=v5.authority(X,current,np.array([[dt,dt,d+1]],'i8'),np.zeros((1,2,5),'i4'),np.zeros((1,2),bool))[0]
     finally:v5.score.__globals__['online']=v5online
     arr(out,'f8',492)[:]=a;return 1
-   except BaseException as e:self.errors.append(str(e));print('v5 compact resident',e,flush=True);return 0
+   except BaseException as e:self.errors.append(str(e));print('v5 delta resident',traceback.format_exc(),flush=True);return 0
   @ns['LCB']
   def localcall(dt,d,raw,seq,n,m,r,s,y,out):
    try:
-    base,meta,ss,label=packet(n,m,s,y,5);i=first(1,n,base);sn=len(meta)
-    if i<sn:
-     yy=lc.targets(label[i:,:10].reshape(-1,2,5))
-     for j,k in enumerate(range(i,sn)):
-      if meta[k,1]+32000>dt:raise RuntimeError('V5 local teacher not mature')
-      ok=bool(label[k,11] and meta[k,1]-meta[k,0]<=2000)
-      add(1,int(ss[k,0]),ss[k,1:5],yy[j],ok)
-      self.compact['local_teachers']+=1;self.compact['raw_doubles_avoided']+=215
+    prev,prior,meta,ss,label=packet(n,m,s,y,5)
+    yy=lc.targets(label[:,:10].reshape(-1,2,5)) if n else np.empty((0,4),'f8')
+    valid=label[:,11].astype(bool)&(meta[:,1]-meta[:,0]<=2000)
+    mode=delivery(1,d,dt,prev,prior,n,meta,ss,yy,valid)
     x=arr(raw,'f8',30).reshape(1,30);z=arr(seq,'f8',210).reshape(1,210)
-    lc.online=lambda pred,t,dt0,valid,truth,grp:read(1,pred[0],grp[0]).reshape(1,4)
+    lc.online=lambda pred,t,dt0,valid,truth,grp:read(1,d,dt,mode,pred[0],grp[0]).reshape(1,4)
     try:a=lc.calculate(x,z,np.array([[dt,dt,d+1]],'i8'),np.zeros((1,2,5),'i4'),np.zeros((1,2),bool))[0]
     finally:lc.online=lconline
     arr(out,'f8',129)[:]=a;return 1
-   except BaseException as e:self.errors.append(str(e));print('local compact resident',e,flush=True);return 0
+   except BaseException as e:self.errors.append(str(e));print('local delta resident',traceback.format_exc(),flush=True);return 0
   ns['v5_cb']=v5call;ns['lc_cb']=localcall
  def install_dense(self,ns):
   self.dense=A=C.CDLL(str(here/'dense.so'))
