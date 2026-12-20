@@ -19,9 +19,11 @@ class Owner:
   from owner_catalog import authorize
   approved=authorize(root,base,os.environ.get('TL_QUOTE_TAPE',str(root.parent/'tl_range05_scratch/raw/month09.bin')),a.offset,a.n)
   bank=approved.bundle
+  live.authorized_catalog=approved.catalog
+  live.authorized_session_calendar=approved.session_calendar
   lgb=next(Path(lightgbm.__file__).parent.rglob('lib_lightgbm.so'))
   out=here/a.tag
-  args=['owner',approved.tape,a.offset,a.n,root/'engine_native_trailing_owner.so',approved.path('models'),approved.path('weights'),approved.path('projection'),out,4096,approved.path('source_lib'),approved.path('source_bank'),bank['source_id'],approved.path('hft_bank'),root/'original_plerci',lgb,approved.path('protection_bank'),approved.runtime('calendar'),1,1,bank['available_ms']]
+  args=['owner',approved.tape,a.offset,a.n,root/'engine_native_trailing_owner.so',approved.path('models'),approved.path('weights'),approved.path('projection'),out,4096,approved.path('source_lib'),approved.path('source_bank'),bank['source_id'],approved.path('hft_bank'),root/'original_plerci',lgb,approved.path('protection_bank'),approved.session_calendar,1,1,bank['available_ms']]
   self.argv=(C.c_char_p*len(args))(*[os.fsencode(str(x)) for x in args])
   self.lib.owner_create.argtypes=[I,C.POINTER(C.c_char_p)];self.lib.owner_create.restype=P
   self.lib.owner_offer.argtypes=[P,C.POINTER(Packet)];self.lib.owner_offer.restype=I
@@ -52,13 +54,15 @@ with tempfile.TemporaryDirectory() as t:
  sys.path.insert(0,t)
  import test_native_forward_entry as live
  s=(R/'test_native_forward_entry.py').read_text()
+ assert s.count('catalog=ModelCatalog.approved_archive()')==1
+ s=s.replace('catalog=ModelCatalog.approved_archive()','catalog=authorized_catalog')
  if os.getenv('TL_HISTORICAL_STAGE'):
   needle="ns['setup'](lib,h)"
   assert s.count(needle)==1
   s=s.replace(needle,"catalog.bind_native(lib,h);"+needle)
 
  if os.getenv('TL_R03_GOVERNOR'):
-  s=s.replace("B('configure_leverage',[F],None)(500.);h=",'''B('configure_leverage',[F],None)(500.);calendar=np.ascontiguousarray(np.loadtxt(W/'original_plerci/session_windows_2026.csv',delimiter=',',skiprows=1,dtype='i8'));B('configure_governor',[I,P,I],None)(2,ptr(calendar),len(calendar));h=''')
+  s=s.replace("B('configure_leverage',[F],None)(500.);h=",'''B('configure_leverage',[F],None)(500.);calendar=np.ascontiguousarray(np.loadtxt(authorized_session_calendar,delimiter=',',skiprows=1,dtype='i8'));B('configure_governor',[I,P,I],None)(2,ptr(calendar),len(calendar));h=''')
   assert 'calendar=np.ascontiguousarray' in s
  s=s.replace("nb=B('dl41_count',[P])(h);",'rolling=[B("hg_rolling_book_stat",[P,I],L)(h,i) for i in range(8)];print("SOURCE_ROLLING",rolling,flush=True);nb=B(\'dl41_count\',[P])(h);')
  s=s.replace("raw=np.memmap(path,QT,'r')[:n]","raw=path[:n] if isinstance(path,np.ndarray) else np.memmap(path,QT,'r')[:n]")

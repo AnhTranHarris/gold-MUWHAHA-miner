@@ -19,6 +19,8 @@ def main():
     ap.add_argument("--runtime",type=P,required=True,help="Original protected triple_ledger_cumulative")
     ap.add_argument("--work",type=P,required=True,help="Fresh directory for runtime and outputs")
     ap.add_argument("--tape",type=P,help="Authentic bid/ask quote tape (16-byte records). Default is the inherited September QC tape.")
+    ap.add_argument("--session-calendar",type=P,help="Verified broker session windows CSV, independent of model selection")
+    ap.add_argument("--session-calendar-sha256",help="Expected SHA256 of the supplied broker schedule")
     ap.add_argument("--check",action="store_true",help="Run per-decision reference comparison: slower diagnostic.")
     ap.add_argument("--offset",type=int,default=5015135)
     ap.add_argument("--n",type=int,default=90000)
@@ -59,6 +61,15 @@ def main():
         OPENBLAS_NUM_THREADS="1",OMP_NUM_THREADS="1",MKL_NUM_THREADS="1")
     # Clear optional experiment switches rather than inadvertently enabling stress or calibration.
     for k in ("TL_CALIBRATED","TL_STRESS_CAPITAL_CENTS","TL_RESIDENT_CHECK","TL_PLANE_ROUTE_CHECK","TL_EVIDENCE_CHECK"):env.pop(k,None)
+    if bool(a.session_calendar)!=bool(a.session_calendar_sha256):raise ValueError("session calendar requires path and SHA256")
+    env.pop("TL_VERIFIED_SESSION_CALENDAR",None);env.pop("TL_VERIFIED_SESSION_SHA256",None)
+    if a.session_calendar:
+        # Freeze a private copy before either native consumer opens the file.
+        path=a.session_calendar.resolve(strict=True);dst=work/"authorized_session_windows.csv"
+        copy(path,dst)
+        if digest(dst)!=a.session_calendar_sha256.lower():raise ValueError("session calendar hash mismatch")
+        env["TL_VERIFIED_SESSION_CALENDAR"]=str(dst)
+        env["TL_VERIFIED_SESSION_SHA256"]=a.session_calendar_sha256.lower()
     env["PYTHONPATH"]=os.pathsep.join([os.environ.get("PYTHONPATH",""),str(private)]).strip(os.pathsep)
     subprocess.run([sys.executable,"-u",str(lineage/"bounded_memory/run.py"),"--offset",str(a.offset),"--n",str(a.n),"--chunk",str(a.chunk),"--tag",a.tag],env=env,check=True)
     subprocess.run([sys.executable,str(lineage/"single_execution_owner/grade.py"),a.tag],env=env,check=True)

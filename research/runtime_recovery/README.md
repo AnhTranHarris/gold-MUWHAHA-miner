@@ -1,3 +1,7 @@
+# Triple Ledger source-owner rolling Frame and Probe checkpoint
+
+**Read [source-record redesign and QC](lineage/finite_source_records/README.md) and receipts/source_records_receipt.json first.** This native owner supersedes the V6–V8 checkpoint below; its frozen model authorization selects the latest complete eligible family at run start, with a separate verified broker session schedule.
+
 # Triple Ledger V6–V8 finite adaptive native source checkpoint
 
 **Read [V6–V8 rebuild and QC](lineage/v6_v8_finite/README.md) and receipts/v6_v8_finite_receipt.json first.** The previous V5 checkpoint below is retained as engineering lineage. The active owner now also applies the finite V6–V8 redesign, not the former historical source plane.

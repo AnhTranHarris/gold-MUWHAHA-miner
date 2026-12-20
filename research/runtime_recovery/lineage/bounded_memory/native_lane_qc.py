@@ -31,4 +31,16 @@ def run(B,h,n):
             stats[name]=dict(total=N,endpoint_checks=checks,active_sample_ordinals=active,retired_sample_ordinals=expired)
         for r,s in lanes:assert count(h,r,s,r,0)==0
         receipt[f'V{v}']=stats
+    # Source Frame and Probe APIs must not reconstruct expired history.
+    pn=B('hg_aovl_r2_probe_count',[P])(h)
+    pr=B('hg_aovl_r2_probe_read',[P,I,L,P,P,P,P])
+    m=np.zeros(8,'i8');x=np.zeros(234,'f4');y=np.zeros(24,'f4');meta=np.zeros(8,'i4')
+    probe=lambda k:pr(h,k,n-1,m.ctypes.data,x.ctypes.data,y.ctypes.data,meta.ctypes.data)
+    if pn>20:
+        assert probe(0)==0 and probe(pn-1)==1,'source Probe rolling identity'
+    dr=B('hg_aovl_decision_read',[P,I,I,I,L,P,P,P])
+    hist=np.zeros(1024,'f8');r1=np.zeros(134,'f4')
+    if pn>100:
+        assert all(dr(h,r,s,0,n-1,m.ctypes.data,hist.ctypes.data,r1.ctypes.data)==0 for r in range(3) for s in range(2))
+    receipt['source_records']={'probe_identities':pn,'expired_probe_rejected':pn>20,'fresh_probe_read':pn>20,'expired_frame_lane_rejected':pn>100}
     print('NATIVE_LANE_QC',json.dumps(receipt),flush=True)
