@@ -1,8 +1,8 @@
-# Triple Ledger bounded specialist evidence / native source retirement checkpoint
+# Triple Ledger finite causal adaptation / fused V13 checkpoint
 
 This archive extends the prior authenticated V5–V15 shared native redesign. It contains the rebuilt native source, bounded specialist records, exactness receipts, protected input hashes and an isolated restoration entrypoint. The original 71,794,750-quote population, inherited model artifacts and pinned Python dependencies remain external.
 
-Read lineage/bounded_memory/README.md and receipts/bounded_memory_receipt.json before running.
+Read lineage/finite_adaptation/README.md and receipts/finite_adaptation_receipt.json before running. This checkpoint replaces the inherited infinite-tail R62/V13 adaptation with a strict one-hour source-age horizon and fuses the 20 fixed V13 teacher-identity stores without changing their independent decision authorities. Previous bounded-memory receipts remain as historical lineage.
 
 Linux x86_64 CPython 3.12 with the pinned dependencies:
 ```bash
