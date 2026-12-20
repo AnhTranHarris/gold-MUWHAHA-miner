@@ -2,6 +2,17 @@ from pathlib import Path
 import subprocess
 d=Path(__file__).resolve().parent;p=d.parent/'native_trailing'
 s=(p/'driver.cpp').read_text()
+
+# Candidate native ABI: availability is a manifest-derived bound, not a filename/calendar rule.
+def exact(old,new):
+ assert s.count(old)==1,old
+ return s.replace(old,new)
+s=exact('if(argc!=20)','if(argc!=21)')
+s=exact('string bank=filesystem::path(argv[6]).filename().string();if(bank!="four.bin"||q[0].t<1788220800000LL)throw runtime_error("QC bank not available at frontier (September or later)");','if(q[0].t<stoll(argv[20]))throw runtime_error("execution bank not yet causally eligible");')
+s=exact('||m!=9)','||m<1||m>9)')
+s=exact('UniqueHft hft(q,argv[13],out);','UniqueHft hft(q,argv[13],out,nullptr,stoi(argv[12]));')
+s=exact('UniqueHft correction_hft(q,argv[13],out+".corrective",&hft);','UniqueHft correction_hft(q,argv[13],out+".corrective",&hft,stoi(argv[12]));')
+
 s=s.replace('struct Lifecycle {int64_t id,fill,decision_quote,received_quote,time,side,units,unit_cash,kind;};','''#include <coroutine>
 #include <utility>
 #include "owner_abi.hpp"

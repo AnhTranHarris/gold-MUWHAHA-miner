@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Relocate a hash-pinned September research runtime without touching the inherited root."""
+"""Relocate a hash-pinned causally authorized research runtime without touching the inherited root."""
 import argparse, hashlib, json, os, pathlib, shutil, subprocess, sys
 from importlib.metadata import version
 P=pathlib.Path
@@ -18,6 +18,8 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--runtime",type=P,required=True,help="Original protected triple_ledger_cumulative")
     ap.add_argument("--work",type=P,required=True,help="Fresh directory for runtime and outputs")
+    ap.add_argument("--tape",type=P,help="Authentic bid/ask quote tape (16-byte records). Default is the inherited September QC tape.")
+    ap.add_argument("--check",action="store_true",help="Run per-decision reference comparison: slower diagnostic.")
     ap.add_argument("--offset",type=int,default=5015135)
     ap.add_argument("--n",type=int,default=90000)
     ap.add_argument("--chunk",type=int,default=317)
@@ -35,8 +37,8 @@ def main():
     verify(bundle,m["files"])
     verify(root,m["base_pins"])
     verify(root.parent,m["sibling_pins"])
-    tape=root.parent/"tl_range05_scratch/raw/month09.bin"
-    if (a.offset+a.n)*16>tape.stat().st_size:raise RuntimeError("Quote range exceeds tape")
+    tape=a.tape.resolve(strict=True) if a.tape else root.parent/"tl_range05_scratch/raw/month09.bin"
+    if tape.stat().st_size%16 or (a.offset+a.n)*16>tape.stat().st_size:raise RuntimeError("Quote range exceeds tape")
     work.mkdir(parents=True)
     private=work/"runtime/triple_ledger_cumulative";private.mkdir(parents=True)
     subprocess.run(["cp","-as",str(root)+"/.",str(private)],check=True)
@@ -53,11 +55,11 @@ def main():
     print("PASS: bundle hashes, inherited inputs, Python versions, native library linkage",flush=True)
     if a.verify_only:return
     env=dict(os.environ,TL_EVIDENCE_LINEAGE=str(lineage),TL_HISTORICAL_STAGE=str(stage),
-        TL_INHERITED_RUNTIME=str(private),TL_R03_GOVERNOR="1",TL_EVENT_UNION_NATIVE="1",TL_GEOMETRY_CAP="1",
+        TL_INHERITED_RUNTIME=str(private),TL_QUOTE_TAPE=str(tape),TL_UPSTREAM_CHECK="1" if a.check else "0",TL_R03_GOVERNOR="1",TL_EVENT_UNION_NATIVE="1",TL_GEOMETRY_CAP="1",
         OPENBLAS_NUM_THREADS="1",OMP_NUM_THREADS="1",MKL_NUM_THREADS="1")
     # Clear optional experiment switches rather than inadvertently enabling stress or calibration.
     for k in ("TL_CALIBRATED","TL_STRESS_CAPITAL_CENTS","TL_RESIDENT_CHECK","TL_PLANE_ROUTE_CHECK","TL_EVIDENCE_CHECK"):env.pop(k,None)
     env["PYTHONPATH"]=os.pathsep.join([os.environ.get("PYTHONPATH",""),str(private)]).strip(os.pathsep)
-    subprocess.run([sys.executable,"-u",str(lineage/"historical_independence/run.py"),"--offset",str(a.offset),"--n",str(a.n),"--chunk",str(a.chunk),"--tag",a.tag],env=env,check=True)
+    subprocess.run([sys.executable,"-u",str(lineage/"upstream_redesign/run.py"),"--offset",str(a.offset),"--n",str(a.n),"--chunk",str(a.chunk),"--tag",a.tag],env=env,check=True)
     subprocess.run([sys.executable,str(lineage/"single_execution_owner/grade.py"),a.tag],env=env,check=True)
 if __name__=="__main__":main()

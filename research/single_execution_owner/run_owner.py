@@ -15,10 +15,13 @@ class Owner:
  def __init__(self,a,here):
   import lightgbm
   self.lib=C.CDLL(str(D/'owner.so'))
-  base=D.parent;root=R;bank=base/'native_execution/tl_directional_native'
+  base=D.parent;root=R
+  from owner_catalog import authorize
+  approved=authorize(root,base,os.environ.get('TL_QUOTE_TAPE',str(root.parent/'tl_range05_scratch/raw/month09.bin')),a.offset,a.n)
+  bank=approved.bundle
   lgb=next(Path(lightgbm.__file__).parent.rglob('lib_lightgbm.so'))
   out=here/a.tag
-  args=['owner',root.parent/'tl_range05_scratch/raw/month09.bin',a.offset,a.n,root/'engine_native_trailing_owner.so',bank/'original_models',bank/'four.bin',base/'joined/projection.bin',out,4096,base/'tl_native_source_routes/source_packet.so',base/'tl_native_source_routes/compiled_bank.bin',9,base/'native_lifecycle/hft_9.bin',root/'original_plerci',lgb,base/'native_protection/protection_9.bin',root/'original_plerci/session_windows_2026.csv',1,1]
+  args=['owner',approved.tape,a.offset,a.n,root/'engine_native_trailing_owner.so',approved.path('models'),approved.path('weights'),approved.path('projection'),out,4096,approved.path('source_lib'),approved.path('source_bank'),bank['source_id'],approved.path('hft_bank'),root/'original_plerci',lgb,approved.path('protection_bank'),approved.runtime('calendar'),1,1,bank['available_ms']]
   self.argv=(C.c_char_p*len(args))(*[os.fsencode(str(x)) for x in args])
   self.lib.owner_create.argtypes=[I,C.POINTER(C.c_char_p)];self.lib.owner_create.restype=P
   self.lib.owner_offer.argtypes=[P,C.POINTER(Packet)];self.lib.owner_offer.restype=I
@@ -66,6 +69,10 @@ with tempfile.TemporaryDirectory() as t:
   p=Path(path)
   if p.name=='run_graph.py':
    code=p.read_text()
+   old_tape="ROOT.parent/'tl_range05_scratch/raw/month09.bin'"
+   assert code.count(old_tape)==1
+   code=code.replace(old_tape,"Path(os.environ.get('TL_QUOTE_TAPE',str(ROOT.parent/'tl_range05_scratch/raw/month09.bin')))")
+
    a=code.index('proc=subprocess.Popen(');b=code.index('old=live.callbacks',a)
    code=code[:a]+'''owner=Owner(a,here)
 def send(d,side,t,frame=None):
