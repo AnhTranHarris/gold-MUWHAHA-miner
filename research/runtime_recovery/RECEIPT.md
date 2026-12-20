@@ -1,0 +1,16 @@
+# Runtime recovery and integrated replay receipt — 2026-12-20
+Protected parent commit: 168489f33fc4706fb578e996788d9bd598bc5d13. Earlier component-only qualification was not sufficient. This change restores Linux x86_64 CPython 3.12 Python/native runtime and fixes a genuine startup dependency cycle: R34 binding computed quote-zero V9–V11 features before the authenticated catalog existed. Bind before bootstrap, activate the explicit catalog within bootstrap, allow only identical repeat binding before quote execution. The historical fallback is not reintroduced.
+
+**Immutable recovery archive:** [TL_RUNTIME_RECOVERY_20261220.zip](https://drive.google.com/file/d/1vv48uiusq3K-K8Sks9QsMq2AwoIif1F7/view?usp=drivesdk), 23,646,973 bytes, SHA-256 `db650b82a195f9cac90eb7c12e5550fc8cb2af9c690247308594a841c51b74ac`, verified against Drive metadata. Contains native source + execution binaries, six scanner views, density/finite-route/graph/resident inference/protection/HFT artifacts and pinned frozen model banks; original bulk runtime and quote tapes remain external. The same source-to-execution runner passed after relocation, from a clean work directory.
+
+| Replay | Quotes | End-to-end source harness q/s | Native execution-owner time | Fills | Settled |
+|---|---:|---:|---:|---:|---:|
+| 8k initial | 8,000 | 1,111.28 | 0.3002s | 82 | 81 |
+| 90k candidate chunk 317 | 90,000 | 1,996.28 | 3.3769s | 1,008 | 1,007 |
+| 90k candidate chunk 4096 | 90,000 | 1,912.49 | 3.5005s | 1,008 | 1,007 |
+| 90k protected parent chunk 317 | 90,000 | 1,821.73 | 3.9164s | 1,008 | 1,007 |
+| 8k relocated chunk 29 | 8,000 | 1,064.62 | 0.5053s | 82 | 81 |
+
+All samples use September Coinexx tape from ordinal 5,015,135. The initial candidate 90k and repeated 90k are exact across 23 native artifact files plus two projected book arrays. The protected parent's 90k and candidate's 90k are also exact across the same 23 files and two arrays. Fresh relocated 8k matches 23 files against original 8k. No future direction, no external historical offer archive, no fitting, max open one. 697 canonical views, 37 source-projected fills, 971 legitimate broad-only fills, 1,702 exact projected ledger fields; 6,568 matured virtual records per profit/loss ledger. Source pilot timing excludes owner initialization (full native driver reports 1,919.8 q/s including setup). Native owner per-step throughput about 26,650 q/s; about 92.5% of source harness wall time lies outside that step timer, not all of it necessarily duplicated math.
+
+**Economic outcome is not accepted.** Harness starts at $500 (R03); both the candidate and parent closed balance $360.45 (-$139.55, -27.91%), with one remaining open/censored position and no observed stopout. Therefore the inherited execution result at this particular interval is adverse; this repair is not evidence of trading viability. The previous finite-window controlled packet qualification had policy changes vs long-prefix references; exact sample parity here does not prove general equivalence. The runner remains September-specific, because the downstream directional bank is frozen at its September eligibility frontier and recipient loads September HFT/protection weights. A full nine-month, 71,794,750-quote real-time-causal run remains uncompleted. No production promotion; no fitting or MT5 live deployment.

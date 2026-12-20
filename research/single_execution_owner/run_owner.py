@@ -49,6 +49,11 @@ with tempfile.TemporaryDirectory() as t:
  sys.path.insert(0,t)
  import test_native_forward_entry as live
  s=(R/'test_native_forward_entry.py').read_text()
+ if os.getenv('TL_HISTORICAL_STAGE'):
+  needle="ns['setup'](lib,h)"
+  assert s.count(needle)==1
+  s=s.replace(needle,"catalog.bind_native(lib,h);"+needle)
+
  if os.getenv('TL_R03_GOVERNOR'):
   s=s.replace("B('configure_leverage',[F],None)(500.);h=",'''B('configure_leverage',[F],None)(500.);calendar=np.ascontiguousarray(np.loadtxt(W/'original_plerci/session_windows_2026.csv',delimiter=',',skiprows=1,dtype='i8'));B('configure_governor',[I,P,I],None)(2,ptr(calendar),len(calendar));h=''')
   assert 'calendar=np.ascontiguousarray' in s

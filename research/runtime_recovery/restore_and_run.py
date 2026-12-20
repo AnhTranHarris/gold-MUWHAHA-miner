@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Relocate a hash-pinned September research runtime without touching the inherited root."""
+import argparse, hashlib, json, os, pathlib, shutil, subprocess, sys
+from importlib.metadata import version
+P=pathlib.Path
+def digest(path):
+    with path.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
+def verify(base, pins):
+    for rel,sha in pins.items():
+        path=base/rel
+        if not path.is_file() or digest(path)!=sha:
+            raise RuntimeError(f"Missing or changed pinned input: {path}")
+def copy(src,dst):
+    if dst.is_symlink():dst.unlink()
+    dst.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copy2(src,dst)
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--runtime",type=P,required=True,help="Original protected triple_ledger_cumulative")
+    ap.add_argument("--work",type=P,required=True,help="Fresh directory for runtime and outputs")
+    ap.add_argument("--offset",type=int,default=5015135)
+    ap.add_argument("--n",type=int,default=90000)
+    ap.add_argument("--chunk",type=int,default=317)
+    ap.add_argument("--tag",default="restored90k")
+    ap.add_argument("--verify-only",action="store_true")
+    a=ap.parse_args()
+    bundle=P(__file__).resolve().parent; root=a.runtime.resolve(); work=a.work.resolve()
+    if not root.is_dir() or work.exists() or work==root or root in work.parents or bundle in work.parents:
+        raise RuntimeError("Use the protected inherited runtime and a fresh external work directory")
+    if a.offset<0 or a.n<2 or a.chunk<1 or not a.tag.replace("_","").isalnum():raise ValueError("invalid replay arguments")
+    m=json.loads((bundle/"manifest.json").read_text())
+    if sys.version_info[:2]!=(3,12):raise RuntimeError("Python 3.12 required by the validated ABI")
+    for name,v in m["python_versions"].items():
+        if version(name)!=v:raise RuntimeError(f"Dependency version mismatch: {name} requires {v}")
+    verify(bundle,m["files"])
+    verify(root,m["base_pins"])
+    verify(root.parent,m["sibling_pins"])
+    tape=root.parent/"tl_range05_scratch/raw/month09.bin"
+    if (a.offset+a.n)*16>tape.stat().st_size:raise RuntimeError("Quote range exceeds tape")
+    work.mkdir(parents=True)
+    private=work/"runtime/triple_ledger_cumulative";private.mkdir(parents=True)
+    subprocess.run(["cp","-as",str(root)+"/.",str(private)],check=True)
+    for name in ("tl_range05_scratch","tl_run_results","V5R03_PROTECTED"):
+        (private.parent/name).symlink_to(root.parent/name,target_is_directory=True)
+    lineage=work/"lineage";shutil.copytree(bundle/"lineage",lineage)
+    stage=work/"candidate";stage.mkdir()
+    subprocess.run(["cp","-as",str(private)+"/.",str(stage)],check=True)
+    for f in (bundle/"candidate").iterdir():copy(f,stage/f.name)
+    copy(bundle/"execution/engine_native_trailing_owner.so",private/"engine_native_trailing_owner.so")
+    for binary in [private/"engine_native_trailing_owner.so",*stage.glob("engine_aovl_historical_independence.so"),*(lineage.rglob("*.so"))]:
+        r=subprocess.run(["ldd",str(binary)],capture_output=True,text=True,check=True)
+        if "not found" in r.stdout:raise RuntimeError(f"Unresolved native library: {binary}\n{r.stdout}")
+    print("PASS: bundle hashes, inherited inputs, Python versions, native library linkage",flush=True)
+    if a.verify_only:return
+    env=dict(os.environ,TL_EVIDENCE_LINEAGE=str(lineage),TL_HISTORICAL_STAGE=str(stage),
+        TL_INHERITED_RUNTIME=str(private),TL_R03_GOVERNOR="1",TL_EVENT_UNION_NATIVE="1",TL_GEOMETRY_CAP="1",
+        OPENBLAS_NUM_THREADS="1",OMP_NUM_THREADS="1",MKL_NUM_THREADS="1")
+    # Clear optional experiment switches rather than inadvertently enabling stress or calibration.
+    for k in ("TL_CALIBRATED","TL_STRESS_CAPITAL_CENTS","TL_RESIDENT_CHECK","TL_PLANE_ROUTE_CHECK","TL_EVIDENCE_CHECK"):env.pop(k,None)
+    env["PYTHONPATH"]=os.pathsep.join([os.environ.get("PYTHONPATH",""),str(private)]).strip(os.pathsep)
+    subprocess.run([sys.executable,"-u",str(lineage/"historical_independence/run.py"),"--offset",str(a.offset),"--n",str(a.n),"--chunk",str(a.chunk),"--tag",a.tag],env=env,check=True)
+    subprocess.run([sys.executable,str(lineage/"single_execution_owner/grade.py"),a.tag],env=env,check=True)
+if __name__=="__main__":main()

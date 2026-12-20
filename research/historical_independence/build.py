@@ -10,6 +10,7 @@ for name in ('aovl_native.hpp','window.hpp','catalog.hpp'):
     p=stage/name
     if p.is_symlink():p.unlink()
 subprocess.run([sys.executable,D/'install.py',parent,stage],check=True)
+subprocess.run([sys.executable,D/'bootstrap.py',stage],check=True)
 script=(parent/'.build_shared_evidence.sh').read_text()
 assert script.count('engine_aovl_evidence_owner.so')==1
 p=stage/'.build_historical.sh';p.write_text(script.replace('engine_aovl_evidence_owner.so','engine_aovl_historical_independence.so'))
