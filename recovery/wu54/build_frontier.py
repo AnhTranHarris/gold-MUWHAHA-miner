@@ -16,7 +16,7 @@ def block(start,end,fn):
  global s
  a=s.index(start);b=s.index(end,a);s=s[:a]+fn(s[a:b])+s[b:]
 one('struct H06R4BActive {','#include "'+str(root/'recovery/wu54/lifecycle_frontier.hpp')+'"\nstruct H06R4BActive {')
-one('std::vector<H06R4FPending> seq_pending;};','std::vector<H06R4FPending> seq_pending;tl54::Frontier deadline;};')
+one('std::vector<H06R4FPending> seq_pending;};','std::vector<H06R4FPending> seq_pending;tl54::Frontier deadline;tl54::SurfaceSchedule surface_schedule;};')
 one('std::vector<H06R4BActive> h06r4b_active;','std::vector<H06R4BActive> h06r4b_active;tl54::Range event_ranges;tl54::Counts event_counts;')
 one('  if(h06r4b_observe){\n    for(auto it=h06r4b_active.begin();','  if(h06r4b_observe){\n    event_ranges.add(q,j);\n    for(auto it=h06r4b_active.begin();')
 # Atlas: preserve exact original chronological row emission and retain original
@@ -37,17 +37,23 @@ block('      if(h06r4e_observe)for(auto k=a.atlas.begin();','      // Original 4
 # Surface: one range query per settling contract, shared bid/ask index instead
 # of maintaining thousands of duplicate running extrema at every quote.
 def surface(x):
- x=x.replace('if(h06r4d_enabled){','''if(h06r4d_enabled&&now>=a.deadline.surface){
-       event_counts.surface_steps+=a.surface.size();a.deadline.surface=tl54::Frontier::NEVER;''',1)
- x=x.replace('        k->minimum=std::min(k->minimum,v);k->maximum=std::max(k->maximum,v);\n','')
- x=x.replace('        if(k->trigger>=0&&j>k->trigger){','''        if(k->trigger>=0&&j>k->trigger){
-          tl54::marks(event_ranges,q,f,side,wu34_quote_base,k->event,j,k->minimum,k->maximum);''')
- x=x.replace('        if(keep!=i)a.surface[keep]=*k;','''        if(k->trigger<0)a.deadline.surface=std::min(a.deadline.surface,k->target);
-        else if(!k->nominal)a.deadline.surface=std::min(a.deadline.surface,q[k->trigger].t);
-        else a.deadline.surface=std::min(a.deadline.surface,q[k->trigger].t+1000);
-        if(keep!=i)a.surface[keep]=*k;''')
- x=x.replace('       a.surface.resize(keep);\n      }','       a.surface.resize(keep);\n      }else if(h06r4d_enabled)event_counts.surface_skips+=a.surface.size();')
- return x
+ return """      if(h06r4d_enabled){
+        auto&calendar=a.surface_schedule;calendar.prepare(a.surface,q,now);
+        event_counts.surface_steps+=calendar.ready.size();
+        event_counts.surface_skips+=calendar.live-calendar.ready.size();
+        for(size_t i:calendar.ready){
+          auto&k=a.surface[i];
+          if(k.trigger<0&&now>=k.target)k.trigger=j;
+          if(k.trigger>=0&&j>k.trigger&&(!k.nominal||now>=q[k.trigger].t+1000)){
+            tl54::marks(event_ranges,q,f,side,wu34_quote_base,k.event,j,k.minimum,k.maximum);
+            if(!k.nominal){h06r4d_rows.push_back({a.id,side,k.event,k.horizon,0,k.trigger,j,v-k.base,k.minimum-k.base,k.maximum-k.base});k.nominal=true;}
+            if(now>=q[k.trigger].t+1000){h06r4d_rows.push_back({a.id,side,k.event,k.horizon,1,k.trigger,j,v-k.base,k.minimum-k.base,k.maximum-k.base});calendar.complete(i);continue;}
+          }
+          calendar.rearm(i,k,q);
+        }
+        calendar.retire(a.surface,q);
+      }
+"""
 block('      if(h06r4d_enabled){\n       size_t keep=0;','      wu40_rows.clear();',surface)
 # Competing barriers: if no outstanding threshold/time can fire, the exact
 # state transition is identity. Recompute the envelope only after changes.
@@ -76,7 +82,7 @@ block('        for(auto k=a.seq_pending.begin();','      const bool extreme=',se
 # Invalidate the relevant envelope once at event creation, never lose an action.
 one('a.seq_pending.push_back({h06r4f_rows.size(),0});','a.deadline.sequence=tl54::Frontier::INVALID;a.seq_pending.push_back({h06r4f_rows.size(),0});')
 one('for(int lat:ls)a.atlas.push_back({j,ai,hz,lat,-1,-1,-1,now+hz});','for(int lat:ls){a.deadline.atlas=tl54::Frontier::INVALID;a.atlas.push_back({j,ai,hz,lat,-1,-1,-1,now+hz});}')
-one('a.surface.push_back({j,v,v,v,b,b==0?j:-1,target,false});','a.deadline.surface=tl54::Frontier::INVALID;a.surface.push_back({j,v,v,v,b,b==0?j:-1,target,false});')
+one('a.surface.push_back({j,v,v,v,b,b==0?j:-1,target,false});','a.surface.push_back({j,v,v,v,b,b==0?j:-1,target,false});a.surface_schedule.created(a.surface,q);')
 one('a.contracts.push_back({j,6,0,0,j,2,now});','a.deadline.contract=tl54::Frontier::INVALID;a.contracts.push_back({j,6,0,0,j,2,now});')
 # Exact quotient of hypothetical clocks. No change to canonical natural clock.
 start=s.index('      bool branch_event=false;');end=s.index('      if((a.count<64&&(natural||extreme||actual_request))||branch_event)',start)
@@ -87,18 +93,18 @@ s=s[:start]+'''      event_counts.clock_before+=a.branches.size();
 # Materialize original horizon extrema at checkpoint export, without changing
 # the serialized format. Ephemeral deadline/range state is rebuilt on restore.
 one('s.b=r.h06r4b_active;s.u=r.h06r4u_active;', '''s.b=r.h06r4b_active;s.u=r.h06r4u_active;
- for(auto&a:s.b)for(auto&k:a.surface)tl54::marks(r.event_ranges,r.q,a.fill,a.side,wu34_quote_base,k.event,r.next-1,k.minimum,k.maximum);''',2)
+ for(auto&a:s.b){a.surface_schedule.compact(a.surface);for(auto&k:a.surface)tl54::marks(r.event_ranges,r.q,a.fill,a.side,wu34_quote_base,k.event,r.next-1,k.minimum,k.maximum);}''',2)
 s+='''
 extern "C" int hg_wu54_event_counts(void*p,uint64_t*out){
  if(!p||!out)return 0;auto&r=*static_cast<ReplayState*>(p);auto&c=r.event_counts;
- uint64_t v[]={c.surface_steps,c.atlas_steps,c.contract_steps,c.sequence_steps,c.surface_skips,c.atlas_skips,c.contract_skips,c.sequence_skips,c.clock_before,c.clock_after,r.event_ranges.updates,r.event_ranges.indexed,r.event_ranges.fallback};
- std::copy_n(v,13,out);return 1;
+ uint64_t v[]={c.surface_steps,c.atlas_steps,c.contract_steps,c.sequence_steps,c.surface_skips,c.atlas_skips,c.contract_skips,c.sequence_skips,c.clock_before,c.clock_after,r.event_ranges.updates,r.event_ranges.indexed,r.event_ranges.fallback,r.event_ranges.cache_hits};
+ std::copy_n(v,14,out);return 1;
 }
 '''
-out=root/'recovery/wu54/generated_frontier.cpp';out.write_text(s)
+out=root/'recovery/wu54/generated_frontier_v2.cpp';out.write_text(s)
 # Exact WU40 build contract, but a new separately compiled candidate.
 cmd=next(l for l in (overlay/'build_h06r4r_event_engine.sh').read_text().splitlines() if l.startswith('g++ '))
-cmd=cmd.replace('g++ -O2','g++ -O3 -march=native -fno-fast-math -ffp-contract=off').replace('"$scratch/engine.cpp"',str(out)).replace('"$scratch/engine.so"',str(w/'engine_wu54_frontier.so'))
+cmd=cmd.replace('g++ -O2','g++ -O3 -march=native -fno-fast-math -ffp-contract=off').replace('"$scratch/engine.cpp"',str(out)).replace('"$scratch/engine.so"',str(w/'engine_wu54_frontier_v2.so'))
 # Include generated advanced sources overlay and the same library RPATH as protected engine.
 cmd=cmd.replace('-I"$PWD"','-I"'+str(w/'c42_overlay_wu40')+'" -I"$PWD"').replace("-Wl,-rpath,'$ORIGIN'","-Wl,-rpath,'$ORIGIN' -Wl,-rpath,'"+str(overlay)+"'")
 cmd+=' -lz -lcrypto'
