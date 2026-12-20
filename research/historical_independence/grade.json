@@ -1,0 +1,150 @@
+{
+  "status": "bounded_source_component_candidate_not_promoted",
+  "parent_commit": "16fe8674b11d9c33d709a461e562bc3e85584b39",
+  "training": false,
+  "raw_quote_window": {
+    "quotes": 810000,
+    "chronological_view_checks": 1619982,
+    "visible_probe_visits": 12586613,
+    "prior_quote_views": 809991,
+    "full_prefix_rows_comparison": 1014585873,
+    "peak_visible_unique_probes": 13,
+    "clock_probe_rows": 11057
+  },
+  "synthetic_window": {
+    "cases": 299997,
+    "window_visits": 4787714,
+    "expired_indexes": 4424,
+    "max_visible": 17,
+    "backsteps": 99999,
+    "naive_archive_visits": 1333786662
+  },
+  "policy_fixture": {
+    "9": {
+      "queries": 5184,
+      "policy_fields": 93312,
+      "differences": 0,
+      "full_vs_finite_policy_changes": 366,
+      "full_vs_finite_queries_changed": 300,
+      "finite_rows": 37200,
+      "full_rows": 1682208,
+      "max_rows": 12,
+      "shift_checks": 24336,
+      "future_mutation_checks": 24336,
+      "finite_s": 1.2927176069954385,
+      "full_s": 7.829539895999687
+    },
+    "10": {
+      "queries": 5184,
+      "policy_fields": 176256,
+      "differences": 0,
+      "full_vs_finite_policy_changes": 41,
+      "full_vs_finite_queries_changed": 39,
+      "finite_rows": 37200,
+      "full_rows": 1682208,
+      "max_rows": 12,
+      "shift_checks": 10608,
+      "future_mutation_checks": 10608,
+      "finite_s": 2.3678937720023896,
+      "full_s": 16.09729586600338
+    },
+    "11": {
+      "queries": 5184,
+      "policy_fields": 93312,
+      "differences": 0,
+      "full_vs_finite_policy_changes": 12,
+      "full_vs_finite_queries_changed": 12,
+      "finite_rows": 37200,
+      "full_rows": 1682208,
+      "max_rows": 12,
+      "shift_checks": 5616,
+      "future_mutation_checks": 5616,
+      "finite_s": 1.4645485739963533,
+      "full_s": 9.533599859005108
+    },
+    "scope": "648 real archived January probe rows, 8 frozen model IDs, V10 captured static packets; not end-to-end trades or walk-forward evaluation"
+  },
+  "policy_summary": {
+    "fields": 362880,
+    "reference_discrepancies": 0,
+    "full_prefix_vs_finite_decision_changes": 419,
+    "date_shift_fields": 40560,
+    "future_mutation_fields": 40560,
+    "finite_rows": 111600,
+    "reference_rows": 5046624
+  },
+  "timing": {
+    "parent_comparison": {
+      "monotonic": {
+        "9": {
+          "parent_s": 0.4933409870088781,
+          "finite_s": 0.6232986240013361,
+          "calls": 5184
+        },
+        "10": {
+          "parent_s": 0.4690063499951975,
+          "finite_s": 0.5927404350015877,
+          "calls": 5184
+        },
+        "11": {
+          "parent_s": 0.29579146600690365,
+          "finite_s": 0.32803315499290875,
+          "calls": 5184
+        }
+      },
+      "prior_probe_rewind_stress": {
+        "9": {
+          "parent_s": 12.189149512993026,
+          "finite_s": 2.5744440189869238,
+          "calls": 10352
+        },
+        "10": {
+          "parent_s": 17.45816148499216,
+          "finite_s": 2.9844669960007195,
+          "calls": 10352
+        },
+        "11": {
+          "parent_s": 7.25640638400364,
+          "finite_s": 1.50351631199419,
+          "calls": 10352
+        }
+      }
+    },
+    "fresh_full_prefix_s": 33.46043562100817,
+    "finite_window_s": 5.125159952994181,
+    "scope": "Policy kernel isolated timings only; prior-probe rewind stress is intentionally artificial; no quote-level speed claim."
+  },
+  "catalog_test": "pass: no absent catalog, rejects pre-availability, no annual date rollover",
+  "union_test": {
+    "policy_fields": 16800,
+    "discrepancies": 0,
+    "scope": "Original parent native streaming union versus original C++ union policy, synthetic event packets with frozen model 9 calibration."
+  },
+  "binary": {
+    "previous_private_stage_loaded": true,
+    "final_source_sha256": "0728dd471e0a58c06e594f6a1e62a2da084fb692cd98c248d24192b148776ebf",
+    "final_build": "in_progress"
+  },
+  "integration": {
+    "attempted": true,
+    "completed": false,
+    "reason": "Parent runner stops importing numba. lightgbm and complete assembled owner/native bank artifacts also unavailable.",
+    "full_owner_quotes": 0,
+    "new_end_to_end_qps": null,
+    "full_profit_or_survival_grade": null
+  },
+  "preservation": {
+    "original_coefficients_changed": false,
+    "R03_configuration_required": true,
+    "market_geometry_cap_configuration_required": true,
+    "actual_execution_owner_changed": false,
+    "global_120s_cap_proven": false,
+    "global_1h_cap_proven": false
+  },
+  "promotion_blockers": [
+    "bounded history changes some policy decisions",
+    "full source-to-execution lineage not runnable here",
+    "actual directional accuracy, volume, net cash, latency and survivability ungraded",
+    "monotonic finite-window policy slower than existing incremental policy in isolated comparison"
+  ]
+}
