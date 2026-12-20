@@ -1,5 +1,5 @@
 {
-  "lineage": "7c855cfc2f238d743e22715d56bcf641cd4e10bb",
+  "lineage": "4970d51b28b461835865402e7759e82b183da79b",
   "architecture": "Linux x86_64 CPython 3.12, isolated native research replay",
   "python_versions": {
     "numpy": "2.5.5",
@@ -209,9 +209,9 @@
     "source_graph": "d02ffdce5cfa2528b597bd4f392d5f1f5430cd54533852cc5fabd61dcfc04691"
   },
   "files": {
-    "README.md": "9dbf82714e99b4e2fab9411beae38b92e06b0693e4670739d1a85bb44a1ad6ea",
+    "README.md": "c6cfc10c2db4992fa54686157102daac6ca31944d27106d26fc2e4e548754626",
     "candidate/density.so": "51713ae9d48104c44ba2ed25baa47440dd8ed11095d40362f6520e850ff9b7a8",
-    "candidate/engine_aovl_historical_independence.so": "60fc61ce33e529722a963bfbfc61ea7bea68994698390df1151bcae46b7b0e51",
+    "candidate/engine_aovl_historical_independence.so": "4847bbf32fa7d30e77474b57448f25b0b274733c63a4ac350f9687734e2927af",
     "candidate/finite_routes.so": "abb770813014a150cbaa8ba60b3f9cd4d93d66ffc7d249792710f7b1620ae8ae",
     "candidate/v10_scan_view.so": "8ab9319c94255f0c4e32d41413a44c2a4d4f270fd8d815dfd9cbc9b4821a6c88",
     "candidate/v11_scan_view.so": "e5ce58a7d4338b04161938b7c8247e6f84e7ea0e1c7b841380c0ae7090c39b04",
@@ -455,6 +455,7 @@
     "lineage/single_execution_owner/run_owner.py": "8c1fcb6d75826a1531311d52b803ffbc9c47e93a39cb2c370ae4753e3a4c7bbc",
     "lineage/source_heads/README.md": "c64b2334f4d500cfb8ba23ea7d4a329c1c76d5083883862aee5aab5041cd2f2a",
     "lineage/source_heads/aovl_native_delta.hpp": "a15518215471f87637675b9e207d3083074f3d06fc90a06de006f52d463e9e47",
+    "lineage/source_heads/build_finite678.py": "d1c6855f45ac6b7f7ec869e134c37551d53254ccba876045593679816c1a3253",
     "lineage/source_heads/build_owner.py": "ff907144ce43caa7d704efde97e9c30767e87681608bd73310920c3f8801709e",
     "lineage/source_heads/heads.py": "2eea09aee4b16f08a7e12c25ba6853146dd0cb1a71153f4be35dcd8c850f338b",
     "lineage/source_heads/packet.cpp": "4876e78e2e0aa9a303b63ffa047262e8b387aa589bec333b6a0b973b79c38264",
@@ -496,6 +497,15 @@
     "lineage/v5_v15_fusion/policy_fusion.cpp": "ede688fe5fe6a4ff361b284585959346c6e0bb494848697f1e74c110f8431d7c",
     "lineage/v5_v15_fusion/policy_fusion.so": "987605cc8abe5c684bfd32869ea67b01642f4091c9f905b09aba5b3fba6e872d",
     "lineage/v5_v15_fusion/run.py": "2ac04bd9544f2684d1d54f7c49613d88c4587bf0778250e3b7a7f7f76783078f",
+    "lineage/v6_v8_finite/README.md": "8bde59a9038f23f5966457e912cc099885e7ab4204a7a08cb5142f55c0fd39fb",
+    "lineage/v6_v8_finite/aovl_native_finite678.hpp": "8c4f4945dcdb83af39854214bb3ad2285db1c8fe4ac219d023049484097a39b9",
+    "lineage/v6_v8_finite/generate.py": "0320b477a693ed2996d8c52021a66d8009e66f608a74c2f2315ca53ab33416cb",
+    "lineage/v6_v8_finite/impulse.hpp": "67937ff778c0f7c65468b4ecdf4f00ac9895cbf2f3c40b5cf662edc1ffe5780a",
+    "lineage/v6_v8_finite/patch_owner.py": "dfad4fc752a052986d8f43e9c8806f085e8ec9573e8f5fa712e48afba4c998c6",
+    "lineage/v6_v8_finite/plane_methods.hpp": "680a6bcdfafa6666f7ed9b4ad0555cda19f61b27139743ee47d874e0fc13633f",
+    "lineage/v6_v8_finite/source_policy.hpp": "de53b37c17acaedf0cf549f70a8ebb3ce50055580f713149245042dcaaed5a4c",
+    "lineage/v6_v8_finite/test_all_policies.cpp": "e97ce4e549acae106d38ee90d81c5ae9f296193a8da6d8bc6c30cc4f2b6b3cb9",
+    "lineage/v6_v8_finite/test_finite.cpp": "ca6fb049cd034f38113396f9e6c32fb618a555325165d6194a143d5c03490fb4",
     "pack_bundle.py": "70f72773da5de2e285ddcbcc60f98575d0be90f8c3efa236d543ee84fead3eba",
     "receipts/UPSTREAM_REDESIGN_RECEIPT.md": "bbdf8ddcd19ebe8ee8532636d1bd2e2c7751c6b8747d1d981c3457ee3dc09d9d",
     "receipts/V5_V15_FUSION_RECEIPT.md": "bb92c9672376fddd252d5c5203bb20891cdedb3c658f87953e9f867f02ad3711",
@@ -600,11 +610,28 @@
     "receipts/v5_v15_relocated8k_grade.json": "67be8711196cb8e267731bc688189f94905f7c28b54dc121ea35a4a00b433024",
     "receipts/v5_v5_view_unit.log": "30c23158249ed741c95aede3d4613cdd8fa10b566d3d0a44e9331ad62dc86ce8",
     "receipts/v5_v5view_build.log": "4ff5bb78358636c64114a51ae8d47ae41f432fa3c9033e859eb6af60ca1713ff",
+    "receipts/v678_all_policies2.log": "3113f38adb016ad5278ddb12bc10433d618d993e62a8065c6b3990cc3e414125",
+    "receipts/v678_baseline60.log": "c3f1d3295dcde85d78df93564d34594adbe0bd7eaa1cf75efeed257b56c83b78",
+    "receipts/v678_baseline90.log": "c0b4a3bc4788cb93776ce665dc5557122c98afbab99d43f8aaa84bcfd394dd3e",
+    "receipts/v678_build678.log": "97d7e134268a0dc5fb28256c6a0bc0f34d15a07c9a3defdbaa93f1e257167aae",
+    "receipts/v678_build678_fix.log": "2aea7bd93a6d1bbeadb12736ef6490d72f5e2ec21c8ba6c69d1ea308d132fe0e",
+    "receipts/v678_candidate60.log": "1b9ea8a7f40ec9b8863aaeb7de79a0ed3602aa3adce162e4228047b3fb80ff43",
+    "receipts/v678_candidate90.log": "0434b8e4a87e40480cbde2fdfd37b48ba7ed6fe7a521b11384d2eb7c705ae958",
+    "receipts/v678_candidate90b.log": "dbad26dbaf6ce845c30f2bba34eb307ada923c102368ac76e99a92eba755388d",
+    "receipts/v678_candidate90check.log": "d679db233821ba3ec0f938107b12d4d16ad76b06ddf3f0985a2c98fcfd6f4542",
+    "receipts/v678_test_finite.log": "e1097a9d8eeeb3acd4d73dccd784522e6bb3a3a35109af6642b99183d0c2c6b3",
+    "receipts/v6_v8_finite_receipt.json": "ba62d35891c15ffdd57d627c52efa5cb99bae2619f329cdd5bcb298b0abd704a",
     "requirements-runtime.txt": "47352f6d27b55abeb239261b11643bd985ea12e423fe2a1a4f40745afeb0b0db",
-    "restore_and_run.py": "5d87089536fca481c88571f069c3f23b0272bf5419a17988841e2a84943dc89d"
+    "restore_and_run.py": "5d87089536fca481c88571f069c3f23b0272bf5419a17988841e2a84943dc89d",
+    "seal_candidate.py": "0c805c262cddc58ba54cfeafede14b6b2184552ca96b1ab42bd412a709a12b6a"
   },
   "validation": {
-    "status": "pending_finite_adaptation_qc"
+    "status": "passed_bounded_research_QC_not_promoted",
+    "receipt": "receipts/v6_v8_finite_receipt.json",
+    "quotes_in_distinct_test_segments": 150000,
+    "chunk_independence": "90k 997 vs 317 checked, 23 artifacts + 2 virtual projections exact",
+    "full_population": "pending",
+    "walk_forward": "unproven"
   },
   "validation_reference_tape": {
     "tl_range05_scratch/raw/month09.bin": "dab31203e93a0d01a51fbcddad4aba019d132c2670e53236adda5f62ac6fc41c"
@@ -613,8 +640,17 @@
   "adaptation_contract": {
     "horizon_ms": 3600000,
     "age_anchor": "source fill",
-    "half_life_ms": 1800000,
-    "v13_fixed_shared_identity": true,
-    "qualification": "research only"
+    "unresolved_max_age_ms": 120000,
+    "finite_books": [
+      "V5 likelihood",
+      "V5 local",
+      "V6\u2013V8 adaptive native policies",
+      "R62",
+      "V13"
+    ],
+    "V6_head": "finite residual moment estimator against frozen heads",
+    "V6_V7_bank": "calendar-neutral",
+    "V6_V8_fallback": "removed from connected owner",
+    "preview": "bounded speculative current/preceding quote transaction"
   }
 }

@@ -1,3 +1,7 @@
+# Triple Ledger V6–V8 finite adaptive native source checkpoint
+
+**Read [V6–V8 rebuild and QC](lineage/v6_v8_finite/README.md) and receipts/v6_v8_finite_receipt.json first.** The previous V5 checkpoint below is retained as engineering lineage. The active owner now also applies the finite V6–V8 redesign, not the former historical source plane.
+
 # Triple Ledger V5–V11 native source and strict finite V5 adaptation checkpoint
 
 This archive extends the prior authenticated V5–V15 shared native redesign. It contains the rebuilt native source, bounded specialist records, exactness receipts, protected input hashes and an isolated restoration entrypoint. The original 71,794,750-quote population, inherited model artifacts and pinned Python dependencies remain external.
