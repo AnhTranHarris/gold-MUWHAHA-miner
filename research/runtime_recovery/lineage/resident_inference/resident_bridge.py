@@ -39,7 +39,6 @@ class Resident:
   @ty
   def qc(*args):
    try:
-    if name=='memory_cb' and args[3]>256:return f(*args)
     if name=='r1label':
      a=np.empty(24,'f4');meta=np.empty(2,'i4')
      assert ref(*args[:-2],a.ctypes.data,meta.ctypes.data);assert f(*args)
@@ -57,13 +56,15 @@ class Resident:
   sc=ns['scan'];sc2=ns['scan2'];cal=ns['calibration']
   ptr=lambda f:C.cast(f,P)
   assert self.lib.bank_configure(ptr(sc.aovl_r1_feature),ptr(sc2.aovl_r2_feature),ptr(sc.aovl_r1_label),heads.ctypes.data,w.ctypes.data,cal['w'],cal['economic'])
-  for name,ty,sym,width in [('r1','R','bank_r1',134),('r2','R','bank_r2',234),('r3','RF','bank_r3',6),('r1label','RL','bank_r1label',24),('memory_cb','MF','bank_memory',8)]:self.direct(ns,name,ns[ty],sym,width,'f4')
+  for name,ty,sym,width in [('r1','R','bank_r1',134),('r2','R','bank_r2',234),('r3','RF','bank_r3',6),('r1label','RL','bank_r1label',24)]:self.direct(ns,name,ns[ty],sym,width,'f4')
+  # The finite R4 owner is validated by a separate direct-sum oracle, not the old infinite-tail policy.
+  ns['memory_cb']=ns['MF'](('bank_r4_score',self.lib))
  def receipt(self):
   if hasattr(self,'v5_window'):
    W,h=self.v5_window;names=('resident','peak','expired','stale','accepted','delivered','impulse_bytes','prior_quote_reads','aggregate_cells_saved')
    self.compact['finite']={name:{key:W.v5_window_stat(h,k,i) for i,key in enumerate(names)} for k,name in enumerate(('likelihood','local_economic'))}
    W.v5_window_free(h);del self.v5_window
-  return dict(models=len(self.models),native_predictions=self.lib.bank_work(0),reused_predictions=self.lib.bank_work(1),r4_maturity_updates=self.lib.bank_work(2),r4_rewinds=self.lib.bank_work(3),comparisons=self.compares,max_abs=self.maxdiff,errors=self.errors,compact_v5=getattr(self,'compact',{}),dense_calls=[self.dense.dense_work(i) for i in range(3)] if hasattr(self,"dense") else [])
+  return dict(models=len(self.models),native_predictions=self.lib.bank_work(0),reused_predictions=self.lib.bank_work(1),r4_frozen_score_calls=self.lib.bank_work(2),r4_historical_rewinds=0,comparisons=self.compares,max_abs=self.maxdiff,errors=self.errors,compact_v5=getattr(self,'compact',{}),dense_calls=[self.dense.dense_work(i) for i in range(3)] if hasattr(self,"dense") else [])
  def install_evidence(self,ns):
   # One strictly chronological source-owned delta, two distinct adaptive books.
   D=here.parent/'source_heads'

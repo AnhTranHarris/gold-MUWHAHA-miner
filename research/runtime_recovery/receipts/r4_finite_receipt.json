@@ -1,0 +1,1742 @@
+{
+  "status": "research_candidate_not_promoted",
+  "parent_commit": "b145a1104bda7b7bb6430cd15094cd67ad1c14a8",
+  "parent_archive_sha256": "969dadddf795e4f2645a9e00ac6a05b04e94177d930989720f817901e8b8a9b6",
+  "scope": "R4 source-owned compact finite adaptive memory; preserve directional geometry and weighting constants; no historical raw rows, undo chain, or fallback",
+  "direct_horizon_ms": 3600000,
+  "distinct_real_quotes": 158000,
+  "runs": {
+    "control90": {
+      "metrics": {
+        "quotes": 90000,
+        "candidates": 8883,
+        "issued": 8953,
+        "setup_s": 0.672495,
+        "execution_s": 32.0485,
+        "qps": 2808.24,
+        "resident_qps": 2808.24,
+        "qps_including_setup": 2750.52,
+        "entries": 1008,
+        "settled": 1007,
+        "end_balance_cents": 36045,
+        "maturity": [
+          1007,
+          6568,
+          6568
+        ],
+        "r61_packets": 690,
+        "h7_native_events": 3890,
+        "h9_native_events": 78,
+        "h9_authority_requests": 1,
+        "h7_menu_actions": 112229,
+        "h9_menu_actions": 20,
+        "h06_side_frames": 16756,
+        "h06_actual_frames": 898,
+        "h06_censored": 504,
+        "expired_evidence": 14107,
+        "rolling_peak": 129,
+        "virtual_censored": 2305,
+        "virtual_pending": 10,
+        "edge_deliveries": [
+          [
+            0,
+            43048,
+            43048
+          ],
+          [
+            2006,
+            0,
+            52544
+          ],
+          [
+            2006,
+            52544,
+            0
+          ]
+        ],
+        "edge_available": [
+          [
+            0,
+            8411,
+            8411
+          ],
+          [
+            6483,
+            0,
+            8431
+          ],
+          [
+            6483,
+            8431,
+            0
+          ]
+        ]
+      },
+      "grade": {
+        "quotes": 90000,
+        "wall_s": 31.91462923800009,
+        "end_to_end_qps": 2820.0233607238297,
+        "native_owner_step_s": 3.492279877,
+        "source_offers": 691,
+        "source_selected": 397,
+        "total_issued": 8953,
+        "fills": 1008,
+        "settlements": 1007,
+        "source_projection": 37,
+        "broad_only": 971,
+        "canonical_views": 691,
+        "matched_book_columns": 1702,
+        "rolling": {
+          "actual": [
+            5,
+            5,
+            1003,
+            1003,
+            11,
+            11,
+            5,
+            0
+          ],
+          "observer": [
+            5,
+            5,
+            1003,
+            1003,
+            11,
+            11,
+            5,
+            0
+          ]
+        },
+        "max_open": 1,
+        "observer_fills": 1008,
+        "observer_settled": 1007,
+        "fit_called": false,
+        "future_direction": false,
+        "external_historical_offers": 0
+      },
+      "auth": {
+        "source_id": 9,
+        "available_ms": 1788220800000,
+        "first": 1789967276548,
+        "last": 1789991093820,
+        "pinned_files": 64,
+        "tape": "month09.bin",
+        "calendar_sha256": "11f511f17ad36dc9c5415e18c4a397c9e51813218799e526fe285f395a148f1b",
+        "selection": "latest_complete_family_at_start"
+      },
+      "profile": {
+        "R4": {
+          "calls": 1634,
+          "ns": 67105279
+        },
+        "V5": {
+          "calls": 1634,
+          "ns": 1127374170
+        },
+        "V5local": {
+          "calls": 1634,
+          "ns": 443163831
+        },
+        "V6": {
+          "calls": 1634,
+          "ns": 495893213
+        },
+        "V7": {
+          "calls": 1634,
+          "ns": 918267892
+        },
+        "V8": {
+          "calls": 1634,
+          "ns": 918420003
+        },
+        "V9": {
+          "calls": 1634,
+          "ns": 73344694
+        },
+        "V10": {
+          "calls": 1634,
+          "ns": 978109799
+        },
+        "V11": {
+          "calls": 1634,
+          "ns": 1269134606
+        },
+        "V12": {
+          "calls": 90000,
+          "ns": 804933939
+        },
+        "V13": {
+          "calls": 90000,
+          "ns": 692383305
+        },
+        "V14": {
+          "calls": 90000,
+          "ns": 1510209762
+        },
+        "V15": {
+          "calls": 90000,
+          "ns": 2212491831
+        },
+        "V16": {
+          "calls": 90000,
+          "ns": 942895665
+        },
+        "V17": {
+          "calls": 90000,
+          "ns": 591266631
+        },
+        "V18": {
+          "calls": 90000,
+          "ns": 333875046
+        },
+        "V19": {
+          "calls": 90000,
+          "ns": 836909542
+        },
+        "V20": {
+          "calls": 90000,
+          "ns": 755913951
+        },
+        "V21": {
+          "calls": 90000,
+          "ns": 446689572
+        },
+        "transition": {
+          "calls": 90000,
+          "ns": 1073180002
+        },
+        "stress": {
+          "calls": 90000,
+          "ns": 20631783
+        },
+        "probe_due": {
+          "calls": 90000,
+          "ns": 1544659675
+        }
+      },
+      "finite_r4": {},
+      "artifacts": {
+        ".source_qc.npy": "5aab1658162b3079a2287fa47ea3d566d9c1f4392f273639dd0a96bc4bcfe265",
+        ".loss": "098884fb3b7dc507c1b4833745e8f769acde140b9375aac0da10da86990a558a",
+        ".projection.npz": "c7a38dba4c9ae8b24bd9d96fb709ad67dac037c6280d73d7acd372d8c82a2c76",
+        ".corrective.actual_profit": "05ffe4229347eacabcb305e708337ba5f1e75146ff747999f1d4236adf666447",
+        ".corrective.hft": "cae60b7cf09bf932351666acf468bff14caf896ac8db24bc154078102dcd90b2",
+        ".actual_profit": "05ffe4229347eacabcb305e708337ba5f1e75146ff747999f1d4236adf666447",
+        ".rolling.json": "265c5b7556e4c2cd01e307f9098824a693486211943a2f0ae04a9761352672ca",
+        ".paired.json": "30847983c560f4a9573bb92844cd6ad6548bbffe904205c25d03a39b0e7f8a56",
+        ".r61": "a903ad8c7145e9133cfd5134d37040b62ef18c747907583a4bde2be223010c01",
+        ".h06": "0dd2ad393bfd00bb8f246a30947c505032fcbb2590b31ef5b4e601b60569e1b3",
+        ".pred": "b99d3ce1d5875f29f206d7d180a43f320c7b013b4a4757c54ccc547dd38c755e",
+        ".peer": "3b0161bec947cf0318d7636646e4b450a3cfa0778288ccaaa0e303fbd6924d26",
+        ".corrective.loss": "098884fb3b7dc507c1b4833745e8f769acde140b9375aac0da10da86990a558a",
+        ".corrective.trail": "8a46380769aacff09abc3fc5cce918ec5c744d4ccec46afe779501e2f7dcc44f",
+        ".trail": "8a46380769aacff09abc3fc5cce918ec5c744d4ccec46afe779501e2f7dcc44f",
+        ".corrective.lifecycle": "bf82c5809e8491f1e82720e278aa374d97139b91714d1c0c4b5a7e086e523dea",
+        ".account": "9dbb40bc8c1cf6cd6b16a2d91f16cc3ae7032428d6aaf0e9487f9d88cb6fc4b2",
+        ".corrective.account": "9dbb40bc8c1cf6cd6b16a2d91f16cc3ae7032428d6aaf0e9487f9d88cb6fc4b2",
+        ".source.json": "d9f89d6a41068f4e9bb6bc170095a893b6f8bcf099f2cae978ac54b97e22506e",
+        ".json": "cf463d176d54c915830cb7099e5db1f7f1d8fbd56ed0fadd558e30c48c495117",
+        ".corrective.orders": "95af3625b1109ec666b07c2ed0a12b22fdafab6153beff22ec4c78c06b9d88a5",
+        ".plerci": "d00c6f391f9361b1bc14d60df94b5d359e129408a483bb4512e125b1fb2ba944",
+        ".corrective.plerci": "d00c6f391f9361b1bc14d60df94b5d359e129408a483bb4512e125b1fb2ba944",
+        ".lifecycle": "bf82c5809e8491f1e82720e278aa374d97139b91714d1c0c4b5a7e086e523dea",
+        ".protection.json": "6fa666f7aa429c143ca9c4858f40e0179ef395931201d4bc25bfcdb90a05fe22",
+        ".hft": "cae60b7cf09bf932351666acf468bff14caf896ac8db24bc154078102dcd90b2",
+        ".release": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".corrective.release": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".owner.json": "90cb0f224c55c8520bbcf2bf3534c2e556baff3f82f58e34cc44f4f15301f76c",
+        ".orders": "95af3625b1109ec666b07c2ed0a12b22fdafab6153beff22ec4c78c06b9d88a5"
+      }
+    },
+    "control60": {
+      "metrics": {
+        "quotes": 60000,
+        "candidates": 5761,
+        "issued": 5789,
+        "setup_s": 0.783546,
+        "execution_s": 22.0779,
+        "qps": 2717.65,
+        "resident_qps": 2717.65,
+        "qps_including_setup": 2624.51,
+        "entries": 613,
+        "settled": 612,
+        "end_balance_cents": 33790,
+        "maturity": [
+          612,
+          4714,
+          4714
+        ],
+        "r61_packets": 392,
+        "h7_native_events": 1857,
+        "h9_native_events": 26,
+        "h9_authority_requests": 0,
+        "h7_menu_actions": 54209,
+        "h9_menu_actions": 10,
+        "h06_side_frames": 10974,
+        "h06_actual_frames": 570,
+        "h06_censored": 273,
+        "expired_evidence": 10036,
+        "rolling_peak": 126,
+        "virtual_censored": 1043,
+        "virtual_pending": 4,
+        "edge_deliveries": [
+          [
+            0,
+            31324,
+            31324
+          ],
+          [
+            1218,
+            0,
+            37712
+          ],
+          [
+            1218,
+            37712,
+            0
+          ]
+        ],
+        "edge_available": [
+          [
+            0,
+            5435,
+            5435
+          ],
+          [
+            3926,
+            0,
+            5446
+          ],
+          [
+            3926,
+            5446,
+            0
+          ]
+        ]
+      },
+      "grade": {
+        "quotes": 60000,
+        "wall_s": 21.95909668200011,
+        "end_to_end_qps": 2732.3528316709885,
+        "native_owner_step_s": 2.304639177,
+        "source_offers": 403,
+        "source_selected": 302,
+        "total_issued": 5789,
+        "fills": 613,
+        "settlements": 612,
+        "source_projection": 30,
+        "broad_only": 583,
+        "canonical_views": 403,
+        "matched_book_columns": 1380,
+        "rolling": {
+          "actual": [
+            5,
+            5,
+            608,
+            608,
+            8,
+            8,
+            5,
+            0
+          ],
+          "observer": [
+            5,
+            5,
+            608,
+            608,
+            8,
+            8,
+            5,
+            0
+          ]
+        },
+        "max_open": 1,
+        "observer_fills": 613,
+        "observer_settled": 612,
+        "fit_called": false,
+        "future_direction": false,
+        "external_historical_offers": 0
+      },
+      "auth": {
+        "source_id": 9,
+        "available_ms": 1788220800000,
+        "first": 1790221775431,
+        "last": 1790236661164,
+        "pinned_files": 64,
+        "tape": "month09.bin",
+        "calendar_sha256": "11f511f17ad36dc9c5415e18c4a397c9e51813218799e526fe285f395a148f1b",
+        "selection": "latest_complete_family_at_start"
+      },
+      "profile": {
+        "R4": {
+          "calls": 919,
+          "ns": 42482167
+        },
+        "V5": {
+          "calls": 919,
+          "ns": 630526488
+        },
+        "V5local": {
+          "calls": 919,
+          "ns": 261965134
+        },
+        "V6": {
+          "calls": 919,
+          "ns": 287923164
+        },
+        "V7": {
+          "calls": 919,
+          "ns": 549751322
+        },
+        "V8": {
+          "calls": 919,
+          "ns": 530797394
+        },
+        "V9": {
+          "calls": 919,
+          "ns": 40640904
+        },
+        "V10": {
+          "calls": 919,
+          "ns": 553401559
+        },
+        "V11": {
+          "calls": 919,
+          "ns": 717909938
+        },
+        "V12": {
+          "calls": 60000,
+          "ns": 531812641
+        },
+        "V13": {
+          "calls": 60000,
+          "ns": 454544993
+        },
+        "V14": {
+          "calls": 60000,
+          "ns": 966347505
+        },
+        "V15": {
+          "calls": 60000,
+          "ns": 1425171473
+        },
+        "V16": {
+          "calls": 60000,
+          "ns": 566655773
+        },
+        "V17": {
+          "calls": 60000,
+          "ns": 397704171
+        },
+        "V18": {
+          "calls": 60000,
+          "ns": 379138504
+        },
+        "V19": {
+          "calls": 60000,
+          "ns": 1049121607
+        },
+        "V20": {
+          "calls": 60000,
+          "ns": 703667571
+        },
+        "V21": {
+          "calls": 60000,
+          "ns": 350221398
+        },
+        "transition": {
+          "calls": 60000,
+          "ns": 637956434
+        },
+        "stress": {
+          "calls": 60000,
+          "ns": 14760936
+        },
+        "probe_due": {
+          "calls": 60000,
+          "ns": 1529777372
+        }
+      },
+      "finite_r4": {},
+      "artifacts": {
+        ".h06": "93c0f53a7ff3f30fa1e022d65db7d59bf83202aa5f7c47679d58643ec86cd999",
+        ".paired.json": "b23d8c3edcfb600fa5d2753d62ed854845a5d25c0381522938740ae637b309e5",
+        ".json": "71bd9523e25f4e4a01afb09499b75e8c93486cd1021b4f647e46c44af002eae5",
+        ".corrective.trail": "2f80604868f5221f59cd57582598025e8000b1a0cab62bb07996a6a39678c995",
+        ".account": "919203df1f07e5bc75117c190c030fa828304a608d01917d9d5e50ebea4b3728",
+        ".release": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".corrective.account": "919203df1f07e5bc75117c190c030fa828304a608d01917d9d5e50ebea4b3728",
+        ".corrective.actual_profit": "291539aa6cd213dd0db20d0f9ccc8161a83991ac875287bc7498dd5e0443ccf2",
+        ".corrective.lifecycle": "13e1b5548b9dff050fb624d17f0ccb5541139d0c4819cec6ff8dc6436770d956",
+        ".loss": "efa8606076b143aa4d5dc7b7b5628a252371e76fb3f45f3e73c4ae65384388a4",
+        ".hft": "f41bf0e7a97daf9dc87ca1c0abe11d54efe192ceb1f3ef89789ac41848f858cc",
+        ".corrective.hft": "f41bf0e7a97daf9dc87ca1c0abe11d54efe192ceb1f3ef89789ac41848f858cc",
+        ".peer": "2911058997de6784e1faa71c9db3e5cba5a9c23ea5eafbee0258bbef87d1eba0",
+        ".protection.json": "a7f713bf51ab4b599711d409bcf6d3f70c0afde03477535209acbb19b9ca70eb",
+        ".rolling.json": "c3c96f7e47c727e39bcd892b11ace698e58cba52fe055a5d37c18d9d57f44f45",
+        ".pred": "f9f5f6dea99b5412b20218314ec5f41804a382f1844cd979633aa5fd86fb3d12",
+        ".corrective.loss": "efa8606076b143aa4d5dc7b7b5628a252371e76fb3f45f3e73c4ae65384388a4",
+        ".lifecycle": "13e1b5548b9dff050fb624d17f0ccb5541139d0c4819cec6ff8dc6436770d956",
+        ".plerci": "56464e36277d530da91bea034ac358a482ad6cfcdaef5e5efa756f0a354b97a3",
+        ".orders": "497bd5d2f8605f6d997ffdb23da35525d68eefab11a60b3202293f65528bebb2",
+        ".source_qc.npy": "ce2a45663b6855181fabe7bd674a0009f3f731d778e91348c65fc2778721616a",
+        ".corrective.orders": "497bd5d2f8605f6d997ffdb23da35525d68eefab11a60b3202293f65528bebb2",
+        ".actual_profit": "291539aa6cd213dd0db20d0f9ccc8161a83991ac875287bc7498dd5e0443ccf2",
+        ".trail": "2f80604868f5221f59cd57582598025e8000b1a0cab62bb07996a6a39678c995",
+        ".projection.npz": "ddceccb8d0078db91f4140f47188db5121b7f21a4acacd8b340b999ba90ae4f1",
+        ".source.json": "da3ddad0908cdfaf03b6ed525a285241e841e552e539f9ee5ed9d446e4a53471",
+        ".corrective.release": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".corrective.plerci": "56464e36277d530da91bea034ac358a482ad6cfcdaef5e5efa756f0a354b97a3",
+        ".owner.json": "112b0dfccd199de85aedf083ac24df09ae0d43bdb4442037f2a425afe14fec18",
+        ".r61": "7f0325dd49be424c029b61414b838cf49afc8048ebea87b3842539cdbce03778"
+      }
+    },
+    "r4_90": {
+      "metrics": {
+        "quotes": 90000,
+        "candidates": 8883,
+        "issued": 8952,
+        "setup_s": 1.82228,
+        "execution_s": 32.1657,
+        "qps": 2798.01,
+        "resident_qps": 2798.01,
+        "qps_including_setup": 2647.99,
+        "entries": 1008,
+        "settled": 1007,
+        "end_balance_cents": 36045,
+        "maturity": [
+          1007,
+          6568,
+          6568
+        ],
+        "r61_packets": 690,
+        "h7_native_events": 3890,
+        "h9_native_events": 78,
+        "h9_authority_requests": 1,
+        "h7_menu_actions": 112229,
+        "h9_menu_actions": 20,
+        "h06_side_frames": 16756,
+        "h06_actual_frames": 898,
+        "h06_censored": 504,
+        "expired_evidence": 14107,
+        "rolling_peak": 129,
+        "virtual_censored": 2305,
+        "virtual_pending": 10,
+        "edge_deliveries": [
+          [
+            0,
+            43048,
+            43048
+          ],
+          [
+            2006,
+            0,
+            52544
+          ],
+          [
+            2006,
+            52544,
+            0
+          ]
+        ],
+        "edge_available": [
+          [
+            0,
+            8411,
+            8411
+          ],
+          [
+            6483,
+            0,
+            8431
+          ],
+          [
+            6483,
+            8431,
+            0
+          ]
+        ]
+      },
+      "grade": {
+        "quotes": 90000,
+        "wall_s": 32.05025116599995,
+        "end_to_end_qps": 2808.090318352176,
+        "native_owner_step_s": 3.350338756,
+        "source_offers": 696,
+        "source_selected": 397,
+        "total_issued": 8952,
+        "fills": 1008,
+        "settlements": 1007,
+        "source_projection": 38,
+        "broad_only": 970,
+        "canonical_views": 696,
+        "matched_book_columns": 1748,
+        "rolling": {
+          "actual": [
+            5,
+            5,
+            1003,
+            1003,
+            11,
+            11,
+            5,
+            0
+          ],
+          "observer": [
+            5,
+            5,
+            1003,
+            1003,
+            11,
+            11,
+            5,
+            0
+          ]
+        },
+        "max_open": 1,
+        "observer_fills": 1008,
+        "observer_settled": 1007,
+        "fit_called": false,
+        "future_direction": false,
+        "external_historical_offers": 0
+      },
+      "auth": {
+        "source_id": 9,
+        "available_ms": 1788220800000,
+        "first": 1789967276548,
+        "last": 1789991093820,
+        "pinned_files": 64,
+        "tape": "month09.bin",
+        "calendar_sha256": "11f511f17ad36dc9c5415e18c4a397c9e51813218799e526fe285f395a148f1b",
+        "selection": "latest_complete_family_at_start"
+      },
+      "profile": {
+        "R4": {
+          "calls": 1636,
+          "ns": 63816046
+        },
+        "V5": {
+          "calls": 1636,
+          "ns": 1096020545
+        },
+        "V5local": {
+          "calls": 1636,
+          "ns": 439684762
+        },
+        "V6": {
+          "calls": 1636,
+          "ns": 482650693
+        },
+        "V7": {
+          "calls": 1636,
+          "ns": 897778941
+        },
+        "V8": {
+          "calls": 1636,
+          "ns": 890703573
+        },
+        "V9": {
+          "calls": 1636,
+          "ns": 72298467
+        },
+        "V10": {
+          "calls": 1636,
+          "ns": 948334923
+        },
+        "V11": {
+          "calls": 1636,
+          "ns": 1250183257
+        },
+        "V12": {
+          "calls": 90000,
+          "ns": 781622006
+        },
+        "V13": {
+          "calls": 90000,
+          "ns": 687301089
+        },
+        "V14": {
+          "calls": 90000,
+          "ns": 1474019213
+        },
+        "V15": {
+          "calls": 90000,
+          "ns": 2178049822
+        },
+        "V16": {
+          "calls": 90000,
+          "ns": 922847139
+        },
+        "V17": {
+          "calls": 90000,
+          "ns": 606603338
+        },
+        "V18": {
+          "calls": 90000,
+          "ns": 337282183
+        },
+        "V19": {
+          "calls": 90000,
+          "ns": 1092485321
+        },
+        "V20": {
+          "calls": 90000,
+          "ns": 846755986
+        },
+        "V21": {
+          "calls": 90000,
+          "ns": 562308593
+        },
+        "transition": {
+          "calls": 90000,
+          "ns": 1028817483
+        },
+        "stress": {
+          "calls": 90000,
+          "ns": 19373532
+        },
+        "probe_due": {
+          "calls": 90000,
+          "ns": 1684282479
+        }
+      },
+      "finite_r4": {
+        "delivered": 1315,
+        "accepted": 960,
+        "expired": 806,
+        "stale": 0,
+        "invalid": 355,
+        "duplicates": 0,
+        "resident": 154,
+        "peak": 193,
+        "impulse_bytes": 72,
+        "cells": 2004,
+        "cell_bytes": 48,
+        "prior_reads": 319,
+        "reads": 1636,
+        "peak_touched": 54,
+        "touched": 0,
+        "raw_teaching_rows": 0,
+        "historical_undo_rows": 0
+      },
+      "artifacts": {
+        ".plerci": "451c7a134f06dd78d0191a80ad0fa73504520e742679b33654bde38473b2e7a7",
+        ".r61": "a903ad8c7145e9133cfd5134d37040b62ef18c747907583a4bde2be223010c01",
+        ".source_qc.npy": "a0222505ffe12f6cbc2e0eac3e23217c2acb5b2bd732fc05c10c61d9f0fd704e",
+        ".corrective.loss": "098884fb3b7dc507c1b4833745e8f769acde140b9375aac0da10da86990a558a",
+        ".corrective.release": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".corrective.account": "e9209f66292fa78236ed1652fe6425c323ad8e6c1ce2cfc99ae66cb712d090c7",
+        ".corrective.plerci": "451c7a134f06dd78d0191a80ad0fa73504520e742679b33654bde38473b2e7a7",
+        ".rolling.json": "265c5b7556e4c2cd01e307f9098824a693486211943a2f0ae04a9761352672ca",
+        ".corrective.orders": "043e345d2a65c214191281ffb562dbfcfd723d431112f1851ce008c38cfd37d8",
+        ".peer": "3b0161bec947cf0318d7636646e4b450a3cfa0778288ccaaa0e303fbd6924d26",
+        ".actual_profit": "05ffe4229347eacabcb305e708337ba5f1e75146ff747999f1d4236adf666447",
+        ".json": "8531c269db6b0ccb5422f6ade4174fb7b31b6f9347e9fad7e35c5c66666d76d3",
+        ".corrective.hft": "e76071045af914b49cf93a81b2d19a891eeb16c78dea1fb7df4f91b974759c80",
+        ".source.json": "38c06c8bb95b7f45c3b2ca7566122d09448e875af22060cc591c1db6a306ba33",
+        ".h06": "0dd2ad393bfd00bb8f246a30947c505032fcbb2590b31ef5b4e601b60569e1b3",
+        ".release": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".hft": "e76071045af914b49cf93a81b2d19a891eeb16c78dea1fb7df4f91b974759c80",
+        ".account": "e9209f66292fa78236ed1652fe6425c323ad8e6c1ce2cfc99ae66cb712d090c7",
+        ".paired.json": "a34bbb9d8602177c3e5d4da8117896fd8e491c0fb0bfe944c47e22117aa8572a",
+        ".owner.json": "8b172ef857469a5729ff6b5e5f0e45998a7fbd8784adb1c3ce5b37ff918e8f6c",
+        ".trail": "da20a218d14e4cafc0e2059e9e8cbaaa00bee6e20adb7571b5564f6d60d513d5",
+        ".protection.json": "6fa666f7aa429c143ca9c4858f40e0179ef395931201d4bc25bfcdb90a05fe22",
+        ".corrective.trail": "da20a218d14e4cafc0e2059e9e8cbaaa00bee6e20adb7571b5564f6d60d513d5",
+        ".lifecycle": "2aa6df5321fed2739669b90496fa5eb952b427c9899377f59b17f4c682772a06",
+        ".orders": "043e345d2a65c214191281ffb562dbfcfd723d431112f1851ce008c38cfd37d8",
+        ".loss": "098884fb3b7dc507c1b4833745e8f769acde140b9375aac0da10da86990a558a",
+        ".corrective.actual_profit": "05ffe4229347eacabcb305e708337ba5f1e75146ff747999f1d4236adf666447",
+        ".corrective.lifecycle": "2aa6df5321fed2739669b90496fa5eb952b427c9899377f59b17f4c682772a06",
+        ".projection.npz": "3b3814108dc59245a78363d4d43d09e2e535e2804e6306a96ee3eb7a36cddae0",
+        ".pred": "b99d3ce1d5875f29f206d7d180a43f320c7b013b4a4757c54ccc547dd38c755e"
+      }
+    },
+    "r4_60": {
+      "metrics": {
+        "quotes": 60000,
+        "candidates": 5761,
+        "issued": 5789,
+        "setup_s": 0.34543,
+        "execution_s": 22.0328,
+        "qps": 2723.21,
+        "resident_qps": 2723.21,
+        "qps_including_setup": 2681.18,
+        "entries": 613,
+        "settled": 612,
+        "end_balance_cents": 33790,
+        "maturity": [
+          612,
+          4714,
+          4714
+        ],
+        "r61_packets": 392,
+        "h7_native_events": 1857,
+        "h9_native_events": 26,
+        "h9_authority_requests": 0,
+        "h7_menu_actions": 54209,
+        "h9_menu_actions": 10,
+        "h06_side_frames": 10974,
+        "h06_actual_frames": 570,
+        "h06_censored": 273,
+        "expired_evidence": 10036,
+        "rolling_peak": 126,
+        "virtual_censored": 1043,
+        "virtual_pending": 4,
+        "edge_deliveries": [
+          [
+            0,
+            31324,
+            31324
+          ],
+          [
+            1218,
+            0,
+            37712
+          ],
+          [
+            1218,
+            37712,
+            0
+          ]
+        ],
+        "edge_available": [
+          [
+            0,
+            5435,
+            5435
+          ],
+          [
+            3926,
+            0,
+            5446
+          ],
+          [
+            3926,
+            5446,
+            0
+          ]
+        ]
+      },
+      "grade": {
+        "quotes": 60000,
+        "wall_s": 21.931758270000046,
+        "end_to_end_qps": 2735.758768692642,
+        "native_owner_step_s": 2.331681605,
+        "source_offers": 403,
+        "source_selected": 302,
+        "total_issued": 5789,
+        "fills": 613,
+        "settlements": 612,
+        "source_projection": 30,
+        "broad_only": 583,
+        "canonical_views": 403,
+        "matched_book_columns": 1380,
+        "rolling": {
+          "actual": [
+            5,
+            5,
+            608,
+            608,
+            8,
+            8,
+            5,
+            0
+          ],
+          "observer": [
+            5,
+            5,
+            608,
+            608,
+            8,
+            8,
+            5,
+            0
+          ]
+        },
+        "max_open": 1,
+        "observer_fills": 613,
+        "observer_settled": 612,
+        "fit_called": false,
+        "future_direction": false,
+        "external_historical_offers": 0
+      },
+      "auth": {
+        "source_id": 9,
+        "available_ms": 1788220800000,
+        "first": 1790221775431,
+        "last": 1790236661164,
+        "pinned_files": 64,
+        "tape": "month09.bin",
+        "calendar_sha256": "11f511f17ad36dc9c5415e18c4a397c9e51813218799e526fe285f395a148f1b",
+        "selection": "latest_complete_family_at_start"
+      },
+      "profile": {
+        "R4": {
+          "calls": 919,
+          "ns": 42897046
+        },
+        "V5": {
+          "calls": 919,
+          "ns": 657466556
+        },
+        "V5local": {
+          "calls": 919,
+          "ns": 262744385
+        },
+        "V6": {
+          "calls": 919,
+          "ns": 293310577
+        },
+        "V7": {
+          "calls": 919,
+          "ns": 523998997
+        },
+        "V8": {
+          "calls": 919,
+          "ns": 518179680
+        },
+        "V9": {
+          "calls": 919,
+          "ns": 43260227
+        },
+        "V10": {
+          "calls": 919,
+          "ns": 556773389
+        },
+        "V11": {
+          "calls": 919,
+          "ns": 720752786
+        },
+        "V12": {
+          "calls": 60000,
+          "ns": 532609647
+        },
+        "V13": {
+          "calls": 60000,
+          "ns": 460524251
+        },
+        "V14": {
+          "calls": 60000,
+          "ns": 978418877
+        },
+        "V15": {
+          "calls": 60000,
+          "ns": 1437177061
+        },
+        "V16": {
+          "calls": 60000,
+          "ns": 563808076
+        },
+        "V17": {
+          "calls": 60000,
+          "ns": 398730375
+        },
+        "V18": {
+          "calls": 60000,
+          "ns": 230397374
+        },
+        "V19": {
+          "calls": 60000,
+          "ns": 848746530
+        },
+        "V20": {
+          "calls": 60000,
+          "ns": 637423108
+        },
+        "V21": {
+          "calls": 60000,
+          "ns": 419001795
+        },
+        "transition": {
+          "calls": 60000,
+          "ns": 633129406
+        },
+        "stress": {
+          "calls": 60000,
+          "ns": 14837679
+        },
+        "probe_due": {
+          "calls": 60000,
+          "ns": 1618955373
+        }
+      },
+      "finite_r4": {
+        "delivered": 799,
+        "accepted": 624,
+        "expired": 562,
+        "stale": 0,
+        "invalid": 175,
+        "duplicates": 0,
+        "resident": 62,
+        "peak": 223,
+        "impulse_bytes": 72,
+        "cells": 2004,
+        "cell_bytes": 48,
+        "prior_reads": 119,
+        "reads": 919,
+        "peak_touched": 42,
+        "touched": 0,
+        "raw_teaching_rows": 0,
+        "historical_undo_rows": 0
+      },
+      "artifacts": {
+        ".corrective.actual_profit": "291539aa6cd213dd0db20d0f9ccc8161a83991ac875287bc7498dd5e0443ccf2",
+        ".corrective.lifecycle": "13e1b5548b9dff050fb624d17f0ccb5541139d0c4819cec6ff8dc6436770d956",
+        ".source_qc.npy": "2716b93af678d7841517e0ac3962685f0d36a113abb13e3a8e18dcd48d69af6b",
+        ".plerci": "56464e36277d530da91bea034ac358a482ad6cfcdaef5e5efa756f0a354b97a3",
+        ".r61": "7f0325dd49be424c029b61414b838cf49afc8048ebea87b3842539cdbce03778",
+        ".json": "2cf99f423cde81b05c039767ed860c45bcef406d3871e3a626ceb244ccc5c3ce",
+        ".corrective.plerci": "56464e36277d530da91bea034ac358a482ad6cfcdaef5e5efa756f0a354b97a3",
+        ".corrective.trail": "2f80604868f5221f59cd57582598025e8000b1a0cab62bb07996a6a39678c995",
+        ".paired.json": "b23d8c3edcfb600fa5d2753d62ed854845a5d25c0381522938740ae637b309e5",
+        ".trail": "2f80604868f5221f59cd57582598025e8000b1a0cab62bb07996a6a39678c995",
+        ".hft": "f41bf0e7a97daf9dc87ca1c0abe11d54efe192ceb1f3ef89789ac41848f858cc",
+        ".pred": "f9f5f6dea99b5412b20218314ec5f41804a382f1844cd979633aa5fd86fb3d12",
+        ".protection.json": "a7f713bf51ab4b599711d409bcf6d3f70c0afde03477535209acbb19b9ca70eb",
+        ".source.json": "da233220ea2309af6b6c1294ba9288f4d045e9c1c513dfb1bd05d6e325b1e8e8",
+        ".rolling.json": "c3c96f7e47c727e39bcd892b11ace698e58cba52fe055a5d37c18d9d57f44f45",
+        ".actual_profit": "291539aa6cd213dd0db20d0f9ccc8161a83991ac875287bc7498dd5e0443ccf2",
+        ".h06": "93c0f53a7ff3f30fa1e022d65db7d59bf83202aa5f7c47679d58643ec86cd999",
+        ".corrective.account": "919203df1f07e5bc75117c190c030fa828304a608d01917d9d5e50ebea4b3728",
+        ".release": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".loss": "efa8606076b143aa4d5dc7b7b5628a252371e76fb3f45f3e73c4ae65384388a4",
+        ".owner.json": "c447ddcc2a2792aa2c43fcb1663df0a36b4eeb3488f24c804742f0c034e70a63",
+        ".corrective.loss": "efa8606076b143aa4d5dc7b7b5628a252371e76fb3f45f3e73c4ae65384388a4",
+        ".projection.npz": "ddceccb8d0078db91f4140f47188db5121b7f21a4acacd8b340b999ba90ae4f1",
+        ".corrective.hft": "f41bf0e7a97daf9dc87ca1c0abe11d54efe192ceb1f3ef89789ac41848f858cc",
+        ".lifecycle": "13e1b5548b9dff050fb624d17f0ccb5541139d0c4819cec6ff8dc6436770d956",
+        ".account": "919203df1f07e5bc75117c190c030fa828304a608d01917d9d5e50ebea4b3728",
+        ".corrective.release": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".orders": "497bd5d2f8605f6d997ffdb23da35525d68eefab11a60b3202293f65528bebb2",
+        ".corrective.orders": "497bd5d2f8605f6d997ffdb23da35525d68eefab11a60b3202293f65528bebb2",
+        ".peer": "2911058997de6784e1faa71c9db3e5cba5a9c23ea5eafbee0258bbef87d1eba0"
+      }
+    },
+    "r4_gap": {
+      "metrics": {
+        "quotes": 8000,
+        "candidates": 692,
+        "issued": 692,
+        "setup_s": 0.172708,
+        "execution_s": 5.51709,
+        "qps": 1450.04,
+        "resident_qps": 1450.04,
+        "qps_including_setup": 1406.03,
+        "entries": 0,
+        "settled": 0,
+        "end_balance_cents": 50000,
+        "maturity": [
+          0,
+          250,
+          250
+        ],
+        "r61_packets": 73,
+        "h7_native_events": 0,
+        "h9_native_events": 0,
+        "h9_authority_requests": 0,
+        "h7_menu_actions": 0,
+        "h9_menu_actions": 0,
+        "h06_side_frames": 1130,
+        "h06_actual_frames": 0,
+        "h06_censored": 125,
+        "expired_evidence": 476,
+        "rolling_peak": 60,
+        "virtual_censored": 437,
+        "virtual_pending": 5,
+        "edge_deliveries": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2000
+          ],
+          [
+            0,
+            2000,
+            0
+          ]
+        ],
+        "edge_available": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            447
+          ],
+          [
+            0,
+            447,
+            0
+          ]
+        ]
+      },
+      "grade": {
+        "quotes": 8000,
+        "wall_s": 5.339198991000103,
+        "end_to_end_qps": 1498.3520961636782,
+        "native_owner_step_s": 0.387927339,
+        "source_offers": 9,
+        "source_selected": 0,
+        "total_issued": 692,
+        "fills": 0,
+        "settlements": 0,
+        "source_projection": 0,
+        "broad_only": 0,
+        "canonical_views": 9,
+        "matched_book_columns": 0,
+        "rolling": {
+          "actual": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "observer": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_open": 0,
+        "observer_fills": 0,
+        "observer_settled": 0,
+        "fit_called": false,
+        "future_direction": false,
+        "external_historical_offers": 0
+      },
+      "auth": {
+        "source_id": 9,
+        "available_ms": 1788220800000,
+        "first": 1789774270125,
+        "last": 1789953914270,
+        "pinned_files": 64,
+        "tape": "month09.bin",
+        "calendar_sha256": "11f511f17ad36dc9c5415e18c4a397c9e51813218799e526fe285f395a148f1b",
+        "selection": "latest_complete_family_at_start"
+      },
+      "profile": {
+        "R4": {
+          "calls": 147,
+          "ns": 5645480
+        },
+        "V5": {
+          "calls": 147,
+          "ns": 96103843
+        },
+        "V5local": {
+          "calls": 147,
+          "ns": 39885267
+        },
+        "V6": {
+          "calls": 147,
+          "ns": 39568699
+        },
+        "V7": {
+          "calls": 147,
+          "ns": 85632336
+        },
+        "V8": {
+          "calls": 147,
+          "ns": 84765196
+        },
+        "V9": {
+          "calls": 147,
+          "ns": 6119148
+        },
+        "V10": {
+          "calls": 147,
+          "ns": 90464762
+        },
+        "V11": {
+          "calls": 147,
+          "ns": 115043563
+        },
+        "V12": {
+          "calls": 8000,
+          "ns": 57904383
+        },
+        "V13": {
+          "calls": 8000,
+          "ns": 59156891
+        },
+        "V14": {
+          "calls": 8000,
+          "ns": 119067226
+        },
+        "V15": {
+          "calls": 8000,
+          "ns": 172538625
+        },
+        "V16": {
+          "calls": 8000,
+          "ns": 15244772
+        },
+        "V17": {
+          "calls": 8000,
+          "ns": 47717816
+        },
+        "V18": {
+          "calls": 8000,
+          "ns": 42356610
+        },
+        "V19": {
+          "calls": 8000,
+          "ns": 91464663
+        },
+        "V20": {
+          "calls": 8000,
+          "ns": 73538510
+        },
+        "V21": {
+          "calls": 8000,
+          "ns": 32417391
+        },
+        "transition": {
+          "calls": 8000,
+          "ns": 71553832
+        },
+        "stress": {
+          "calls": 8000,
+          "ns": 1059235
+        },
+        "probe_due": {
+          "calls": 8000,
+          "ns": 1440280425
+        }
+      },
+      "finite_r4": {
+        "delivered": 138,
+        "accepted": 48,
+        "expired": 18,
+        "stale": 3,
+        "invalid": 87,
+        "duplicates": 0,
+        "resident": 30,
+        "peak": 30,
+        "impulse_bytes": 72,
+        "cells": 2004,
+        "cell_bytes": 48,
+        "prior_reads": 8,
+        "reads": 147,
+        "peak_touched": 135,
+        "touched": 0,
+        "raw_teaching_rows": 0,
+        "historical_undo_rows": 0
+      },
+      "artifacts": {
+        ".rolling.json": "4e65c392b4b49f3dd53f395f978b104cfd9ebef8122e7a2da5fa1b6943ea9cd8",
+        ".trail": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".pred": "3da7590910b355f4d878e736842e7b0579d0566f56c580437225edd34dbeb6c2",
+        ".account": "c42d4ddc8de1724ddcdc3fc652741d187fa6f8c4d04999b62cf5c70c126a538b",
+        ".corrective.trail": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".source.json": "61c577738807218387e38e8ca4a003c8c78b902a07beae654a2d482192630985",
+        ".hft": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".actual_profit": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".corrective.release": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".corrective.lifecycle": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".h06": "29278562dbfac82fb9a9eb25a5d9d2b172df7fb6b9680b4a859380fe5248f243",
+        ".orders": "77da80562673b6ba56979f0ec5264786fd99c3e18686470421820b4cb6076738",
+        ".r61": "0aa46d7c76068b955307238a93eaa5290501706470dc967da4957ac09f7f9ee3",
+        ".projection.npz": "57a0e1805818600f78959f37acd8f25e1d9fda45d8e0ba2ea799bad792fc0590",
+        ".corrective.actual_profit": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".peer": "d93f29f49e204f82edd813085de8a6a300f5f97ae8763d451a1546f97d389a8d",
+        ".corrective.hft": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".plerci": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".release": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".owner.json": "836f4cd8477d5ff1b612dbb7e3607bb6dff166a291148b967bc566f5c21720b8",
+        ".protection.json": "ee7ade663f3e275d28a010fc8d2d255eb30eaf1ba3fd01ee55ddd91eb509fcb6",
+        ".corrective.orders": "77da80562673b6ba56979f0ec5264786fd99c3e18686470421820b4cb6076738",
+        ".corrective.account": "c42d4ddc8de1724ddcdc3fc652741d187fa6f8c4d04999b62cf5c70c126a538b",
+        ".loss": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".json": "057e35a9a61a19ab641c024fb454fb62a3dd6425755594a875d22dd566bf59c8",
+        ".source_qc.npy": "ff5b57da59b1d2b2ff4216935644f01cc971b737d3b97a1dbd3f10b733abe151",
+        ".corrective.plerci": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".corrective.loss": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".lifecycle": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".paired.json": "87a608dbef38c20744a372efe9801f16d3727c3cbc4b1913519e661107cced1d"
+      }
+    },
+    "r4_check": {
+      "metrics": {
+        "quotes": 90000,
+        "candidates": 8883,
+        "issued": 8952,
+        "setup_s": 0.84788,
+        "execution_s": 65.7527,
+        "qps": 1368.77,
+        "resident_qps": 1368.77,
+        "qps_including_setup": 1351.34,
+        "entries": 1008,
+        "settled": 1007,
+        "end_balance_cents": 36045,
+        "maturity": [
+          1007,
+          6568,
+          6568
+        ],
+        "r61_packets": 690,
+        "h7_native_events": 3890,
+        "h9_native_events": 78,
+        "h9_authority_requests": 1,
+        "h7_menu_actions": 112229,
+        "h9_menu_actions": 20,
+        "h06_side_frames": 16756,
+        "h06_actual_frames": 898,
+        "h06_censored": 504,
+        "expired_evidence": 14107,
+        "rolling_peak": 129,
+        "virtual_censored": 2305,
+        "virtual_pending": 10,
+        "edge_deliveries": [
+          [
+            0,
+            43048,
+            43048
+          ],
+          [
+            2006,
+            0,
+            52544
+          ],
+          [
+            2006,
+            52544,
+            0
+          ]
+        ],
+        "edge_available": [
+          [
+            0,
+            8411,
+            8411
+          ],
+          [
+            6483,
+            0,
+            8431
+          ],
+          [
+            6483,
+            8431,
+            0
+          ]
+        ]
+      },
+      "grade": {
+        "quotes": 90000,
+        "wall_s": 65.61525631000018,
+        "end_to_end_qps": 1371.6322249019918,
+        "native_owner_step_s": 3.913977936,
+        "source_offers": 696,
+        "source_selected": 397,
+        "total_issued": 8952,
+        "fills": 1008,
+        "settlements": 1007,
+        "source_projection": 38,
+        "broad_only": 970,
+        "canonical_views": 696,
+        "matched_book_columns": 1748,
+        "rolling": {
+          "actual": [
+            5,
+            5,
+            1003,
+            1003,
+            11,
+            11,
+            5,
+            0
+          ],
+          "observer": [
+            5,
+            5,
+            1003,
+            1003,
+            11,
+            11,
+            5,
+            0
+          ]
+        },
+        "max_open": 1,
+        "observer_fills": 1008,
+        "observer_settled": 1007,
+        "fit_called": false,
+        "future_direction": false,
+        "external_historical_offers": 0
+      },
+      "auth": {
+        "source_id": 9,
+        "available_ms": 1788220800000,
+        "first": 1789967276548,
+        "last": 1789991093820,
+        "pinned_files": 64,
+        "tape": "month09.bin",
+        "calendar_sha256": "11f511f17ad36dc9c5415e18c4a397c9e51813218799e526fe285f395a148f1b",
+        "selection": "latest_complete_family_at_start"
+      },
+      "profile": {
+        "R4": {
+          "calls": 1636,
+          "ns": 81745635
+        },
+        "V5": {
+          "calls": 1636,
+          "ns": 4733832090
+        },
+        "V5local": {
+          "calls": 1636,
+          "ns": 3737999785
+        },
+        "V6": {
+          "calls": 1636,
+          "ns": 2571416729
+        },
+        "V7": {
+          "calls": 1636,
+          "ns": 5347057978
+        },
+        "V8": {
+          "calls": 1636,
+          "ns": 7665541968
+        },
+        "V9": {
+          "calls": 1636,
+          "ns": 87989059
+        },
+        "V10": {
+          "calls": 1636,
+          "ns": 3920828055
+        },
+        "V11": {
+          "calls": 1636,
+          "ns": 1822211260
+        },
+        "V12": {
+          "calls": 90000,
+          "ns": 968684766
+        },
+        "V13": {
+          "calls": 90000,
+          "ns": 2787109062
+        },
+        "V14": {
+          "calls": 90000,
+          "ns": 2142551735
+        },
+        "V15": {
+          "calls": 90000,
+          "ns": 4698082592
+        },
+        "V16": {
+          "calls": 90000,
+          "ns": 992371670
+        },
+        "V17": {
+          "calls": 90000,
+          "ns": 645102893
+        },
+        "V18": {
+          "calls": 90000,
+          "ns": 529252721
+        },
+        "V19": {
+          "calls": 90000,
+          "ns": 1397312472
+        },
+        "V20": {
+          "calls": 90000,
+          "ns": 1068273496
+        },
+        "V21": {
+          "calls": 90000,
+          "ns": 701399781
+        },
+        "transition": {
+          "calls": 90000,
+          "ns": 3134645026
+        },
+        "stress": {
+          "calls": 90000,
+          "ns": 24817653
+        },
+        "probe_due": {
+          "calls": 90000,
+          "ns": 1666602287
+        }
+      },
+      "finite_r4": {
+        "delivered": 1315,
+        "accepted": 960,
+        "expired": 806,
+        "stale": 0,
+        "invalid": 355,
+        "duplicates": 0,
+        "resident": 154,
+        "peak": 193,
+        "impulse_bytes": 72,
+        "cells": 2004,
+        "cell_bytes": 48,
+        "prior_reads": 319,
+        "reads": 1636,
+        "peak_touched": 54,
+        "touched": 0,
+        "raw_teaching_rows": 0,
+        "historical_undo_rows": 0
+      },
+      "artifacts": {
+        ".corrective.release": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".corrective.plerci": "451c7a134f06dd78d0191a80ad0fa73504520e742679b33654bde38473b2e7a7",
+        ".plerci": "451c7a134f06dd78d0191a80ad0fa73504520e742679b33654bde38473b2e7a7",
+        ".corrective.account": "e9209f66292fa78236ed1652fe6425c323ad8e6c1ce2cfc99ae66cb712d090c7",
+        ".hft": "e76071045af914b49cf93a81b2d19a891eeb16c78dea1fb7df4f91b974759c80",
+        ".corrective.orders": "043e345d2a65c214191281ffb562dbfcfd723d431112f1851ce008c38cfd37d8",
+        ".h06": "0dd2ad393bfd00bb8f246a30947c505032fcbb2590b31ef5b4e601b60569e1b3",
+        ".peer": "3b0161bec947cf0318d7636646e4b450a3cfa0778288ccaaa0e303fbd6924d26",
+        ".orders": "043e345d2a65c214191281ffb562dbfcfd723d431112f1851ce008c38cfd37d8",
+        ".lifecycle": "2aa6df5321fed2739669b90496fa5eb952b427c9899377f59b17f4c682772a06",
+        ".source_qc.npy": "a0222505ffe12f6cbc2e0eac3e23217c2acb5b2bd732fc05c10c61d9f0fd704e",
+        ".pred": "b99d3ce1d5875f29f206d7d180a43f320c7b013b4a4757c54ccc547dd38c755e",
+        ".corrective.trail": "da20a218d14e4cafc0e2059e9e8cbaaa00bee6e20adb7571b5564f6d60d513d5",
+        ".source.json": "fbd5e8dfb17c3530d31e221da975c62513a7a72982a3122f2b16a943ad4b048e",
+        ".release": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".owner.json": "bb73ffb270eb5587e3d65da3d0635107ce5680b35ab68deffc29e1d041cc67ef",
+        ".r61": "a903ad8c7145e9133cfd5134d37040b62ef18c747907583a4bde2be223010c01",
+        ".rolling.json": "265c5b7556e4c2cd01e307f9098824a693486211943a2f0ae04a9761352672ca",
+        ".projection.npz": "3b3814108dc59245a78363d4d43d09e2e535e2804e6306a96ee3eb7a36cddae0",
+        ".loss": "098884fb3b7dc507c1b4833745e8f769acde140b9375aac0da10da86990a558a",
+        ".paired.json": "a34bbb9d8602177c3e5d4da8117896fd8e491c0fb0bfe944c47e22117aa8572a",
+        ".corrective.hft": "e76071045af914b49cf93a81b2d19a891eeb16c78dea1fb7df4f91b974759c80",
+        ".account": "e9209f66292fa78236ed1652fe6425c323ad8e6c1ce2cfc99ae66cb712d090c7",
+        ".actual_profit": "05ffe4229347eacabcb305e708337ba5f1e75146ff747999f1d4236adf666447",
+        ".corrective.loss": "098884fb3b7dc507c1b4833745e8f769acde140b9375aac0da10da86990a558a",
+        ".corrective.actual_profit": "05ffe4229347eacabcb305e708337ba5f1e75146ff747999f1d4236adf666447",
+        ".trail": "da20a218d14e4cafc0e2059e9e8cbaaa00bee6e20adb7571b5564f6d60d513d5",
+        ".protection.json": "6fa666f7aa429c143ca9c4858f40e0179ef395931201d4bc25bfcdb90a05fe22",
+        ".json": "4cd7ecb3e4c239ae7333a01c84ad5fdab8e19a273f092d9aa2f1066e52d123aa",
+        ".corrective.lifecycle": "2aa6df5321fed2739669b90496fa5eb952b427c9899377f59b17f4c682772a06"
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "a": "control90",
+      "b": "r4_90",
+      "exact": [
+        ".actual_profit",
+        ".corrective.actual_profit",
+        ".corrective.loss",
+        ".corrective.release",
+        ".h06",
+        ".loss",
+        ".peer",
+        ".pred",
+        ".r61",
+        ".release"
+      ],
+      "different": [
+        ".account",
+        ".corrective.account",
+        ".corrective.hft",
+        ".corrective.lifecycle",
+        ".corrective.orders",
+        ".corrective.plerci",
+        ".corrective.trail",
+        ".hft",
+        ".lifecycle",
+        ".orders",
+        ".plerci",
+        ".source_qc.npy",
+        ".trail"
+      ],
+      "projection_equal": {
+        "actual_profit": false,
+        "loss": false
+      },
+      "lifecycle_exact": false,
+      "initial_hour": {
+        "cutoff_ms": 1789970876548,
+        "parent_events": 292,
+        "candidate_events": 292,
+        "exact": true
+      }
+    },
+    {
+      "a": "control60",
+      "b": "r4_60",
+      "exact": [
+        ".account",
+        ".actual_profit",
+        ".corrective.account",
+        ".corrective.actual_profit",
+        ".corrective.hft",
+        ".corrective.lifecycle",
+        ".corrective.loss",
+        ".corrective.orders",
+        ".corrective.plerci",
+        ".corrective.release",
+        ".corrective.trail",
+        ".h06",
+        ".hft",
+        ".lifecycle",
+        ".loss",
+        ".orders",
+        ".peer",
+        ".plerci",
+        ".pred",
+        ".r61",
+        ".release",
+        ".trail"
+      ],
+      "different": [
+        ".source_qc.npy"
+      ],
+      "projection_equal": {
+        "actual_profit": true,
+        "loss": true
+      },
+      "lifecycle_exact": true,
+      "initial_hour": {
+        "cutoff_ms": 1790225375431,
+        "parent_events": 287,
+        "candidate_events": 287,
+        "exact": true
+      }
+    },
+    {
+      "a": "r4_90",
+      "b": "r4_check",
+      "exact": [
+        ".account",
+        ".actual_profit",
+        ".corrective.account",
+        ".corrective.actual_profit",
+        ".corrective.hft",
+        ".corrective.lifecycle",
+        ".corrective.loss",
+        ".corrective.orders",
+        ".corrective.plerci",
+        ".corrective.release",
+        ".corrective.trail",
+        ".h06",
+        ".hft",
+        ".lifecycle",
+        ".loss",
+        ".orders",
+        ".peer",
+        ".plerci",
+        ".pred",
+        ".r61",
+        ".release",
+        ".source_qc.npy",
+        ".trail"
+      ],
+      "different": [],
+      "projection_equal": {
+        "actual_profit": true,
+        "loss": true
+      },
+      "lifecycle_exact": true
+    }
+  ],
+  "checked_native_lanes": {
+    "V13": {
+      "inputs": {
+        "total": 4743,
+        "endpoint_checks": 18,
+        "active_sample_ordinals": 2,
+        "retired_sample_ordinals": 1
+      },
+      "teachers": {
+        "total": 4737,
+        "endpoint_checks": 90,
+        "active_sample_ordinals": 2,
+        "retired_sample_ordinals": 1
+      }
+    },
+    "V14": {
+      "inputs": {
+        "total": 8365,
+        "endpoint_checks": 18,
+        "active_sample_ordinals": 2,
+        "retired_sample_ordinals": 1
+      },
+      "teachers": {
+        "total": 8341,
+        "endpoint_checks": 90,
+        "active_sample_ordinals": 2,
+        "retired_sample_ordinals": 1
+      }
+    },
+    "V15": {
+      "inputs": {
+        "total": 8365,
+        "endpoint_checks": 18,
+        "active_sample_ordinals": 2,
+        "retired_sample_ordinals": 1
+      },
+      "teachers": {
+        "total": 8322,
+        "endpoint_checks": 90,
+        "active_sample_ordinals": 2,
+        "retired_sample_ordinals": 1
+      }
+    },
+    "V16": {
+      "inputs": {
+        "total": 696,
+        "endpoint_checks": 18,
+        "active_sample_ordinals": 0,
+        "retired_sample_ordinals": 3
+      },
+      "teachers": {
+        "total": 696,
+        "endpoint_checks": 90,
+        "active_sample_ordinals": 2,
+        "retired_sample_ordinals": 1
+      }
+    },
+    "source_records": {
+      "probe_identities": 1317,
+      "expired_probe_rejected": true,
+      "fresh_probe_read": true,
+      "expired_frame_lane_rejected": true
+    }
+  },
+  "unit_test": "PASS 2410 current/prior direct-sum comparisons; max absolute error 0; accepted=986 expired=986 stale=1 invalid=115 duplicate=40 peak=93 resident=0 impulse_bytes=72 peak_touched=642\n",
+  "memory_comparison": {
+    "parent_raw_reserve_payload_bytes": 557056,
+    "candidate_max_impulse_payload_bytes": 16056,
+    "reduction": 0.9711770450367647,
+    "parent_cells": 5832,
+    "candidate_cells": 2004,
+    "notes": "R4 teacher payload only; parent reaches 512-row logical reserve, candidate max measured cumulative resident; excludes aggregate state, prior quote scratch and allocator overhead"
+  },
+  "performance_notes": "Fresh control and candidate run sequentially, same pinned deps, tape and chunk; R4 query timing is not total R4 update cost. No end-to-end acceleration established at this scale.",
+  "limits": [
+    "R4 finite source-fill expiry changes behavior legitimately beyond first hour; old infinite-tail equivalence not claimed",
+    "Old kernel time constants retained only as within-window weights",
+    "No general independence of downstream/account state from earlier decisions",
+    "Candidate and control both show losses on both active segments; full 71.8M, walk-forward and MT5 validation pending",
+    "V11 separate native archive and V17\u2013V21 publication fanout remain; no 30k qps achievement"
+  ]
+}
