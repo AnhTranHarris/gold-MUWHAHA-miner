@@ -15,9 +15,9 @@ constexpr int D=80;
 void emit(const SourceQuoteView&q,int i,DC dc[2][2][4],float*out){int hs[]={5,15,45,120};for(int s=0;s<2;s++){double p=s?-q[i].a:q[i].b,c=s?-q[i].b:q[i].a;for(int k=0;k<2;k++)for(int j=0;j<4;j++)dc[s][k][j].write(out,k?c:p,q[i].t,hs[j]);for(int w:{8,32,128}){int l=max(0,i-w);double pos=0,neg=0,rv=0,lead=0,lag=0,up=0,dn=0,lo=p,hi=p;double lastp=0,lastc=0;for(int j=l+1;j<=i;j++){double dp=s?double(q[j-1].a)-q[j].a:double(q[j].b)-q[j-1].b;double da=s?double(q[j-1].b)-q[j].b:double(q[j].a)-q[j-1].a;pos+=max(0.,dp);neg+=max(0.,-dp);rv+=dp*dp+da*da;lead+=lastc*dp;lag+=lastp*da;lastp=dp;lastc=da;up+=(dp>0&&da<=0);dn+=(dp<0&&da>=0);double v=s?-q[j].a:q[j].b;lo=min(lo,v);hi=max(hi,v);}double den=1+sqrt(rv)+q[i].a-q[i].b;*out++=tanh((pos-neg)/den);*out++=(p-lo)/den;*out++=(hi-p)/den;*out++=(pos-neg)/(1+pos+neg);*out++=(lead-lag)/(1+rv);*out++=up/max(1,i-l);*out++=dn/max(1,i-l);*out++=log1p(double(q[i].t-q[l].t))/15;}}}
 
 struct Clock {
- SourceQuoteView q; DC dc[2][2][4]{}; int month=-1, ordinal=-1;
+ SourceQuoteView q; DC dc[2][2][4]{}; int month=-1, ordinal=-1;int64_t born=-1;
  void observe(const Q*all,int j){int m=aovl_source_month(all[j].t);if(ordinal>=0&&j!=ordinal+1)throw logic_error("V12 quote frontier");ordinal=j;
-  if(m!=month){q.clear();for(auto &ss:dc)for(auto &cc:ss)for(auto &d:cc)d=DC{};month=m;}
+  if(m!=month||born<0||all[j].t-born>3600000){born=all[j].t;q.clear();for(auto &ss:dc)for(auto &cc:ss)for(auto &d:cc)d=DC{};month=m;}
   q.receive(all,j);int i=int(q.size())-1;int hs[]={5,15,45,120};
   if(i&&q[i].t-q[i-1].t>2000){for(auto &ss:dc)for(auto &cc:ss)for(auto &d:cc)d=DC{};}
   for(int s=0;s<2;s++)for(int c=0;c<2;c++){double p=s?-(c?q[i].b:q[i].a):(c?q[i].a:q[i].b);for(int h=0;h<4;h++)dc[s][c][h].add(p,q[i].t,hs[h]);}

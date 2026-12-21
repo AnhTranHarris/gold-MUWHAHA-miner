@@ -14,6 +14,8 @@
 #include <unordered_map>
 #include <vector>
 #include <deque>
+#include <queue>
+#include <map>
 using namespace std;
 using Vec=vector<float>;constexpr float NaN=numeric_limits<float>::quiet_NaN();
 struct Tensor{Vec f;vector<double>d;vector<int32_t>i;};
@@ -171,28 +173,62 @@ extern "C" int graph17(int m,int pop,const float*g,const float*t,const float*r,d
  for(int st=0;st<7;st++){statefeat17(b[s],st,x);copy_n(seed,4,a);for(int j=211;j<269;j++)for(int k=0;k<4;k++)a[k]+=x[j]*value[j*4+k];int j=2*st+s;z[j]=g0[1]+4*(g0[0]-rt)+.35f*g0[5]+.25f*(g0[4]-.5f)+.2f*vv+.25f*(ac[0]-rt);z[14+j]=a[0]+4*(a[1]-rt*a[2])-.15f*a[3]+.15f*vv+.15f*(ac[0]-rt);z[28+j]=a[0]+.35f*(a[1]-rt*a[2])-.1f*a[3];z[48+j]=z[44+s];z[62+j]=.65f*z[14+j]+.35f*z[48+j];}}
  append(q,z,76);}return q==out+1340;
  }catch(const exception&e){fprintf(stderr,"17 %s\n",e.what());return 0;}}
-struct Row17{int64_t dt,t;int p[2],y[3]={0,-100000,-100000};bool mature=false;float sc[2][14];Slots17 pre[2];int chosen[2];};
-static deque<Row17> rows17;static size_t first17=0,peak17=0;static uint64_t retired17=0;static unordered_map<int,size_t> ids17;static Slots17 slots17[2][17],branch17[2];static int month17=0;static int64_t max_grade17=0;
+// Chronological counterfactual reservation graph.  A branch is two small
+// forward state machines, never an historical row reconstruction.  Identical
+// canonical states have identical future economics regardless of slot order.
+struct Branch17{Slots17 lane[2];array<int64_t,4> sum{};int state=-1,chosen=-1;};
+struct Link17{size_t origin;int8_t md,side0,side1;};
+struct Row17{int64_t dt,t;Branch17 branch[2];vector<Link17> links;bool mature=false;};
+static deque<Row17> rows17;static size_t first17=0,peak17=0;static uint64_t retired17=0;static unordered_map<int,size_t> ids17;static Slots17 slots17[2][17],branch17[2];static int month17=0;
+using Wake17=pair<int64_t,size_t>;
+static priority_queue<Wake17,vector<Wake17>,greater<Wake17>> wake17[2];
+static vector<size_t> active17[2],ready17[2];
+static uint64_t graph17_steps=0,graph17_reused=0,graph17_saturated=0,graph17_delivered=0,graph17_peak_links=0;
+static Slots17 canonical17(Slots17 x,int64_t t){for(auto&v:x)if(v<t)v=-1;sort(x.begin(),x.end());return x;}
+static int64_t wake_time17(const Branch17&b,int64_t t){const auto&a=b.lane[0],&c=b.lane[1];if(a[0]<t||c[0]<t)return t;return min(a[0],c[0])+1;}
+static void schedule17(int md,int64_t next,int64_t now,size_t id){if(next<=now)active17[md].push_back(id);else wake17[md].emplace(next,id);}
+static void advance_branches17(Row17&current,int md,int parent,const float*sc,const double*th){
+ auto&agenda=wake17[md];auto&due=ready17[md];due.clear();due.swap(active17[md]);
+ while(!agenda.empty()&&agenda.top().first<=current.dt){due.push_back(agenda.top().second);agenda.pop();}
+ // Reuse flat, event-local storage; neither active reservation paths nor
+ // common state transitions allocate/search a tree on each received event.
+ struct Memo{Slots17 before,after;int side;};static vector<Memo> scratch[2];auto&memo=scratch[md];memo.clear();
+ auto step=[&](Slots17&lane){for(const auto&it:memo)if(it.before==lane){++graph17_reused;lane=it.after;return it.side;}auto key=lane;int side=step17(lane,current.dt,current.t,parent,sc,th,0,3);if(side>=0)rotate(lane.begin(),lane.begin()+1,lane.end());memo.push_back({key,lane,side});++graph17_steps;return side;};
+ for(auto id:due){
+  if(id<first17||id>=first17+rows17.size())continue;
+  auto&origin=rows17[id-first17];if(current.dt>origin.dt+90000)continue;auto&b=origin.branch[md];
+  b.lane[0]=canonical17(b.lane[0],current.dt);b.lane[1]=canonical17(b.lane[1],current.dt);
+  if(b.lane[0]==b.lane[1]){++v17_branch_converged;continue;}
+  ++v17_branch_visits;
+  if(current.t-current.dt<=2000){int s0=step(b.lane[0]),s1=step(b.lane[1]);if(s0!=s1)current.links.push_back({id,int8_t(md),int8_t(s0),int8_t(s1)});}
+  if(b.lane[0]==b.lane[1]){++v17_branch_converged;continue;}
+  int64_t next=wake_time17(b,current.dt);if(next>current.dt)++graph17_saturated;
+  if(next<=origin.dt+90000)schedule17(md,next,current.dt,id);
+ }
+}
 extern "C" int graph17_policy(int m,int d,int64_t dt,int64_t t,int pop,const int32_t*p,const double*x,int32_t*out){try{
- if(m!=month17){month17=m;max_grade17=0;rows17.clear();ids17.clear();first17=0;for(auto&md:slots17)for(auto&s:md)s.fill(-1);for(auto&s:branch17)s.fill(-1);}
- Row17 a{};a.dt=dt;a.t=t;copy_n(p,2,a.p);for(int md=0;md<2;md++){float z[76];for(int i=0;i<76;i++)z[i]=x[1188+76*md+i];string k=tag(17,m),ms=no(md);const auto&tc=D(k+"c/"+ms),&abi=D(k+"abi/"+ms);const auto&fb=I(k+"fb/"+ms);int*o=out+17*md;int v=p[md];constexpr int sk[]={0,0,0,1,1,1,2,0,0,3,3,3,4,4,4,0,0},um[]={0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,0,0},al[]={1,2,3,3,3,3,3,0,0,1,2,3,3,3,3,0,0};float*ss[]={z,z+14,z+28,z+48,z+62};for(int j=0;j<17;j++){const double*b=tc.data()+2*j;if(m==1)o[j]=v;else if(j==7||j==8||j==15||j==16){int s=(j==8||j==16);o[j]=v==1-s&&z[(j<9?42:46)+s]>b[s]?s:v;}else o[j]=fb[j]?v:step17(slots17[md][j],dt,t,v,ss[sk[j]],abi.data()+2*j,um[j],al[j]);}
- copy_n(z+14,14,a.sc[md]);double inf[]={INFINITY,INFINITY};a.pre[md]=branch17[md];a.chosen[md]=step17(branch17[md],dt,t,v,a.sc[md],fb[5]?inf:abi.data()+10,0,3);}
- ids17[d]=first17+rows17.size();rows17.push_back(a);peak17=max(peak17,rows17.size());return 1;
+ if(m!=month17){month17=m;rows17.clear();ids17.clear();first17=0;for(auto&md:slots17)for(auto&s:md)s.fill(-1);for(auto&s:branch17)s.fill(-1);for(auto&w:wake17)w={};for(auto&w:active17)w.clear();for(auto&w:ready17)w.clear();}
+ Row17 a{};a.dt=dt;a.t=t;
+ for(int md=0;md<2;md++){float z[76];for(int i=0;i<76;i++)z[i]=x[1188+76*md+i];string k=tag(17,m),ms=no(md);const auto&tc=D(k+"c/"+ms),&abi=D(k+"abi/"+ms);const auto&fb=I(k+"fb/"+ms);int*o=out+17*md;int v=p[md];constexpr int sk[]={0,0,0,1,1,1,2,0,0,3,3,3,4,4,4,0,0},um[]={0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,0,0},al[]={1,2,3,3,3,3,3,0,0,1,2,3,3,3,3,0,0};float*ss[]={z,z+14,z+28,z+48,z+62};for(int j=0;j<17;j++){const double*b=tc.data()+2*j;if(m==1)o[j]=v;else if(j==7||j==8||j==15||j==16){int s=(j==8||j==16);o[j]=v==1-s&&z[(j<9?42:46)+s]>b[s]?s:v;}else o[j]=fb[j]?v:step17(slots17[md][j],dt,t,v,ss[sk[j]],abi.data()+2*j,um[j],al[j]);}
+  double inf[]={INFINITY,INFINITY};const double*threshold=fb[5]?inf:abi.data()+10;
+  advance_branches17(a,md,v,z+14,threshold);
+  auto&b=a.branch[md];b.state=state17(branch17[md],dt);int j=available17(branch17[md],dt);b.lane[0]=b.lane[1]=branch17[md];
+  b.chosen=step17(branch17[md],dt,t,v,z+14,threshold,0,3);
+  if(j>=0&&t-dt<=2000){b.lane[0][j]=t+30000;b.lane[0]=canonical17(b.lane[0],dt);b.lane[1]=canonical17(b.lane[1],dt);if(b.lane[0]!=b.lane[1])schedule17(md,wake_time17(b,dt),dt,first17+rows17.size());}
+ }
+ graph17_peak_links=max(graph17_peak_links,uint64_t(a.links.size()));
+ ids17[d]=first17+rows17.size();rows17.push_back(move(a));peak17=max(peak17,rows17.size());return 1;
  }catch(const exception&e){fprintf(stderr,"17 policy %s\n",e.what());return 0;}}
 extern "C" int graph17_teach(int m,int d,int kind,const int32_t*y,double*out){try{
- size_t i=ids17.at(d);if(i<first17)throw runtime_error("expired V17 branch");auto&a=rows17.at(i-first17);copy_n(y,3,a.y);if(y[0])for(int s=1;s<=2;s++)max_grade17=max(max_grade17,abs(int64_t(y[s])));a.mature=true;if(!kind)return 1;
- for(int md=0;md<2;md++){string k=tag(17,m),s=no(md);double inf[]={INFINITY,INFINITY};const double*tc=I(k+"fb/"+s)[5]?inf:D(k+"abi/"+s).data()+10;float co[4]{};int st=state17(a.pre[md],a.dt),j=available17(a.pre[md],a.dt);if(j>=0&&a.t-a.dt<=2000){Slots17 rs[2]={a.pre[md],a.pre[md]};rs[0][j]=a.t+30000;for(size_t u=i+1;u<first17+rows17.size();u++){auto&z=rows17[u-first17];if(z.dt>a.dt+90000)break;
- ++v17_branch_visits;
- bool same=true;for(int k=0;k<3;k++)same&=(rs[0][k]==rs[1][k]||(rs[0][k]<z.dt&&rs[1][k]<z.dt));
- // The original accumulates integer cents in floats. Stop only when
- // all subsequent additions/subtractions would be exact in that format.
- const uint64_t remaining=first17+rows17.size()-u;
- const double bound=abs(double(co[0]))+2.*remaining*max_grade17;
- const double counts=2.*remaining+max({abs(co[1]),abs(co[2]),abs(co[3])});
- if(same&&bound<=16777216.&&counts<=16777216.){++v17_branch_converged;break;}
- if(z.t-z.dt>2000)continue;if(!z.mature)throw runtime_error("premature branch");for(int b=0;b<2;b++){int side=step17(rs[b],z.dt,z.t,z.p[md],z.sc[md],tc,0,3);if(side<0)continue;int sign=b?1:-1,v=z.y[0],g=z.y[1+side];co[0]+=sign*(v?g:0);co[1]+=sign*(v&&g>0);co[2]+=sign;co[3]+=sign*!v;}}}for(int j=0;j<4;j++)out[md*6+j]=co[j];out[md*6+4]=st;out[md*6+5]=a.chosen[md];}if(i!=first17)throw runtime_error("V17 final out of order");ids17.erase(d);rows17.pop_front();++first17;++retired17;return 1;
+ size_t i=ids17.at(d);if(i<first17)throw runtime_error("expired V17 branch");auto&a=rows17.at(i-first17);
+ if(!kind){if(a.mature)throw runtime_error("duplicate V17 label");a.mature=true;
+  for(const auto&link:a.links){if(link.origin<first17||link.origin>=i)throw runtime_error("V17 causal branch witness");auto&sum=rows17[link.origin-first17].branch[link.md].sum;
+   for(int b=0;b<2;b++){int side=b?link.side1:link.side0;if(side<0)continue;int sign=b?1:-1,v=y[0],g=y[1+side];sum[0]+=int64_t(sign)*(v?g:0);sum[1]+=sign*(v&&g>0);sum[2]+=sign;sum[3]+=sign*!v;}++graph17_delivered;
+  }vector<Link17>().swap(a.links);return 1;
+ }
+ if(i!=first17||!a.mature||!a.links.empty())throw runtime_error("V17 final frontier");for(int md=0;md<2;md++){auto&b=a.branch[md];for(int j=0;j<4;j++)out[md*6+j]=float(b.sum[j]);out[md*6+4]=b.state;out[md*6+5]=b.chosen;}
+ ids17.erase(d);rows17.pop_front();++first17;++retired17;return 1;
  }catch(const exception&e){fprintf(stderr,"17 teach %s\n",e.what());return 0;}}
-
 // V18 native side-specific morphology networks and original cohort/probe state.
 extern "C" void* v18_cohort_new();extern "C" void v18_cohort_free(void*);
 extern "C" void* v18_probe_new();extern "C" void v18_probe_free(void*);
@@ -292,4 +328,4 @@ extern "C" int graph9_policy(int m,int n,const Row9*r,const int32_t*p,const doub
 
 extern "C" uint64_t graph_memory_stat(int i){switch(i){case 0:return rows17.size();case 1:return peak17;case 2:return retired17;case 3:return ids17.size();case 4:return all18.dt.size();case 5:return all18.peak;case 6:return all18.base;case 7:return mode18[0].dt.size();case 8:return mode18[0].peak;case 9:return mode18[0].base;case 10:return mode18[1].dt.size();case 11:return mode18[1].peak;case 12:return mode18[1].base;case 13:return ids18.size();default:return 0;}}
 
-extern "C" uint64_t graph_policy_graph_stat(int k){switch(k){case 0:return v17_branch_visits;case 1:return v17_branch_converged;case 2:return v17_prefix_reuses;case 3:return v21_norm_builds;case 4:return v21_norm_matches;default:return 0;}}
+extern "C" uint64_t graph_policy_graph_stat(int k){switch(k){case 0:return v17_branch_visits;case 1:return v17_branch_converged;case 2:return v17_prefix_reuses;case 3:return v21_norm_builds;case 4:return v21_norm_matches;case 5:return graph17_steps;case 6:return graph17_reused;case 7:return graph17_saturated;case 8:return graph17_delivered;case 9:return graph17_peak_links;default:return 0;}}

@@ -158,7 +158,7 @@ public:
            d!=int(v.size())-1)throw std::logic_error("shared geometry frontier");
         auto& slot=cache[absolute%2];const int origin=absolute-d;
         if(slot.d==absolute&&slot.origin==origin){++hits;}
-        else{scan(v,d,slot.data.data());slot.d=absolute;slot.origin=origin;++scans;}
+        else{auto beg=std::lower_bound(v.begin(),v.begin()+d+1,v[d].t-3600000,[](const auto& q,int64_t t){return q.t<t;});View bounded(beg,v.begin()+d+1-beg);scan(bounded,int(bounded.size())-1,slot.data.data());slot.d=absolute;slot.origin=origin;++scans;}
         std::copy(slot.data.begin(),slot.data.end(),out);
     }
     template<class Scan> void topology(const View&v,int d,int absolute,float*out,Scan scan){

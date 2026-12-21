@@ -1,3 +1,7 @@
+# Triple Ledger persistent finite V9–V21 / forward V17 policy checkpoint
+
+Read [persistent policy and forward branch design](lineage/finite_policy_owner/README.md) and receipts/finite_policy_graph_receipt.json first. This checkpoint includes a bounded direct adaptive state architecture, no V17 historical branch reconstruction, and intentionally changed recursive markets. Research-only; absolute 30k QPS and economic gates unmet.
+
 # Triple Ledger cooperative V17–V21 policy graph and paired sensing checkpoint
 
 Read [cooperative chronological policy redesign](lineage/cooperative_policy_owner/README.md) and receipts/cooperative_policy_owner_receipt.json first. The prior shared-market owner checkpoint below is retained as historical engineering lineage.
