@@ -1,3 +1,7 @@
+# Triple Ledger R5 and V5–V10 cooperative native score owner
+
+**Read [R5/V5–V10 score-owner redesign](lineage/native_r5_owner/README.md) and receipts/r5_v5_v10_native_score_receipt.json.** Source-owned R5A/B/C/D/E, direct resident tree evaluation and independent native V5–V8/V10 score packets. V9 original native owner retained. Prior V11 compact and V14/V15 native architecture inherited. Research-only; absolute throughput target and walk-forward qualification not met.
+
 # Triple Ledger V11 compact causal trajectory representation and native specialist score owner
 
 **Read [V11 R46 compact redesign](lineage/v11_compact_analog/README.md) and receipts/v11_compact_analog_receipt.json.** Replaces separate balanced/broad exhaustive analog retrieval with independently distilled coefficient banks and one native V11 static score packet owner. The original V11 named specialists, policies, directional and economic outputs remain. Prior native V14/V15 protections inherited. Research-only, not profitable or live-qualified.

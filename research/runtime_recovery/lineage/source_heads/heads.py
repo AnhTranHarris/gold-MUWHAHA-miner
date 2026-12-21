@@ -3,14 +3,15 @@ from pathlib import Path
 from collections import Counter
 import ctypes as C, os
 import numpy as np
+from fast_tree import FastTrees
 P=C.c_void_p;I=C.c_int;ptr=lambda x:x.ctypes.data
 D=Path(__file__).resolve().parent
 class Heads:
     def __init__(self,ns,check=False):
-        self.check=check;self.work=Counter();self.lib=C.CDLL(str(D/'packet.so'))
-        for name,n in [('v5_sequence_pack',4),('v5_basis_pack',2),('v5_local_pack',4),('v6_feature_pack',5),('v7_feature_pack',4),('v8_feature_pack',5),('v10_basis_input',5),('v10_basis_pack',2),('v11_analog_normalize',1)]:
+        self.check=check;self.work=Counter();self.trees=FastTrees(check);self.lib=C.CDLL(str(D/'packet.so'))
+        for name,n in [('v5_sequence_pack',4),('v5_basis_pack',2),('v5_local_pack',4),('v6_feature_pack',5),('v7_feature_pack',4),('v8_feature_pack',5),('v10_basis_input',5),('v10_basis_pack',2),('v11_analog_normalize',1),('v10_score_owner',10),('v6_score_owner',8),('v7_score_owner',9),('v8_score_owner',9),('v5_context_owner',3),('v5_authority_owner',7),('v5_local_owner',5)]:
             f=getattr(self.lib,name);f.argtypes=[P]*n;f.restype=I
-        self.basis_key=None;self.basis_value=None
+        self.basis_key=None;self.basis_value=None;self.static_key=None;self.static_value=None
         self.v5(ns['v5']);self.local(ns['lc']);self.v6(ns['v6']);self.v7(ns['v7']);self.v8(ns['v8']);self.v10(ns['v10']);self.v11(ns['v11'])
     def audit(self,k,a,b):
         if a.shape!=b.shape or a.dtype!=b.dtype or not np.array_equal(a,b,equal_nan=True):
@@ -24,6 +25,15 @@ class Heads:
             self.work['v5_shared_basis']+=1;return self.basis_value
         z=np.empty((1,19),'f8');assert self.lib.v5_basis_pack(ptr(raw),ptr(z))
         self.basis_key=key;self.basis_value=z;self.work['v5_native_basis']+=1;return z
+    def static_probability(self,raw,au,scaled=None):
+        key=raw.tobytes()
+        if key==self.static_key:
+            self.work['v5_shared_static_prediction']+=1
+            return self.static_value
+        if scaled is None:scaled=np.clip(au['scaler'].transform(self.basis(raw)),-6,6)
+        self.static_value=au['fit']['Static_fusion'].predict_proba(scaled)[0,1]
+        self.static_key=key;self.work['v5_static_prediction']+=1
+        return self.static_value
     def v5(self,v):
         cols=np.ascontiguousarray(v.cols,'i4');feats=v.feats
         def feature(r,seq,i):
@@ -33,6 +43,27 @@ class Heads:
             if self.check:self.audit('v5_sequence',out,feats(r,seq,i))
             self.work['v5_sequence']+=1;return out
         v.feats=feature
+        # Native resident tree configuration replaces five repeated Booster
+        # prediction setups; raw coordinates remain the archived arithmetic.
+        original_raw=v.raw
+        diffs=np.array([v.v4names.index(k) for k in v.oldnames],'i4')
+        def raw(x,seq,v4,dt):
+            if len(x)!=1:return original_raw(x,seq,v4,dt)
+            X=np.empty((1,342),'f4');assert self.lib.v5_sequence_pack(ptr(x),ptr(seq),ptr(cols),ptr(X))
+            out=np.empty((1,30),'f8')
+            for j,k in enumerate(v.modelnames):out[0,j]=self.trees.predict(v.models[k].booster_,X)
+            prob=v4[0,131:148];out[0,5]=np.float32(.2)*prob[14]+np.float32(.3)*prob[15]+np.float32(.5)*prob[16]
+            out[0,6:8]=.15*prob[[0,7]]+.25*prob[[2,9]]+.35*prob[[3,10]]+.25*prob[[4,11]]
+            out[0,8:21]=v4[0,149+2*diffs]-v4[0,148+2*diffs]
+            d=x[0];e=np.expm1(np.minimum(d[66:70],25));vol=np.log1p(np.sqrt(e[0]+e[1]+e[2]+e[3]))
+            trend=(d[144]+d[145])/(1+np.exp(d[158]/2));hour=(int(dt[0])//3600000)%24
+            out[0,21:29]=[vol,np.clip(trend,-4,4),np.sin(hour*np.pi/12),np.cos(hour*np.pi/12),d[225],d[72],d[73],d[226]]
+            out[0,29]=hour
+            if self.check:
+                a,b=original_raw(x,seq,v4,dt);self.audit('v5_raw_features',X,a);self.audit('v5_raw',out,b)
+            self.work['v5_native_raw']+=1
+            return X,out
+        v.raw=raw
         # Fixed experts and thresholds are immutable, never rebuilt per quote.
         au=v.au;scope=v.score.__globals__;ref=v.authority
         ew=np.array([e.coef_[0,0] for e in au['experts']]);eb=np.array([e.intercept_[0] for e in au['experts']])
@@ -42,16 +73,14 @@ class Heads:
             if len(raw)!=1:return ref(X,raw,meta,y,valid)
             a=v.unpack(raw,meta,y,valid);z=self.basis(raw);p=raw[0,:5];op=raw[0,6:8];ctx=raw[:,21:29]
             scaled=np.clip(au['scaler'].transform(z),-6,6);c=np.clip(au['ctxscale'].transform(ctx),-5,5)
-            inter=np.column_stack([scaled,c,(scaled[:,:,None]*c[:,None,:4]).reshape(1,-1)])
-            pstatic=au['fit']['Static_fusion'].predict_proba(scaled)[0,1];pctx=au['fit']['Context_authority'].predict_proba(inter)[0,1]
+            inter=np.empty((1,103),'f8');assert self.lib.v5_context_owner(ptr(scaled),ptr(c),ptr(inter))
+            pstatic=self.static_probability(raw,au,scaled);pctx=au['fit']['Context_authority'].predict_proba(inter)[0,1]
             pr=1/(1+np.exp(-np.clip(z*ew+eb,-40,40)))
             vol=np.digitize(ctx[:,0],au['volcuts']);tr=np.where(ctx[:,1]<-au['trendcut'],0,np.where(ctx[:,1]>au['trendcut'],2,1));group=(a['hour']//4)*9+vol*3+tr
             ok=valid[:,1]&(a['t']-a['dt']<=2000);ex=(y[:,:,1]>0).sum(1)==1
             pad=scope['online'](pr,a['t'],a['dt'],ok,ex,y[:,1,1]>0,group)[0]
-            prob=np.array([raw[0,5],p[0],p[1],p[2],.5*p[0]+.25*p[1]+.25*p[2],pstatic,pctx,pad,.5*pctx+.5*pad])
-            dirs=(prob>.5).astype('i4');extra=dirs[[6,8,4]];dirs=np.r_[dirs,extra]
-            opp=np.empty(12,'f8');opp[:9]=op[dirs[0]];opp[9:]=.6*op[extra]+.4*p[3+extra]
-            out=np.empty((1,492),'f8');o=out[0];o[:342]=X[0];o[342:372]=raw[0];o[372:391]=z[0];o[391:410]=pr[0];o[410]=group[0];o[411:420]=prob;o[420:432]=dirs;o[432:444]=opp;o[444:]=(opp[:,None]>=th).ravel()
+            pred=np.array([group[0],pstatic,pctx,pad],'f8');out=np.empty((1,492),'f8')
+            assert self.lib.v5_authority_owner(*(ptr(a) for a in (X,raw,z,pr,pred,th,out)))
             if self.check:self.audit('v5_authority',out,ref(X,raw,meta,y,valid))
             self.work['v5_authority']+=1;return out
         v.authority=authority
@@ -63,10 +92,9 @@ class Heads:
             X=np.empty((1,106),'f8');X[0,0]=1;X[:,1:]=np.clip(v.sc.transform(f),-5,5)
             g=v.groups.predict(X[:,1:]);globalp=X@v.w;p=X@v.local[int(g[0])]
             p2=v.online(p,meta[:,1],meta[:,0],valid[:,1]&(meta[:,1]-meta[:,0]<=2000),v.targets(y),g)
-            prob=v.au['fit']['Static_fusion'].predict_proba(np.clip(v.au['scaler'].transform(z),-6,6))[0,1]
-            side=int(raw[0,5]>.5);opp=raw[0,6+side]
-            def delta(p):return .65*(p[0,2]-p[0,0])+.35*(p[0,3]-p[0,1])
-            d2=delta(p2);out=np.empty((1,129),'f8');o=out[0];o[:106]=X[0];o[106]=g[0];o[107:111]=globalp[0];o[111:115]=p[0];o[115:119]=p2[0];o[119:124]=[side,delta(globalp)>0,delta(p)>0,d2>0,d2+.35*(prob-.5)>0];o[124]=opp;o[125:]=opp>=th
+            prob=self.static_probability(raw,v.au)
+            pred=np.empty(14,'f8');pred[0]=g[0];pred[1:5]=globalp[0];pred[5:9]=p[0];pred[9:13]=p2[0];pred[13]=prob
+            out=np.empty((1,129),'f8');assert self.lib.v5_local_owner(*(ptr(a) for a in (X,raw,pred,th,out)))
             if self.check:self.audit('v5_local',out,ref(raw,seq,meta,y,valid))
             self.work['v5_local']+=1;self.work['v5_empty_cluster_products_avoided']+=31;return out
         v.calculate=calculate
@@ -80,13 +108,13 @@ class Heads:
             raw=np.ascontiguousarray(raw,'f8');x=np.ascontiguousarray(x,'f4');q=np.ascontiguousarray(q,'f4');d=np.ascontiguousarray(d,'f4')
             features=np.empty((1,389),'f4');assert self.lib.v6_feature_pack(ptr(raw),ptr(x),ptr(q),ptr(d),ptr(features))
             stream=np.clip(np.nan_to_num(np.column_stack([2*raw[:,5]-1,2*raw[:,:3]-1,raw[:,7]-raw[:,6],np.tanh(raw[:,8+np.array([0,1,2,6,9,10,11])]),np.tanh(raw[:,21:29]/scale),np.tanh(d[:,dc]),q[:,qc]]),nan=0,posinf=0,neginf=0),-1,1).astype('f4')
-            z=v.f['transform'](features,v.h['scaler']);models=v.h['models'];aa=[z@models[f'a{k}'] for k in (0,1)];p=np.zeros((1,12),'f4');p[:,0]=raw[:,5];p[:,1:3]=raw[:,6:8];p[:,3:5]=np.clip(np.column_stack([u[:,0] for u in aa]),.01,.99);p[:,5:7]=np.column_stack([u[:,1] for u in aa]);p[:,7:9]=np.clip(np.column_stack([z@models[f'v{k}'] for k in (0,1)]),.01,.99);p[:,9]=v.au['fit']['Static_fusion'].predict_proba(np.clip(v.au['scaler'].transform(self.basis(raw)),-6,6))[:,1];p[:,10:12]=raw[:,:2]
+            z=v.f['transform'](features,v.h['scaler']);models=v.h['models']
+            aa=np.ascontiguousarray([z@models[f'a{k}'] for k in (0,1)],'f4');vv=np.ascontiguousarray([z@models[f'v{k}'] for k in (0,1)],'f4')
+            context=np.array([self.static_probability(raw,v.au)],'f8')
             vol=int(np.digitize(raw[0,21],v.au['volcuts']));t=raw[0,22];tr=0 if t< -v.au['trendcut'] else 2 if t>v.au['trendcut'] else 1
-            hour=int(raw[0,29]);g=np.zeros((1,5),'i4');g[0,1]=1+(hour//4)*9+vol*3+tr
-            g[0,2]=55+v.h['clusters'].predict(z[:,1:111])[0]
-            g[0,3]=119+vol*16+int(p[0,0]>.5)*8+int(p[0,9]>.5)*4+int(p[0,10]>.5)*2+int(p[0,11]>.5)
-            g[0,4]=167+(hour//4)*16+int(p[0,0]>.5)*8+int(p[0,3]>p[0,4])*4+int(p[0,5]>p[0,6])*2+int(p[0,7]>p[0,8]);assert g.max()<263
-            out=np.ascontiguousarray(np.column_stack((features,stream,p,g)),dtype='f8')
+            grp=np.array([vol,tr,v.h['clusters'].predict(z[:,1:111])[0]],'i4')
+            out=np.empty((1,460),'f8');assert stream.size==54
+            assert self.lib.v6_score_owner(*(ptr(a) for a in (raw,features,stream,aa,vv,context,grp,out)))
             if self.check:self.audit('v6_packet',out,ref(raw,x,q,d))
             self.work['v6_packet']+=1;self.work['v6_duplicate_scaler_avoided']+=1;return out
         v.calculate=calculate
@@ -99,35 +127,47 @@ class Heads:
             for k in (0,1):
                 c,sc,mod=v.h[f'actual{k}'];z=mod.predict(v.f['basis'](x[:,c],sc));p[:,k]=np.clip(z[:,0],.01,.99);p[:,2+k]=z[:,1]
                 c,sc,mod=v.h[f'perfect{k}'];p[:,4+k]=np.clip(mod.predict(v.f['basis'](x[:,c],sc)),.01,.99)
-            sc,mod=v.h[f'contrast{s}'];p[:,6:8]=mod.predict(v.f['basis'](x,sc));p[:,8:10]=np.column_stack([m.booster_.predict(x,num_threads=1) for m in v.h[f'tree{s}']]);p[:,10:14]=o[[10,6,14,11],1]
-            b=v.b;idx,w=v.members['memberships'](x,b['sc'],b['km']);local=(b['masses'][idx]*w[:,:,None,None]).sum(1);g=b['glob'];q=np.zeros((1,14),'f4');bs=int(o[8,0] if o[8,0]>=0 else o[8,1]>0)
-            for k in (0,1):
-                z=local[:,k,:];q[:,k]=(z[:,1]+50*g[k,1]/g[k,0])/(z[:,0]+50);q[:,2+k]=(z[:,2]+50*g[k,2]/g[k,0])/(z[:,0]+50);q[:,4+k]=(z[:,4]+80*g[k,4]/g[k,3])/(z[:,3]+80)
-            q[:,8:10]=np.column_stack([m.booster_.predict(x,num_threads=1) for m in b['mods'][bs]])
-            q[:,6]=q[:,1-bs]-q[:,bs];q[:,7]=q[:,3-bs]-q[:,2+bs];q[:,10:14]=o[[8,10,14,11],1]
-            order=np.argsort(idx,axis=1);idx=np.take_along_axis(idx,order,1);w=np.take_along_axis(w,order,1)
-            out=np.ascontiguousarray(np.column_stack((x,p,q,idx,w)),dtype='f8')
+            sc,mod=v.h[f'contrast{s}'];p[:,6:8]=mod.predict(v.f['basis'](x,sc));p[:,8:10]=np.column_stack([np.array([self.trees.predict(m.booster_,x)]) for m in v.h[f'tree{s}']]);p[:,10:14]=o[[10,6,14,11],1]
+            b=v.b;idx,w=v.members['memberships'](x,b['sc'],b['km']);local=np.ascontiguousarray((b['masses'][idx]*w[:,:,None,None]).sum(1),'f8');g=np.ascontiguousarray(b['glob'],'f8');bs=int(o[8,0] if o[8,0]>=0 else o[8,1]>0)
+            trees=np.array([self.trees.predict(m.booster_,x) for m in b['mods'][bs]],'f8')
+            idx=np.ascontiguousarray(idx,'i4');w=np.ascontiguousarray(w,'f4')
+            out=np.empty((1,314),'f8')
+            assert self.lib.v7_score_owner(*(ptr(a) for a in (x,p,local,g,trees,o,idx,w,out)))
             if self.check:self.audit('v7_packet',out,ref(raw,v6,geo))
             self.work['v7_native_packet']+=1;return out
         v.calculate=calculate
     def v8(self,v):
         ref=v.calculate;cols=np.ascontiguousarray(v.cols,'i4')
+        packed={}
+        for key,H in v.H.items():
+            if H is None:continue
+            packed[key]={k:(c,sc.mean_.astype('f4'),sc.scale_.astype('f4'),mod.coef_.T,mod.intercept_) for k,(c,sc,mod) in H.items()}
+        def heads(x,side,key):
+            h=packed.get(key);p=np.zeros((1,12),'f4')
+            if h is None:return p
+            def predict(k):
+                c,mean,scale,w,b=h[k];z=np.clip((x[:,c]-mean)/scale,-5,5)
+                features=np.concatenate((z,np.tanh(z),np.minimum(z*z,9)),axis=1)
+                return features@w+b
+            for j,t in ((0,'raw'),(3,'joint')):p[:,j:j+3]=predict(t+str(side))
+            for k in (0,1):
+                p[:,6+2*k:8+2*k]=predict('actual'+str(k));p[:,10+k]=predict('perfect'+str(k))
+            p[:,:2]=np.clip(p[:,:2],0,1);p[:,3:5]=np.clip(p[:,3:5],0,1)
+            return p
         def calculate(m,v6,v7,geo):
             if len(v6)!=1:return ref(m,v6,v7,geo)
             m=int(m);X=np.empty((2,187),'f4');assert self.lib.v8_feature_pack(ptr(v6),ptr(v7),ptr(geo),ptr(cols),ptr(X))
-            p=v6[:,443:455].astype('f4');parents=v7[:,314:410].astype('f4').reshape(24,4);out=[]
+            p=v6[:,443:455].astype('f4');parents=v7[:,314:410].astype('f4').reshape(24,4);result=np.empty((1,424),'f8');month=np.array([m],'i4')
             for mode in (0,1):
-                b=parents[12*mode+3];s=int(b[0] if b[0]>=0 else b[1]>0);ss=np.array([s],'i4');x=X[mode:mode+1]
-                z=v.phi(x);pred=v.heads(x,ss,v.H[mode,m]);rob=(z@v.R[mode,m]['buy' if s==0 else 'sell']).astype('f4')
-                rs=np.column_stack((.55*rob[:,0]+.45*rob[:,1]+.10*rob[:,2],.45*rob[:,0]+.35*rob[:,1]+.15*rob[:,2]+.20*rob[:,3]))
-                if m==1:scores=[b[1],b[1]];sides=[b[0],b[0]];th=np.zeros(2)
+                b=parents[12*mode+3];s=int(b[0] if b[0]>=0 else b[1]>0);x=X[mode:mode+1]
+                z=v.phi(x);pred=heads(x,s,(mode,m));rob=(z@v.R[mode,m]['buy' if s==0 else 'sell']).astype('f4')
+                if m==1:q=np.zeros(2,'f8');th=np.zeros(2,'f8')
                 else:
                     a=(z@v.O[mode,m]).reshape(1,2,4);win=np.clip(a[:,:,0],0,1);u=a[:,:,1];r=np.clip(a[:,:,2],0,1);worst=a[:,:,3];q=.50*win+.30*r+.10*np.tanh(u)+.10*np.tanh(worst)
-                    sd=int(q[0,1]>q[0,0]) if abs(q[0,1]-q[0,0])>.045 else s
-                    # Retain array dtype semantics of the original two score expressions.
-                    scores=[(.60*p[:,1+s]+.40*q[:,s])[0],(.35*p[:,1+sd]+.65*q[:,sd])[0]];sides=[s,sd];th=v.th[mode,m]
-                out.append(np.column_stack((x,pred,rob,rs,np.array([scores[0]]),np.array([scores[1]]),np.array([sides[0]]),np.array([sides[1]]),th[None,:])))
-            result=np.ascontiguousarray(np.column_stack((*out,np.full(1,m),np.full(1,m>1))),dtype='f8')
+                    th=v.th[mode,m];q=np.ascontiguousarray(q,'f8')
+                o=result[0,211*mode:211*(mode+1)]
+                assert self.lib.v8_score_owner(*(ptr(a) for a in (x,pred,rob,b,p[0,1:3],q,th,month,o)))
+            result[0,422:]=[m,m>1]
             if self.check:self.audit('v8_packet',result,ref(m,v6,v7,geo))
             self.work['v8_native_packet']+=1;self.work['v8_distinct_opportunity_projection']+=2;return result
         v.calculate=calculate
@@ -141,36 +181,23 @@ class Heads:
             inputs=np.empty((2,178),'f4');zall=np.empty((2,393),'f4')
             assert self.lib.v10_basis_input(ptr(X),ptr(geo),ptr(V9),ptr(density),ptr(inputs))
             np.tanh(inputs,out=inputs);assert self.lib.v10_basis_pack(ptr(inputs),ptr(zall))
-            cov=np.full(1,.87,'f4') if m==1 else v.C[m].predict(geo[:,60:94],num_threads=1).astype('f4');out=[]
+            tree=np.empty(3,'f4');tree[0]=.87 if m==1 else self.trees.predict(v.C[m],geo[:,60:94]);raw=np.empty((2,25),'f4');rankp=np.empty((2,2),'f4');th=np.empty((2,19),'f8')
             for mode in (0,1):
-                b=np.zeros(1,dtype=[('side','<i4'),('score','<f4')]);b['side']=parent[-1,2*mode];b['score']=parent[-1,2*mode+1];base=np.where(b['side']>=0,b['side'],b['score']>0).astype('i1')
                 z=zall[mode:mode+1];w,wa,wv=v.W[mode,m];rank=v.R[mode,m]
-                rn=z@w;ra=z@wa;rv=z@wv;raw=np.column_stack([rn,ra,rv]);rankp=np.tanh(z@rank)
-                p=np.zeros(1,'f4');xx=np.column_stack([z[:,1:179],geo[:,60:94]]).astype('f4')
-                if m>1:p[:]=v.H[mode,m][int(base[0])].predict(xx,num_threads=1)
-                # Full-model and sliced native projection have separate BLAS
-                # reduction contracts; retain both, share actual/virtual/rank.
-                h=(z@w[:,:16]).reshape(1,2,8);g=z@w[:,16:]
-                h[:,:,:3]=np.minimum.accumulate(np.clip(h[:,:,:3],0,1),axis=2);h[:,:,3:5]=np.clip(h[:,:,3:5],0,1);h[:,:,5]=np.clip(h[:,:,5],0,1);h[:,:,7]=np.clip(h[:,:,7],0,1)
-                actual=ra.reshape(1,2,2);pr=h[:,:,0];op=rows['p'][-1:,1:3]
-                tail=.35*pr+.20*h[:,:,1]+.15*h[:,:,2]+.12*h[:,:,3]+.10*h[:,:,4]+.08*h[:,:,5]
-                cash=.30*pr+.20*h[:,:,1]+.16*h[:,:,2]+.16*h[:,:,3]+.12*np.tanh(h[:,:,6])+.06*h[:,:,7]
-                adv=.5*(pr[:,1]-pr[:,0])+.25*np.tanh(h[:,1,6]-h[:,0,6])+.15*(actual[:,1,0]-actual[:,0,0])+.10*(rv[:,1]-rv[:,0]);d=.70*np.tanh(b['score']*3)+.30*adv
-                joint=.50*tail+.35*cash+.15*np.clip(actual[:,:,0],0,1)
-                g0=np.tanh(np.maximum(0,g[:,0]));g1=np.tanh(g[:,1:3])
-                def pack(val,weight):return np.column_stack([(1-weight)*op+weight*val,pr,d,g0,g1]).astype('f4')
-                t,c,j,k=pack(tail,.32),pack(cash,.32),pack(joint,.32),pack(joint,.25)
-                packs=[t,c,t,t,j,j,j,j,k]
-                for i in range(5):
-                    s=(j if i in (1,3,4) else c).copy();sc=s[:,:2]
-                    if i in (0,1):sc*=.80+.20*cov[:,None]
-                    elif i==2:sc+=.10*rankp
-                    else:sc[:]=sc*(.82+.18*cov[:,None])+.075*rankp
-                    packs.append(s)
-                s=c.copy();s[:,:2]*=.8+.2*cov[:,None];packs.append(s)
-                th=v.th[mode,m];out.append(np.column_stack([z,raw,rankp,cov,p,*packs,th[None,:],v.c['flip'](base,p,th[14:16]),v.c['flip'](base,p,th[16:18])]))
-            result=np.column_stack((geo,density,*out))
-            if self.check:self.audit('v10_packet',result,ref(m,rows,parent,X,V9,geo,density))
+                raw[mode,:19]=(z@w)[0];raw[mode,19:23]=(z@wa)[0];raw[mode,23:]=(z@wv)[0];rankp[mode]=np.tanh(z@rank)[0]
+                side=int(parent[-1,2*mode]);base=side if side>=0 else int(parent[-1,2*mode+1]>0)
+                xx=np.empty((1,212),'f4');xx[:,:178]=z[:,1:179];xx[:,178:]=geo[:,60:94]
+                tree[1+mode]=0 if m==1 else self.trees.predict(v.H[mode,m][base],xx);th[mode]=v.th[mode,m]
+            result=np.empty((1,1224),'f8');op=np.ascontiguousarray(rows['p'][-1,1:3],'f4');parent_tail=np.ascontiguousarray(parent[-1],'f8')
+            args=(zall,raw,rankp,op,geo,density,parent_tail,tree,th,result)
+            assert self.lib.v10_score_owner(*(ptr(x) for x in args))
+            if self.check:
+                reference=ref(m,rows,parent,X,V9,geo,density)
+                np.testing.assert_allclose(result,reference,rtol=3e-6,atol=3e-6,err_msg='v10 cooperative score owner')
+                for off in (98,661):
+                    np.testing.assert_array_equal(result[:,off+542:off+563],reference[:,off+542:off+563])
+                self.work['v10_native_score_checked']+=1
+            self.work['tree_fast_calls']=self.trees.calls;self.work['tree_fast_checks']=self.trees.checked
             self.work['v10_native_packet']+=1;self.work['v10_projection_products_avoided']+=6;return result
         v.static=static
     def v11(self,v):

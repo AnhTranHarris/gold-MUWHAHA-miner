@@ -3,8 +3,12 @@ from pathlib import Path
 import ctypes as C, numpy as np, lightgbm as lgb, os, traceback
 P=C.c_void_p;I=C.c_int;L=C.c_int64;F=C.c_float;D=C.c_double
 here=Path(__file__).resolve().parent
+ACTIVE=None
 class Resident:
  def __init__(self,check=False):
+  global ACTIVE
+  if ACTIVE is not None:raise RuntimeError("Duplicate resident tree owner")
+  ACTIVE=self
   self.lib=C.CDLL(str(here/'bank.so'));self.check=check;self.models={};self.refs={};self.compares={};self.maxdiff={};self.errors=[];self.native_calls={};self.old=lgb.Booster.predict
   A=self.lib
   for n,args,ret in [('bank_init',[C.c_char_p],I),('bank_add',[P,I,I,I,I],I),('bank_predict',[I,P,P],I),('bank_configure',[P,P,P,P,P,F,F],I),('bank_work',[I],C.c_uint64)]:
