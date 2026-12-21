@@ -93,6 +93,10 @@ class Graph:
    self.lib.graph_memory_stat.argtypes=[I];self.lib.graph_memory_stat.restype=C.c_uint64
    names='v17_live v17_peak v17_retired v17_ids v18_all_live v18_all_peak v18_all_retired v18_mode0_live v18_mode0_peak v18_mode0_retired v18_mode1_live v18_mode1_peak v18_mode1_retired v18_ids'.split()
    print('GRAPH_MEMORY',dict(zip(names,[self.lib.graph_memory_stat(i) for i in range(len(names))])),flush=True)
+  if hasattr(self.lib,'graph_policy_graph_stat'):
+   self.lib.graph_policy_graph_stat.argtypes=[I];self.lib.graph_policy_graph_stat.restype=C.c_uint64
+   keys='branch_visits branch_converged prefix_reuses norm_builds norm_matches'.split()
+   print('POLICY_GRAPH_WORK',dict(zip(keys,[self.lib.graph_policy_graph_stat(i) for i in range(len(keys))])),flush=True)
   if self.finite18:
    self.lib.graph_v18_finite_stat.argtypes=[I,I];self.lib.graph_v18_finite_stat.restype=C.c_uint64
    names='live peak expired stale accepted cells peak_cells impulse_bytes cell_bytes matured'.split()

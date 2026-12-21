@@ -1,3 +1,7 @@
+# Triple Ledger cooperative V17–V21 policy graph and paired sensing checkpoint
+
+Read [cooperative chronological policy redesign](lineage/cooperative_policy_owner/README.md) and receipts/cooperative_policy_owner_receipt.json first. The prior shared-market owner checkpoint below is retained as historical engineering lineage.
+
 # Triple Ledger shared native market owner / cooperative geometry checkpoint
 
 **Read [shared market owner redesign](lineage/shared_market_owner/README.md) and receipts/shared_market_owner_receipt.json first.** One exact one-hour R1/R2/R123 native raw market tape, compact 5-second four-hour summaries, shared V8–V10 suffix traversal, shared V16/Fourier basis and same-identity HFT actual/corrective path deliveries. The four-hour boundary feature is intentionally changed; 30k QPS, profitability, full walk-forward and MT5 remain unqualified.
