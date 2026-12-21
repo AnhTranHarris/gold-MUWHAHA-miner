@@ -25,8 +25,8 @@ class Fusion:
         self.bind5(ns['v5']);self.bind6(ns['v6']);self.bind7(ns['v7'])
         self.bind8(ns['v8']);self.bind10(ns['v10']);self.bind11(ns['v11'])
         self.scalar_bases(ns['v6'],ns['v7'],ns['v8']);self.transition(ns['tr'])
-        self.bind14(ns['v14']);self.bind15(ns['v15'])
-        for v in (12,13,14,15):
+        if check:self.bind14(ns['v14']);self.bind15(ns['v15'])
+        for v in ((12,13,14,15) if check else (12,13)):
             self.targets(ns[f'v{v}'],v)
     def audit(self,name,a,b):
         if not np.array_equal(a,b,equal_nan=True):raise RuntimeError(f'{name}: original expression mismatch')

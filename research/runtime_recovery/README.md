@@ -1,3 +1,7 @@
+# Triple Ledger native V14/V15 source policy and teacher owner checkpoint
+
+**Read [native V14/V15 redesign](lineage/native_v1415_owner/README.md) and receipts/native_v1415_receipt.json.** Native independent policy/teacher ownership eliminates the Python duplicate teaching records and callbacks on the connected execution path; prior cooperative source memory protections inherited. Not live-qualified.
+
 # Triple Ledger cooperative source event owner checkpoint
 
 **Read [cooperative source event owner](lineage/cooperative_event_owner/README.md) and receipts/cooperative_event_owner_receipt.json first.** This is a structural redesign of the V11/V17–V21 native event owner and V17–V18 inner source graph memory. All earlier R4 finite and V5–V16 protections are inherited. Restore with the same sealed entrypoint; not promoted for live trading.

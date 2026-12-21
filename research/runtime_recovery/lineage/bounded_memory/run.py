@@ -7,12 +7,15 @@ from memory import MemoryBridge
 from fusion import Fusion
 sys.path.insert(0,str(lineage/"source_heads"))
 from heads import Heads
+sys.path.insert(0,str(lineage/"native_v1415_owner"))
+from configure import install as install_v1415
 class Bind(MemoryBridge):
     def __init__(self,ns,check=False):
         super().__init__(ns,check)
         for k in ('lc','tr'):self.walk(ns[k])
         self.fusion=Fusion(ns,os.getenv('TL_FUSION_CHECK')=='1')
         self.heads=Heads(ns,os.getenv('TL_FUSION_CHECK')=='1')
+        self.native_v1415=install_v1415(ns,os.getenv('TL_FUSION_CHECK')=='1')
     def receipt(self):
         r=super().receipt();r['v5_v15_fusion']=self.fusion.receipt();r['source_heads']=dict(self.heads.work)
         for version in (14,15):
