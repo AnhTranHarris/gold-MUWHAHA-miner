@@ -174,6 +174,9 @@ class Heads:
             self.work['v10_native_packet']+=1;self.work['v10_projection_products_avoided']+=6;return result
         v.static=static
     def v11(self,v):
+        if getattr(v.analog,"compact",False):
+            from static_owner import install
+            install(v,self.check);return
         ref=v.static;analog=v.analog.pred
         # The two analog libraries are genuinely different. Never pool them.
         def static(*args):

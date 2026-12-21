@@ -1,3 +1,7 @@
+# Triple Ledger V11 compact causal trajectory representation and native specialist score owner
+
+**Read [V11 R46 compact redesign](lineage/v11_compact_analog/README.md) and receipts/v11_compact_analog_receipt.json.** Replaces separate balanced/broad exhaustive analog retrieval with independently distilled coefficient banks and one native V11 static score packet owner. The original V11 named specialists, policies, directional and economic outputs remain. Prior native V14/V15 protections inherited. Research-only, not profitable or live-qualified.
+
 # Triple Ledger native V14/V15 source policy and teacher owner checkpoint
 
 **Read [native V14/V15 redesign](lineage/native_v1415_owner/README.md) and receipts/native_v1415_receipt.json.** Native independent policy/teacher ownership eliminates the Python duplicate teaching records and callbacks on the connected execution path; prior cooperative source memory protections inherited. Not live-qualified.

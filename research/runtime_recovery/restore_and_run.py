@@ -47,6 +47,9 @@ def main():
     for name in ("tl_range05_scratch","tl_run_results","V5R03_PROTECTED"):
         (private.parent/name).symlink_to(root.parent/name,target_is_directory=True)
     lineage=work/"lineage";shutil.copytree(bundle/"lineage",lineage)
+    sys.path.insert(0,str(lineage/"v11_compact_analog"))
+    from install_private import install as install_r46
+    install_r46(private)
     stage=work/"candidate";stage.mkdir()
     subprocess.run(["cp","-as",str(private)+"/.",str(stage)],check=True)
     for f in (bundle/"candidate").iterdir():copy(f,stage/f.name)
@@ -70,7 +73,7 @@ def main():
         if digest(dst)!=a.session_calendar_sha256.lower():raise ValueError("session calendar hash mismatch")
         env["TL_VERIFIED_SESSION_CALENDAR"]=str(dst)
         env["TL_VERIFIED_SESSION_SHA256"]=a.session_calendar_sha256.lower()
-    env["PYTHONPATH"]=os.pathsep.join([os.environ.get("PYTHONPATH",""),str(private)]).strip(os.pathsep)
+    env["PYTHONPATH"]=os.pathsep.join([os.environ.get("PYTHONPATH",""),str(private),str(lineage/"v11_compact_analog")]).strip(os.pathsep)
     subprocess.run([sys.executable,"-u",str(lineage/"bounded_memory/run.py"),"--offset",str(a.offset),"--n",str(a.n),"--chunk",str(a.chunk),"--tag",a.tag],env=env,check=True)
     subprocess.run([sys.executable,str(lineage/"single_execution_owner/grade.py"),a.tag],env=env,check=True)
 if __name__=="__main__":main()
