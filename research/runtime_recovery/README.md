@@ -1,3 +1,7 @@
+# Triple Ledger cooperative source event owner checkpoint
+
+**Read [cooperative source event owner](lineage/cooperative_event_owner/README.md) and receipts/cooperative_event_owner_receipt.json first.** This is a structural redesign of the V11/V17–V21 native event owner and V17–V18 inner source graph memory. All earlier R4 finite and V5–V16 protections are inherited. Restore with the same sealed entrypoint; not promoted for live trading.
+
 # Triple Ledger R4 finite native directional adaptive checkpoint
 
 **Read [R4 native redesign and QC](lineage/r4_finite_native/README.md) and receipts/r4_finite_receipt.json first.** The active source owner eliminates the R4 raw teaching archive and historical undo chain, maintaining finite source-fill-age directional moments. The preceding record-plane checkpoint below remains as historical engineering lineage.
