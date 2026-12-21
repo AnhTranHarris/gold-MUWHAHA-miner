@@ -1,3 +1,7 @@
+# Triple Ledger native cooperative feature and score graph
+
+**Read [native score graph](lineage/native_score_graph/README.md) and receipts/native_score_graph_receipt.json first.** Seven direct source inference boundaries share a native immutable parameter and event-local feature owner; the separate specialist banks, original chronological delivery, finite V5 adaptation and resident tree service remain. The archive is research-only: absolute 30,000 QPS, complete population, independent walk-forward and MT5 qualifications remain pending.
+
 # Triple Ledger chronological evidence delivery and fused native maturity owner
 
 **Read [source-owned chronological redesign](lineage/chronological_delivery/README.md) and receipts/chronological_delivery_receipt.json.** Fixed-clock transitions, V8 stress branches, V9/V10 frame evidence and V11 teachers wake only when relevant; native R1/R3/V4 labels share one bounded chronological traversal; V16 consumes direct parent offers. All prior score-owner authorities inherited. Research-only; absolute throughput target and walk-forward qualification remain pending.

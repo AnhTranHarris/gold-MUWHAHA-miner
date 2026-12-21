@@ -64,6 +64,9 @@ class Resident:
   # The finite R4 owner is validated by a separate direct-sum oracle, not the old infinite-tail policy.
   ns['memory_cb']=ns['MF'](('bank_r4_score',self.lib))
  def receipt(self):
+  if hasattr(self,'native_score_graph'):
+   import json
+   print('NATIVE_SCORE_GRAPH',json.dumps(self.native_score_graph.receipt()),flush=True)
   if hasattr(self,'v5_window'):
    W,h=self.v5_window;names=('resident','peak','expired','stale','accepted','delivered','impulse_bytes','prior_quote_reads','aggregate_cells_saved')
    self.compact['finite']={name:{key:W.v5_window_stat(h,k,i) for i,key in enumerate(names)} for k,name in enumerate(('likelihood','local_economic'))}
