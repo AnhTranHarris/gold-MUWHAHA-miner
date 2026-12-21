@@ -14,6 +14,7 @@ class Packet(C.Structure):
 class Owner:
  def __init__(self,a,here):
   import lightgbm
+  os.environ["TL_SHARED_GEOMETRY"]=str(D.parent/'event_policy_plane/geometry.so')
   self.lib=C.CDLL(str(D/'owner.so'))
   base=D.parent;root=R
   from owner_catalog import authorize
@@ -45,6 +46,11 @@ class Owner:
   stats=[self.lib.owner_stat(self.h,i) for i in range(6)]
   assert stats[0]==n and stats[3]==0,stats
   (Path(str(self.out)+'.owner.json')).write_text(json.dumps(dict(quotes=stats[0],projected_actual_fills=stats[1],broad_only_actual_fills=stats[2],completion_status=stats[3],canonical_book_view_deliveries=stats[4],native_owner_step_s=stats[5]/1e9,independent_source_execution=False),indent=2)+'\n')
+  G=C.CDLL(os.environ["TL_SHARED_GEOMETRY"]);G.rolling_shared_stat.argtypes=[I];G.rolling_shared_stat.restype=C.c_uint64
+  keys=('received_advances','broad_feature_reads','cache_hits','peak_5s_summaries','retired_raw_rows','expired_summaries','probe_updates','summary_bytes','raw_row_bytes','final_raw_rows','delayed_snapshot_reads','snapshot_bytes')
+  values=dict(zip(keys,[G.rolling_shared_stat(i) for i in range(len(keys))]))
+  assert values['received_advances']==n,values
+  (Path(str(self.out)+'.market.json')).write_text(json.dumps(values,indent=2)+'\n')
   self.finished=True
  def close(self):
   if self.h:self.lib.owner_free(self.h);self.h=None

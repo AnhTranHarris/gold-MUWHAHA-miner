@@ -1,3 +1,7 @@
+# Triple Ledger shared native market owner / cooperative geometry checkpoint
+
+**Read [shared market owner redesign](lineage/shared_market_owner/README.md) and receipts/shared_market_owner_receipt.json first.** One exact one-hour R1/R2/R123 native raw market tape, compact 5-second four-hour summaries, shared V8–V10 suffix traversal, shared V16/Fourier basis and same-identity HFT actual/corrective path deliveries. The four-hour boundary feature is intentionally changed; 30k QPS, profitability, full walk-forward and MT5 remain unqualified.
+
 # Triple Ledger native V1/V4/V11 early source checkpoint
 
 **Read [native early source redesign](lineage/native_early_source/README.md) and receipts/native_early_source_receipt.json first.** V1 historical feature reconstruction and record removed; fused native 30-second oracle and scalar receipt, native canonical V4 packet and native cooperative V11 event score owner; full inherited authorities, finite V18 and earlier bounded memory retained. Research-only, not promoted.
