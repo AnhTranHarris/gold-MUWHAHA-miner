@@ -1,3 +1,7 @@
+# Triple Ledger chronological evidence delivery and fused native maturity owner
+
+**Read [source-owned chronological redesign](lineage/chronological_delivery/README.md) and receipts/chronological_delivery_receipt.json.** Fixed-clock transitions, V8 stress branches, V9/V10 frame evidence and V11 teachers wake only when relevant; native R1/R3/V4 labels share one bounded chronological traversal; V16 consumes direct parent offers. All prior score-owner authorities inherited. Research-only; absolute throughput target and walk-forward qualification remain pending.
+
 # Triple Ledger R5 and V5–V10 cooperative native score owner
 
 **Read [R5/V5–V10 score-owner redesign](lineage/native_r5_owner/README.md) and receipts/r5_v5_v10_native_score_receipt.json.** Source-owned R5A/B/C/D/E, direct resident tree evaluation and independent native V5–V8/V10 score packets. V9 original native owner retained. Prior V11 compact and V14/V15 native architecture inherited. Research-only; absolute throughput target and walk-forward qualification not met.
