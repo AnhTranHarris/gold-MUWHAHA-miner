@@ -1,3 +1,7 @@
+# Triple Ledger native V1/V4/V11 early source checkpoint
+
+**Read [native early source redesign](lineage/native_early_source/README.md) and receipts/native_early_source_receipt.json first.** V1 historical feature reconstruction and record removed; fused native 30-second oracle and scalar receipt, native canonical V4 packet and native cooperative V11 event score owner; full inherited authorities, finite V18 and earlier bounded memory retained. Research-only, not promoted.
+
 # Triple Ledger native late source and finite V18 research candidate
 
 **Read [native late source and finite V18 QC](lineage/native_late_source/README.md) and receipts/native_late_source_receipt.json first.** V12, V13 and V16 policy and teachers use a native shared source owner. V18 now defaults to a sparse finite one-hour cooperative adaptation book, with inherited reference retained for explicit diagnostic audits. No raw ledger horizon or specialist authority changes were authorized by the optimization; the V18 adaptive horizon is intentionally different. The full execution speed and economic qualification remain pending.

@@ -25,6 +25,10 @@ def setup():
  sys.path.insert(0,str(here.parent/'native_late_source'))
  from configure_late import LateSource
  resident.native_late_source=LateSource(ns,os.getenv('TL_FUSION_CHECK')=='1')
+ sys.path.insert(0,str(here.parent/'native_early_source'))
+ from configure_early import EarlySource
+ resident.native_early_source=EarlySource(resident,ns,os.getenv('TL_EARLY_PACKET_CHECK')=='1' or os.getenv('TL_FUSION_CHECK')=='1')
+
 
  return ns
 live.callbacks=setup
