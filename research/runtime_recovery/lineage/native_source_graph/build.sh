@@ -13,7 +13,7 @@ a=json.loads(Path('source_graph.pins.json').read_text())
 b=json.loads(Path('source_graph.next.pins.json').read_text())
 assert a==b,'Source bank differs from protected source pins'
 PY
-g++ -O3 -ffp-contract=off -std=c++17 -shared -fPIC graph.cpp v18_memory_bounded.cpp -o source_graph.next.so
+g++ -O3 -ffp-contract=off -std=c++17 -shared -fPIC graph.cpp v18_memory_bounded.cpp v18_finite.cpp -o source_graph.next.so
 mv source_graph.next.bin source_graph.bin
 mv source_graph.next.so source_graph.so
 rm source_graph.next.pins.json

@@ -11,6 +11,11 @@ class Graph:
   assert self.lib.source_graph_load(os.fsencode(here/'source_graph.bin'))
   self.lib.source_graph_calls.argtypes=[I];self.lib.source_graph_calls.restype=C.c_uint64
   self.check=check;self.stats={};self.errors=[]
+  self.finite18=os.environ.get('TL_V18_FINITE')=='1'
+  if self.finite18:
+   if check:raise ValueError('Finite V18 uses a different adaptive contract; inherited parity audit requires default mode')
+   self.lib.graph_v18_finite_enable.argtypes=[I];self.lib.graph_v18_finite_enable.restype=I
+   assert self.lib.graph_v18_finite_enable(1)
   self.spec=[('V9CB','v9_cb','graph9',[I,P,P,P],942,0,4),
    ('V9POL','v9_policy','graph9_policy',[I,I]+[P]*5,78,0,7),('V17CB','v17_cb','graph17',[I,I]+[P]*4,1340,0,4),
    ('V17POL','v17_policy','graph17_policy',[I,I,L,L,I]+[P]*3,34,0,5),
@@ -88,4 +93,8 @@ class Graph:
    self.lib.graph_memory_stat.argtypes=[I];self.lib.graph_memory_stat.restype=C.c_uint64
    names='v17_live v17_peak v17_retired v17_ids v18_all_live v18_all_peak v18_all_retired v18_mode0_live v18_mode0_peak v18_mode0_retired v18_mode1_live v18_mode1_peak v18_mode1_retired v18_ids'.split()
    print('GRAPH_MEMORY',dict(zip(names,[self.lib.graph_memory_stat(i) for i in range(len(names))])),flush=True)
+  if self.finite18:
+   self.lib.graph_v18_finite_stat.argtypes=[I,I];self.lib.graph_v18_finite_stat.restype=C.c_uint64
+   names='live peak expired stale accepted cells peak_cells impulse_bytes cell_bytes matured'.split()
+   print('V18_FINITE_MEMORY',__import__('json').dumps({name:dict(zip(names,[self.lib.graph_v18_finite_stat(i,k) for k in range(len(names))])) for i,name in enumerate(('mode0','mode1','probe'))}),flush=True)
   return dict(native_calls=[self.lib.source_graph_calls(i) for i in range(4)],reference=self.stats,v9_commit_preview_reset=work)

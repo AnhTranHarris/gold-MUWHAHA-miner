@@ -22,6 +22,9 @@ def setup():
  sys.path.insert(0,str(here.parent/'native_score_graph'))
  from configure_owner import NativeScoreGraph
  resident.native_score_graph=NativeScoreGraph(resident,ns,os.getenv('TL_FUSION_CHECK')=='1')
+ sys.path.insert(0,str(here.parent/'native_late_source'))
+ from configure_late import LateSource
+ resident.native_late_source=LateSource(ns,os.getenv('TL_FUSION_CHECK')=='1')
 
  return ns
 live.callbacks=setup

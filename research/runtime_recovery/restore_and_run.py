@@ -21,6 +21,9 @@ def main():
     ap.add_argument("--tape",type=P,help="Authentic bid/ask quote tape (16-byte records). Default is the inherited September QC tape.")
     ap.add_argument("--session-calendar",type=P,help="Verified broker session windows CSV, independent of model selection")
     ap.add_argument("--session-calendar-sha256",help="Expected SHA256 of the supplied broker schedule")
+    v18=ap.add_mutually_exclusive_group()
+    v18.add_argument("--finite-v18",action="store_true",help="Explicitly request the default finite V18 research owner.")
+    v18.add_argument("--legacy-v18",action="store_true",help="Compatibility audit only: use the inherited infinite-adaptive-memory V18 reference.")
     ap.add_argument("--check",action="store_true",help="Run per-decision reference comparison: slower diagnostic.")
     ap.add_argument("--offset",type=int,default=5015135)
     ap.add_argument("--n",type=int,default=90000)
@@ -28,6 +31,7 @@ def main():
     ap.add_argument("--tag",default="restored90k")
     ap.add_argument("--verify-only",action="store_true")
     a=ap.parse_args()
+    if a.finite_v18 and a.check:ap.error("--finite-v18 cannot be compared to the infinite-memory reference with --check")
     bundle=P(__file__).resolve().parent; root=a.runtime.resolve(); work=a.work.resolve()
     if not root.is_dir() or work.exists() or work==root or root in work.parents or bundle in work.parents:
         raise RuntimeError("Use the protected inherited runtime and a fresh external work directory")
@@ -62,6 +66,7 @@ def main():
     env=dict(os.environ,TL_EVIDENCE_LINEAGE=str(lineage),TL_HISTORICAL_STAGE=str(stage),
         TL_INHERITED_RUNTIME=str(private),TL_QUOTE_TAPE=str(tape),TL_NATIVE_RETENTION_REPORT="1",TL_MEMORY_LANE_QC="1" if a.check else "0",TL_UPSTREAM_CHECK="1" if a.check else "0",TL_FUSION_CHECK="1" if a.check else "0",TL_R03_GOVERNOR="1",TL_EVENT_UNION_NATIVE="1",TL_GEOMETRY_CAP="1",
         OPENBLAS_NUM_THREADS="1",OMP_NUM_THREADS="1",MKL_NUM_THREADS="1")
+    env["TL_V18_FINITE"]="0" if a.check or a.legacy_v18 else "1"
     # Clear optional experiment switches rather than inadvertently enabling stress or calibration.
     for k in ("TL_CALIBRATED","TL_STRESS_CAPITAL_CENTS","TL_RESIDENT_CHECK","TL_PLANE_ROUTE_CHECK","TL_EVIDENCE_CHECK"):env.pop(k,None)
     if bool(a.session_calendar)!=bool(a.session_calendar_sha256):raise ValueError("session calendar requires path and SHA256")

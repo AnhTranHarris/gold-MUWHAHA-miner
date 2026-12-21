@@ -185,6 +185,12 @@ extern "C" int v18_cohort_step_offset(void*,int,const int64_t*,const int64_t*,co
 extern "C" int v18_probe_step_offset(void*,int,const int64_t*,const int64_t*,const int32_t*,const int32_t*,float*,int64_t*,int);
 extern "C" int v18_cohort_cursor(void*);
 extern "C" int v18_probe_cursor(void*);
+extern "C" void* v18_finite_cohort_new();extern "C" void* v18_finite_probe_new();
+extern "C" int v18_finite_cohort_step(void*,int,const int64_t*,const int64_t*,const int8_t*,const int32_t*,const int32_t*,const float*,int8_t**,float**,int);
+extern "C" int v18_finite_probe_step(void*,int,const int64_t*,const int64_t*,const int32_t*,const int32_t*,float*,int);
+extern "C" int v18_finite_cohort_cursor(void*);extern "C" int v18_finite_probe_cursor(void*);
+extern "C" uint64_t v18_finite_cohort_stat(void*,int);extern "C" uint64_t v18_finite_probe_stat(void*,int);
+
 struct Buff18{
  int base=0;size_t peak=0;
  template<class T> static void erase_prefix(vector<T>&v,int n){v.erase(v.begin(),v.begin()+n);}
@@ -192,7 +198,11 @@ struct Buff18{
  vector<int64_t>dt,t;vector<int8_t>p;vector<int32_t>y,keys;vector<float>z,pro;vector<int8_t>o[5];vector<float>e[5];
  int append(int64_t d,int64_t f,int b,const int*k,float v){int i=dt.size();dt.push_back(d);t.push_back(f);p.push_back(b);y.resize(3*(i+1));keys.insert(keys.end(),k,k+6);z.push_back(v);pro.resize(6*(i+1));for(int j=0;j<5;j++){o[j].resize(i+1);e[j].resize(6*(i+1));}peak=max(peak,dt.size());return i;}
 };
-static Buff18 all18,mode18[2];static void* coh18[2][5]{};static void* probe18h=nullptr;static Slots17 sl18[2][6];static int month18=0;static unordered_map<int,array<int,3>> ids18;
+static Buff18 all18,mode18[2];static void* coh18[2][5]{};static void* probe18h=nullptr;
+static bool finite18=false;static void* finite_coh18[2]{},*finite_probe18=nullptr;
+extern "C" int graph_v18_finite_enable(int enable){if(probe18h||finite_probe18)return 0;finite18=enable!=0;return 1;}
+extern "C" uint64_t graph_v18_finite_stat(int kind,int k){return kind==2?v18_finite_probe_stat(finite_probe18,k):kind>=0&&kind<2?v18_finite_cohort_stat(finite_coh18[kind],k):0;}
+static Slots17 sl18[2][6];static int month18=0;static unordered_map<int,array<int,3>> ids18;
 static void linear18(const float*x,int n,const string&k,int c,int w,float*y){string a=k+"core."+no(c)+".";dot(x,n,F(a+"weight"),w,y);const auto &b=F(a+"bias");for(int j=0;j<w;j++)y[j]+=b[j];}
 static float sigmoid18(float x){return 1.f/(1.f+expf(-x));}
 static float silu18(float x){return x*sigmoid18(x);}
@@ -201,15 +211,19 @@ static int sign18(float x,float e=.12f){return x< -e?0:x>e?2:1;}
 static int pack18(initializer_list<pair<int,int>> a){int n=0,m=1;for(auto [v,b]:a){n+=v*m;m*=b;}return n;}
 static int apply18(int p,float z,const double*th){return p==1&&z>th[0]?0:p==0&&-z>th[1]?1:p;}
 extern "C" int graph18(int m,int d,int64_t dt,int64_t t,int pop,const int32_t*p,const double*g,const float*x,double*out,int32_t*pol){try{
- if(!probe18h){probe18h=v18_probe_new();for(auto&md:coh18)for(auto&h:md)h=v18_cohort_new();}
+ if(finite18){if(!finite_probe18){finite_probe18=v18_finite_probe_new();for(auto&h:finite_coh18)h=v18_finite_cohort_new();if(!finite_probe18||!finite_coh18[0]||!finite_coh18[1])throw runtime_error("finite V18 allocation");}}
+ else if(!probe18h){probe18h=v18_probe_new();for(auto&md:coh18)for(auto&h:md)h=v18_cohort_new();}
  if(m!=month18){month18=m;ids18.clear();for(auto&md:sl18)for(auto&s:md)s.fill(-1);}
  float X[342],z[2][24]{},sc[5],qual[2],probe[6],ps[5],ev[2][5][6]{},comp[2][3][14];int j=0;copy_n(x,96,X);j=96;for(int i=0;i<240;i++)X[j++]=float(asinh(g[i]));for(int i=0;i<4;i++)X[j++]=i==pop;double ang=double(dt)/86400000.*2.*acos(-1.);X[j++]=sin(ang);X[j++]=cos(ang);for(float&a:X)a=isfinite(a)?clamp(a,-12.f,12.f):0.f;
  if(m>1)for(int s=0;s<2;s++)net18(m,s,X,z[s]);float diff[24];for(int k=0;k<24;k++)diff[k]=z[0][k]-z[1][k];constexpr float w[]={.025f,.035f,.04f,.05f,.1f,.75f};sc[0]=0;for(int k=0;k<6;k++)sc[0]+=diff[k]*w[k];sc[0]+=.08f*diff[15];sc[1]=diff[6];sc[2]=diff[7]+.12f*diff[15];sc[3]=diff[21]/2+.12f*diff[22]/2;sc[4]=.35f*sc[0]+.25f*sc[1]+.18f*sc[2]+.22f*sc[3]+.1f*diff[9]+.03f*diff[8];for(int s=0;s<2;s++)qual[s]=2*z[s][5]+clamp(z[s][15],-2.f,3.f)+.3f*z[s][6]+.1f*z[s][9];
  int a=sign18(x[0]+x[1]),b=sign18(x[20]+x[21]),c=sign18(x[44]+x[45]),dd=sign18(x[60]+x[61]),e=sign18(x[72]+x[73]),f=sign18(x[88]+x[89]),spr=sign18(x[2],.05f),trend=sign18(float(g[184]+g[185])),lng=sign18(float(g[212]+g[213])),vol=g[189]<.25?0:g[189]<.5?1:2,clock=int(dt/14400000%6);
  int keys[]={0,pack18({{pop,4},{clock,6}}),pack18({{a,3},{b,3},{c,3},{spr,3},{pop,4}}),pack18({{trend,3},{lng,3},{vol,3},{clock,6}}),pack18({{e,3},{f,3},{a,3},{spr,3},{pop,4}}),pack18({{b,3},{dd,3},{trend,3},{vol,3},{pop,4}})};
- auto&r=all18;int i=r.append(dt,t,-1,keys,sc[4]);int64_t rc[3];if(!v18_probe_step_offset(probe18h,i,r.dt.data(),r.t.data(),r.y.data(),r.keys.data(),r.pro.data(),rc,r.base))throw runtime_error("probe18");copy_n(r.pro.data()+6*i,6,probe);copy_n(probe,4,ps);ps[4]=.65f*probe[2]+.35f*sc[4];array<int,3> ix{r.base+i,-1,-1};r.trim(v18_probe_cursor(probe18h));
+ auto&r=all18;int i=r.append(dt,t,-1,keys,sc[4]);int64_t rc[3];if(!(finite18?v18_finite_probe_step(finite_probe18,i,r.dt.data(),r.t.data(),r.y.data(),r.keys.data(),r.pro.data(),r.base):v18_probe_step_offset(probe18h,i,r.dt.data(),r.t.data(),r.y.data(),r.keys.data(),r.pro.data(),rc,r.base)))throw runtime_error("probe18");copy_n(r.pro.data()+6*i,6,probe);copy_n(probe,4,ps);ps[4]=.65f*probe[2]+.35f*sc[4];array<int,3> ix{r.base+i,-1,-1};r.trim(finite18?v18_finite_probe_cursor(finite_probe18):v18_probe_cursor(probe18h));
  for(int md=0;md<2;md++){int v=p[md],*o=pol+23*md;string k=tag(18,m),s=no(md);const auto&th=D(k+"c/"+s),&pt=D(k+"p/"+s),&at=D(k+"abi/"+s);const auto&fb=I(k+"fb/"+s);constexpr int sk[]={0,0,1,2,3,4};for(int j=0;j<6;j++)o[j]=apply18(v,sc[sk[j]],th.data()+2*j);o[6]=v>=0&&m>1?sc[4]<0:v;
- if(v>=0){auto&r=mode18[md];int j=r.append(dt,t,v,keys,sc[4]);ix[1+md]=r.base+j;for(int q=0;q<5;q++){if(!v18_cohort_step_offset(coh18[md][q],j,r.dt.data(),r.t.data(),r.p.data(),r.y.data(),r.keys.data(),r.z.data(),q,r.o[q].data(),r.e[q].data(),rc,r.base))throw runtime_error("cohort18");o[7+q]=r.o[q][j];copy_n(r.e[q].data()+6*j,6,ev[md][q]);}int consumed=v18_cohort_cursor(coh18[md][0]);for(int q=1;q<5;q++)consumed=min(consumed,v18_cohort_cursor(coh18[md][q]));r.trim(consumed);}else fill_n(o+7,5,-1);
+ if(v>=0){auto&r=mode18[md];int j=r.append(dt,t,v,keys,sc[4]);ix[1+md]=r.base+j;if(finite18){int8_t*op[5];float*ep[5];for(int q=0;q<5;q++){op[q]=r.o[q].data();ep[q]=r.e[q].data();}if(!v18_finite_cohort_step(finite_coh18[md],j,r.dt.data(),r.t.data(),r.p.data(),r.y.data(),r.keys.data(),r.z.data(),op,ep,r.base))throw runtime_error("finite cohort18");}
+ else for(int q=0;q<5;q++)if(!v18_cohort_step_offset(coh18[md][q],j,r.dt.data(),r.t.data(),r.p.data(),r.y.data(),r.keys.data(),r.z.data(),q,r.o[q].data(),r.e[q].data(),rc,r.base))throw runtime_error("cohort18");
+ for(int q=0;q<5;q++){o[7+q]=r.o[q][j];copy_n(r.e[q].data()+6*j,6,ev[md][q]);}
+ int consumed=finite18?v18_finite_cohort_cursor(finite_coh18[md]):v18_cohort_cursor(coh18[md][0]);if(!finite18)for(int q=1;q<5;q++)consumed=min(consumed,v18_cohort_cursor(coh18[md][q]));r.trim(consumed);}else fill_n(o+7,5,-1);
  for(int j=0;j<5;j++)o[12+j]=apply18(v,ps[j],pt.data()+2*j);for(int j=0;j<14;j++){int s=j%2;float dr=g[1202+76*md+j];comp[md][0][j]=.7f*dr+.3f*qual[s];comp[md][1][j]=.65f*dr+.35f*probe[4+s];comp[md][2][j]=.65f*dr+.2f*qual[s]+.15f*probe[4+s]+.1f*(s?-ps[4]:ps[4]);}
  constexpr int arm[]={0,1,2,2,2,2},um[]={0,0,0,1,0,1};for(int j=0;j<6;j++)o[17+j]=fb[j]?v:step17(sl18[md][j],dt,t,v,comp[md][arm[j]],at.data()+2*j,um[j],3);}
  ids18[d]=ix;double*q=out;append(q,x,96);append(q,X,342);append(q,&z[0][0],48);append(q,sc,5);append(q,qual,2);for(int k:keys)*q++=k;append(q,probe,6);append(q,ps,5);append(q,&ev[0][0][0],60);append(q,&comp[0][0][0],84);return q==out+654;

@@ -64,6 +64,9 @@ class Resident:
   # The finite R4 owner is validated by a separate direct-sum oracle, not the old infinite-tail policy.
   ns['memory_cb']=ns['MF'](('bank_r4_score',self.lib))
  def receipt(self):
+  if hasattr(self,'native_late_source'):
+   import json
+   print('NATIVE_LATE_SOURCE',json.dumps(self.native_late_source.receipt()),flush=True)
   if hasattr(self,'native_score_graph'):
    import json
    print('NATIVE_SCORE_GRAPH',json.dumps(self.native_score_graph.receipt()),flush=True)

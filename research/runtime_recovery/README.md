@@ -1,3 +1,7 @@
+# Triple Ledger native late source and finite V18 research candidate
+
+**Read [native late source and finite V18 QC](lineage/native_late_source/README.md) and receipts/native_late_source_receipt.json first.** V12, V13 and V16 policy and teachers use a native shared source owner. V18 now defaults to a sparse finite one-hour cooperative adaptation book, with inherited reference retained for explicit diagnostic audits. No raw ledger horizon or specialist authority changes were authorized by the optimization; the V18 adaptive horizon is intentionally different. The full execution speed and economic qualification remain pending.
+
 # Triple Ledger native cooperative feature and score graph
 
 **Read [native score graph](lineage/native_score_graph/README.md) and receipts/native_score_graph_receipt.json first.** Seven direct source inference boundaries share a native immutable parameter and event-local feature owner; the separate specialist banks, original chronological delivery, finite V5 adaptation and resident tree service remain. The archive is research-only: absolute 30,000 QPS, complete population, independent walk-forward and MT5 qualifications remain pending.
