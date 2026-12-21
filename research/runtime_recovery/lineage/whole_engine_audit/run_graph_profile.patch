@@ -1,0 +1,62 @@
+--- lineage/native_source_graph/run_graph.py
++++ lineage/native_source_graph/run_graph.py
+@@ -18,6 +18,22 @@
+ ap=argparse.ArgumentParser()
+ ap.add_argument('--offset',type=int,default=5015135);ap.add_argument('--n',type=int,default=8000);ap.add_argument('--chunk',type=int,default=317);ap.add_argument('--tag',default='graph8k');ap.add_argument('--check',action='store_true')
+ a=ap.parse_args()
++audit_profile=os.environ.get("TL_WHOLE_PROFILE","")
++audit_prefix=os.environ.get("TL_WHOLE_PREFIX","")
++if audit_profile=="native":
++ import ctypes as audit_ct
++ audit_lib=audit_ct.CDLL(os.environ["TL_WHOLE_SAMPLE_SO"])
++ audit_lib.audit_prof_start.argtypes=[audit_ct.c_int];audit_lib.audit_prof_start.restype=audit_ct.c_int
++ audit_lib.audit_prof_gate.argtypes=[audit_ct.c_int];audit_lib.audit_prof_gate.restype=None
++ audit_lib.audit_prof_finish.argtypes=[audit_ct.c_char_p];audit_lib.audit_prof_finish.restype=audit_ct.c_int
++ assert audit_lib.audit_prof_start(1000)
++elif audit_profile=="python":
++ import cProfile
++ audit_p=cProfile.Profile()
++elif audit_profile=="callbacks":
++ from callback_timing import Audit
++ audit_callbacks=Audit()
++elif audit_profile:raise ValueError("unknown audit profiler")
+ q=np.memmap(ROOT.parent/'tl_range05_scratch/raw/month09.bin',live.QT,'r',offset=a.offset*16,shape=(a.n,))
+ temp=here/(a.tag+'.input.bin');temp.write_bytes(q.tobytes())
+ proc=subprocess.Popen([str(here.parent/'native_trailing/run.sh'),str(ROOT),str(a.offset),str(a.n),str(here/a.tag),'4096','1','1'],stdin=subprocess.PIPE,bufsize=65536)
+@@ -44,7 +60,9 @@
+   for k in saved:os.environ[k]='0'
+  try:ns=old()
+  finally:os.environ.update(saved)
+- packet.install(ns);graph.install(ns);setup=time.perf_counter()-start
++ packet.install(ns);graph.install(ns)
++ if audit_profile=="callbacks":audit_callbacks.install(ns)
++ setup=time.perf_counter()-start
+  return ns
+ def bind(lib,name,types,ret=live.I):
+  f=old_bind(lib,name,types,ret)
+@@ -52,7 +70,14 @@
+  def advance(h,end):
+   global frontier,advance_time
+   frontier=end
+-  start=time.perf_counter();status=f(h,end);advance_time+=time.perf_counter()-start
++  start=time.perf_counter()
++  if audit_profile=="native":audit_lib.audit_prof_gate(1)
++  elif audit_profile=="python":audit_p.enable()
++  try:status=f(h,end)
++  finally:
++   if audit_profile=="native":audit_lib.audit_prof_gate(0)
++   elif audit_profile=="python":audit_p.disable()
++  advance_time+=time.perf_counter()-start
+   if status:send(-2,-1,end-1);proc.stdin.flush()
+   return status
+  return advance
+@@ -60,6 +85,9 @@
+ begin=time.perf_counter()
+ try:
+  result,engine,rows=live.run(temp,a.n,a.chunk)
++ if audit_profile=="native":assert audit_lib.audit_prof_finish(os.fsencode(audit_prefix))
++ elif audit_profile=="python":audit_p.dump_stats(audit_prefix+".pstats")
++ elif audit_profile=="callbacks":audit_callbacks.receipt(audit_prefix+".json")
+  send(-3,-1,a.n);proc.stdin.flush();proc.stdin.close()
+  assert proc.wait()==0
+  np.save(here/(a.tag+'.source_qc.npy'),np.array(w,'f8'),allow_pickle=False)
