@@ -2,6 +2,7 @@
 #include "native_retention.hpp"
 #include "source_quote_view.hpp"
 #include "shared_evidence.hpp"
+#include "rolling_market.hpp"
 #include <map>
 #include <set>
 #include <vector>
@@ -10,17 +11,35 @@
 #include <cmath>
 namespace hgaovl12 {
 using namespace std;
-struct DC{int dir=0;double anchor=0,ex=0,prev=0;int64_t start=0,ext=0,prior=0;void add(double p,int64_t t,int h){if(!start){anchor=ex=p;start=ext=t;return;}if(!dir){if(p>=anchor+h||p<=anchor-h){dir=p>anchor?1:-1;ex=p;ext=t;}return;}if(dir*(p-ex)>=0){ex=p;ext=t;}else if(dir*(ex-p)>=h){prev=abs(ex-anchor)/h;prior=t-start;anchor=ex;ex=p;dir=-dir;start=ext=t;}}void write(float*&o,double p,int64_t t,int h){*o++=dir;*o++=tanh((p-anchor)/h);*o++=tanh((p-ex)/h);*o++=tanh(prev/3);*o++=log1p(double(t-start))/15;*o++=log1p(double(t-ext))/15;*o++=log1p(double(prior))/15;}};
+struct DC{int dir=0;double anchor=0,ex=0,prev=0;int64_t start=0,ext=0,prior=0,anchor_at=0,prior_anchor=0;uint64_t rebase=0;
+ void add(double p,int64_t t,int h,const std::pair<tl_continuity::Witness,tl_continuity::Witness>&range){
+  auto cutoff=t-tl_continuity::horizon;
+  if(!start){anchor=ex=p;start=ext=anchor_at=t;return;}
+  if(prior_anchor&&tl_continuity::key(prior_anchor)<cutoff){prev=0;prior=0;prior_anchor=0;}
+  // Age only the obsolete structural witness. Keep a confirmed direction
+  // and use a causally retained extremum to continue its leg.
+  if(tl_continuity::key(anchor_at)<cutoff){
+   if(!dir){anchor=ex=p;start=ext=anchor_at=t;}
+   else{auto w=dir>0?range.first:range.second;anchor=w.value;anchor_at=w.t;start=w.t;}
+   ++rebase;
+  }
+  if(dir&&tl_continuity::key(ext)<cutoff){auto w=dir>0?range.second:range.first;ex=w.value;ext=w.t;}if(dir&&ext<anchor_at){ex=p;ext=t;}
+  if(!dir){if(p>=anchor+h||p<=anchor-h){dir=p>anchor?1:-1;ex=p;ext=t;}return;}
+  if(dir*(p-ex)>=0){ex=p;ext=t;}
+  else if(dir*(ex-p)>=h){prev=abs(ex-anchor)/h;prior=t-start;prior_anchor=anchor_at;anchor=ex;anchor_at=ext;ex=p;dir=-dir;start=ext=t;}
+ }
+ void write(float*&o,double p,int64_t t,int h){*o++=dir;*o++=tanh((p-anchor)/h);*o++=tanh((p-ex)/h);*o++=tanh(prev/3);*o++=log1p(double(t-start))/15;*o++=log1p(double(t-ext))/15;*o++=log1p(double(prior))/15;}
+};
 constexpr int D=80;
-void emit(const SourceQuoteView&q,int i,DC dc[2][2][4],float*out){int hs[]={5,15,45,120};for(int s=0;s<2;s++){double p=s?-q[i].a:q[i].b,c=s?-q[i].b:q[i].a;for(int k=0;k<2;k++)for(int j=0;j<4;j++)dc[s][k][j].write(out,k?c:p,q[i].t,hs[j]);for(int w:{8,32,128}){int l=max(0,i-w);double pos=0,neg=0,rv=0,lead=0,lag=0,up=0,dn=0,lo=p,hi=p;double lastp=0,lastc=0;for(int j=l+1;j<=i;j++){double dp=s?double(q[j-1].a)-q[j].a:double(q[j].b)-q[j-1].b;double da=s?double(q[j-1].b)-q[j].b:double(q[j].a)-q[j-1].a;pos+=max(0.,dp);neg+=max(0.,-dp);rv+=dp*dp+da*da;lead+=lastc*dp;lag+=lastp*da;lastp=dp;lastc=da;up+=(dp>0&&da<=0);dn+=(dp<0&&da>=0);double v=s?-q[j].a:q[j].b;lo=min(lo,v);hi=max(hi,v);}double den=1+sqrt(rv)+q[i].a-q[i].b;*out++=tanh((pos-neg)/den);*out++=(p-lo)/den;*out++=(hi-p)/den;*out++=(pos-neg)/(1+pos+neg);*out++=(lead-lag)/(1+rv);*out++=up/max(1,i-l);*out++=dn/max(1,i-l);*out++=log1p(double(q[i].t-q[l].t))/15;}}}
+void emit(const SourceQuoteView&q,int i,DC dc[2][2][4],float*out){int hs[]={5,15,45,120};for(int s=0;s<2;s++){double p=s?-q[i].a:q[i].b,c=s?-q[i].b:q[i].a;for(int k=0;k<2;k++)for(int j=0;j<4;j++)dc[s][k][j].write(out,k?c:p,q[i].t,hs[j]);for(int w:{8,32,128}){int l=max(0,i-w);while(l<i&&q[l].t<q[i].t-tl_continuity::horizon)++l;double pos=0,neg=0,rv=0,lead=0,lag=0,up=0,dn=0,lo=p,hi=p;double lastp=0,lastc=0;for(int j=l+1;j<=i;j++){double dp=s?double(q[j-1].a)-q[j].a:double(q[j].b)-q[j-1].b;double da=s?double(q[j-1].b)-q[j].b:double(q[j].a)-q[j-1].a;pos+=max(0.,dp);neg+=max(0.,-dp);rv+=dp*dp+da*da;lead+=lastc*dp;lag+=lastp*da;lastp=dp;lastc=da;up+=(dp>0&&da<=0);dn+=(dp<0&&da>=0);double v=s?-q[j].a:q[j].b;lo=min(lo,v);hi=max(hi,v);}double den=1+sqrt(rv)+q[i].a-q[i].b;*out++=tanh((pos-neg)/den);*out++=(p-lo)/den;*out++=(hi-p)/den;*out++=(pos-neg)/(1+pos+neg);*out++=(lead-lag)/(1+rv);*out++=up/max(1,i-l);*out++=dn/max(1,i-l);*out++=log1p(double(q[i].t-q[l].t))/15;}}}
 
 struct Clock {
- SourceQuoteView q; DC dc[2][2][4]{}; int month=-1, ordinal=-1;int64_t born=-1;
+ SourceQuoteView q; DC dc[2][2][4]{}; int month=-1, ordinal=-1;tl_continuity::Range market[2];
  void observe(const Q*all,int j){int m=aovl_source_month(all[j].t);if(ordinal>=0&&j!=ordinal+1)throw logic_error("V12 quote frontier");ordinal=j;
-  if(m!=month||born<0||all[j].t-born>3600000){born=all[j].t;q.clear();for(auto &ss:dc)for(auto &cc:ss)for(auto &d:cc)d=DC{};month=m;}
+  if(m!=month){q.clear();for(auto&r:market)r.clear();for(auto &ss:dc)for(auto &cc:ss)for(auto &d:cc)d=DC{};month=m;}
   q.receive(all,j);int i=int(q.size())-1;int hs[]={5,15,45,120};
-  if(i&&q[i].t-q[i-1].t>2000){for(auto &ss:dc)for(auto &cc:ss)for(auto &d:cc)d=DC{};}
-  for(int s=0;s<2;s++)for(int c=0;c<2;c++){double p=s?-(c?q[i].b:q[i].a):(c?q[i].a:q[i].b);for(int h=0;h<4;h++)dc[s][c][h].add(p,q[i].t,hs[h]);}
+  if(i&&q[i].t-q[i-1].t>2000){for(auto&r:market)r.clear();for(auto &ss:dc)for(auto &cc:ss)for(auto &d:cc)d=DC{};}
+  market[0].add(q[i].t,q[i].b);market[1].add(q[i].t,q[i].a);for(int s=0;s<2;s++)for(int c=0;c<2;c++){int k=s?1-c:c;double p=(k?q[i].a:q[i].b)*(s?-1:1);auto range=market[k].signed_range(s);for(int h=0;h<4;h++)dc[s][c][h].add(p,q[i].t,hs[h],range);}
  }
  void read(float*out){emit(q,int(q.size())-1,dc,out);}
 };

@@ -24,7 +24,7 @@ for directory,names in [
  ("cooperative_event_owner",["aovl_native.hpp","source_records.hpp","v17_received.hpp","v18_received.hpp","v19_received.hpp","v20_received.hpp","v21_received.hpp"]),
  ("r4_finite_native",["r4_finite.hpp"]),("native_v1415_owner",["v14_received.hpp","v15_received.hpp","native_v1415.hpp","policy_fusion_native.inc"]),
  ("bounded_memory/native_overlay",["v12_received.hpp","v13_received.hpp","v16_received.hpp"]),
- ("shared_evidence_plane",["shared_evidence.hpp"]),("chronological_delivery",["chronological_agenda.hpp","maturity_packet.hpp"]),("finite_policy_owner",["finite_market.hpp"])]:
+ ("shared_evidence_plane",["shared_evidence.hpp"]),("chronological_delivery",["chronological_agenda.hpp","maturity_packet.hpp"]),("finite_policy_owner",["finite_market.hpp"]),("continuity_owner",["rolling_market.hpp"])]:
  for name in names:
   dest=s/name
   if dest.is_symlink():dest.unlink()

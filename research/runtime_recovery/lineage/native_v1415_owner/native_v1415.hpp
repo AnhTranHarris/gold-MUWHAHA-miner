@@ -1,6 +1,8 @@
 #pragma once
 #include <array>
 #include <deque>
+#include <vector>
+#include <unordered_map>
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -18,7 +20,43 @@ inline const Config& config(int v,int m,int md) {
  return cfg[v-14][m][md];
 }
 struct Offer {int64_t dt;int d;};
-struct Snap {std::array<int64_t,3> slots{};int last=-1;size_t first=0;};
+struct Link15 {int origin;int8_t mode,sign;};
+struct Branch15 {
+ std::array<int64_t,3> yes{},no{};int64_t end=0,dy=0,dw=0;
+};
+struct Forward15 {
+ std::array<std::unordered_map<int,Branch15>,2> pending;
+ std::array<std::vector<int>,2> active;
+ uint64_t seeds=0,steps=0,converged=0,links=0,delivered=0,peak=0;
+ static void canonical(std::array<int64_t,3>&x,int64_t t){for(auto&v:x)if(v<t)v=-1;std::sort(x.begin(),x.end());}
+ static bool reserve(std::array<int64_t,3>&x,int64_t dt,int64_t t){canonical(x,dt);if(x[0]>=dt)return false;x[0]=t+30000;std::rotate(x.begin(),x.begin()+1,x.end());return true;}
+ void seed(int mode,int id,int64_t dt,int64_t t,const std::array<int64_t,3>&slots){
+  Branch15 b;b.yes=b.no=slots;b.end=dt+90000;
+  if(!reserve(b.yes,dt,t))throw std::logic_error("V15 seed capacity");
+  canonical(b.no,dt);
+  if(!pending[mode].emplace(id,b).second)throw std::logic_error("V15 duplicate seed");
+  active[mode].push_back(id);++seeds;
+  peak=std::max<uint64_t>(peak,pending[0].size()+pending[1].size());
+ }
+ void advance(int mode,int64_t dt,int64_t t,std::vector<Link15>&out){
+  auto&v=active[mode];size_t write=0;
+  // Only a newly received parent offer can advance the reservation branches.
+  // Identical canonical states have identical future capacity; no replay later.
+  for(int id:v){auto i=pending[mode].find(id);if(i==pending[mode].end())continue;auto&b=i->second;if(dt>b.end)continue;
+   canonical(b.yes,dt);canonical(b.no,dt);if(b.yes==b.no){++converged;continue;}
+   ++steps;bool ay=reserve(b.yes,dt,t),an=reserve(b.no,dt,t);int diff=int(an)-int(ay);
+   if(diff){out.push_back({id,int8_t(mode),int8_t(diff)});++links;}
+   if(b.yes==b.no){++converged;continue;}v[write++]=id;
+  }v.resize(write);
+ }
+ void deliver(std::vector<Link15>&v,const int32_t*p,const int32_t*y){
+  for(auto&link:v){auto i=pending[link.mode].find(link.origin);if(i==pending[link.mode].end())throw std::logic_error("V15 premature final");
+   if(y[0]){int side=p[link.mode];if(side<0||side>1)throw std::logic_error("V15 parent witness");int val=y[1+side];i->second.dy+=int64_t(link.sign)*val;i->second.dw+=link.sign*(val>0);}++delivered;
+  }v.clear();
+ }
+ std::pair<int64_t,int64_t> finish(int mode,int id){auto i=pending[mode].find(id);if(i==pending[mode].end())throw std::logic_error("V15 missing branch");auto v=std::make_pair(i->second.dy,i->second.dw);pending[mode].erase(i);return v;}
+ void clear(){for(auto&x:pending)x.clear();for(auto&x:active)x.clear();}
+};
 inline double nan(){return std::numeric_limits<double>::quiet_NaN();}
 inline bool same(double x,double y){if(std::isnan(x)||std::isnan(y))return std::isnan(x)&&std::isnan(y);return std::abs(x-y)<=2e-7+3e-7*std::max(std::abs(x),std::abs(y));}
 template<size_t N>inline void check(const double*got,const std::array<double,N>&ref,int lo,int hi){
@@ -73,19 +111,20 @@ struct State14 {
 struct State15 {
  std::array<int64_t,72> slots{};std::array<int32_t,24> last{};
  std::array<std::array<int64_t,3>,2> parent_slots{};std::array<int32_t,2> parent_last{};
- std::array<tl_source_records::Sequence<Offer>,2> offers;
+ std::array<std::deque<int64_t>,2> offers; Forward15 forward;
  int family=0;uint64_t policies=0,teachers=0,finals=0,compared=0,branches=0,visited=0;size_t peak=0;
  void setup(int m){if(family==m)return;if(family)throw std::logic_error("V15 unauthorized family transition");family=m;slots.fill(-1);last.fill(-1);for(auto&s:parent_slots)s.fill(-1);parent_last.fill(-1);}
  template<class R>void policy(R&r) {
   setup(r.m);
   for(int md=0;md<2;md++){
    const auto&c=config(15,r.m,md);auto&s=parent_slots[md];auto&f=offers[md];int first,rem,nf=free_slots(s.data(),r.dt,first,rem);
-   auto it=std::lower_bound(f.live.begin(),f.live.end(),r.dt-90000,[](const Offer&a,int64_t x){return a.dt<x;});
-   int press=std::min(2,int((f.live.end()-it)/3)),state=((nf-1)*4+rem)*3+press,p=r.p[md];
-   r.o[24+3*md]=nf;r.o[25+3*md]=state;r.o[26+3*md]=press;r.snap[md]={s,parent_last[md],f.size()};
-   if(p>=0){if(!nf||r.f==parent_last[md])throw std::logic_error("V15 parent capacity");s[first]=r.t+30000;parent_last[md]=r.f;f.push_back({r.dt,r.d});}
+   while(!f.empty()&&f.front()<r.dt-90000)f.pop_front();
+   int press=std::min(2,int(f.size()/3)),state=((nf-1)*4+rem)*3+press,p=r.p[md];
+   r.o[24+3*md]=nf;r.o[25+3*md]=state;r.o[26+3*md]=press;r.cf_eligible[md]=p<0&&nf>0&&r.t-r.dt<=2000&&r.f!=parent_last[md];
+   if(r.cf_eligible[md])forward.seed(md,r.d,r.dt,r.t,s);
+   if(p>=0){if(!nf||r.f==parent_last[md])throw std::logic_error("V15 parent capacity");forward.advance(md,r.dt,r.t,r.cf_links);s[first]=r.t+30000;parent_last[md]=r.f;f.push_back(r.dt);}
    if(!v15_route(r.pop,r.mask,r.old,r.dt,r.t,r.f,p,press,r.x.data()+661+113*md,c.th.data(),c.fb.data(),slots.data()+36*md,last.data()+12*md,r.o.data()+12*md))throw std::logic_error("V15 native route");
-  }++policies;peak=std::max(peak,offers[0].resident()+offers[1].resident());
+  }++policies;peak=std::max(peak,offers[0].size()+offers[1].size());
  }
  template<class R>void teach(R&r){
   auto*out=r.targets.data();out[0]=r.y[0];out[1]=r.pop==3;
@@ -95,24 +134,18 @@ struct State15 {
   actual_virtual(r,2,12,3,18,l);
   for(int md=0;md<2;md++){int p=r.o[12*md+10];bool vi=p>=0&&r.y[0]>0&&std::max(r.y[1],r.y[2])>0&&r.y[1]!=r.y[2];
    for(int s=0;s<2;s++){int k=38+12*md+6*s,Y=r.y[1+s];bool ac=r.y[0]>0&&p==s;out[k]=ac;out[k+1]=ac&&Y>0;out[k+2]=double(ac)*std::asinh(Y/100.);out[k+3]=vi;out[k+4]=vi&&((r.y[2]>r.y[1])==s);out[k+5]=double(vi)*std::tanh((double(Y)-r.y[2-s])/100.);}
-  }++teachers;
+  }++teachers;forward.deliver(r.cf_links,r.p.data(),r.y.data());
  }
- template<class R,class Rows>void final(R&r,const Rows&rows) {
-  for(int md=0;md<2;md++){const auto&a=r.snap[md];int first,rem,nf=free_slots(a.slots.data(),r.dt,first,rem);int64_t dy=0,dw=0;
-   bool elig=r.p[md]<0&&nf>0&&r.t-r.dt<=2000&&r.f!=a.last;
-   if(elig){++branches;auto yes=a.slots,no=a.slots;yes[first]=r.t+30000;int ly=r.f,ln=a.last;auto&f=offers[md];
-    if(a.first<f.first_index())throw std::logic_error("V15 expired branch seed");
-    for(size_t k=a.first;k<f.size();k++){const auto&p=f[k];if(p.dt>r.dt+90000)break;++visited;const auto&z=rows.at(p.d);if(z.teacher<0)throw std::logic_error("V15 premature counter witness");
-     int fy,fn,ry,rn,ay=free_slots(yes.data(),z.dt,fy,ry),an=free_slots(no.data(),z.dt,fn,rn);
-     if(z.f==ly)ay=0;if(z.f==ln)an=0;if(ay){yes[fy]=z.t+30000;ly=z.f;}if(an){no[fn]=z.t+30000;ln=z.f;}
-     if(z.y[0]){int v=z.y[1+z.p[md]],diff=int(bool(an))-int(bool(ay));dy+=int64_t(diff)*v;dw+=diff*(v>0);}
-    }
-   }
+ template<class R>void final(R&r) {
+  for(int md=0;md<2;md++){int nf=r.o[24+3*md];bool elig=r.cf_eligible[md];int64_t dy=0,dw=0;
+   if(elig){auto v=forward.finish(md,r.d);dy=v.first;dw=v.second;++branches;}
    auto*out=r.targets.data()+62+5*md;out[0]=nf;out[1]=dy;out[2]=dw;out[3]=std::asinh(dy/100.);out[4]=elig;
   }++finals;
  }
- void trim(int64_t oldest,int64_t now){int64_t fence=std::min(oldest,now-90000);for(auto&f:offers)while(!f.empty()&&f.front().dt<fence)f.pop_front();}
- void report()const{std::fprintf(stderr,"NATIVE_V15 policies=%llu teachers=%llu finals=%llu reference_checks=%llu branches=%llu branch_visits=%llu parent_offer_peak=%zu parent_offer_live=%zu retired=%zu duplicate_teacher_rows=0\n",(unsigned long long)policies,(unsigned long long)teachers,(unsigned long long)finals,(unsigned long long)compared,(unsigned long long)branches,(unsigned long long)visited,peak,offers[0].resident()+offers[1].resident(),offers[0].first_index()+offers[1].first_index());}
+ void trim(int64_t oldest,int64_t now){for(auto&f:offers)while(!f.empty()&&f.front()<std::min(oldest,now-90000))f.pop_front();}
+ void month_boundary(){forward.clear();for(auto&x:offers)x.clear();}
+ void report()const{std::fprintf(stderr,"NATIVE_V15 policies=%llu teachers=%llu finals=%llu reference_checks=%llu branches=%llu branch_visits=0 forward_steps=%llu converged=%llu links=%llu delivered=%llu pending_peak=%llu parent_offer_peak=%zu parent_offer_live=%zu\n",(unsigned long long)policies,(unsigned long long)teachers,(unsigned long long)finals,(unsigned long long)compared,(unsigned long long)branches,(unsigned long long)forward.steps,(unsigned long long)forward.converged,(unsigned long long)forward.links,(unsigned long long)forward.delivered,(unsigned long long)forward.peak,peak,offers[0].size()+offers[1].size());}
+
 };
 }
 extern "C" int tl_v1415_config(int v,int m,int md,const double*th,const uint8_t*fb,int check) {

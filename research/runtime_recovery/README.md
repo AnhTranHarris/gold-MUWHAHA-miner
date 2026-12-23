@@ -1,3 +1,7 @@
+# Triple Ledger continuous finite specialist memory / forward V15 checkpoint
+
+Read [lineage and validation contract](lineage/continuity_owner/README.md) and receipts/continuity_owner_receipt.json first. V15 no longer reconstructs historical counterfactual branches. V12–V14 and V19–V21 no longer periodically renew their recursive market state; finite sufficient statistics retain specialist authority with natural evidence expiration. Earlier checkpoint descriptions below are historical lineage, not the currently connected behavior. Research-only; full walk-forward, throughput and economic QC gates remain open.
+
 # Triple Ledger persistent finite V9–V21 / forward V17 policy checkpoint
 
 Read [persistent policy and forward branch design](lineage/finite_policy_owner/README.md) and receipts/finite_policy_graph_receipt.json first. This checkpoint includes a bounded direct adaptive state architecture, no V17 historical branch reconstruction, and intentionally changed recursive markets. Research-only; absolute 30k QPS and economic gates unmet.
