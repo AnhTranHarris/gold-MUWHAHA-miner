@@ -32,10 +32,11 @@ struct R61Packet {
  ~R61Packet(){if(lib)dlclose(lib);}
 };
 struct HoldFrames {
- const Q*q;struct Ticket{int d;uint64_t epoch;};uint64_t epoch=0;deque<Ticket> waiting;ofstream out;size_t frames=0,actual=0,invalid=0;
+ const bool diagnostics=!(getenv("TL_LEAN_REPLAY")&&string(getenv("TL_LEAN_REPLAY"))=="1");const Q*q;struct Ticket{int d;uint64_t epoch;};uint64_t epoch=0;deque<Ticket> waiting;ofstream out;size_t frames=0,actual=0,invalid=0;
  HoldFrames(const Q*p,const string&path):q(p),out(path+".h06",ios::binary){}
- void add(int d){waiting.push_back({d,epoch});}
+ void add(int d){if(diagnostics)waiting.push_back({d,epoch});}
  void advance(int i,const Receiver&r){
+  if(!diagnostics)return;
   if(i&&q[i].t-q[i-1].t>2000)++epoch;
   while(!waiting.empty()){
    auto ticket=waiting.front();int d=ticket.d,f=d+1;
@@ -53,16 +54,16 @@ struct HoldFrames {
  }
 };
 struct Prediction {
- DataPlane p;RGeometry geom;InheritedBank heritage;Additive model;SharedDirection&books;Recip&links;int parent_group=0;double pred[2]{};R61Packet&r61;
+ const bool diagnostics=!(getenv("TL_LEAN_REPLAY")&&string(getenv("TL_LEAN_REPLAY"))=="1");DataPlane p;RGeometry geom;InheritedBank heritage;Additive model;SharedDirection&books;Recip&links;int parent_group=0;double pred[2]{};R61Packet&r61;
  Prediction(const Q*q,const string&projection,const string&models,const string&weights,Recip&l,R61Packet&r,SharedDirection&b):p(q),geom(q,projection),heritage(models),model(weights),books(b),links(l),r61(r){}
  bool update(Q q,int&chosen,uint64_t&hash,Pub&pub,Peer&peer){
   geom.advance();if(!p.next(q))return false;
-  bool eligible=q.t>=1780272000000LL;auto f=p.make(&heritage,eligible);array<Basis,2>x;float dc[160],geo[60];geom.make(f.sources,f.primary,x,geom.reason,dc,geo,f.x.data()+DG-140);auto y=model.predict(f);double score[2];
+  bool eligible=q.t>=1780272000000LL;auto f=p.make(&heritage,eligible);float dc[160],geo[60];array<Basis,2>x;if(diagnostics)geom.make(f.sources,f.primary,x,geom.reason,dc,geo,f.x.data()+DG-140);else geom.sensors(dc,geo);auto y=model.predict(f);double score[2];
   for(int s=0;s<2;s++){auto*z=y.data()+s*T;score[s]=z[0]+.7*z[1]+.6*z[2]+.5*z[3]+.9*(z[4]-.5)+.20*z[7];}
   double ld=eligible?.25*(f.legacy[5]-f.legacy[4])+.55*(f.legacy[11]-f.legacy[10])+.20*(f.legacy[17]-f.legacy[16]):0;
   int g=sourceGroup(f.sources,f.primary);double a=score[0]+books.profit(g,0),b=score[1]+.4*clip(ld,-3,3)+books.profit(g,1);chosen=better(a,b);parent_group=g;pred[0]=y[0];pred[1]=y[T];
-  hash=1469598103934665603ULL;
-  for(auto&s:x)for(float z:s){uint32_t v;memcpy(&v,&z,4);hash^=v;hash*=1099511628211ULL;}
+  hash=diagnostics?1469598103934665603ULL:0;
+  if(diagnostics)for(auto&s:x)for(float z:s){uint32_t v;memcpy(&v,&z,4);hash^=v;hash*=1099511628211ULL;}
   r61.publish(geom.idx,geom.reason,dc,geo);
   for(int s=0;s<2;s++){
    auto emp=links.actual(geom.reason,s);pub.ok[ABOOK][s][1]=emp.second;pub.v[ABOOK][s][1]=emp.first;
@@ -207,7 +208,7 @@ int main(int argc,char**argv){try{
  }
  if(sink.fills!=size_t(engine.diag[15])||sink.settled!=size_t(engine.diag[1]))throw runtime_error("event coverage");
  double setup=chrono::duration<double>(start-begin).count(),elapsed=chrono::duration<double>(done-start).count(),native_elapsed=elapsed-wait_s;
- ofstream receipt(out+".json");receipt<<"{\"quotes\":"<<n<<",\"candidates\":"<<candidates<<",\"issued\":"<<engine.offer_n<<",\"setup_s\":"<<setup<<",\"execution_s\":"<<elapsed<<",\"qps\":"<<n/elapsed<<",\"resident_qps\":"<<n/native_elapsed<<",\"qps_including_setup\":"<<n/(elapsed+setup)<<",\"entries\":"<<sink.fills<<",\"settled\":"<<sink.settled<<",\"end_balance_cents\":"<<engine.account.bal<<",\"maturity\":["<<links.maturity[0]<<","<<links.maturity[1]<<","<<links.maturity[2]<<"],\"r61_packets\":"<<r61.count<<",\"h7_native_events\":"<<hft.h7<<",\"h9_native_events\":"<<hft.h9<<",\"h9_authority_requests\":"<<hft.h9requests<<",\"h7_menu_actions\":"<<hft.h7menus<<",\"h9_menu_actions\":"<<hft.h9menus<<",\"h06_side_frames\":"<<hold.frames<<",\"h06_actual_frames\":"<<hold.actual<<",\"h06_censored\":"<<hold.invalid<<",\"expired_evidence\":"<<links.expired<<",\"rolling_peak\":"<<links.peak<<",\"virtual_censored\":"<<virt.censored<<",\"virtual_pending\":"<<virt.pending.size()<<",\"edge_deliveries\":[";
+ ofstream receipt(out+".json");receipt<<"{\"quotes\":"<<n<<",\"candidates\":"<<candidates<<",\"issued\":"<<engine.offer_n<<",\"setup_s\":"<<setup<<",\"execution_s\":"<<elapsed<<",\"qps\":"<<n/elapsed<<",\"resident_qps\":"<<n/native_elapsed<<",\"qps_including_setup\":"<<n/(elapsed+setup)<<",\"entries\":"<<sink.fills<<",\"settled\":"<<sink.settled<<",\"end_balance_cents\":"<<engine.account.bal<<",\"maturity\":["<<links.maturity[0]<<","<<links.maturity[1]<<","<<links.maturity[2]<<"],\"r61_packets\":"<<r61.count<<",\"h7_native_events\":"<<hft.h7<<",\"h9_native_events\":"<<hft.h9<<",\"h9_authority_requests\":"<<hft.h9requests<<",\"h7_menu_actions\":"<<hft.h7menus<<",\"h9_menu_actions\":"<<hft.h9menus<<",\"research_h06_and_basis_hash\":"<<(hold.diagnostics?"true":"false")<<",\"h06_side_frames\":"<<hold.frames<<",\"h06_actual_frames\":"<<hold.actual<<",\"h06_censored\":"<<hold.invalid<<",\"expired_evidence\":"<<links.expired<<",\"rolling_peak\":"<<links.peak<<",\"virtual_censored\":"<<virt.censored<<",\"virtual_pending\":"<<virt.pending.size()<<",\"edge_deliveries\":[";
  for(int a=0;a<3;a++){if(a)receipt<<",";receipt<<"[";for(int b=0;b<3;b++){if(b)receipt<<",";receipt<<links.delivered[a][b];}receipt<<"]";}receipt<<"],\"edge_available\":[";
  for(int a=0;a<3;a++){if(a)receipt<<",";receipt<<"[";for(int b=0;b<3;b++){if(b)receipt<<",";receipt<<edges[a][b];}receipt<<"]";}receipt<<"]}\n";
  cerr<<n<<" quotes "<<n/elapsed<<" qps; "<<sink.fills<<" fills, "<<sink.settled<<" settlements\n";return 0;

@@ -35,7 +35,7 @@ struct Task {
 struct Owner {
  Task task;OwnerPacket packet{};bool offered=false,ready=false;
  int awaiting=-1,completed=-1,count=0;OwnerEvent events[2]{};OwnerSnapshot snapshot{};
- uint64_t projected=0,broad_only=0,steps=0,views=0,native_ns=0;OwnerViews view_fn=nullptr;void*view_handle=nullptr;
+ uint64_t projected=0,broad_only=0,steps=0,views=0,native_ns=0;uint64_t phase[7]{};OwnerViews view_fn=nullptr;void*view_handle=nullptr;
 };''')
 s=s.replace('bool publish_actual=true;', 'bool publish_actual=true;Owner* owner=nullptr;')
 s=s.replace('r.output.write((const char*)e,sizeof *e);return bool(r.output);','''if(r.owner){if(r.owner->count==2)return 0;r.owner->events[r.owner->count++]=*e;}
@@ -64,6 +64,17 @@ s=s[:a]+'''
 '''+s[a:]
 a=s.index(' while(input&&src.d==-2');b=s.index(' engine.finish();',a)
 s=s[:a]+s[b:]
+# Whole-owner phase audit: enable explicitly, no clock calls per phase otherwise.
+s=exact(' const auto&src=owner.packet;bool exact=owner.offered;',""" const auto&src=owner.packet;bool exact=owner.offered;
+  static const bool profile=getenv("TL_OWNER_PHASE_PROFILE")!=nullptr;
+  auto phase_start=profile?chrono::steady_clock::now():chrono::steady_clock::time_point{};
+  auto mark=[&](int k){if(profile){auto end=chrono::steady_clock::now();owner.phase[k]+=chrono::duration_cast<chrono::nanoseconds>(end-phase_start).count();phase_start=end;}};
+""")
+s=exact('  links.expire(q[i].t);','  mark(0);links.expire(q[i].t);')
+s=exact('   if(i){if(!step(observer->handle','   mark(1);if(i){if(!step(observer->handle')
+s=exact('}else if(i)engine.advance(i+1);virt.advance(i,links,&parent);hold.advance(i,sink);','}else if(i)engine.advance(i+1);mark(2);virt.advance(i,links,&parent);mark(3);hold.advance(i,sink);mark(4);')
+s=exact('  bool broad=predictor.update(q[i],side,hash,pub,peer);','  bool broad=predictor.update(q[i],side,hash,pub,peer);mark(5);')
+s=exact('  owner.completed=i;owner.steps++;owner.offered=false;', '  owner.completed=i;owner.steps++;owner.offered=false;mark(6);')
 s=s.replace('engine.export_results(out);','''engine.export_results(out);
  auto rolled=engine.fn<int64_t(*)(void*,int)>("hg_rolling_book_stat");
  {ofstream f(out+".rolling.json");auto emit=[&](Engine&e){f<<"[";for(int i=0;i<8;i++){if(i)f<<",";f<<rolled(e.handle,i);}f<<"]";};f<<"{\\"actual\\":";emit(engine);if(paired){f<<",\\"observer\\":";emit(*observer);}f<<"}\\n";}
@@ -90,7 +101,7 @@ extern "C" int owner_views(void*p,int j,int64_t t,int64_t*dual,int64_t*loss){
  if(o.task.h.done()||o.completed!=j||!o.view_fn)return 0;
  if(!o.view_fn(o.view_handle,j,t,dual,loss))return 0;++o.views;return 1;
 }
-extern "C" int64_t owner_stat(void*p,int k){auto&o=*static_cast<Owner*>(p);switch(k){case 0:return o.steps;case 1:return o.projected;case 2:return o.broad_only;case 3:return o.task.h.done()?o.task.h.promise().result:-1;case 4:return o.views;case 5:return o.native_ns;default:return -1;}}
+extern "C" int64_t owner_stat(void*p,int k){auto&o=*static_cast<Owner*>(p);switch(k){case 0:return o.steps;case 1:return o.projected;case 2:return o.broad_only;case 3:return o.task.h.done()?o.task.h.promise().result:-1;case 4:return o.views;case 5:return o.native_ns;default:return k>=6&&k<13?o.phase[k-6]:-1;}}
 extern "C" void owner_free(void*p){delete static_cast<Owner*>(p);}
 '''
 src=d/'owner_generated.cpp';src.write_text(s)

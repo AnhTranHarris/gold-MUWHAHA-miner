@@ -1,3 +1,7 @@
+# Triple Ledger cooperative inference / continuous V9–V10 checkpoint
+
+Read [engineering lineage and QC](lineage/cooperative_inference_owner/README.md) and receipts/cooperative_inference_owner_receipt.json first. V16–V21 shared inputs, independent heads and passage delivery; V9–V10 continuously expiring route statistics. Optional lean diagnostic path; no promotion because measured throughput has not improved. Prior checkpoint remains intact. Research-only.
+
 # Triple Ledger continuous finite specialist memory / forward V15 checkpoint
 
 Read [lineage and validation contract](lineage/continuity_owner/README.md) and receipts/continuity_owner_receipt.json first. V15 no longer reconstructs historical counterfactual branches. V12–V14 and V19–V21 no longer periodically renew their recursive market state; finite sufficient statistics retain specialist authority with natural evidence expiration. Earlier checkpoint descriptions below are historical lineage, not the currently connected behavior. Research-only; full walk-forward, throughput and economic QC gates remain open.

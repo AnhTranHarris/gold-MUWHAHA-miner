@@ -97,6 +97,10 @@ class Graph:
    self.lib.graph_policy_graph_stat.argtypes=[I];self.lib.graph_policy_graph_stat.restype=C.c_uint64
    keys='branch_visits branch_converged prefix_reuses norm_builds norm_matches forward_state_steps shared_state_hits saturated_pairs delivered_deltas peak_delta_links'.split()
    print('POLICY_GRAPH_WORK',dict(zip(keys,[self.lib.graph_policy_graph_stat(i) for i in range(len(keys))])),flush=True)
+  if hasattr(self.lib,'graph_inference_stat'):
+   self.lib.graph_inference_stat.argtypes=[I];self.lib.graph_inference_stat.restype=C.c_uint64
+   keys='normalization_reuses shared_basis_reuses packed_head_evals prototype_rows skipped_zero_products'.split()
+   print('COOPERATIVE_INFERENCE',dict(zip(keys,[self.lib.graph_inference_stat(i) for i in range(len(keys))])),flush=True)
   if self.finite18:
    self.lib.graph_v18_finite_stat.argtypes=[I,I];self.lib.graph_v18_finite_stat.restype=C.c_uint64
    names='live peak expired stale accepted cells peak_cells impulse_bytes cell_bytes matured'.split()

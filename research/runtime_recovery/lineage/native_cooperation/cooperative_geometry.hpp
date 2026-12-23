@@ -15,6 +15,7 @@ struct RGeometry{
  // V11 60-coordinate state, and 161-coordinate R61 transform. Nine mask bits are a
  // NEW producer domain, only fitted with new own-role banks; original R99 coefficients
  // may NOT be applied to these raw producer masks.
+ void sensors(float*dcOut,float*geomOut){auto v=span<const Q>(q,idx+1);source12::emit(v,idx,dc,dcOut);source11::emitfeat(v,idx,w,es,ea,em,geomOut);}
  void make(int src,int prim,array<Basis,2>&out,int group,float* dcOut=nullptr,float* geomOut=nullptr,const float*shared_v16=nullptr){
   auto v=span<const Q>(q,idx+1);float x[140],d[160],g[60];if(shared_v16)copy_n(shared_v16,140,x);else inherited_V16::feature(v,idx,x);source12::emit(v,idx,dc,d);source11::emitfeat(v,idx,w,es,ea,em,g);
   if(dcOut)copy_n(d,160,dcOut);if(geomOut)copy_n(g,60,geomOut);

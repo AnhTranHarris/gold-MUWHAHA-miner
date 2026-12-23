@@ -1,6 +1,7 @@
 // Cooperative persistent V9/V10/V11 policy owner. No sliding-prefix replay.
 // Frozen scores, thresholds and independent reservation authorities preserved.
 #include "time_cells.hpp"
+#include "../cooperative_inference_owner/rolling_route.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -31,21 +32,23 @@ struct State{
  array<int64_t,3> slots{-1,-1,-1};
  array<unordered_map<int,Cell>,4> book;
  vector<Pending> pending;size_t cursor=0;
- double prior=0,ema=0;int64_t prev=-1,renew=-1;
- void compact(){if(cursor==pending.size()){pending.clear();cursor=0;}else if(cursor>=32){pending.erase(pending.begin(),pending.begin()+cursor);cursor=0;}}
+ tl_route_roll::Clock prior;
+ void compact(){prior.compact();if(cursor==pending.size()){pending.clear();cursor=0;}else if(cursor>=32){pending.erase(pending.begin(),pending.begin()+cursor);cursor=0;}}
 };
 struct Tx{
- State&s;array<int64_t,3> slots;size_t n,cursor;double prior,ema;int64_t prev,renew;vector<pair<Cell*,Cell>> undo;
- explicit Tx(State&x):s(x),slots(x.slots),n(x.pending.size()),cursor(x.cursor),prior(x.prior),ema(x.ema),prev(x.prev),renew(x.renew){}
+ State&s;array<int64_t,3> slots;size_t n,cursor;tl_route_roll::Clock::Snap prior;vector<pair<Cell*,Cell>> undo;
+ explicit Tx(State&x):s(x),slots(x.slots),n(x.pending.size()),cursor(x.cursor),prior(x.prior.checkpoint()){}
  void save(Cell&c){undo.emplace_back(&c,c);}
- ~Tx(){s.slots=slots;s.pending.resize(n);s.cursor=cursor;s.prior=prior;s.ema=ema;s.prev=prev;s.renew=renew;for(auto i=undo.rbegin();i!=undo.rend();++i)*i->first=move(i->second);}
+ ~Tx(){s.slots=slots;s.pending.resize(n);s.cursor=cursor;s.prior.rollback(prior);for(auto i=undo.rbegin();i!=undo.rend();++i)*i->first=move(i->second);}
 };
 struct Trend{
- double ema=0,ema2=0;int64_t last=-1,renew=-1;
+ tl_route_roll::Clock fast,slow;
  Score9 score(const Row&r,const int32_t*p,const double*z,int mode){
-  auto a=scores9(r,p,z,mode);double sc=a.sc[0];if(renew<0||r.dt-renew>tl_finite_policy::horizon){ema=ema2=sc;renew=r.dt;}
-  else if(last>=0){float rel=.6*(sc-ema)+.4*(sc-ema2);a.sc[2]+=.30*rel;a.sc[3]+=.20*rel;double dt=r.dt-last,k=exp(-min(60.,dt/30000.)),k2=exp(-min(60.,dt/120000.));ema=k*ema+(1-k)*sc;ema2=k2*ema2+(1-k2)*sc;}last=r.dt;return a;
+  auto a=scores9(r,p,z,mode);double sc=a.sc[0];fast.expire(r.dt);slow.expire(r.dt);
+  if(fast.ready()&&slow.ready()){float rel=.6*(sc-fast.get())+.4*(sc-slow.get());a.sc[2]+=.30*rel;a.sc[3]+=.20*rel;}
+  fast.push(r.dt,sc,30000.,60);slow.push(r.dt,sc,120000.,60);return a;
  }
+ void compact(){fast.compact();slow.compact();}
 };
 static Cell& cell(State&s,int level,int code,Tx*u){if(code<0||code>=263)throw runtime_error("route context");auto&c=s.book[level][code];if(u)u->save(c);return c;}
 static void free_slots(State&s,const Row&r,int&free,int&j){free=0;j=-1;for(int k=0;k<3;k++)if(s.slots[k]<r.dt){free++;if(j<0)j=k;}}
@@ -76,15 +79,15 @@ static void add9(State&s,int k,int i,const Row*r,const int32_t*path,const Score9
 }
 static int feed10(State&s,int i,const Row*r,const float*p,const float*z,int mode,int k,int type,double th,Tx*u){
  const auto&a=r[i];const float*x=at10(z,i,mode,k);int sd=k==14?int8_t(at10(z,i,mode,0)[120]):base10(p,i,mode);if(sd<0||sd>1)throw runtime_error("route10 side");
- if(s.renew>=0&&a.dt-s.renew>tl_finite_policy::horizon){s.prior=0;s.ema=0;s.prev=s.renew=-1;}
+ if(type==3||type==6)s.prior.expire(a.dt);
  int free,j0;free_slots(s,a,free,j0);
  if(type>=5)mature(s,i,r,[&](const Pending&p,int j,const Row&b){int side=p.s,best=b.y[1]>b.y[0];auto xj=at10(z,j,mode,k);for(int h=0;h<2;h++){array<double,10>v{};v[side]=1;v[2+3*side]=(b.y[side]>0)-xj[2+side];if(b.y[best]>0&&b.y[0]!=b.y[1]){v[8]=1;v[9]=(2*best-1)*tanh(abs(double(b.y[1])-b.y[0])/100.);}cell(s,h,b.g[h+1],u).add(a.dt,b.t,(h?7200000.:1800000.)/log(2.),v);}});
  double cor[2]{},vc=0.;if(type>=5)for(int h=0;h<2;h++){auto&c=cell(s,h,a.g[h+1],u);c.age(a.dt,(h?7200000.:1800000.)/log(2.));auto&v=c.v;for(int j=0;j<2;j++)cor[j]+=.5*v[2+3*j]/(v[j]+40);vc+=.5*v[9]/(v[8]+60);}
  double d=x[4]+.50*(cor[1]-cor[0])+.10*vc;if(type>=4&&abs(d)>.07)sd=d>0;
  double sc=x[sd];if(type==2||type==6){double congestion=(3-free)/3.;sc-=.13*congestion*max(0.,double(x[5])-(sc-.35)*1.5);}
- if(type==3||type==6){double now=x[sd];sc+=.05*x[6+sd]+.12*(now-s.prior);}
+ if(type==3||type==6){double now=x[sd];sc+=.05*x[6+sd]+.12*(now-s.prior.get());}
  if(type>=5)sc+=.28*cor[sd];
- if(s.renew<0||a.dt-s.renew>tl_finite_policy::horizon){s.prior=x[sd];s.ema=0;s.renew=a.dt;}else{double e=exp(-max(0.,double(a.dt-s.prev))/30000.);s.prior=e*s.prior+(1-e)*x[sd];s.ema=e*s.ema+(1-e)*(3-free)/3.;}s.prev=a.dt;
+ if(type==3||type==6)s.prior.push(a.dt,x[sd],30000.);
  int decision=type==7?(parent10(p,i,mode)>=0?sd:-1):reserve(s,a,sd,j0,sc,th);
  if(type>=5&&decision>=0)s.pending.push_back({a.f,decision,a.t});
  return decision;
@@ -131,8 +134,8 @@ static void count_work(int v,int start,int stable,int n){int k=v-9;commits[k]+=s
 extern "C" int finite9(int m,int n,const Row*r,const int32_t*p,const double*z,const int32_t*path,double*out){try{
  int stable=stable_frontier(9,m,n,r);f9.check(m,n,r);int start=f9.start(stable,r);count_work(9,start,stable,n);
  for(int md=0;md<2;md++){auto&tr=f9.trends[md];auto th=t9[m][md];int decision;
-  for(int i=start;i<stable;i++){auto a=tr.score(r[i],p+2*i,z+40*i,md);if(m>1)for(int k=0;k<9;k++){auto&s=f9.states[md][k];add9(s,k,i,r,path,a,th[k],decision,nullptr);s.compact();}}
-  Trend temp=tr;vector<Score9> sc;for(int i=stable;i<n;i++)sc.push_back(temp.score(r[i],p+2*i,z+40*i,md));auto&a=sc.back();double*q=out+39*md;copy_n(a.sc,7,q);q+=7;for(int x:a.sd)*q++=x;for(auto&s:a.p)for(double x:s)*q++=x;*q++=a.s35;for(int k=0;k<9;k++){double x=th[k];*q++=isnan(x)?0.:isinf(x)?copysign(numeric_limits<double>::max(),x):x;}
+  for(int i=start;i<stable;i++){auto a=tr.score(r[i],p+2*i,z+40*i,md);tr.compact();if(m>1)for(int k=0;k<9;k++){auto&s=f9.states[md][k];add9(s,k,i,r,path,a,th[k],decision,nullptr);s.compact();}}
+  auto fs=tr.fast.checkpoint(),ss=tr.slow.checkpoint();array<Score9,2> sc;for(int i=stable;i<n;i++)sc[i-stable]=tr.score(r[i],p+2*i,z+40*i,md);tr.fast.rollback(fs);tr.slow.rollback(ss);auto&a=sc[n-stable-1];double*q=out+39*md;copy_n(a.sc,7,q);q+=7;for(int x:a.sd)*q++=x;for(auto&s:a.p)for(double x:s)*q++=x;*q++=a.s35;for(int k=0;k<9;k++){double x=th[k];*q++=isnan(x)?0.:isinf(x)?copysign(numeric_limits<double>::max(),x):x;}
   for(int k=0;k<9;k++){if(m==1){*q++=p[2*(n-1)+md];continue;}auto&s=f9.states[md][k];Tx tx(s);for(int i=stable;i<n;i++)add9(s,k,i,r,path,sc[i-stable],th[k],decision,&tx);*q++=decision;}
  }
  f9.finish(stable,r,9);return 1;}catch(const exception&e){fprintf(stderr,"finite9: %s\n",e.what());return 0;}}

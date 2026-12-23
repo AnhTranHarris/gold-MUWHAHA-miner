@@ -1,0 +1,208 @@
+{
+  "checkpoint": "cooperative_inference_owner_20261223",
+  "parent_commit": "6865ef395276e0583c9e77abbfe74035e9801809",
+  "parent_archive_sha256": "7506bfe9720b8320684da4a98b3831b36dd05c83b9611505de5460b0eb7e6e66",
+  "status": "research_candidate_not_promoted_throughput_regression",
+  "distinct_real_quotes": 158000,
+  "target_qps": 30000,
+  "exact_artifacts": [
+    "base90 struct90 25 25 []",
+    "struct90 new90 25 25 []",
+    "new90 final90 25 25 []",
+    "final90 finalrep 25 25 []"
+  ],
+  "ordered_graph_witnesses": {
+    "groups": 9,
+    "records": 117498,
+    "matched": true,
+    "entries": [
+      [
+        8365,
+        5914230486790981151
+      ],
+      [
+        8365,
+        15778520771179508984
+      ],
+      [
+        16677,
+        11845085052419439825
+      ],
+      [
+        8365,
+        10614522962714658759
+      ],
+      [
+        8355,
+        18424385792719485001
+      ],
+      [
+        25095,
+        6165784820851394228
+      ],
+      [
+        25095,
+        17911975968413115382
+      ],
+      [
+        8794,
+        12971229724899368694
+      ],
+      [
+        8387,
+        18426516266775945777
+      ]
+    ],
+    "scope": "structural-only V17-21 score/policy/teacher input/output witnesses"
+  },
+  "route_reference": "prefix policy coordinates {9: 6354, 10: 12002, 11: 6354} differences {9: 0, 10: 0, 11: 0} causal mutation coordinates 84240 long-gap fresh-state parity 3/3",
+  "route_oracle": "PASS rolling route independent impulse oracle checks 210000 speculative rollback checks 13698 constant-signal hour-window checks 10000 expired witnesses 104208",
+  "passage_oracle": "PASS exact V20 independent label/duration oracle 199016 maturities common visits 677025 independently repeated visits 1989086 peak shared identities 17",
+  "real_passage": {
+    "issued": 8365,
+    "shared_visits": 111555,
+    "independent_visits_avoided": 231001,
+    "mature_labels": 50190,
+    "peak": 6
+  },
+  "inference_reuse": {
+    "normalization_reuses": 84937,
+    "shared_basis_reuses": 218,
+    "packed_head_evals": 42043,
+    "prototype_rows": 1338400,
+    "skipped_zero_products": 37475200
+  },
+  "phase_ns_full": {
+    "source_offer": 3894448,
+    "hft_market": 115690350,
+    "paired_native_execution": 2330533524,
+    "virtual_evidence": 53461740,
+    "research_hold_journal": 79146774,
+    "broad_prediction": 2449190651,
+    "publication_and_snapshot": 64380149
+  },
+  "phase_ns_lean": {
+    "source_offer": 4579754,
+    "hft_market": 123650211,
+    "paired_native_execution": 2441958269,
+    "virtual_evidence": 56661870,
+    "research_hold_journal": 6787100,
+    "broad_prediction": 2674516501,
+    "publication_and_snapshot": 62357304
+  },
+  "lean_qc": {
+    "identical_artifacts": 23,
+    "total_artifacts": 25,
+    "intentionally_changed": [
+      ".h06",
+      ".pred"
+    ],
+    "prediction_rows": 8883,
+    "nonhash_columns_equal": 5,
+    "hash_zeroed": true,
+    "h06_report_empty": true
+  },
+  "runs": {
+    "base90": {
+      "quotes": 90000,
+      "execution_s": 14.7572,
+      "qps": 6098.7,
+      "qps_including_setup": 5839.83,
+      "entries": 1008,
+      "settled": 1007,
+      "end_balance_cents": 36151,
+      "h06_side_frames": 16756,
+      "source_offset": 5015135
+    },
+    "struct90": {
+      "quotes": 90000,
+      "execution_s": 14.8113,
+      "qps": 6076.45,
+      "qps_including_setup": 5295.27,
+      "entries": 1008,
+      "settled": 1007,
+      "end_balance_cents": 36151,
+      "h06_side_frames": 16756,
+      "source_offset": 5015135
+    },
+    "new90": {
+      "quotes": 90000,
+      "execution_s": 15.5986,
+      "qps": 5769.75,
+      "qps_including_setup": 5266.21,
+      "entries": 1008,
+      "settled": 1007,
+      "end_balance_cents": 36151,
+      "h06_side_frames": 16756,
+      "source_offset": 5015135
+    },
+    "final90": {
+      "quotes": 90000,
+      "execution_s": 17.5828,
+      "qps": 5118.64,
+      "qps_including_setup": 4214.5,
+      "entries": 1008,
+      "settled": 1007,
+      "end_balance_cents": 36151,
+      "h06_side_frames": 16756,
+      "source_offset": 5015135
+    },
+    "lean90": {
+      "quotes": 90000,
+      "execution_s": 17.9845,
+      "qps": 5004.3,
+      "qps_including_setup": 4551.8,
+      "entries": 1008,
+      "settled": 1007,
+      "end_balance_cents": 36151,
+      "h06_side_frames": 0,
+      "source_offset": 5015135
+    },
+    "finalrep": {
+      "quotes": 90000,
+      "execution_s": 18.0273,
+      "qps": 4992.44,
+      "qps_including_setup": 4141.58,
+      "entries": 1008,
+      "settled": 1007,
+      "end_balance_cents": 36151,
+      "h06_side_frames": 16756,
+      "source_offset": 5015135
+    },
+    "final60": {
+      "quotes": 60000,
+      "execution_s": 10.8286,
+      "qps": 5540.9,
+      "qps_including_setup": 4821.57,
+      "entries": 613,
+      "settled": 612,
+      "end_balance_cents": 33790,
+      "h06_side_frames": 10974,
+      "source_offset": 6000000
+    },
+    "finalgap": {
+      "quotes": 8000,
+      "execution_s": 4.04544,
+      "qps": 1977.54,
+      "qps_including_setup": 1812.48,
+      "entries": 0,
+      "settled": 0,
+      "end_balance_cents": 50000,
+      "h06_side_frames": 1130,
+      "source_offset": 4959006
+    }
+  },
+  "measurements": "shared host; non-interleaved, not an isolated speed attribution; phase profile opt-in, finalrep without owner phase timer; no absolute speed gain",
+  "frozen_graph_pack_sha256": "d02ffdce5cfa2528b597bd4f392d5f1f5430cd54533852cc5fabd61dcfc04691",
+  "economic_qualification": "failed on the 90k slice; not live-qualified",
+  "full_population": "pending",
+  "walk_forward": "unproven",
+  "mt5": "unqualified",
+  "known_limits": [
+    "V9/V10 expiry intentional, full post-expiry specialist authority not yet fully evaluated",
+    "historical family authorization pinned to eligible family 9",
+    "compact four-hour broad market summaries remain",
+    "indirect derived influence not proven finite",
+    "whole paired execution state transition consolidation remains"
+  ]
+}

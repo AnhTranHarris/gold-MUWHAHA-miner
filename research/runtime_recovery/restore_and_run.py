@@ -32,6 +32,7 @@ def main():
     ap.add_argument("--chunk",type=int,default=317)
     ap.add_argument("--tag",default="restored90k")
     ap.add_argument("--verify-only",action="store_true")
+    ap.add_argument("--lean-replay",action="store_true",help="Omit solely diagnostic H06 shadow frames and broad basis checksum; retain all connected trading authorities and R61 predictions")
     a=ap.parse_args()
     if a.finite_v18 and a.check:ap.error("--finite-v18 cannot be compared to the infinite-memory reference with --check")
     bundle=P(__file__).resolve().parent; root=a.runtime.resolve(); work=a.work.resolve()
@@ -69,6 +70,7 @@ def main():
         TL_INHERITED_RUNTIME=str(private),TL_QUOTE_TAPE=str(tape),TL_NATIVE_RETENTION_REPORT="1",TL_MEMORY_LANE_QC="1" if a.check else "0",TL_UPSTREAM_CHECK="1" if a.check else "0",TL_FUSION_CHECK="1" if a.check else "0",TL_R03_GOVERNOR="1",TL_EVENT_UNION_NATIVE="1",TL_GEOMETRY_CAP="1",
         OPENBLAS_NUM_THREADS="1",OMP_NUM_THREADS="1",MKL_NUM_THREADS="1")
     env["TL_V18_FINITE"]="0" if a.check or a.legacy_v18 else "1"
+    env["TL_LEAN_REPLAY"]="1" if a.lean_replay else "0"
     env["TL_EARLY_PACKET_CHECK"]="1" if a.check or a.early_check else "0"
     # Single-row resident models already use one thread. Avoid OpenMP workers
     # spinning on the sequential source clock.

@@ -113,7 +113,7 @@ private:
  bool source_bound=false;OracleFn oracle=nullptr;GradeFn grade=nullptr;
  const bool early_check=std::getenv("TL_EARLY_PACKET_CHECK")&&std::string(std::getenv("TL_EARLY_PACKET_CHECK"))=="1";
  uint64_t v1_history_calls=0,v1_history_avoided=0,v1_maturity_calls=0,v1_grade_calls=0,v1_oracle_checked=0,v1_grade_checked=0;R1Fn r1=nullptr;R1LabelFn r1label=nullptr;
- R1Fn r2=nullptr;R3Fn r3=nullptr;ExecFn exec=nullptr;MemFn mem=nullptr;R5Fn r5a=nullptr,r5b=nullptr;R5CDEFn r5cde=nullptr;V4Fn v4=nullptr;V4PathFn v4path=nullptr;V5Fn v5=nullptr;TransitionFn transition=nullptr;LocalFn local=nullptr;V6Fn v6=nullptr;V7Fn v7=nullptr;V8Fn v8=nullptr;hgaovl_event::Clock v11_clock;mutable tlevidence::Profile profiling;hgaovl12::Evidence evidence;hgaovl12::Connection v12;hgaovl13::Connection v13;hgaovl14::Connection v14;hgaovl15::Connection v15;hgaovl16::Connection v16;SourceQuoteView policy_quotes;int policy_month=-1;hgaovl17::Connection v17;hgaovl18::Connection v18;hgaovl19::Connection v19;hgaovl20::Connection v20;hgaovl21::Connection v21;size_t v16_published=0,v16_matured=0;std::array<int64_t,3> v16_v4_slots{-1,-1,-1};int v16_v4_month=-1;size_t v15_published=0,v15_matured=0;size_t v14_published=0,v14_matured=0;size_t v13_published=0,v13_matured=0;V11EventFn v11_event_cb=nullptr;V11UnionFn v11_union_cb=nullptr;
+ R1Fn r2=nullptr;R3Fn r3=nullptr;ExecFn exec=nullptr;MemFn mem=nullptr;R5Fn r5a=nullptr,r5b=nullptr;R5CDEFn r5cde=nullptr;V4Fn v4=nullptr;V4PathFn v4path=nullptr;V5Fn v5=nullptr;TransitionFn transition=nullptr;LocalFn local=nullptr;V6Fn v6=nullptr;V7Fn v7=nullptr;V8Fn v8=nullptr;hgaovl_event::Clock v11_clock;mutable tlevidence::Profile profiling;hgaovl12::Evidence evidence;hgaovl12::Connection v12;hgaovl13::Connection v13;hgaovl14::Connection v14;hgaovl15::Connection v15;hgaovl16::Connection v16;SourceQuoteView policy_quotes;int policy_month=-1;hgaovl17::Connection v17;hgaovl18::Connection v18;hgaovl19::Connection v19;hgaovl20::Connection v20;hgaovl21::Connection v21;std::array<int64_t,3> v16_v4_slots{-1,-1,-1};int v16_v4_month=-1;V11EventFn v11_event_cb=nullptr;V11UnionFn v11_union_cb=nullptr;
  struct EventRow {int64_t dt,t;int32_t f,valid,reason,native,y[2];};static_assert(sizeof(EventRow)==40);
  struct Event {int64_t decision=-1,fill=-1,ready=-1,teacher=-1;int reason=0,valid=0;std::array<int32_t,2> y{{-100000,-100000}};V11EventStatic x{};V11Union proposal{},final{};V4Horizon path{};};
  tl_source_records::Sequence<Event> v11_events;tl_source_records::Sequence<size_t> event_teachers;std::set<size_t> v11_event_pending,v11_event_publish_ready;
@@ -229,15 +229,12 @@ public:
  }
  void bind_v12(hgaovl12::StaticFn a,hgaovl12::PolicyFn b,hgaovl12::TeachFn c){if(!v11_event_cb||received>=0)throw std::logic_error("V12 requires V11 union");v12.bind(a,b,c);}
  void bind_v13(hgaovl13::StaticFn a,hgaovl13::PolicyFn b,hgaovl13::TeachFn c){if(!v12.enabled()||received>=0)throw std::logic_error("V13 requires V12");v13.bind(a,b,c);}
- template<class Students> void publish_v13(Students&){if(v13.enabled()){v13_published=v13.count(false);v13_matured=v13.count(true);}}
  template<class Students> size_t v13_count(const Students&ss,int r,int s,int t,int ts)const{if(!v13.enabled()||r<0||r>2||s<0||s>1||t<-2||t>2||t==r||ts<0||ts>1)return 0;return v13.count(t!=-2);}
  template<class Students> bool v13_read(const Students&ss,int r,int s,int t,int ts,int k,int64_t c,int64_t*m,double*x,int32_t*o,int32_t*y,int32_t*near,double*tg)const{if(k<0||size_t(k)>=v13_count(ss,r,s,t,ts))return false;return v13.read(t!=-2,k,c,m,x,o,y,near,tg);}
  void bind_v14(hgaovl14::StaticFn a,hgaovl14::PolicyFn b,hgaovl14::TeachFn c){if(!v13.enabled()||received>=0)throw std::logic_error("V14 requires V13");v14.bind(a,b,c);}
- template<class Students> void publish_v14(Students&){if(v14.enabled()){v14_published=v14.count(false);v14_matured=v14.count(true);}}
  template<class Students> size_t v14_count(const Students&ss,int r,int s,int t,int ts)const{if(!v14.enabled()||r<0||r>2||s<0||s>1||t<-2||t>2||t==r||ts<0||ts>1)return 0;return v14.count(t!=-2);}
  template<class Students> bool v14_read(const Students&ss,int r,int s,int t,int ts,int k,int64_t c,int64_t*m,double*x,int32_t*o,int32_t*y,int32_t*parent,double*tg)const{if(k<0||size_t(k)>=v14_count(ss,r,s,t,ts))return false;return v14.read(t!=-2,k,c,m,x,o,y,parent,tg);}
  void bind_v15(hgaovl15::StaticFn a,hgaovl15::PolicyFn b,hgaovl15::TeachFn c){if(!v14.enabled()||received>=0)throw std::logic_error("V15 requires V14");v15.bind(a,b,c);}
- template<class Students> void publish_v15(Students&){if(v15.enabled()){v15_published=v15.count(false);v15_matured=v15.count(true);}}
  template<class Students> size_t v15_count(const Students&ss,int r,int s,int t,int ts)const{if(!v15.enabled()||r<0||r>2||s<0||s>1||t<-2||t>2||t==r||ts<0||ts>1)return 0;return v15.count(t!=-2);}
  template<class Students> bool v15_read(const Students&ss,int r,int s,int t,int ts,int k,int64_t c,int64_t*m,double*x,int32_t*o,int32_t*y,int32_t*parent,double*tg)const{if(k<0||size_t(k)>=v15_count(ss,r,s,t,ts))return false;return v15.read(t!=-2,k,c,m,x,o,y,parent,tg);}
  bool native_offer_enabled()const{return v16.enabled()&&!v16.archived();}
@@ -246,7 +243,6 @@ public:
  void enable_native_forward_state(){if(!v16.enabled()||v16.archived()||!v6||received>=0)throw std::logic_error("native forward state configuration");v6_source_state_replay=true;}
  bool native_offer(int j)const{int32_t p[2];return v16.source_parent(j-1,j,p);}
  void bind_v16(hgaovl16::OfferFn a,hgaovl16::StaticFn b,hgaovl16::PolicyFn c,hgaovl16::TeachFn d){if(!v15.enabled()||received>=0)throw std::logic_error("V16 requires V15");v16.bind(a,b,c,d);}
- template<class Students> void publish_v16(Students&){if(v16.enabled()){v16_published=v16.count(false);v16_matured=v16.count(true);}}
  template<class Students> size_t v16_count(const Students&ss,int r,int s,int t,int ts)const{if(!v16.enabled()||r<0||r>2||s<0||s>1||t<-2||t>2||t==r||ts<0||ts>1)return 0;return v16.count(t!=-2);}
  template<class Students> bool v16_read(const Students&ss,int r,int s,int t,int ts,int k,int64_t c,int64_t*m,double*x,int32_t*o,int32_t*y,int32_t*parent,double*tg)const{if(k<0||size_t(k)>=v16_count(ss,r,s,t,ts))return false;return v16.read(t!=-2,k,c,m,x,o,y,parent,tg);}
  void bind_v17(hgaovl17::StaticFn a,hgaovl17::PolicyFn b,hgaovl17::TeachFn c){if(!v16.enabled()||received>=0)throw std::logic_error("V17 requires V16");v17.bind(a,b,c);}
@@ -520,7 +516,7 @@ public:
  if(!enabled())return;if(j==source_received)return;
  if(j<=source_received)throw std::logic_error("AOVL source frontier");
  finalize_source_frames(q,j);
- observe_probes(q,j);publish_events(students);publish_v13(students);publish_v14(students);publish_v15(students);publish_v16(students);
+ observe_probes(q,j);publish_events(students);
  source_received=j;
  }
  template<class Students> void prefill_sources(const Q*q,int j,Students&students){

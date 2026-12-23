@@ -20,9 +20,10 @@ using namespace std;
 using Vec=vector<float>;constexpr float NaN=numeric_limits<float>::quiet_NaN();
 struct Tensor{Vec f;vector<double>d;vector<int32_t>i;};
 static unordered_map<string,Tensor> bank;
-static unordered_map<const Vec*,vector<float>> prototype_norms;
+
 static uint64_t v17_branch_visits=0,v17_branch_converged=0,v17_prefix_reuses=0,v21_norm_builds=0,v21_norm_matches=0;
 static uint64_t calls[4]{};
+static uint64_t inference_generation=0,normalization_reuses=0,shared_basis_reuses=0,packed_head_evals=0,prototype_rows=0,skipped_zero_products=0;
 static const Tensor& at(const string&k){auto p=bank.find(k);if(p==bank.end())throw runtime_error("model "+k);return p->second;}
 static const Vec& F(const string&k){return at(k).f;}
 static const vector<double>& D(const string&k){return at(k).d;}
@@ -33,9 +34,9 @@ template<class T>void read(ifstream&f,T*p,size_t count){if(!f.read((char*)p,coun
 struct Origin19{array<float,72>x;float gate[2][2][2][2];};
 static unordered_map<int,Origin19> origin19;static unordered_map<int,array<int,2>> state20;static unordered_map<int,array<bool,2>> state21;
 extern "C" int source_graph_load(const char*path){try{
- ifstream in(path,ios::binary);char magic[8];read(in,magic,8);if(memcmp(magic,"TLGRAPH1",8))throw runtime_error("bank magic");uint32_t n;read(in,&n,1);if(n>20000)throw runtime_error("bank count");prototype_norms.clear();bank.clear();bank.reserve(n);
+ ifstream in(path,ios::binary);char magic[8];read(in,magic,8);if(memcmp(magic,"TLGRAPH1",8))throw runtime_error("bank magic");uint32_t n;read(in,&n,1);if(n>20000)throw runtime_error("bank count");bank.clear();bank.reserve(n);
  for(unsigned k=0;k<n;k++){uint32_t h[3];read(in,h,3);if(!h[0]||h[0]>128||h[1]>2||h[2]>2000000)throw runtime_error("tensor shape");string key(h[0],' ');read(in,key.data(),h[0]);Tensor t;switch(h[1]){case 0:t.f.resize(h[2]);read(in,t.f.data(),h[2]);break;case 1:t.d.resize(h[2]);read(in,t.d.data(),h[2]);break;case 2:t.i.resize(h[2]);read(in,t.i.data(),h[2]);break;}if(!bank.emplace(key,move(t)).second)throw runtime_error("duplicate tensor");}
- if(in.peek()!=EOF)throw runtime_error("bank trailing bytes");origin19.clear();state20.clear();state21.clear();fill_n(calls,4,0);return 1;
+ if(in.peek()!=EOF)throw runtime_error("bank trailing bytes");++inference_generation;normalization_reuses=shared_basis_reuses=packed_head_evals=prototype_rows=skipped_zero_products=0;origin19.clear();state20.clear();state21.clear();fill_n(calls,4,0);return 1;
  }catch(const exception&e){fprintf(stderr,"%s\n",e.what());return 0;}}
 extern "C" uint64_t source_graph_calls(int i){return i>=0&&i<4?calls[i]:0;}
 extern "C" void source_graph_reset(){origin19.clear();state20.clear();state21.clear();fill_n(calls,4,0);}
@@ -45,31 +46,50 @@ static void dot(const float*x,int n,const Vec&w,int k,float*y){
  // heads, with each head retaining original coefficients and accumulation.
  for(int i=0;i<n;i++){float a=x[i];const float*p=w.data()+i*k;for(int j=0;j<k;j++)y[j]+=a*p[j];}
 }
+struct Pack {
+ Vec weights;int n=0,k=0;
+ void bind(int width,initializer_list<pair<const Vec*,int>> fields){n=width;k=0;for(auto [w,c]:fields){if(w->size()!=size_t(n*c))throw runtime_error("packed head dimensions");k+=c;}weights.resize(n*k);for(int i=0;i<n;i++){int j=0;for(auto [w,c]:fields){copy_n(w->data()+i*c,c,weights.data()+i*k+j);j+=c;}}}
+ void eval(const float*x,float*y)const{dot(x,n,weights,k,y);}
+};
+
 static void rff(const float*x,int n,const Vec&mu,const Vec&sd,const Vec&A,const Vec&phase,float*head,float*u,float clip){if(mu.size()!=size_t(n)||sd.size()!=size_t(n))throw runtime_error("normalization shape");float z[216];for(int j=0;j<n;j++){z[j]=clamp((x[j]-mu[j])/sd[j],-clip,clip);u[j]=tanhf(z[j]);}dot(z,n,A,phase.size(),head);for(size_t j=0;j<phase.size();j++)head[j]=cosf(head[j]+phase[j]);}
-static void basis19(const float*x,const string&key,float*b,bool pair=false){
- int n=pair?216:78,p=0;b[p++]=1;float h[24],u[216];rff(x,n,F(key+"mu"),F(key+"sd"),pair?F(key+"AR"):F("19/A"),pair?F(key+"PH"):F("19/phase"),h,u,6);
- copy_n(u,n,b+p);p+=n;copy_n(h,24,b+p);p+=24;
- if(pair){constexpr int cols[]={0,1,2,3,6,8,9,10,14,16,17,18,22,24,25,26,30,32,33,34,38,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71};for(int j:cols)b[p++]=u[j]*u[j+144];}
- else{for(int j:{0,8,16,24,32})b[p++]=u[j]*u[j+2];for(int j:{1,9,17,25,33})b[p++]=u[j]*u[j+5];for(int j:{40,48,56})b[p++]=u[j]*u[j+1];for(int j:{43,51,59})b[p++]=u[j]*u[j+1];for(int j=0;j<3;j++)b[p++]=u[64+j]*u[40+j];}
- if(p!=(pair?294:122))throw runtime_error("19 basis");
-}
 static int argmax(const float*s){return s[1]>s[0]?1:0;}
 static int corr(int p,const float*s,const double*th){if(p<0)return p;int o=1-p;return s[o]-s[p]>th[o]?o:p;}
 static double* append(double*&out,const float*x,int n){for(int i=0;i<n;i++)*out++=x[i];return out;}
 static const double* th(const string&k,int i){return D(k).data()+2*i;}
+struct Basis19 {
+ const Vec *mu=nullptr,*sd=nullptr,*A=nullptr,*phase=nullptr;
+ void bind(const string&h,bool pair=false){mu=&F(h+"mu");sd=&F(h+"sd");A=&F(pair?h+"AR":"19/A");phase=&F(pair?h+"PH":"19/phase");}
+ bool same(const Basis19&b)const{return *mu==*b.mu&&*sd==*b.sd&&*A==*b.A&&*phase==*b.phase;}
+ void eval(const float*x,float*b,bool pair=false)const{
+  int n=pair?216:78,p=0;b[p++]=1;float h[24],u[216];rff(x,n,*mu,*sd,*A,*phase,h,u,6);copy_n(u,n,b+p);p+=n;copy_n(h,24,b+p);p+=24;
+  if(pair){constexpr int cols[]={0,1,2,3,6,8,9,10,14,16,17,18,22,24,25,26,30,32,33,34,38,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71};for(int j:cols)b[p++]=u[j]*u[j+144];}
+  else{for(int j:{0,8,16,24,32})b[p++]=u[j]*u[j+2];for(int j:{1,9,17,25,33})b[p++]=u[j]*u[j+5];for(int j:{40,48,56})b[p++]=u[j]*u[j+1];for(int j:{43,51,59})b[p++]=u[j]*u[j+1];for(int j=0;j<3;j++)b[p++]=u[64+j]*u[40+j];}
+  if(p!=(pair?294:122))throw runtime_error("19 prepared basis");
+ }
+};
+struct Stage19{Basis19 b,p;Pack heads,pair;};
+struct Gate19{Basis19 b[2];const Vec* w[2]{};bool shared=false;Pack pack;};
+struct Prepared19{
+ uint64_t generation=0;Stage19 stage[3];Gate19 gate[2][2];
+ void bind(int m){if(generation==inference_generation)return;if(m>=2){string key=tag(19,m);for(int j=0;j<3;j++){auto&v=stage[j];string h=key+"h/"+no(j)+"/";v.b.bind(h);v.heads.bind(122,{{&F(h+"W0"),8},{&F(h+"Ac0"),2},{&F(h+"Vi0"),1},{&F(h+"Co0"),1},{&F(h+"W1"),8},{&F(h+"Ac1"),2},{&F(h+"Vi1"),1},{&F(h+"Co1"),1}});if(j){h=key+"p/"+no(j)+"/";v.p.bind(h,true);v.pair.bind(294,{{&F(h+"cor0"),4},{&F(h+"all0"),4},{&F(h+"cor1"),4},{&F(h+"all1"),4}});}}
+  if(m>=3)for(int md=0;md<2;md++)for(int j=0;j<2;j++){auto&v=gate[md][j];for(int it=0;it<2;it++){string h=key+"g/"+no(md)+"/"+no(j+1)+"/"+no(it)+"/";v.b[it].bind(h);v.w[it]=&F(h+"W");}v.shared=v.b[0].same(v.b[1]);if(v.shared)v.pack.bind(122,{{v.w[0],2},{v.w[1],2}});}
+ }generation=inference_generation;}
+};
+static Prepared19 prepared19[10];
 extern "C" int graph19(int m,int origin,int d,int k,int64_t dt,int64_t decision,int64_t t,int pop,int eligible,const int32_t*p,const float*x,double*out,int32_t*pol,float*pri){try{
- ++calls[0];string key=tag(19,m);if(k==0){Origin19 a{};copy_n(x,72,a.x.data());fill_n(&a.gate[0][0][0][0],16,NaN);if(!origin19.emplace(origin,a).second)throw runtime_error("19 origin");}
+ ++calls[0];if(m<1||m>9)throw runtime_error("19 family");auto&prepared=prepared19[m];prepared.bind(m);string key=tag(19,m);if(k==0){Origin19 a{};copy_n(x,72,a.x.data());fill_n(&a.gate[0][0][0][0],16,NaN);if(!origin19.emplace(origin,a).second)throw runtime_error("19 origin");}
  auto&a=origin19.at(origin);auto&gate=a.gate;
  float raw[78],b[122],heads[24],sc[6][2],pair[216],pb[294],ph[16],ps[2][2];
  copy_n(x,72,raw);for(int j=0;j<4;j++)raw[72+j]=j==pop;double ang=double(dt)/86400000.*2.*acos(-1.);raw[76]=sin(ang);raw[77]=cos(ang);
  fill_n(b,122,NaN);fill_n(heads,24,NaN);fill_n(&sc[0][0],12,NaN);fill_n(pair,216,NaN);fill_n(pb,294,NaN);fill_n(ph,16,NaN);fill_n(&ps[0][0],4,NaN);
  if(k){copy_n(a.x.data(),72,pair);copy_n(x,72,pair+72);for(int j=0;j<72;j++)pair[144+j]=x[j]-a.x[j];}
- if(m>=2){string h=key+"h/"+no(k)+"/";basis19(raw,h,b);
-  for(int s=0;s<2;s++){string sd=no(s);float*g=heads+12*s;dot(b,122,F(h+"W"+sd),8,g);dot(b,122,F(h+"Ac"+sd),2,g+8);dot(b,122,F(h+"Vi"+sd),1,g+10);dot(b,122,F(h+"Co"+sd),1,g+11);
+ if(m>=2){auto&stage=prepared.stage[k];stage.b.eval(raw,b);stage.heads.eval(b,heads);++packed_head_evals;
+  for(int s=0;s<2;s++){float*g=heads+12*s;
    sc[0][s]=g[0]+.12f*g[1];sc[1][s]=.5f*g[4]+.3f*g[5]+.2f*(g[6]+g[7]);sc[2][s]=.65f*g[2]+.25f*g[3]+.1f*g[11];sc[3][s]=.55f*g[0]+.20f*g[3]+.15f*g[10]+.10f*g[8];sc[4][s]=g[1]+3.f*g[0];sc[5][s]=g[0];}
-  if(k){string h=key+"p/"+no(k)+"/";basis19(pair,h,pb,true);for(int s=0;s<2;s++){float*g=ph+8*s;dot(pb,294,F(h+"cor"+no(s)),4,g);dot(pb,294,F(h+"all"+no(s)),4,g+4);ps[0][s]=g[0]+.18f*g[1];ps[1][s]=g[6]+.12f*g[7];}}
+  if(k){stage.p.eval(pair,pb,true);stage.pair.eval(pb,ph);++packed_head_evals;for(int s=0;s<2;s++){float*g=ph+8*s;ps[0][s]=g[0]+.18f*g[1];ps[1][s]=g[6]+.12f*g[7];}}
  }
- if(!k&&m>=3)for(int md=0;md<2;md++)if(p[md]>=0)for(int j=1;j<=2;j++)for(int it=0;it<2;it++){string h=key+"g/"+no(md)+"/"+no(j)+"/"+no(it)+"/";float v[122];basis19(raw,h,v);dot(v,122,F(h+"W"),2,gate[md][j-1][it]);}
+ if(!k&&m>=3)for(int md=0;md<2;md++)if(p[md]>=0)for(int j=0;j<2;j++){auto&g=prepared.gate[md][j];float v[122];g.b[0].eval(raw,v);if(g.shared){g.pack.eval(v,&gate[md][j][0][0]);++shared_basis_reuses;++packed_head_evals;}else{dot(v,122,*g.w[0],2,gate[md][j][0]);g.b[1].eval(raw,v);dot(v,122,*g.w[1],2,gate[md][j][1]);}}
  fill_n(pol,48,-1);fill_n(pri,48,1.f);
  for(int md=0;md<2;md++){int pa=p[md],*o=pol+24*md;float*pr=pri+24*md;string c=key+"cal/"+no(md),pc=key+"pc/"+no(md);int side=m>=2?argmax(sc[0]):pa;
   if(!k){o[0]=pa;for(int j=0;j<4;j++)o[j+1]=m>=2?corr(pa,sc[j],th(c,j+1)):pa;o[5]=pa>=0?side:-1;}
@@ -86,19 +106,36 @@ extern "C" int graph19(int m,int origin,int d,int k,int64_t dt,int64_t decision,
  double*q=out;append(q,x,72);append(q,raw,78);append(q,b,122);append(q,heads,24);append(q,&sc[0][0],12);append(q,pair,216);append(q,pb,294);append(q,ph,16);append(q,&ps[0][0],4);append(q,&gate[0][0][0][0],16);if(q!=out+854)throw runtime_error("19 frame");
  if(k==2)origin19.erase(origin);return 1;
  }catch(const exception&e){fprintf(stderr,"19 %s\n",e.what());return 0;}}
-static void pred20(const float*x,int n,const string&key,float*y,int k){float b[409],h[32],u[188];b[0]=1;rff(x,n,F(key+"_0"),F(key+"_1"),F(key+"_2"),F(key+"_3"),h,u,5);copy_n(u,n,b+1);copy_n(h,32,b+1+n);for(int i=0;i<n;i++)b[1+n+32+i]=u[i]*u[i];dot(b,1+2*n+32,F(key+"_4"),k,y);}
+struct Model20{
+ const Vec *mu=nullptr,*sd=nullptr,*A=nullptr,*phase=nullptr,*w=nullptr;int n=0,k=0;
+ void bind(const string&key,int width,int outputs){n=width;k=outputs;mu=&F(key+"_0");sd=&F(key+"_1");A=&F(key+"_2");phase=&F(key+"_3");w=&F(key+"_4");if(mu->size()!=size_t(n)||sd->size()!=size_t(n)||A->size()!=size_t(n*32)||phase->size()!=32||w->size()!=size_t((1+2*n+32)*k))throw runtime_error("20 prepared dimensions");}
+ void normalize(const float*x,float*z,float*b)const{b[0]=1;for(int i=0;i<n;i++){z[i]=clamp((x[i]-(*mu)[i])/(*sd)[i],-5.f,5.f);float u=tanhf(z[i]);b[1+i]=u;b[1+n+32+i]=u*u;}}
+ void project(const float*z,float*b)const{dot(z,n,*A,32,b+1+n);for(int j=0;j<32;j++)b[1+n+j]=cosf(b[1+n+j]+(*phase)[j]);}
+ void eval(const float*x,float*y)const{float z[188],b[409];normalize(x,z,b);project(z,b);dot(b,1+2*n+32,*w,k,y);}
+};
+struct Pair20{
+ Model20 side[2];bool share_norm=false,share_rff=false;Pack heads;
+ void bind(const string&left,const string&right,int n,int k){side[0].bind(left,n,k);side[1].bind(right,n,k);share_norm=*side[0].mu==*side[1].mu&&*side[0].sd==*side[1].sd;share_rff=share_norm&&*side[0].A==*side[1].A&&*side[0].phase==*side[1].phase;if(share_rff)heads.bind(1+2*n+32,{{side[0].w,k},{side[1].w,k}});}
+ void eval(const float*x,float*a,float*b)const{if(!share_norm){side[0].eval(x,a);side[1].eval(x,b);return;}float z[188],f[409];const auto&l=side[0];const auto&r=side[1];l.normalize(x,z,f);++normalization_reuses;l.project(z,f);if(share_rff){float y[10];heads.eval(f,y);copy_n(y,l.k,a);copy_n(y+l.k,r.k,b);++shared_basis_reuses;++packed_head_evals;}else{dot(f,1+2*l.n+32,*l.w,l.k,a);r.project(z,f);dot(f,1+2*r.n+32,*r.w,r.k,b);}}
+};
+struct Prepared20{
+ uint64_t generation=0;Pair20 stage[3][3],score[3],direct[2];Model20 gate[2][2];
+ void bind(int m){if(generation==inference_generation)return;string key=tag(20,m);if(m>=2){for(int k=0;k<3;k++)for(int c=0;c<3;c++){string h=key+"h/"+no(k)+"_"+no(c)+"_";stage[k][c].bind(h+"0",h+"1",c==2?156:36,5);}for(int c=0;c<3;c++){string h=key+"p/score_"+no(c)+"_";score[c].bind(h+"0",h+"1",c==0?72:c==1?116:188,5);}for(int md=0;md<2;md++){string h=key+"p/direct_"+no(md)+"_";direct[md].bind(h+"0",h+"1",188,2);}}
+ if(m>=3)for(int md=0;md<2;md++)for(int k=0;k<2;k++)gate[md][k].bind(key+"g/"+no(md)+"_"+no(k),156,2);generation=inference_generation;}
+};
+static Prepared20 prepared20[10];
 extern "C" int graph20(int m,int origin,int d,int k,int64_t dt,int64_t decision,int64_t t,int pop,int eligible,const int32_t*p,const float*x,const float*reg,const float*px,double*out,int32_t*pol,float*pri){try{
- ++calls[1];string key=tag(20,m);if(!k&&!state20.emplace(origin,array<int,2>{}).second)throw runtime_error("20 origin");auto&st=state20.at(origin);
+ ++calls[1];if(m<1||m>9)throw runtime_error("20 family");auto&prepared=prepared20[m];prepared.bind(m);string key=tag(20,m);if(!k&&!state20.emplace(origin,array<int,2>{}).second)throw runtime_error("20 origin");auto&st=state20.at(origin);
  float raw[156],head[3][2][5],sc[3][2]{},full[2]{},gate[2][2],praw[188],ph[3][2][5],ps[3][2],pd[2][2][2],ds[2][2];
  copy_n(x,72,raw);copy_n(reg,84,raw+72);
  fill_n(&head[0][0][0],30,NaN);fill_n(&gate[0][0],4,NaN);fill_n(praw,188,NaN);fill_n(&ph[0][0][0],30,NaN);fill_n(&ps[0][0],6,NaN);fill_n(&pd[0][0][0],8,NaN);fill_n(&ds[0][0],4,NaN);
- if(m>=2)for(int c=0;c<3;c++)for(int s=0;s<2;s++){auto*g=head[c][s];pred20(raw+(c==1?36:0),c==2?156:36,key+"h/"+no(k)+"_"+no(c)+"_"+no(s),g,5);sc[c][s]=g[0]+.15f*g[1]+.25f*g[2]+.2f*g[4];if(c==2)full[s]=g[1]+3.f*g[0];}
+ if(m>=2)for(int c=0;c<3;c++){prepared.stage[k][c].eval(raw+(c==1?36:0),head[c][0],head[c][1]);for(int s=0;s<2;s++){auto*g=head[c][s];sc[c][s]=g[0]+.15f*g[1]+.25f*g[2]+.2f*g[4];if(c==2)full[s]=g[1]+3.f*g[0];}}
  bool any=p[0]>=0||p[1]>=0;
- if(k<2&&any)for(int md=0;md<2;md++){if(m>=3)pred20(raw,156,key+"g/"+no(md)+"_"+no(k),gate[md],2);else fill_n(gate[md],2,0);}
+ if(k<2&&any)for(int md=0;md<2;md++){if(m>=3)prepared.gate[md][k].eval(raw,gate[md]);else fill_n(gate[md],2,0);}
  if(!k){copy_n(px,104,praw);copy_n(reg,84,praw+104);
   if(any){fill_n(&ps[0][0],6,0);fill_n(&ds[0][0],4,0);
-   if(m>=2){for(int c=0;c<3;c++)for(int s=0;s<2;s++){float*g=ph[c][s];pred20(praw+(c==1?72:0),c==0?72:c==1?116:188,key+"p/score_"+no(c)+"_"+no(s),g,5);ps[c][s]=g[0]+.15f*g[1]+.25f*g[2]+.2f*g[4];}
-    for(int md=0;md<2;md++)for(int s=0;s<2;s++){float*g=pd[md][s];pred20(praw,188,key+"p/direct_"+no(md)+"_"+no(s),g,2);ds[md][s]=g[0]+.3f*g[1];}
+   if(m>=2){for(int c=0;c<3;c++){prepared.score[c].eval(praw+(c==1?72:0),ph[c][0],ph[c][1]);for(int s=0;s<2;s++){float*g=ph[c][s];ps[c][s]=g[0]+.15f*g[1]+.25f*g[2]+.2f*g[4];}}
+    for(int md=0;md<2;md++){prepared.direct[md].eval(praw,pd[md][0],pd[md][1]);for(int s=0;s<2;s++){float*g=pd[md][s];ds[md][s]=g[0]+.3f*g[1];}}
    }
   }
  }
@@ -112,18 +149,23 @@ extern "C" int graph20(int m,int origin,int d,int k,int64_t dt,int64_t decision,
  }
  double*q=out;append(q,x,72);append(q,reg,84);append(q,raw,156);append(q,&head[0][0][0],30);append(q,&sc[0][0],6);append(q,full,2);append(q,&gate[0][0],4);append(q,px,104);append(q,praw,188);append(q,&ph[0][0][0],30);append(q,&ps[0][0],6);append(q,&pd[0][0][0],8);append(q,&ds[0][0],4);*q++=st[0];*q++=st[1];if(q!=out+696)throw runtime_error("20 frame");if(k==2)state20.erase(origin);return 1;
  }catch(const exception&e){fprintf(stderr,"20 %s\n",e.what());return 0;}}
-static void mix21(const float*x,int n,const string&key,float*out){
- const auto&mu=F(key+"mu"),&sd=F(key+"sd"),&c=F(key+"c"),&tab=F(key+"tab");int cn=int(c.size()/n);if(cn<4||tab.size()!=size_t(cn*32))throw runtime_error("21 mix");auto it=prototype_norms.find(&c);
- if(it==prototype_norms.end()){vector<float> a(cn,0.f);for(int k=0;k<cn;k++)for(int j=0;j<n;j++){float z=c[k*n+j];a[k]+=z*z;}it=prototype_norms.emplace(&c,move(a)).first;++v21_norm_builds;}
- const auto&norm=it->second;v21_norm_matches+=cn;
- float u[166];float ss=0;for(int j=0;j<n;j++){u[j]=clamp((x[j]-mu[j])/sd[j],-5.f,5.f);ss+=u[j]*u[j];}
- // Same squared Euclidean state prototype metric; top four only.
- array<pair<float,int>,4> near;near.fill({numeric_limits<float>::infinity(),-1});
- for(int k=0;k<cn;k++){float b=0;for(int j=0;j<n;j++)b+=u[j]*c[k*n+j];float dist=ss+norm[k]-2.f*b;pair<float,int> v{dist,k};if(v<near[3]){near[3]=v;for(int l=3;l&&near[l]<near[l-1];l--)swap(near[l],near[l-1]);}}
- float w[4],sw=0;for(int j=0;j<4;j++){w[j]=expf(-(near[j].first-near[0].first)/max(2.f,n*.12f));sw+=w[j];}fill_n(out,32,0.f);for(int k=0;k<4;k++){float v=w[k]/sw;for(int j=0;j<32;j++)out[j]+=tab[near[k].second*32+j]*v;}
-}
-static void forest21(const float*x,const string&key,float*out){int n=I(key+"n")[0];fill_n(out,32,0.f);for(int k=0;k<n;k++){
- string s=key+no(k)+"/";const auto&f=I(s+"feature"),&l=I(s+"l"),&r=I(s+"r");const auto&th=D(s+"th");const auto&tab=F(s+"tab");int j=0;while(f[j]>=0)j=x[f[j]]<=th[j]?l[j]:r[j];for(int i=0;i<32;i++)out[i]+=tab[j*32+i];}for(int j=0;j<32;j++)out[j]/=float(n);}
+struct Mix21{
+ const Vec*mu=nullptr,*sd=nullptr,*tab=nullptr;Vec trans,norm;int n=0,cn=0;
+ void bind(const string&key,int width){n=width;mu=&F(key+"mu");sd=&F(key+"sd");auto&c=F(key+"c");tab=&F(key+"tab");cn=int(c.size()/n);if(cn<4||tab->size()!=size_t(cn*32))throw runtime_error("21 mix");norm.assign(cn,0.f);trans.resize(n*cn);for(int k=0;k<cn;k++)for(int j=0;j<n;j++){float z=c[k*n+j];norm[k]+=z*z;trans[j*cn+k]=z;}++v21_norm_builds;}
+ void eval(const float*x,float*out)const{v21_norm_matches+=cn;prototype_rows+=cn;float u[166];float ss=0;for(int j=0;j<n;j++){u[j]=clamp((x[j]-(*mu)[j])/(*sd)[j],-5.f,5.f);ss+=u[j]*u[j];}
+  // Local reusable scratch is bounded by frozen number of prototypes.
+  static thread_local Vec proj;proj.resize(cn);dot(u,n,trans,cn,proj.data());
+  array<pair<float,int>,4> near;near.fill({numeric_limits<float>::infinity(),-1});for(int k=0;k<cn;k++){float dist=ss+norm[k]-2.f*proj[k];pair<float,int> v{dist,k};if(v<near[3]){near[3]=v;for(int l=3;l&&near[l]<near[l-1];l--)swap(near[l],near[l-1]);}}
+  float w[4],sw=0;for(int j=0;j<4;j++){w[j]=expf(-(near[j].first-near[0].first)/max(2.f,n*.12f));sw+=w[j];}fill_n(out,32,0.f);for(int k=0;k<4;k++){float v=w[k]/sw;for(int j=0;j<32;j++)out[j]+=(*tab)[near[k].second*32+j]*v;}
+ }
+};
+struct Forest21{
+ struct Tree{const vector<int32_t>*f,*l,*r;const vector<double>*th;const Vec*tab;};vector<Tree>trees;
+ void bind(const string&key){int n=I(key+"n")[0];trees.clear();trees.reserve(n);for(int k=0;k<n;k++){string s=key+no(k)+"/";trees.push_back({&I(s+"feature"),&I(s+"l"),&I(s+"r"),&D(s+"th"),&F(s+"tab")});}}
+ void eval(const float*x,float*out)const{fill_n(out,32,0.f);for(const auto&t:trees){int j=0;while((*t.f)[j]>=0)j=x[(*t.f)[j]]<=(*t.th)[j]?(*t.l)[j]:(*t.r)[j];for(int i=0;i<32;i++)out[i]+=(*t.tab)[j*32+i];}for(int j=0;j<32;j++)out[j]/=float(trees.size());}
+};
+struct Prepared21{uint64_t generation=0;Mix21 mix[2];Forest21 forest[2];void bind(int m){if(generation==inference_generation)return;string k=tag(21,m);mix[0].bind(k+"mix/0/",60);mix[1].bind(k+"mix/1/",166);for(int s=0;s<2;s++)forest[s].bind(k+"forest/"+no(s+2)+"/");generation=inference_generation;}};
+static Prepared21 prepared21[10];
 static float side21(const float*z,int s){return z[5+6*s]+.16f*z[16+s]+.22f*z[19+s]+.15f*z[22+s]+.08f*z[12+2*s]+.04f*z[24+s];}
 extern "C" int graph21(int m,int origin,int k,int state,int eligible,int pop,const int32_t*p,const int32_t*r131,const float*du,const float*reg,const float*morph,double*out,int32_t*pol,float*pri){try{
  ++calls[2];if(state<0||state>=972)throw runtime_error("21 state");string key=tag(21,m);
@@ -132,7 +174,7 @@ extern "C" int graph21(int m,int origin,int k,int state,int eligible,int pop,con
  for(int j=0;j<3;j++)for(int s=0;s<2;s++){auto*z=dist[j];a[j][s]=z[s]+.16f*z[2+s]+.22f*z[4+s]+.15f*z[6+s]+.08f*z[8+s];}
  if(!k){
   int z=0;copy_n(du,60,basis);z=60;for(int j:{0,28,56}){copy_n(reg+j,14,basis+z);z+=14;}copy_n(morph,32,basis+z);z+=32;copy_n(morph+64,32,basis+z);z+=32;if(z!=166)throw runtime_error("21 basis");
-  fill_n(&sc[0][0],8,0);if(m>=2){mix21(basis,60,key+"mix/0/",pred[0]);mix21(basis,166,key+"mix/1/",pred[1]);for(int s=0;s<2;s++){float x[150];int n=0;copy_n(basis,102,x);n=102;for(int j=0;j<64;j++)if(j%4!=s)x[n++]=basis[102+j];forest21(x,key+"forest/"+no(s+2)+"/",pred[s+2]);}
+  fill_n(&sc[0][0],8,0);if(m>=2){if(m>9)throw runtime_error("21 family");auto&prepared=prepared21[m];prepared.bind(m);prepared.mix[0].eval(basis,pred[0]);prepared.mix[1].eval(basis,pred[1]);for(int s=0;s<2;s++){float x[150];int n=0;copy_n(basis,102,x);n=102;for(int j=0;j<64;j++)if(j%4!=s)x[n++]=basis[102+j];prepared.forest[s].eval(x,pred[s+2]);}
    for(int s=0;s<2;s++){sc[0][s]=side21(pred[0],s);sc[1][s]=side21(pred[1],s);sc[2][s]=side21(pred[s+2],s);sc[3][s]=.5f*sc[1][s]+.5f*sc[2][s];}
   }if(!state21.emplace(origin,array<bool,2>{}).second)throw runtime_error("21 origin");
  }
@@ -159,9 +201,8 @@ static int available17(const Slots17&s,int64_t t){for(int j=0;j<3;j++)if(s[j]<t)
 static int state17(const Slots17&s,int64_t t){int n=0;int64_t r=INT64_MAX;for(auto v:s){if(v<t)n++;else r=min(r,v-t);}if(!n)return -1;if(n==3)return 6;return (n-1)*3+(r<5000?0:r<15000?1:2);}
 static int offer17(int st,int p,const float*sc,const double*th,int mode,int allowed){if(!mode&&p>=0)return p;double best=0;int s=-1;for(int a=0;a<2;a++)if(allowed&(1<<a)){double z=sc[st*2+a]-th[a];if(z>best){best=z;s=a;}}return s;}
 static int step17(Slots17&s,int64_t dt,int64_t t,int p,const float*sc,const double*th,int mode,int allowed){int j=available17(s,dt);if(j<0||t-dt>2000)return -1;int v=offer17(state17(s,dt),p,sc,th,mode,allowed);if(v>=0)s[j]=t+30000;return v;}
-static void basis17(const float*u,int s,int pop,float*b){const float*own=u+24*s,*top=u+72+42*s;*b++=1;float*raw=b;for(auto a:{pair{own,24},pair{top,42},pair{u+24*(1-s),24},pair{u+48,24},pair{u+72+42*(1-s),42}}){copy_n(a.first,a.second,b);b+=a.second;}dot(raw,156,F("17/A"),32,b);for(int j=0;j<32;j++)b[j]=cosf(b[j]+F("17/phase")[j]);b+=32;for(int j:{2,10,18})*b++=own[j]*own[j+1];for(int j:{0,14,28})*b++=top[j]*top[j+6];for(int j:{8,22,36})*b++=top[j]*top[j+1];for(int j:{4,18,32})*b++=top[j]*top[j+6];for(int j=0;j<3;j++)*b++=own[1+8*j]*top[14*j];for(int j:{0,14,28})*b++=top[j]*top[j+1];for(int j=0;j<4;j++)*b++=j==pop;}
+static void basis17(const float*u,int s,int pop,float*b){const float*own=u+24*s,*top=u+72+42*s;*b++=1;float*raw=b;for(auto a:{pair{own,24},pair{top,42},pair{u+24*(1-s),24},pair{u+48,24},pair{u+72+42*(1-s),42}}){copy_n(a.first,a.second,b);b+=a.second;}dot(raw,156,F("17/A"),32,b);const auto&phase=F("17/phase");for(int j=0;j<32;j++)b[j]=cosf(b[j]+phase[j]);b+=32;for(int j:{2,10,18})*b++=own[j]*own[j+1];for(int j:{0,14,28})*b++=top[j]*top[j+6];for(int j:{8,22,36})*b++=top[j]*top[j+1];for(int j:{4,18,32})*b++=top[j]*top[j+6];for(int j=0;j<3;j++)*b++=own[1+8*j]*top[14*j];for(int j:{0,14,28})*b++=top[j]*top[j+1];for(int j=0;j<4;j++)*b++=j==pop;}
 static void regime17(const float*u,const float*v,int s,int pop,float*b){const float*own=u+24*s,*top=u+72+42*s;*b++=1;float*sh=b;for(int j:{1,2,3,5,9,10,11,13,17,18,19,21})*b++=own[j];for(int j:{0,1,3,5,6,8,9,10,14,15,17,19,20,22,23,24,28,29,31,33,34,36,37,38})*b++=top[j];copy_n(u+48,24,b);b+=24;copy_n(v,84,b);b+=84;float sg=s?-1:1,a=sg*v[14+s],c=sg*v[28+s],d=sg*v[56+s],gate[]={a,c,d,a*c,c*d,v[19]-v[61]};copy_n(gate,6,b);b+=6;for(float z:gate)for(int j:{0,1,2,4,5,6,8,9,10,12,14,16,19,22,24,26,29,33})*b++=z*sh[j];for(int j=0;j<4;j++)*b++=j==pop;}
-static void statefeat17(const float*b,int st,float*x){copy_n(b,211,x);for(int j=0;j<7;j++)x[211+j]=j==st;int i=218;for(int j=0;j<3;j++)for(int k:{1,3,4,7,11,19,25,30,39,49,52,60,70,80,100,120,140})x[i++]=(j==(st==6?2:st/3))*b[k];}
 extern "C" int graph17(int m,int pop,const float*g,const float*t,const float*r,double*out){try{
  float u[156],v[84],b[2][211],h[2][263];double*q=out;append(q,g,72);append(q,t,84);append(q,r,84);for(int j=0;j<156;j++)u[j]=tanhf(j<72?g[j]:t[j-72]);for(int j=0;j<84;j++)v[j]=tanhf(r[j]);for(int s=0;s<2;s++){basis17(u,s,pop,b[s]);append(q,b[s],211);}for(int s=0;s<2;s++){regime17(u,v,s,pop,h[s]);append(q,h[s],263);}
  for(int md=0;md<2;md++){float z[76]{};if(m>1)for(int s=0;s<2;s++){string key=tag(17,m),p=key+"h/"+no(md)+"/",k=key+"g/"+no(md)+"/";string ss=no(s);float rt=md?.80501099f:.84130026f,g0[6],ac[2],vi[1],x[269],a[4],g1[4],act[2],virt[1],c[2];dot(b[s],211,F(p+"struct"+ss),6,g0);dot(b[s],211,F(p+"actual"+ss),2,ac);dot(b[s],211,F(p+"virtual"+ss),1,vi);float vv=clamp(vi[0],0.f,1.f)-.5f;z[42+s]=g0[2]+.25f*g0[3]+.1f*vv;
@@ -170,7 +211,7 @@ extern "C" int graph17(int m,int pop,const float*g,const float*t,const float*r,d
  const auto&value=F(p+"value"+ss);if(value.size()!=269*4)throw runtime_error("17 value shape");float seed[4]{};
  for(int j=0;j<211;j++)for(int k=0;k<4;k++)seed[k]+=b[s][j]*value[j*4+k];
  v17_prefix_reuses+=6;
- for(int st=0;st<7;st++){statefeat17(b[s],st,x);copy_n(seed,4,a);for(int j=211;j<269;j++)for(int k=0;k<4;k++)a[k]+=x[j]*value[j*4+k];int j=2*st+s;z[j]=g0[1]+4*(g0[0]-rt)+.35f*g0[5]+.25f*(g0[4]-.5f)+.2f*vv+.25f*(ac[0]-rt);z[14+j]=a[0]+4*(a[1]-rt*a[2])-.15f*a[3]+.15f*vv+.15f*(ac[0]-rt);z[28+j]=a[0]+.35f*(a[1]-rt*a[2])-.1f*a[3];z[48+j]=z[44+s];z[62+j]=.65f*z[14+j]+.35f*z[48+j];}}
+ for(int st=0;st<7;st++){copy_n(seed,4,a);for(int k=0;k<4;k++)a[k]+=value[(211+st)*4+k];int col=218+17*(st==6?2:st/3);for(int j:{1,3,4,7,11,19,25,30,39,49,52,60,70,80,100,120,140}){for(int k=0;k<4;k++)a[k]+=b[s][j]*value[col*4+k];++col;}skipped_zero_products+=40*4;int j=2*st+s;z[j]=g0[1]+4*(g0[0]-rt)+.35f*g0[5]+.25f*(g0[4]-.5f)+.2f*vv+.25f*(ac[0]-rt);z[14+j]=a[0]+4*(a[1]-rt*a[2])-.15f*a[3]+.15f*vv+.15f*(ac[0]-rt);z[28+j]=a[0]+.35f*(a[1]-rt*a[2])-.1f*a[3];z[48+j]=z[44+s];z[62+j]=.65f*z[14+j]+.35f*z[48+j];}}
  append(q,z,76);}return q==out+1340;
  }catch(const exception&e){fprintf(stderr,"17 %s\n",e.what());return 0;}}
 // Chronological counterfactual reservation graph.  A branch is two small
@@ -256,10 +297,19 @@ static bool finite18=false;static void* finite_coh18[2]{},*finite_probe18=nullpt
 extern "C" int graph_v18_finite_enable(int enable){if(probe18h||finite_probe18)return 0;finite18=enable!=0;return 1;}
 extern "C" uint64_t graph_v18_finite_stat(int kind,int k){return kind==2?v18_finite_probe_stat(finite_probe18,k):kind>=0&&kind<2?v18_finite_cohort_stat(finite_coh18[kind],k):0;}
 static Slots17 sl18[2][6];static int month18=0;static unordered_map<int,array<int,3>> ids18;
-static void linear18(const float*x,int n,const string&k,int c,int w,float*y){string a=k+"core."+no(c)+".";dot(x,n,F(a+"weight"),w,y);const auto &b=F(a+"bias");for(int j=0;j<w;j++)y[j]+=b[j];}
-static float sigmoid18(float x){return 1.f/(1.f+expf(-x));}
-static float silu18(float x){return x*sigmoid18(x);}
-static void net18(int m,int s,const float*x,float*y){string k=tag(18,m)+"n/"+no(s)+"/";const auto&mu=F(k+"mu"),&sd=F(k+"sd");float a[342],h[80],v[48];for(int j=0;j<342;j++)a[j]=clamp((x[j]-mu[j])/sd[j],-8.f,8.f);linear18(a,342,k,0,80,h);double mn=0,var=0;for(float v:h)mn+=v;mn/=80.;for(float v:h)var+=(v-mn)*(v-mn);float r=1.f/sqrtf(float(var/80.)+1e-5f);auto&w=F(k+"core.1.weight"),&b=F(k+"core.1.bias");for(int j=0;j<80;j++)h[j]=silu18((h[j]-float(mn))*r*w[j]+b[j]);linear18(h,80,k,3,48,v);for(float&z:v)z=silu18(z);linear18(v,48,k,5,24,y);for(int j=0;j<10;j++)y[j]=sigmoid18(y[j]);}
+struct Net18{
+ const Vec *mu=nullptr,*sd=nullptr,*w[3]{},*b[3]{},*normw=nullptr,*normb=nullptr;
+ void bind(const string&k){mu=&F(k+"mu");sd=&F(k+"sd");for(int j=0;j<3;j++){string a=k+"core."+no(j==0?0:j==1?3:5)+".";w[j]=&F(a+"weight");b[j]=&F(a+"bias");}normw=&F(k+"core.1.weight");normb=&F(k+"core.1.bias");}
+ void normalize(const float*x,float*a)const{for(int j=0;j<342;j++)a[j]=clamp((x[j]-(*mu)[j])/(*sd)[j],-8.f,8.f);}
+ void linear(const float*x,int n,int k,int width,float*y)const{dot(x,n,*w[k],width,y);for(int j=0;j<width;j++)y[j]+=(*b[k])[j];}
+ static float sigmoid(float x){return 1.f/(1.f+expf(-x));}
+ static float silu(float x){return x*sigmoid(x);}
+ void eval(const float*a,float*y)const{float h[80],v[48];linear(a,342,0,80,h);double mn=0,var=0;for(float v:h)mn+=v;mn/=80.;for(float v:h)var+=(v-mn)*(v-mn);float r=1.f/sqrtf(float(var/80.)+1e-5f);for(int j=0;j<80;j++)h[j]=silu((h[j]-float(mn))*r*(*normw)[j]+(*normb)[j]);linear(h,80,1,48,v);for(float&z:v)z=silu(z);linear(v,48,2,24,y);for(int j=0;j<10;j++)y[j]=sigmoid(y[j]);}
+};
+struct Prepared18{uint64_t generation=0;Net18 net[2];bool same=false;void bind(int m){if(generation==inference_generation)return;for(int s=0;s<2;s++)net[s].bind(tag(18,m)+"n/"+no(s)+"/");same=*net[0].mu==*net[1].mu&&*net[0].sd==*net[1].sd;generation=inference_generation;}
+ void eval(const float*x,float*a,float*b)const{float z[342];net[0].normalize(x,z);net[0].eval(z,a);if(!same)net[1].normalize(x,z);else ++normalization_reuses;net[1].eval(z,b);}
+};
+static Prepared18 prepared18[10];
 static int sign18(float x,float e=.12f){return x< -e?0:x>e?2:1;}
 static int pack18(initializer_list<pair<int,int>> a){int n=0,m=1;for(auto [v,b]:a){n+=v*m;m*=b;}return n;}
 static int apply18(int p,float z,const double*th){return p==1&&z>th[0]?0:p==0&&-z>th[1]?1:p;}
@@ -268,7 +318,7 @@ extern "C" int graph18(int m,int d,int64_t dt,int64_t t,int pop,const int32_t*p,
  else if(!probe18h){probe18h=v18_probe_new();for(auto&md:coh18)for(auto&h:md)h=v18_cohort_new();}
  if(m!=month18){month18=m;ids18.clear();for(auto&md:sl18)for(auto&s:md)s.fill(-1);}
  float X[342],z[2][24]{},sc[5],qual[2],probe[6],ps[5],ev[2][5][6]{},comp[2][3][14];int j=0;copy_n(x,96,X);j=96;for(int i=0;i<240;i++)X[j++]=float(asinh(g[i]));for(int i=0;i<4;i++)X[j++]=i==pop;double ang=double(dt)/86400000.*2.*acos(-1.);X[j++]=sin(ang);X[j++]=cos(ang);for(float&a:X)a=isfinite(a)?clamp(a,-12.f,12.f):0.f;
- if(m>1)for(int s=0;s<2;s++)net18(m,s,X,z[s]);float diff[24];for(int k=0;k<24;k++)diff[k]=z[0][k]-z[1][k];constexpr float w[]={.025f,.035f,.04f,.05f,.1f,.75f};sc[0]=0;for(int k=0;k<6;k++)sc[0]+=diff[k]*w[k];sc[0]+=.08f*diff[15];sc[1]=diff[6];sc[2]=diff[7]+.12f*diff[15];sc[3]=diff[21]/2+.12f*diff[22]/2;sc[4]=.35f*sc[0]+.25f*sc[1]+.18f*sc[2]+.22f*sc[3]+.1f*diff[9]+.03f*diff[8];for(int s=0;s<2;s++)qual[s]=2*z[s][5]+clamp(z[s][15],-2.f,3.f)+.3f*z[s][6]+.1f*z[s][9];
+ if(m>1){if(m>9)throw runtime_error("18 family");auto&net=prepared18[m];net.bind(m);net.eval(X,z[0],z[1]);}float diff[24];for(int k=0;k<24;k++)diff[k]=z[0][k]-z[1][k];constexpr float w[]={.025f,.035f,.04f,.05f,.1f,.75f};sc[0]=0;for(int k=0;k<6;k++)sc[0]+=diff[k]*w[k];sc[0]+=.08f*diff[15];sc[1]=diff[6];sc[2]=diff[7]+.12f*diff[15];sc[3]=diff[21]/2+.12f*diff[22]/2;sc[4]=.35f*sc[0]+.25f*sc[1]+.18f*sc[2]+.22f*sc[3]+.1f*diff[9]+.03f*diff[8];for(int s=0;s<2;s++)qual[s]=2*z[s][5]+clamp(z[s][15],-2.f,3.f)+.3f*z[s][6]+.1f*z[s][9];
  int a=sign18(x[0]+x[1]),b=sign18(x[20]+x[21]),c=sign18(x[44]+x[45]),dd=sign18(x[60]+x[61]),e=sign18(x[72]+x[73]),f=sign18(x[88]+x[89]),spr=sign18(x[2],.05f),trend=sign18(float(g[184]+g[185])),lng=sign18(float(g[212]+g[213])),vol=g[189]<.25?0:g[189]<.5?1:2,clock=int(dt/14400000%6);
  int keys[]={0,pack18({{pop,4},{clock,6}}),pack18({{a,3},{b,3},{c,3},{spr,3},{pop,4}}),pack18({{trend,3},{lng,3},{vol,3},{clock,6}}),pack18({{e,3},{f,3},{a,3},{spr,3},{pop,4}}),pack18({{b,3},{dd,3},{trend,3},{vol,3},{pop,4}})};
  auto&r=all18;int i=r.append(dt,t,-1,keys,sc[4]);int64_t rc[3];if(!(finite18?v18_finite_probe_step(finite_probe18,i,r.dt.data(),r.t.data(),r.y.data(),r.keys.data(),r.pro.data(),r.base):v18_probe_step_offset(probe18h,i,r.dt.data(),r.t.data(),r.y.data(),r.keys.data(),r.pro.data(),rc,r.base)))throw runtime_error("probe18");copy_n(r.pro.data()+6*i,6,probe);copy_n(probe,4,ps);ps[4]=.65f*probe[2]+.35f*sc[4];array<int,3> ix{r.base+i,-1,-1};r.trim(finite18?v18_finite_probe_cursor(finite_probe18):v18_probe_cursor(probe18h));
@@ -329,3 +379,5 @@ extern "C" int graph9_policy(int m,int n,const Row9*r,const int32_t*p,const doub
 extern "C" uint64_t graph_memory_stat(int i){switch(i){case 0:return rows17.size();case 1:return peak17;case 2:return retired17;case 3:return ids17.size();case 4:return all18.dt.size();case 5:return all18.peak;case 6:return all18.base;case 7:return mode18[0].dt.size();case 8:return mode18[0].peak;case 9:return mode18[0].base;case 10:return mode18[1].dt.size();case 11:return mode18[1].peak;case 12:return mode18[1].base;case 13:return ids18.size();default:return 0;}}
 
 extern "C" uint64_t graph_policy_graph_stat(int k){switch(k){case 0:return v17_branch_visits;case 1:return v17_branch_converged;case 2:return v17_prefix_reuses;case 3:return v21_norm_builds;case 4:return v21_norm_matches;case 5:return graph17_steps;case 6:return graph17_reused;case 7:return graph17_saturated;case 8:return graph17_delivered;case 9:return graph17_peak_links;default:return 0;}}
+
+extern "C" uint64_t graph_inference_stat(int k){switch(k){case 0:return normalization_reuses;case 1:return shared_basis_reuses;case 2:return packed_head_evals;case 3:return prototype_rows;case 4:return skipped_zero_products;default:return 0;}}
