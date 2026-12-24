@@ -1,0 +1,33 @@
+diff --git a/lineage/chronological_packet_owner/make_receipt.py b/lineage/chronological_packet_owner/make_receipt.py
+index 0781b1b0b386cd1c9b318787e636991025fbb00a..363f2a3a6c20c07877f237a11e616fa41e07827f 100644
+--- a/lineage/chronological_packet_owner/make_receipt.py
++++ b/lineage/chronological_packet_owner/make_receipt.py
+@@ -29,9 +29,9 @@ def run(tag):
+         early=statistics.median(r['rss_mib'] for r in rss[4:9]);late=statistics.median(r['rss_mib'] for r in rss[-5:])
+         result['limited_plateau']={'early_mib':early,'late_mib':late,'delta_mib':late-early,'allowance_mib':16,'pass':late-early<=16}
+     return result
+-tags=('ref90','cand90','ref900','cand900','final90','final1800','train90','ref90clean','final90clean')
++tags=('ref90','cand90','ref900','cand900','final90','final1800','train90','ref90clean','final90clean','ref90clean2','final90clean2')
+ runs={t:run(t) for t in tags if (w/t/'lineage/native_source_graph'/f'{t}.json').is_file()}
+-checks={k:load(w/(k+'.json')) for k in ('compare90','compare900','comparefinal90','comparetrain90','comparefinal90clean') if (w/(k+'.json')).exists()}
++checks={k:load(w/(k+'.json')) for k in ('compare90','compare900','comparefinal90','comparetrain90','comparefinal90clean','comparefinal90clean2') if (w/(k+'.json')).exists()}
+ assert all(x['pass_all'] for x in checks.values())
+ assert all(r['ledger']['peak']<=1200 for r in runs.values()) and all(r['source_plane']=='full-pretraining' for r in runs.values())
+ weights='lineage/native_source_graph/source_graph.bin';paired='execution/engine_native_trailing_owner.so'
+@@ -52,8 +52,15 @@ out={'checkpoint':'chronological_packet_owner_20261224','parent_commit':'200a4ac
+      'timing_qualification':'Current worker differs in observed throughput from previous checkpoint; parent and experimental 900k replays overlapped native compilation for parts of their wall time, so their speed ratio is not a controlled performance improvement. The earlier packet+ridge metrics build preceded final bounded ridge workspace/optional instrumentation. Final 90k and 1.8M (if completed) use the final score artifact. Do not equate current absolute QPS with the previous 19,093-QPS benchmark or claim a 30k gate.',
+      'limitations':['No new fitting, OOS accuracy/profit training, complete 71.8M population, independently verified walk-forward survivability, or native MT5 EA. Frozen economics remain negative.',
+      'V9 through V11 compact lane packets still retain derived finite source evidence; 120s source window and one-quote provisional slack are not an archive. Exact parity is limited to tested source family; arbitrary future model-family handoff is not certified.',
++     'The compact lane C ABI span is verified on this Linux build; portable/MT5 flat scalar buffer layout and arbitrarily ordered family-handoff support remain unqualified.',
+      'The map advice is replay-only and does not remove the underlying inherited full-prefix timestamp bisections. Re-advising expired mapped ranges can scale with tape length; full live architecture must use bounded chronological indexes.',
+      'Source view APIs retain inherited one-hour structural market context, and compact specialist counterfactual authorization exceptions remain separate from the trade ledger. No indefinite memory guarantee.']}
+-if 'final90clean' in runs and 'ref90clean' in runs:out['matched_clean_90k_gain_percent']=100*(runs['final90clean']['end_to_end_qps']/runs['ref90clean']['end_to_end_qps']-1)
++clean_pairs=[]
++for suffix in ('','2'):
++    a='ref90clean'+suffix;c='final90clean'+suffix
++    if a in runs and c in runs:
++        clean_pairs.append({'parent_qps':runs[a]['end_to_end_qps'],'candidate_qps':runs[c]['end_to_end_qps'],'change_percent':100*(runs[c]['end_to_end_qps']/runs[a]['end_to_end_qps']-1),'order':'parent then candidate' if suffix=='' else 'candidate then parent'})
++out['matched_clean_90k_runs']=clean_pairs
++if clean_pairs:out['matched_clean_90k_mean_gain_percent']=100*(statistics.mean(x['candidate_qps'] for x in clean_pairs)/statistics.mean(x['parent_qps'] for x in clean_pairs)-1)
+ path=b/'receipts/chronological_packet_owner_receipt.json';path.write_text(json.dumps(out,indent=2)+'\n')
+ print('receipt',path,'tests',list(checks),'training',bool(train),'long',long and long['all_match'])
