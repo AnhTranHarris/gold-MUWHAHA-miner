@@ -1,0 +1,498 @@
+diff --git a/lineage/cooperative_policy_owner/rebuild_execution.py b/lineage/cooperative_policy_owner/rebuild_execution.py
+index 7e124a6..24299ea 100644
+--- a/lineage/cooperative_policy_owner/rebuild_execution.py
++++ b/lineage/cooperative_policy_owner/rebuild_execution.py
+@@ -1,7 +1,7 @@
+ """Build the paired native runtime in an isolated stage, never mutate protected files."""
+ from pathlib import Path
+ import argparse, tempfile, shutil, subprocess, sys
+-p=argparse.ArgumentParser();p.add_argument('runtime',type=Path);p.add_argument('stage',type=Path);a=p.parse_args()
++p=argparse.ArgumentParser();p.add_argument('runtime',type=Path);p.add_argument('stage',type=Path);p.add_argument('--learning-qc',action='store_true');a=p.parse_args()
+ r=a.runtime.resolve();s=a.stage.resolve();d=Path(__file__).resolve().parent.parent
+ if not r.is_dir() or s.exists() or s==r or r in s.parents or d.parent in s.parents:raise ValueError('Fresh external stage required')
+ s.mkdir(parents=True)
+@@ -15,5 +15,5 @@ with tempfile.TemporaryDirectory() as t:
+    dest=s/f.relative_to(o)
+    if dest.is_symlink():dest.unlink()
+    dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(f,dest)
+-subprocess.run([sys.executable,str(d/'native_trailing/build.py'),str(s)],check=True)
++subprocess.run([sys.executable,str(d/'native_trailing/build.py'),str(s),*(['--learning-qc'] if a.learning_qc else [])],check=True)
+ print(s/'engine_native_trailing.so')
+diff --git a/lineage/native_trailing/build.py b/lineage/native_trailing/build.py
+index 436eea0..0e7ab5e 100644
+--- a/lineage/native_trailing/build.py
++++ b/lineage/native_trailing/build.py
+@@ -5,8 +5,10 @@ runtime=Path(sys.argv[1]).resolve();here=Path(__file__).resolve().parent
+ s=(runtime/'build_h06r4r_event_engine.sh').read_text()
+ s=s.replace('python add_h06r4r_event_engine.py "$scratch/engine.cpp"','\n'.join(f'python add_h06r4{k}_{name}_engine.py "$scratch/engine.cpp"' for k,name in [('r','event'),('t','fill'),('u','contract'),('w','memory'),('n','hypothesis'),('b','hazard'),('d','surface'),('e','atlas'),('f','sequence')]))
+ s=s.replace('cd "$(dirname "$0")"','')
+-s=s.replace('g++ -O2 -std=c++17','python add_hft08_active_guard_engine.py "$scratch/engine.cpp"\npython add_plerci_cliff_observer.py "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'native_cooperation/install_event_stream.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'native_lifecycle/install_live_hft.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'native_protection/install_protection.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here/'install_trailing.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'execution_event_owner/install.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'source_receipt_owner/install_pair.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'operational_retirement/install_pair.py'))+' "$scratch/engine.cpp"\ng++ -O2 -ffp-contract=off -std=c++17')
++s=s.replace('g++ -O2 -std=c++17','python add_hft08_active_guard_engine.py "$scratch/engine.cpp"\npython add_plerci_cliff_observer.py "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'native_cooperation/install_event_stream.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'native_lifecycle/install_live_hft.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'native_protection/install_protection.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here/'install_trailing.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'execution_event_owner/install.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'source_receipt_owner/install_pair.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'operational_retirement/install_pair.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'paired_learning_owner/install.py'))+' "$scratch/engine.cpp"\ng++ -O2 -ffp-contract=off -std=c++17')
+ s=s.replace('mv "$scratch/engine.so" engine_aovl_h06r4r_event.so','grep " T hg_native_lifecycle_bind$" "$scratch/symbols"\nmv "$scratch/engine.so" engine_native_trailing.so')
++if "--learning-qc" in sys.argv:
++ s=s.replace("g++ -O2 -ffp-contract=off -std=c++17","g++ -O2 -ffp-contract=off -std=c++17 -DTL_PAIR_LEARNING_QC")
+ if "--prepare-only" in sys.argv:
+  s=s.replace('g++ -O2 -ffp-contract=off -std=c++17','mkdir -p "$PWD/generated"; cp "$scratch/"* "$PWD/generated/"\nprintf "%s\\n" "$scratch" > /dev/null\nexit 0\ng++ -O2 -ffp-contract=off -std=c++17')
+ subprocess.run(['bash','-s'],input=s,text=True,check=True,cwd=runtime)
+diff --git a/lineage/native_trailing/driver.cpp b/lineage/native_trailing/driver.cpp
+index 1612f04..9b31f32 100644
+--- a/lineage/native_trailing/driver.cpp
++++ b/lineage/native_trailing/driver.cpp
+@@ -169,7 +169,7 @@ int main(int argc,char**argv){try{
+    fprintf(stderr," lane=%s",e==&engine?"actual":"corrective");
+    for(int z:{0,1,4,5,6,7})fprintf(stderr," book%d=%lld",z,(long long)rolling_stat(e->handle,z));
+    fprintf(stderr," ctx=%lld ctx_peak=%lld",(long long)memory_stat2(e->handle,0),(long long)memory_stat2(e->handle,1));
+-   for(int z=0;z<24;z++)fprintf(stderr," delivery%d=%lld",z,(long long)delivery_stat(e->handle,z));
++   for(int z=0;z<33;z++)fprintf(stderr," delivery%d=%lld",z,(long long)delivery_stat(e->handle,z));
+   }fprintf(stderr,"\n");
+  };
+  auto start=chrono::steady_clock::now();op_sink::ReceiptSink trace(out+".pred",ios::binary),peers(out+".peer",ios::binary);uint64_t candidates=0,edges[3][3]{};
+diff --git a/lineage/paired_learning_owner/README.md b/lineage/paired_learning_owner/README.md
+new file mode 100644
+index 0000000..58a79b6
+--- /dev/null
++++ b/lineage/paired_learning_owner/README.md
+@@ -0,0 +1,75 @@
++# Cooperative paired learning and HFT07 market witness — 2026-12-24
++Research candidate, not promoted. Protected parent archive SHA-256
++`370d7e81ac49b8e1278990ad1d02b28d4917a1fab85e62d177fa70e475247d3c`;
++Git parent `0e77de4ba6e25b3e6b8703b3f9cca6b305c10772`.
++
++## Authority preservation
++- Actual, Maximum Profit and Maximum Loss retain distinct learner and economic
++  responsibilities within the six directed relationships. No opposite-side
++  realized cash is assigned to Actual. Earlier matured and prior-published
++  forecasts remain authorized by the same chronology.
++- The two downstream policy lanes (Actual and Corrective observer) now share
++  one **Framework computation** while their ordered native lifecycle event
++  streams are exactly equivalent, starting from the empty common frontier.
++  This is not a merger of the three ledgers or two policies. The observer
++  publishes the current decision once; the actual policy receives it under
++  exact decision identity. If a fill/settlement event differs, the actual
++  lane forks the bounded learning context and current six-edge state before
++  the next quote; it then calculates independently. Rejoin is not assumed.
++  Late specialist binding is not authorized in this operational ABI; a
++  bound source, routes or independent adviser cannot use the shared learner.
++  Separate full source-plane AOVL/V1–V21 computations are unchanged.
++- Each nondiverged offer avoids duplicate 264-coordinate preparation,
++  per-record contextual similarity, independent six-edge moment/cross-horizon
++  reconstruction, teacher calibration and publication. Each quote avoids
++  duplicate context expiry. Sparse eligible horizon masks and cached old
++  context references preserve increasing original loop order and exact
++  arithmetic, not a new model or approximation.
++- HFT07: each market witness may be shared only on exact ID/fill/side/anchor
++  and received quote. One chronological hypothetical threshold/latency
++  path, no repeated raw reconstruction; mature best executable candidate is
++  economic-neutral until each lane compares its own realized net. Diverging
++  anchors use separate paths. Menu adaptation sweeps each bounded economic
++  book once, accumulating per-action and window weights in original reverse
++  chronological order. No teacher or ledger is shared based only on a score.
++- Unconditionally recorded R08 first-commit rows were used by the legacy
++  diagnostic export only; no such records in the paired operational path.
++  Genuine R08/trailing policy, active obligations and other receipts unchanged.
++- 120,000-ms trade ledger retention and 1,200-quote rolling hard cap (550
++  informational benchmark) retain their original clock. Specialist context
++  has the inherited 122-second allowance for decision to fill delay; V17
++  125-second specialist evidence exception remains. These are explicitly
++  distinguished from the trade ledgers. No model fitting or market-date
++  authorization change. Source data remains pinned read-only.
++
++## Rebuild
++The full bundle and protected external original runtime/tape are required.
++Use the pinned Python 3.12 dependency overlay from requirements-runtime.txt.
++No writes into the original runtime.
++
++```bash
++python lineage/cooperative_policy_owner/rebuild_execution.py /protected/triple_ledger_cumulative /fresh/pair-stage
++cp /fresh/pair-stage/engine_native_trailing.so execution/engine_native_trailing_owner.so
++python lineage/single_execution_owner/build_owner.py
++python lineage/single_execution_owner/build_owner.py --training-only
++python lineage/paired_learning_owner/seal.py
++python restore_and_run.py --runtime /protected/triple_ledger_cumulative --work /fresh/verify --verify-only
++python restore_and_run.py --runtime /protected/triple_ledger_cumulative --work /fresh/full --n 900000 --tag full
++```
++
++The optional diagnostic library **is not embedded** in the operational or
++training binaries. Build in a separate stage with
++`rebuild_execution.py ... --learning-qc`. Run the exported
++`hg_paired_learning_synthetic_qc()` using ctypes and the stage library path.
++For real replay oracle QC copy the bundle to a separate directory, substitute
++the diagnostic execution library, reseal and run a 90k witness. This compares
++the original independent learner to the shared learner on each identical
++decision, with explicit field/array equality (no struct padding comparisons).
++`TL_PAIR_FORCE_FORK=30000` exercises a forced fork in the QC-only library.
++Use the inherited test_h7 oracle extended by test_h7.cpp in this directory
++against the generated H7 header. Full measured receipt is
++`receipts/paired_learning_owner_receipt.json`. The counters 24–32 of
++EXECUTION_FRONTIER are learning_built, delivered, forks, reused_expiry,
++H7_market_builds, shared_anchors, shared_receives, retired_R08_records and
++QC member comparison counts. Logical comparisons of array members are counted
++as one check; all contained elements are compared.
+diff --git a/lineage/paired_learning_owner/build.sh b/lineage/paired_learning_owner/build.sh
+new file mode 100755
+index 0000000..c32dd79
+--- /dev/null
++++ b/lineage/paired_learning_owner/build.sh
+@@ -0,0 +1,11 @@
++#!/usr/bin/env bash
++set -euo pipefail
++d="$(cd "$(dirname "$0")" && pwd)"
++b="$(cd "$d/../.." && pwd)"
++r="$(realpath "${1:?protected runtime}")"
++stage="$(realpath -m "${2:?fresh stage}")"
++python "$b/lineage/cooperative_policy_owner/rebuild_execution.py" "$r" "$stage"
++cp "$stage/engine_native_trailing.so" "$b/execution/engine_native_trailing_owner.so"
++python "$b/lineage/single_execution_owner/build_owner.py"
++python "$b/lineage/single_execution_owner/build_owner.py" --training-only
++python "$d/seal.py"
+diff --git a/lineage/paired_learning_owner/install.py b/lineage/paired_learning_owner/install.py
+new file mode 100644
+index 0000000..f3b3351
+--- /dev/null
++++ b/lineage/paired_learning_owner/install.py
+@@ -0,0 +1,175 @@
++"""Install a cooperative downstream owner after the protected paired overlays.
++The full source-plane specialist connection is not merged or disabled.
++"""
++from pathlib import Path
++import sys,shutil
++p=Path(sys.argv[1]); stage=Path.cwd(); h=Path(__file__).resolve().parent
++def rep(s,a,b):
++ if s.count(a)!=1:raise RuntimeError((a,s.count(a)))
++ return s.replace(a,b)
++def write(f,s):
++ if f.is_symlink():f.unlink()
++ f.write_text(s)
++# H7 common market witness; each lane still owns its close, net, calibration and action.
++f=stage/'parent/c43/native_headers/h7_path_owner.hpp';s=f.read_text()
++s=rep(s,'int result=-1,result_value=0,result_net=0;', 'int result=-1,result_value=0;')
++s=rep(s,'if(result>=0){if(net!=result_net)throw std::logic_error("H7 independent economic witness");value=result_value;return result;}\n  result_net=net;value=std::max(0,net);int acbest=0;', 'if(result>=0){value=std::max(0,net);if(result_value>value){value=result_value;return result;}return 0;}\n  value=0;int acbest=0;')
++s=rep(s,'result=acbest;result_value=value;return result;', 'result=acbest;result_value=value;value=std::max(0,net);if(result_value>value){value=result_value;return result;}return 0;')
++write(f,s)
++f=stage/'parent/c43/native_headers/holding_feedback.hpp';s=f.read_text()
++s=rep(s,'std::map<int,H7ForwardPath> paths;', '''std::map<int,std::shared_ptr<H7ForwardPath>> paths;
++ HoldBook* market_peer=nullptr;
++ uint64_t shared_anchors=0,shared_receives=0,market_builds=0;''')
++s=rep(s,'it->second.anchor!=p.hold_anchor','it->second->anchor!=p.hold_anchor')
++s=rep(s,'auto&v=paths[p.i];v.init(q,p.f,p.s,j);++path_resets;', '''auto&v=paths[p.i];v.reset();
++   if(market_peer){auto z=market_peer->paths.find(p.i);if(z!=market_peer->paths.end()){auto&x=*z->second;if(x.f==p.f&&x.s==p.s&&x.anchor==j&&x.last==j){v=z->second;++shared_anchors;}}}
++   if(!v){v=std::make_shared<H7ForwardPath>();v->init(q,p.f,p.s,j);++market_builds;}++path_resets;''')
++s=s.replace('it->second.f','it->second->f').replace('it->second.s','it->second->s').replace('it->second.anchor','it->second->anchor')
++s=rep(s,'return it->second.best(q,a.net,value);','return it->second->best(q,a.net,value);')
++s=rep(s,'if(forward_delivery)for(auto&[id,v]:paths)if(!v.invalid&&!v.complete){v.receive(q,j);++path_steps;}','''if(forward_delivery)for(auto&[id,p]:paths){auto&v=*p;if(v.last==j){++shared_receives;continue;}if(!v.invalid&&!v.complete){v.receive(q,j);++path_steps;}}''')
++# Across all action arms: still separate books and per-recipient statistics.
++# Cumulative weights retain original per-action newest-to-oldest operation order.
++a=s.index('  for(int r=off[h];r<off[h+1];r++){')
++b=s.index('   for(int m=0;m<4;m++){',a)
++old=s[a:b]
++s=s[:a]+'''  // One causal chronological sweep per economic book rather than polling
++  // each book again for every action and time window. Sum order is unchanged.
++  struct Sum{double w=0,y=0;};Sum aa[71][4]{},cc[71][4]{};
++  bool requested[71]{};bool any=false;
++  for(int r=off[h];r<off[h+1];r++){int a=act[r];if(a<1||a>70)throw std::logic_error("H7 action");if(t7(a)>prev&&pred[3LL*r+(prev>0)]+.35001f>=.30f){requested[a]=true;any=true;}}
++  if(any){
++   auto accumulate=[&](const auto&book,Sum (*out)[4],bool corrective){
++    for(auto it=book.rbegin();it!=book.rend();++it){auto delta=now-it->t;bool in=false;for(int w=0;w<4;w++)in|=delta<=W[w];if(!in)break;
++     int a=it->action;if(a<1||a>70||!requested[a])continue;
++     double wt=std::exp(-std::abs(it->mark-mark)/100.)*(it->trend==tr?1.:.25)*std::exp(-std::abs(it->age-age)/5000.);
++     double y=wt*(corrective?std::min(1.,it->cash/500.):double(it->success));
++     for(int w=0;w<4;w++)if(delta<=W[w]){out[a][w].w+=wt;out[a][w].y+=y;}
++    }
++   };accumulate(actual[g],aa,false);accumulate(correct[g],cc,true);
++  }
++  for(int r=off[h];r<off[h+1];r++){int a=act[r];if(t7(a)<=prev)continue;float sc=pred[3LL*r+(prev>0)],pr=pred[3LL*r+2];double adj=0,bonus=0;
++   if(sc+.35001f>=.30f)for(int w=0;w<4;w++){auto x=aa[a][w],y=cc[a][w];if(x.w){adj+=WT[w]*(x.y-pr*x.w)/(x.w+8);++stats[2];}if(y.w){bonus+=WT[w]*.10*y.y/(y.w+8);++stats[3];}}
++''' +s[b:]
++# Original menu may legitimately include action 0; t7 check filters it in
++# legacy path. Do not reject zero if present; preserve its original action.
++s=s.replace('if(a<1||a>70)throw','if(a<0||a>70)throw').replace('if(a<1||a>70||!requested[a])','if(a<0||a>70||!requested[a])')
++write(f,s)
++# Common current cooperative six-edge learner, with explicit fork.
++f=stage/'cooperative_learning.hpp';s=f.read_text()
++s=rep(s,'    int64_t decisions()const{return processed;}', '''    // Valid only on the paired operational lanes: AOVL/route producers are
++    // separately owned by the source engine; a bound producer may never fork.
++    void fork_learning_from(const Framework&src){
++        if(!active_||!src.active_||!bounded_context||!src.bounded_context||source_aovl.enabled()||src.source_aovl.enabled()||context_limit!=src.context_limit||range05_published||range05_matured||src.range05_published||src.range05_matured)throw std::logic_error("unqualified cooperative learning fork");
++        rolling_context=src.rolling_context;context_first=src.context_first;context_peak=src.context_peak;
++        students=src.students;frontier=src.frontier;now=src.now;processed=src.processed;opportunity=src.opportunity;
++    }
++    int64_t decisions()const{return processed;}''')
++# Preserve the original learner as a reference only in the separate QC build.
++a=s.index('    void learn(int k,int64_t d,int64_t t,const float*fast')
++b=s.index('\n};\n}',a)
++legacy=s[a:b].replace('    void learn(', '    void learn_reference(',1)
++# Reuse the old context reference, and build available outcome masks once. The
++# original directional/horizon ordering and every accumulation remain unchanged.
++s=rep(s,'const double wt=age<=120000?hg43::Specialist::similarity(cur.context,context_at(old).context):0.;','''const auto&past=context_at(old);
++            const double wt=age<=120000?hg43::Specialist::similarity(cur.context,past.context):0.;
++            unsigned masks[B][S]{};bool available[B]{};
++            for(int b=0;b<B;b++)for(int s=0;s<S;s++)for(int h=0;h<H;h++)if(o[b][s][h].available){masks[b][s]|=1u<<h;available[b]=true;}
++''')
++s=rep(s,'for(int th=0;th<H;th++)for(int rh=0;rh<H;rh++){\n                        const auto&u=o[e[0]][a0][th];const auto&v=o[e[1]][b0][rh];\n                        if(!u.available||!v.available)continue;', '''for(unsigned tm=masks[e[0]][a0];tm;tm&=tm-1)for(unsigned rm=masks[e[1]][b0];rm;rm&=rm-1){
++                        int th=__builtin_ctz(tm),rh=__builtin_ctz(rm);
++                        const auto&u=o[e[0]][a0][th];const auto&v=o[e[1]][b0][rh];''')
++s=rep(s,'bool teacher_mature=false;\n                    for(int ts=0;ts<S;ts++)for(int th=0;th<H;th++)\n                        teacher_mature|=o[e[0]][ts][th].available;\n                    if(teacher_mature)', 'if(available[e[0]])')
++s=s.replace('const auto&f=context_at(old).published[e[0]][origin][ts][th];','const auto&f=past.published[e[0]][origin][ts][th];')
++s=s.replace('if(f.known()&&f.latest>=context_at(old).ordinal)','if(!f.known())continue;if(f.latest>=past.ordinal)')
++b=s.index('\n};\n}',s.index('    void learn(int k,int64_t d,int64_t t,const float*fast'))
++s=s[:b]+'''
++#ifdef TL_PAIR_LEARNING_QC
++'''+legacy+'''
++    // Explicit exact-value comparison; avoid comparing struct padding.
++    uint64_t check_learning(const Framework&ref)const{
++      if(frontier!=ref.frontier||now!=ref.now||processed!=ref.processed||opportunity!=ref.opportunity||context_first!=ref.context_first||rolling_context.size()!=ref.rolling_context.size()){
++        fprintf(stderr,"learning QC frontier: %lld/%lld time %lld/%lld processed %lld/%lld opportunity %d/%d first %zu/%zu size %zu/%zu\\n",(long long)frontier,(long long)ref.frontier,(long long)now,(long long)ref.now,(long long)processed,(long long)ref.processed,opportunity,ref.opportunity,context_first,ref.context_first,rolling_context.size(),ref.rolling_context.size());throw std::logic_error("learning QC frontier");}
++      uint64_t count=0;
++      auto chk=[&](const auto&x,const auto&y){if(x!=y)throw std::logic_error("learning QC mismatch");++count;};
++      auto fc=[&](const Forecast&x,const Forecast&y){chk(x.w,y.w);chk(x.sum,y.sum);chk(x.square,y.square);chk(x.latest,y.latest);};
++      auto sig=[&](const Signals&x,const Signals&y){for(int b=0;b<B;b++)for(int s=0;s<S;s++)for(int h=0;h<H;h++)fc(x[b][s][h],y[b][s][h]);};
++      for(int b=0;b<B;b++){
++       const auto&u=students[b];const auto&v=ref.students[b];chk(u.book,v.book);sig(u.published,v.published);
++       for(int z=0;z<2;z++){
++        const auto&x=u.teacher[z];const auto&y=v.teacher[z];chk(x.teacher,y.teacher);chk(x.recipient,y.recipient);chk(x.cases,y.cases);chk(x.window_count,y.window_count);
++        for(size_t k=0;k<x.pair.size();k++){const auto&a=x.pair[k];const auto&b=y.pair[k];
++#define TL_CHK(field) chk(a.field,b.field)
++         TL_CHK(weight);TL_CHK(teacher_sum);TL_CHK(receiver_sum);TL_CHK(teacher_sq);TL_CHK(receiver_sq);TL_CHK(cross);TL_CHK(signs);TL_CHK(unique);TL_CHK(latency_weight);TL_CHK(latency_teacher);TL_CHK(latency_receiver);TL_CHK(latency_cross);TL_CHK(persistence_teacher);TL_CHK(persistence_receiver);TL_CHK(teacher_total);TL_CHK(receiver_total);TL_CHK(count);TL_CHK(latest);
++        }
++        for(size_t k=0;k<x.calibration.size();k++){const auto&a=x.calibration[k];const auto&b=y.calibration[k];TL_CHK(weight);TL_CHK(sum_forecast);TL_CHK(sum_outcome);TL_CHK(forecast_sq);TL_CHK(outcome_sq);TL_CHK(cross);TL_CHK(squared_error);TL_CHK(count);TL_CHK(latest);}
++#undef TL_CHK
++       }
++      }
++      const auto&x=context_at(opportunity);const auto&y=ref.context_at(opportunity);chk(x.ordinal,y.ordinal);chk(x.time,y.time);chk(x.clocks,y.clocks);chk(x.context.g,y.context.g);chk(x.context.valid,y.context.valid);for(int b=0;b<B;b++)sig(x.published[b],y.published[b]);return count;
++    }
++#endif
++'''+s[b:]
++write(f,s)
++s=p.read_text()
++# All accessors and policies see their lane's same exact canonical learning state.
++s=rep(s,'hg3::Framework reciprocal;', '''hg3::Framework reciprocal;
++ hg3::Framework* shared_learning=nullptr;
++ uint64_t learning_built=0,learning_delivered=0,learning_forks=0,learning_expiration_reused=0,learning_qc_fields=0;
++ hg3::Framework& learning(){return shared_learning?*shared_learning:reciprocal;}
++ const hg3::Framework& learning()const{return shared_learning?*shared_learning:reciprocal;}
++ void split_learning(){if(shared_learning){reciprocal.fork_learning_from(*shared_learning);shared_learning=nullptr;++learning_forks;}}
++''')
++s=s.replace('reciprocal.','learning().')
++# Fix intentional local storage dereference in fork, and pass-through ABI references.
++s=s.replace('learning().fork_learning_from(*shared_learning)','reciprocal.fork_learning_from(*shared_learning)')
++s=s.replace('advanced.bind_learning(k,reciprocal,routes)','advanced.bind_learning(k,learning(),routes)')
++s=s.replace('->reciprocal;if(!f.enabled())','->learning();if(!f.enabled())')
++a='''if(learning().enabled()){
++     std::array<float,84> peer_top{}; hg43::feature(sense42->sensor.clocks.q,int(sense42->sensor.clocks.q.size())-1,peer_top.data());'''
++b='''if(learning().enabled()&&shared_learning){
++     if(learning().last_frontier()!=j-1||learning().decisions()!=k+1||learning().aovl().enabled()||routes.enabled()||advanced.enabled()||range05.enabled())throw std::logic_error("cooperative delivery identity");
++     ++learning_delivered;
++#ifdef TL_PAIR_LEARNING_QC
++     std::array<float,84> peer_top{};hg43::feature(sense42->sensor.clocks.q,int(sense42->sensor.clocks.q.size())-1,peer_top.data());
++     reciprocal.learn_reference(k,j-1,dt,sense42_features.data()+180LL*packet_slot(k),peer_top.data(),sense42->sensor.clocks.view(),dl41,loss_book);
++     // Corrective already advanced this received quote; the actual's
++     // prefill learner used the previous frontier. Align ONLY expiration
++     // of the reference to the current received timestamp for comparison.
++     reciprocal.expire_context(q[j].t);
++     learning_qc_fields+=learning().check_learning(reciprocal);
++#endif
++   }else if(learning().enabled()){
++     ++learning_built;std::array<float,84> peer_top{}; hg43::feature(sense42->sensor.clocks.q,int(sense42->sensor.clocks.q.size())-1,peer_top.data());'''
++s=rep(s,a,b)
++s=rep(s,'if(learning().enabled())learning().publish_entry(k,native_entry);','''if(learning().enabled()){if(shared_learning){for(const auto&e:native_entry)if(e.valid)throw std::logic_error("independent adviser requires learning split");}else learning().publish_entry(k,native_entry);}''')
++s=rep(s,'learning().expire_context(now);','''if(shared_learning){++learning_expiration_reused;
++#ifdef TL_PAIR_LEARNING_QC
++ reciprocal.expire_context(now);
++#endif
++ }else learning().expire_context(now);''')
++s=rep(s,'hold.paths.at(a.id).f','hold.paths.at(a.id)->f')
++s=rep(s,'hold.paths.at(a.id).s','hold.paths.at(a.id)->s')
++# Only activate at empty bootstrap after all original authorities are configured.
++s=rep(s,'r->pair_schedule=&a.pair_owned_schedule;}return 1;', '''r->pair_schedule=&a.pair_owned_schedule;}
++  if(o.learning().enabled()&&a.learning().enabled()&&!o.learning().aovl().enabled()&&!a.learning().aovl().enabled()&&!o.range05full.enabled()&&!a.range05full.enabled()&&!o.joint_entry_consumer&&!a.joint_entry_consumer&&o.learning().decisions()==0&&a.learning().decisions()==0){
++    a.shared_learning=&o.reciprocal;
++  }
++  a.hold.market_peer=&o.hold;
++  return 1;''')
++# Proven divergence at current market frontier. The learning step used the
++# preceding frontier and therefore may be shared even when this quote splits.
++s=rep(s,'a.book_equivalent=false;++a.book_splits;', 'a.book_equivalent=false;++a.book_splits;a.split_learning();')
++s=rep(s,'o.equivalent_view=nullptr;\n  if(common)', '''o.equivalent_view=nullptr;
++  // Diagnostic forced fork exercises exactly the same copy-on-divergence path.
++  #ifdef TL_PAIR_LEARNING_QC
++  static const int forced=[](){auto*x=getenv("TL_PAIR_FORCE_FORK");return x?atoi(x):-1;}();
++  if(j==forced)a.split_learning();
++  #endif
++  if(common)''')
++# The original record is exclusively a diagnostic export; no runtime reader.
++s=rep(s,'r08_commit_records.push_back({p.i,p.trailing.first_commit});','if(!order_receipts.enabled())r08_commit_records.push_back({p.i,p.trailing.first_commit});')
++s=rep(s,'case 23:return r.book_rejoins;', '''case 23:return r.book_rejoins;
++ case 24:return r.learning_built;case 25:return r.learning_delivered;case 26:return r.learning_forks;case 27:return r.learning_expiration_reused;
++ case 28:return r.hold.market_builds;case 29:return r.hold.shared_anchors;case 30:return r.hold.shared_receives;case 31:return r.r08_commit_records.size();case 32:return r.learning_qc_fields;''')
++s+='\n'+(h/'synthetic_qc.inc').read_text()
++p.write_text(s)
+diff --git a/lineage/paired_learning_owner/monitor.py b/lineage/paired_learning_owner/monitor.py
+new file mode 100644
+index 0000000..4045dbb
+--- /dev/null
++++ b/lineage/paired_learning_owner/monitor.py
+@@ -0,0 +1,29 @@
++"""External process memory attribution; no runtime histories or trading logic."""
++import sys,time,subprocess,psutil,json,statistics
++from pathlib import Path
++label=sys.argv[1];cmd=sys.argv[2:];samples=[];start=time.monotonic()
++with open(label+'.log','w') as out:
++ p=subprocess.Popen(cmd,stdout=out,stderr=subprocess.STDOUT);proc=psutil.Process(p.pid)
++ while p.poll() is None:
++  try:
++   children=[proc]+proc.children(recursive=True); best=None;size=0
++   for c in children:
++    try:
++     rss=c.memory_info().rss;size+=rss
++     if best is None or rss>best[0]:best=(rss,c)
++    except psutil.Error:pass
++   if best:
++    m={}
++    try:
++     for line in Path(f'/proc/{best[1].pid}/smaps_rollup').read_text().splitlines():
++      k,_,v=line.partition(':')
++      if k in ('Rss','Pss','Pss_Anon','Pss_File','Anonymous','Private_Dirty','Shared_Clean'):m[k]=int(v.split()[0])*1024
++    except (OSError,ValueError):pass
++    samples.append({'time_s':round(time.monotonic()-start,2),'tree_rss':size,'max_process_rss':best[0],'memory':m})
++  except psutil.Error:pass
++  time.sleep(1)
++ rc=p.wait()
++d={'returncode':rc,'elapsed_s':time.monotonic()-start,'samples':samples,'max_process_rss':max((s['max_process_rss'] for s in samples),default=0)}
++Path(label+'.memory.json').write_text(json.dumps(d,indent=2))
++print(f'{label}: exit {rc}, {d["elapsed_s"]:.2f}s, peak process RSS {d["max_process_rss"]/1048576:.2f} MiB',flush=True)
++sys.exit(rc)
+diff --git a/lineage/paired_learning_owner/seal.py b/lineage/paired_learning_owner/seal.py
+new file mode 100644
+index 0000000..c15bdee
+--- /dev/null
++++ b/lineage/paired_learning_owner/seal.py
+@@ -0,0 +1,29 @@
++from pathlib import Path
++import hashlib,json
++b=Path(__file__).resolve().parents[2];p=b/'manifest.json';m=json.loads(p.read_text())
++def sha(x):
++ with x.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
++# Refresh only changed build artifact pins. The original runtime, source tape
++# and frozen fitted banks remain independently pinned by the parent.
++c=b/'lineage/upstream_redesign/owner_catalog.json';d=json.loads(c.read_text())
++for bank in d['bundles']:
++ for k in list(bank['lineage_pins']):
++  if k in ('single_execution_owner/owner.so','native_source_graph/source_graph.so'):bank['lineage_pins'][k]=sha(b/'lineage'/k)
++ for k in list(bank.get('runtime_pins',{})):
++  if k=='engine_native_trailing_owner.so':bank['runtime_pins'][k]=sha(b/'execution'/k)
++c.write_text(json.dumps(d,indent=2)+'\n')
++g=b/'lineage/native_trailing/MANIFEST.sha256'
++# The parent intentionally omits historical research output files.
++g.write_text(''.join(sha(g.parent/line.split(maxsplit=1)[1])+'  '+line.split(maxsplit=1)[1]+'\n' for line in g.read_text().splitlines() if (g.parent/line.split(maxsplit=1)[1]).is_file()))
++g=b/'lineage/native_source_graph/MANIFEST.sha256'
++g.write_text(''.join(sha(g.parent/line.split(maxsplit=1)[1])+'  '+line.split(maxsplit=1)[1]+'\n' for line in g.read_text().splitlines()))
++g=b/'lineage/resident_inference/MANIFEST.sha256'
++g.write_text(''.join(sha(g.parent/line.split(maxsplit=1)[1])+'  '+line.split(maxsplit=1)[1]+'\n' for line in g.read_text().splitlines()))
++m['checkpoint']='paired_learning_owner_20261224'
++r=b/'receipts/paired_learning_owner_receipt.json'
++m['candidate_status']='paired_learning_qc_pending' if not r.exists() else 'research_candidate_unpromoted'
++m['validation']={'status':m['candidate_status'],'promotion':False,'walk_forward':'unproven','mt5':'unqualified','full_population':'pending'}
++if r.exists():m['validation']['receipt']=str(r.relative_to(b))
++m['paired_learning_contract']={'parent_commit':'0e77de4ba6e25b3e6b8703b3f9cca6b305c10772','parent_archive_sha256':'370d7e81ac49b8e1278990ad1d02b28d4917a1fab85e62d177fa70e475247d3c','target_qps':300000,'intermediate_qps':30000,'trade_ledger_ttl_ms':120000,'quote_cap':1200,'normal_benchmark':550,'model_weights_changed':False,'training_performed':False,'default_source_plane':'full-pretraining','no_promotion':True}
++m['files']={str(f.relative_to(b)):sha(f) for f in sorted(b.rglob('*')) if f.is_file() and f!=p and '__pycache__' not in f.parts}
++p.write_text(json.dumps(m,indent=2)+'\n')
+diff --git a/lineage/paired_learning_owner/synthetic_qc.inc b/lineage/paired_learning_owner/synthetic_qc.inc
+new file mode 100644
+index 0000000..2aba2bf
+--- /dev/null
++++ b/lineage/paired_learning_owner/synthetic_qc.inc
+@@ -0,0 +1,34 @@
++#ifdef TL_PAIR_LEARNING_QC
++// Offline stress: deliberately different monetary settlements after fork.
++// Compare every numeric relationship/forecast member to an independent
++// original learner across the causal pre-divergence and divergent branches.
++extern "C" int hg_paired_learning_synthetic_qc(){
++ try{
++  hg3::Framework shared,branch,ref0,ref1;
++  hg41::Ledger dual[2];maxloss::Ledger loss[2];
++  for(auto*r:{&shared,&branch,&ref0,&ref1})r->init(64,true);
++  for(int x=0;x<2;x++){dual[x].init(128);loss[x].init(128);}
++  float fast[180]{},top[84]{};std::array<int64_t,80> clock{};
++  uint64_t fields=0;int differences=0;
++  for(int j=0;j<100;j++){
++   int64_t t=1000LL*j;int b=10000+(j%23)*13,a=b+10;
++   for(int x=0;x<2;x++){dual[x].quote(j,t,b,a);loss[x].quote(j,t,b,a);}
++   if(j%2==0&&j<80){int k=j/2;
++    for(int z=0;z<180;z++)fast[z]=float((z+j)%19-9)/4;for(int z=0;z<84;z++)top[z]=float((z+j)%7-3)/3;
++    shared.learn(k,j,t,fast,top,clock,dual[0],loss[0]);
++    ref0.learn_reference(k,j,t,fast,top,clock,dual[0],loss[0]);
++    ref1.learn_reference(k,j,t,fast,top,clock,dual[1],loss[1]);
++    fields+=shared.check_learning(ref0);
++    if(k==12){branch.fork_learning_from(shared);fields+=branch.check_learning(ref1);}
++    else if(k>12){branch.learn(k,j,t,fast,top,clock,dual[1],loss[1]);fields+=branch.check_learning(ref1);}
++    else fields+=shared.check_learning(ref1);
++    if(k>12){auto&x=shared.learner(hg3::ACTUAL).published[hg3::ACTUAL][0][0];auto&y=branch.learner(hg3::ACTUAL).published[hg3::ACTUAL][0][0];differences+=x.sum!=y.sum;}
++    for(int x=0;x<2;x++){dual[x].fill(2*k,j,t,b,a,k%2,1);loss[x].fill(2*k,j,t,b,a,k%2,1);}
++   }
++   if(j%2==1&&j<80){int k=j/2;for(int x=0;x<2;x++){int net=(k>=12&&x==1)?-200:100;dual[x].settle(2*k,j,t,net);loss[x].settle(2*k,j,t,net);}}
++  }
++  fprintf(stderr,"PAIR_LEARNING_SYNTHETIC fields=%llu distinct_post_fork_publications=%d\n",(unsigned long long)fields,differences);
++  return differences>0?1:0;
++ }catch(const std::exception&e){fprintf(stderr,"PAIR_LEARNING_SYNTHETIC failure: %s\n",e.what());return 0;}
++}
++#endif
+diff --git a/lineage/paired_learning_owner/test_h7.cpp b/lineage/paired_learning_owner/test_h7.cpp
+new file mode 100644
+index 0000000..285cc57
+--- /dev/null
++++ b/lineage/paired_learning_owner/test_h7.cpp
+@@ -0,0 +1,54 @@
++#include <algorithm>
++#include <array>
++#include <cstdint>
++#include <climits>
++#include <iostream>
++#include <vector>
++#include <fstream>
++#include <random>
++#include <stdexcept>
++struct Q{int64_t t;int32_t b,a;};
++constexpr int CUT=26500,MAXAGE=30000,GAP=2000,T7[]={0,100,200,300,500},H7[]={250,500,1000,2000,5000,10000,30000};
++int cash(const Q*q,int f,int j,int s){return s?q[f].b-q[j].a-2:q[j].b-q[f].a-2;}
++struct H7Pending{int f,s,anchor,action,trend,mark,net;int64_t closed;bool reached;};
++#include "h7_path_owner.hpp"
++ static int oracle(const Q*q,int j,const H7Pending&a,int&value){int64_t t0=q[a.f].t;int end=a.f;while(end+1<=j&&q[end+1].t-t0<MAXAGE&&q[end+1].t-q[end].t<=GAP)++end;if(end+1>j||q[end+1].t-t0<MAXAGE||q[end+1].t-q[end].t>GAP||a.anchor>end)return 0;
++  int first[5][2];for(auto&r:first)for(int&v:r)v=-1;
++  for(int u=a.anchor;u<=end&&q[u].t-t0<CUT;u++){int v=cash(q,a.f,u,a.s);for(int k=0;k<5;k++)for(int c=0;c<2;c++)if(first[k][c]<0&&v>=T7[k]+15*c)first[k][c]=u;}
++  int acbest=0;value=std::max(0,a.net);const int delay[]={0,250,1000};int age=int(q[a.anchor].t-t0);
++  for(int ac=1;ac<=70;ac++){int k=(ac-1)/14,c=((ac-1)/7)%2,h=(ac-1)%7;int due=std::min(CUT,age+H7[h]);int r=first[k][c];if(r<0||q[r].t-t0>=due)continue;int worst=INT32_MAX;bool ok=true;for(int d:delay){auto v=std::lower_bound(q+r+1,q+end+1,q[r].t+d,[](const Q&x,int64_t t){return x.t<t;});if(v==q+end+1){ok=false;break;}int c0=cash(q,a.f,int(v-q),a.s);if(c0<T7[k]){ok=false;break;}worst=std::min(worst,c0);}if(ok&&worst>value){value=worst;acbest=ac;}}
++  return acbest;
++ }
++int main(int argc,char**argv){
++ if(argc!=2)return 2;std::ifstream in(argv[1],std::ios::binary);
++ std::vector<Q>q(450000);in.seekg(5015135LL*sizeof(Q));in.read((char*)q.data(),q.size()*sizeof(Q));if(!in)return 2;
++ std::mt19937 rng(92017);uint64_t tests=0,valid=0,mismatch=0;
++ auto check=[&](const std::vector<Q>&q,int f,int anchor,int end,int side,int net){
++   H7Pending a{f,side,anchor,0,0,0,net,0,false};
++   H7ForwardPath p;p.init(q.data(),f,side,anchor);
++   for(int j=anchor+1;j<=end;j++)p.receive(q.data(),j);
++   int x=0,y=0;int u=oracle(q.data(),end,a,x),v=p.best(q.data(),net,y);
++   ++tests;valid+=u!=0;if(u!=v||x!=y){++mismatch;if(mismatch<6)std::cerr<<f<<" "<<anchor<<" "<<end<<" "<<u<<" "<<v<<" "<<x<<" "<<y<<"\n";}
++   // Same quote witness, separate economic net and action comparison.
++   for(int other:{-800,0,25,200,900}){a.net=other;x=y=0;u=oracle(q.data(),end,a,x);v=p.best(q.data(),other,y);++tests;valid+=u!=0;if(u!=v||x!=y)++mismatch;}
++
++ };
++ for(int z=0;z<20000;z++){
++   int f=rng()%(q.size()-5000);int anchor=f+1+rng()%25;
++   if(q[anchor].t-q[f].t>=CUT)continue;bool g=false;
++   for(int j=f+1;j<=anchor;j++)g|=q[j].t-q[j-1].t>GAP;
++   if(g)continue;
++   auto it=std::lower_bound(q.begin()+anchor,q.end(),q[f].t+MAXAGE,[](const Q&a,int64_t t){return a.t<t;});
++   if(it==q.end())continue;
++   int end=it-q.begin();int side=rng()%2,net=(int(rng()%1200)-400);
++   check(q,f,anchor,end,side,net);
++ }
++ // Synthetic distinct threshold, duplicate timestamp, gap, equality, and latency edge cases.
++ for(int z=0;z<3000;z++){
++  std::vector<Q>x;int64_t t=0;int price=100000;for(int j=0;j<600;j++){t+=(rng()%180);if(z%3==0&&j==200)t+=2100;price+=int(rng()%101)-50;x.push_back({t,price,price+12});}
++  auto it=std::lower_bound(x.begin(),x.end(),x[0].t+MAXAGE,[](const Q&a,int64_t t){return a.t<t;});
++  if(it==x.end())continue;check(x,0,1+rng()%20,it-x.begin(),rng()%2,int(rng()%500)-100);
++ }
++ std::cout<<"H7 cases="<<tests<<" positive_oracle_actions="<<valid<<" mismatches="<<mismatch<<" path_bytes="<<sizeof(H7ForwardPath)<<"\n";
++ return mismatch?1:0;
++}
