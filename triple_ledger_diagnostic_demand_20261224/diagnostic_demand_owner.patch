@@ -1,0 +1,495 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,20 @@
++# Triple Ledger diagnostic-demand ownership — 2026-12-24
++
++**Current unpromoted research checkpoint.** Restored directly from the
++19,092.69 QPS archived late-cooperative parent; do not use the rejected
++3k QPS experimental lineage. All inherited policy authorities remain in the
++default full-pretraining operational plane. Terminal V16–V17 and V19–V21
++research labels are generated only by the explicit mature training stream;
++V20 passage adaptation and V21 actual observed-settlement feedback remain
++active. HFT7 and HFT9 inference materialize at authorized demand.
++
++Read [redesign and reproduction](lineage/diagnostic_demand_owner/README.md)
++and [actual QC receipt](receipts/diagnostic_demand_owner_receipt.json).
++The earlier headings that follow are historical lineage records, not current
++operational instructions. Use the existing protected runtime and dependency
++versions in the manifest. No model fitting, economic promotion, full-population
++walk-forward certification or MT5 qualification has been performed.
++
+ # Triple Ledger source chronological path and immutable decision-basis checkpoint
+ 
+ Read [current source owner redesign](lineage/source_path_owner/README.md) and the associated QA receipt. This is a research candidate, not a profitable, validated MT5 EA.
+diff --git a/lineage/chronological_delivery/build.py b/lineage/chronological_delivery/build.py
+--- a/lineage/chronological_delivery/build.py
++++ b/lineage/chronological_delivery/build.py
+@@ -42,5 +42,7 @@
+ subprocess.run([sys.executable,str(l/"source_path_owner/install.py"),str(s)],check=True)
+ subprocess.run([sys.executable,str(l/"source_path_owner/install_basis.py"),str(s)],check=True)
+ subprocess.run([sys.executable,str(l/"late_cooperative_owner/install.py"),str(s)],check=True)
++subprocess.run([sys.executable,str(l/"diagnostic_demand_owner/install_source.py"),str(s)],check=True)
++subprocess.run([sys.executable,str(l/"diagnostic_demand_owner/install_late_labels.py"),str(s)],check=True)
+ if not a.prepare_only:subprocess.run(["bash",str(s/".build_native_retention.sh")],check=True)
+ print("Final chronological source owner:",dest)
+diff --git a/lineage/diagnostic_demand_owner/README.md b/lineage/diagnostic_demand_owner/README.md
+new file mode 100644
+--- /dev/null
++++ b/lineage/diagnostic_demand_owner/README.md
+@@ -0,0 +1,24 @@
++# Diagnostic demand owner (unpromoted)
++The full-pretraining operational selection still delivers all source offers,
++all V16 32 and V17 34 policy outputs, causal V17 32-second early evidence
++for V18, and every V18–V21 specialist. Only V16/V17 **terminal teacher**
++branch graphs, used to generate supervised research targets, are excluded
++from ordinary deployment. The separate mature-stream artifacts retain the
++original graphs and early/final label schedules. Their native teacher ABIs
++fail closed if called in an operational run. No fitting or model change.
++
++HFT path state continues to absorb every eligible quote; its 96-field
++publication is materialized when HFT07 actually requests a forecast.
++HFT09's crossing detector remains unconditional; its forecast is computed
++when authorized by execution. Explicit bounded QC witness reconstructs the
++original eager HFT09 record for verification. HFT09 menu-action counts and
++geometry reuse counters are deliberately demand-scoped without witnesses.
++Protection trace frame copies and native per-quote clocks are no longer
++unconditional. Set TL_OWNER_STEP_PROFILE=1 to measure owner-only timings.
++The 120-second ledger cap, 1200-quote cap and R03 are untouched.
++
++V19–V21 terminal outcome packet generation and forwarding is training-only;
++live V20 passage learning is still called on every received event and V21
++actual settlement basis and target remain available. V19 and V20 stage
++records are released only after the next stage acknowledges every ordinal.
++Their selected-origin restrictions and all individual policies remain.
+diff --git a/lineage/diagnostic_demand_owner/build.sh b/lineage/diagnostic_demand_owner/build.sh
+new file mode 100755
+--- /dev/null
++++ b/lineage/diagnostic_demand_owner/build.sh
+@@ -0,0 +1,14 @@
++#!/usr/bin/env bash
++set -euo pipefail
++here="$(cd "$(dirname "$0")" && pwd)"
++lineage="$(dirname "$here")"
++bundle="$(dirname "$lineage")"
++runtime="$(realpath "${1:?protected inherited runtime}")"
++stage="${2:?fresh isolated stage}"
++test ! -e "$stage"
++bash "$lineage/native_late_source/build.sh"
++(cd "$lineage/native_source_graph"; g++ -O3 -ffp-contract=off -std=c++17 -shared -fPIC graph.cpp v18_memory_bounded.cpp v18_finite.cpp -o source_graph.next.so; mv source_graph.next.so source_graph.so)
++python "$lineage/single_execution_owner/build_owner.py"
++python "$lineage/chronological_delivery/build.py" "$stage" --runtime "$runtime"
++cp "$stage/engine_aovl_native_retention.so" "$bundle/candidate/engine_aovl_historical_independence.so"
++python "$here/seal.py"
+diff --git a/lineage/diagnostic_demand_owner/compare_operational.py b/lineage/diagnostic_demand_owner/compare_operational.py
+new file mode 100644
+--- /dev/null
++++ b/lineage/diagnostic_demand_owner/compare_operational.py
+@@ -0,0 +1,25 @@
++"""Require exact economic, route and source behavior, allow only demand-scoped diagnostics."""
++import json,sys
++from pathlib import Path
++r,rt,c,ct=sys.argv[1:5]
++r=Path(r)/'lineage/native_source_graph';c=Path(c)/'lineage/native_source_graph'
++def load(p,t,s):return json.loads((p/(t+s)).read_text())
++checks={};removed={}
++for s in ('.account','.corrective.account','.rolling.json','.ledger_window.json','.market.json','.protection.json','.paired.json'):
++ checks[s]=(r/(rt+s)).read_bytes()==(c/(ct+s)).read_bytes()
++a,b=load(r,rt,'.hftshare.json'),load(c,ct,'.hftshare.json')
++for k in a:
++ if k=='shared_hft9_geometry':removed[k]=[a[k],b[k]];checks['demand.'+k]=0<=b[k]<=a[k]
++ else:checks['hftshare.'+k]=a[k]==b[k]
++a,b=load(r,rt,'.json'),load(c,ct,'.json')
++for k in a:
++ if k=='h9_menu_actions':removed[k]=[a[k],b[k]];checks['demand.'+k]=0<=b[k]<=a[k]
++ elif k not in ('setup_s','execution_s','qps','resident_qps','qps_including_setup'):checks['native.'+k]=a[k]==b[k]
++x,y=load(r,rt,'.source.json'),load(c,ct,'.source.json')
++for k in x:
++ if k=='graph':
++  g,h=x[k],y[k];checks['source.graph.policy_calls']=g['native_calls'][:3]==h['native_calls'][:3];checks['demand.V21_target_calls']=0<=h['native_calls'][3]<=g['native_calls'][3];removed['V21_target_calls']=[g['native_calls'][3],h['native_calls'][3]];checks['source.graph.other']=all(g[z]==h[z] for z in g if z!='native_calls')
++ elif k not in ('wall_s','callback_initialization_s','advance_s','advance_qps'):
++  checks['source.'+k]=x[k]==y[k]
++out=dict(checks=checks,matched=sum(checks.values()),expected=len(checks),pass_all=all(checks.values()),demand_diagnostics=removed,parent_end_to_end_qps=a['quotes']/x['wall_s'],candidate_end_to_end_qps=b['quotes']/y['wall_s'],parent_native_qps=a['qps'],candidate_native_qps=b['qps'])
++print(json.dumps(out,indent=2));sys.exit(not out['pass_all'])
+diff --git a/lineage/diagnostic_demand_owner/install_late_labels.py b/lineage/diagnostic_demand_owner/install_late_labels.py
+new file mode 100644
+--- /dev/null
++++ b/lineage/diagnostic_demand_owner/install_late_labels.py
+@@ -0,0 +1,54 @@
++"""Separate terminal V19–V21 supervised labels from operational inference.
++
++V20 passage learner remains unconditional; actual V21 observed_basis and
++observed_target remain unconditional. V19/V20 current policy frames go
++directly to the next stage and retire on acknowledged delivery.
++"""
++from pathlib import Path
++import sys
++root=Path(sys.argv[1])
++def edit(name,pairs):
++ p=root/name;s=p.read_text()
++ for a,b in pairs:
++  if s.count(a)!=1:raise RuntimeError((name,a,s.count(a)))
++  s=s.replace(a,b)
++ if p.is_symlink():p.unlink()
++ p.write_text(s)
++edit("v19_received.hpp",[
++ ("pending.insert(id);}", "\n#ifdef TL_MATURE_STREAM\n pending.insert(id);\n#endif\n }"),
++ ("settle(q,j,evidence);}", "\n#ifdef TL_MATURE_STREAM\n settle(q,j,evidence);\n#endif\n }"),
++ (" const Record& source_frame(size_t k)const", """ void release_through(size_t end){
++#ifndef TL_MATURE_STREAM
++ if(end!=rows.size())throw logic_error("V19 undelivered source frame");while(!rows.empty())rows.pop_front();
++#endif
++ }
++ const Record& source_frame(size_t k)const"""),
++])
++edit("v20_received.hpp",[
++ ("h[k].learn(c,f,y,duration,now.t,anchor);auto&r=rows[record];r.y[5+2*k]=y;r.y[6+2*k]=duration;", """h[k].learn(c,f,y,duration,now.t,anchor);
++#ifdef TL_MATURE_STREAM
++ auto&r=rows[record];r.y[5+2*k]=y;r.y[6+2*k]=duration;
++#endif
++ """),
++ ("++processed;}\n if(first<rows.size())", "++processed;}\n prior.release_through(processed);\n if(first<rows.size())"),
++ (" while(settled<prior.count(true))", "#ifdef TL_MATURE_STREAM\n while(settled<prior.count(true))"),
++ ("r.mature=j;own.push_back(k);}}", "r.mature=j;own.push_back(k);}\n#endif\n }"),
++ (" const Record& source_frame(size_t k)const", """ void release_through(size_t end){
++#ifndef TL_MATURE_STREAM
++ if(end!=rows.size())throw logic_error("V20 undelivered source frame");while(!rows.empty())rows.pop_front();
++#endif
++ }
++ const Record& source_frame(size_t k)const"""),
++])
++edit("v21_received.hpp",[
++ ("const hgaovl20::Connection&prior", "hgaovl20::Connection&prior"),
++ ("r.prior_id=index;record_by_prior[index]=id;if(r.k==0)", """r.prior_id=index;
++#ifdef TL_MATURE_STREAM
++ record_by_prior[index]=id;
++#endif
++ if(r.k==0)"""),
++ ("record_by_origin[r.origin]=id;}\n if(first<rows.size())", "record_by_origin[r.origin]=id;}\n prior.release_through(processed);\n if(first<rows.size())"),
++ ("clock.add(q[j],monthq.empty()?nullptr:&monthq.back());while(settled<prior.count(true))", "clock.add(q[j],monthq.empty()?nullptr:&monthq.back());\n#ifdef TL_MATURE_STREAM\n while(settled<prior.count(true))"),
++ ("r.mature=j;own.push_back(it->second);}}", "r.mature=j;own.push_back(it->second);}\n#endif\n }"),
++])
++print("Separate V19–V21 terminal labels; V19/V20 current frames acknowledged before release")
+diff --git a/lineage/diagnostic_demand_owner/install_source.py b/lineage/diagnostic_demand_owner/install_source.py
+new file mode 100644
+--- /dev/null
++++ b/lineage/diagnostic_demand_owner/install_source.py
+@@ -0,0 +1,36 @@
++"""Terminal-teacher agendas belong to the explicit research stream only.
++Preserve every live policy and the V17 early evidence consumed by V18–V21."""
++from pathlib import Path
++import sys
++root=Path(sys.argv[1])
++def edit(name,pairs):
++ p=root/name;s=p.read_text()
++ for a,b in pairs:
++  if s.count(a)!=1:raise RuntimeError((name,a,s.count(a)))
++  s=s.replace(a,b)
++ if p.is_symlink():p.unlink()
++ p.write_text(s)
++edit("v16_received.hpp",[
++ ("  for(int d:labels.ready(q[j].t))", "#ifdef TL_MATURE_STREAM\n  for(int d:labels.ready(q[j].t))"),
++ ("  if(qmonth.size()<2)return;", "#endif\n  if(qmonth.size()<2)return;"),
++ ("labels.add(r.t+32000,r.d);finals.add(max(r.t+32000,r.dt+125001),r.d);rows.emplace(r.d,std::move(r));inputs.push_back(j-1);pending.insert(j-1);", """
++#ifdef TL_MATURE_STREAM
++ labels.add(r.t+32000,r.d);finals.add(max(r.t+32000,r.dt+125001),r.d);pending.insert(j-1);
++#endif
++ rows.emplace(r.d,std::move(r));inputs.push_back(j-1);"""),
++])
++edit("v17_received.hpp",[
++ ("labels.add(r.t+32000,r.d);finals.add(max(r.t+32000,r.dt+125001),r.d);issued=&r;inputs.push_back(j-1);peak_rows=max(peak_rows,rows.size());pending.insert(j-1);", """labels.add(r.t+32000,r.d);
++#ifdef TL_MATURE_STREAM
++ finals.add(max(r.t+32000,r.dt+125001),r.d);pending.insert(j-1);
++#endif
++ issued=&r;inputs.push_back(j-1);peak_rows=max(peak_rows,rows.size());"""),
++ ('r.teacher=j;if(!teach(r.m,d,0,r.y.data(),r.tg.data()))throw logic_error("V17 label");}}','''r.teacher=j;
++#ifdef TL_MATURE_STREAM
++ if(!teach(r.m,d,0,r.y.data(),r.tg.data()))throw logic_error("V17 label");
++#endif
++ }}'''),
++ (" for(int d:finals.ready(q[j].t))", "#ifdef TL_MATURE_STREAM\n for(int d:finals.ready(q[j].t))"),
++ ('else throw logic_error("source agenda final frontier");}}','else throw logic_error("source agenda final frontier");}\n#endif\n }'),
++])
++print("Separate terminal teacher agendas from operational policy receipt")
+diff --git a/lineage/diagnostic_demand_owner/monitor_external.py b/lineage/diagnostic_demand_owner/monitor_external.py
+new file mode 100644
+--- /dev/null
++++ b/lineage/diagnostic_demand_owner/monitor_external.py
+@@ -0,0 +1,21 @@
++from pathlib import Path
++import os, subprocess,sys,time,json
++out=Path(sys.argv[1]);p=subprocess.Popen(sys.argv[2:]);samples=[];t0=time.monotonic()
++def children(pid):
++ try: ids=[int(s) for s in Path(f"/proc/{pid}/task/{pid}/children").read_text().split()]
++ except (FileNotFoundError,ProcessLookupError,PermissionError):return []
++ return ids+[x for c in ids for x in children(c)]
++while p.poll() is None:
++ candidates=[]
++ for pid in children(p.pid):
++  try:
++   m={}
++   for line in Path(f"/proc/{pid}/smaps_rollup").read_text().splitlines():
++    k,sep,v=line.partition(":")
++    if k in ("Rss","Pss","Pss_Anon","Pss_File","Pss_Shmem"):m[k]=int(v.strip().split()[0])*1024
++   if m:candidates.append(dict(pid=pid,**m))
++  except (OSError,ValueError):pass
++ if candidates:samples.append(dict(elapsed_s=time.monotonic()-t0,**max(candidates,key=lambda x:x.get("Rss",0))))
++ time.sleep(2)
++out.write_text(json.dumps(samples,indent=2))
++sys.exit(p.returncode)
+diff --git a/lineage/diagnostic_demand_owner/seal.py b/lineage/diagnostic_demand_owner/seal.py
+new file mode 100644
+--- /dev/null
++++ b/lineage/diagnostic_demand_owner/seal.py
+@@ -0,0 +1,18 @@
++"""Hash only the changed native artifacts and their source. Preserve parent frozen pins."""
++from pathlib import Path
++import json,hashlib
++b=Path(__file__).resolve().parents[2]
++def sha(p):
++ with p.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
++for sub in ("native_trailing","native_source_graph"):
++ p=b/"lineage"/sub/"MANIFEST.sha256"
++ p.write_text("".join(sha(p.parent/n)+"  "+n+"\n" for n in (line.split(maxsplit=1)[1] for line in p.read_text().splitlines()) if (p.parent/n).is_file()))
++p=b/"manifest.json";m=json.loads(p.read_text())
++m["checkpoint"]="diagnostic_demand_owner_20261224"
++receipt=b/"receipts/diagnostic_demand_owner_receipt.json"
++m["candidate_status"]="research_candidate_unpromoted" if receipt.exists() else "diagnostic_demand_qc_pending"
++m["validation"]={"status":m["candidate_status"],"promotion":False,"walk_forward":"unproven","mt5":"unqualified","full_population":"pending"}
++if receipt.exists():m["validation"]["receipt"]=str(receipt.relative_to(b))
++m["diagnostic_demand_contract"]={"parent_commit":"200a4aca40a141f3274d4e06b333ef0b4818f462","parent_archive_sha256":"8dc410b98e9c7dd9c9264296d58f830224c98c0c8e8d3a6bc81498f6c3709e63","target_qps":300000,"intermediate_qps":30000,"trade_ledger_ttl_ms":120000,"quote_cap":1200,"normal_benchmark":550,"terminal_teachers":"explicit research only","late_terminal_labels":"V19–V21 research only; operational V20 learning and V21 actual settlement preserved","v19_v20_frame_lifetime":"acknowledged next-stage delivery","v17_early_evidence":"unconditionally retained for operational V18–V21","hft7":"received path, demand frame","hft9":"received tier crossings, demand forecast","weights_changed":False,"fit_called":False}
++m["files"]={str(f.relative_to(b)):sha(f) for f in sorted(b.rglob("*")) if f.is_file() and f!=p and "__pycache__" not in f.parts}
++p.write_text(json.dumps(m,indent=2)+"\n")
+diff --git a/lineage/native_late_source/owner.cpp b/lineage/native_late_source/owner.cpp
+--- a/lineage/native_late_source/owner.cpp
++++ b/lineage/native_late_source/owner.cpp
+@@ -1,3 +1,6 @@
++#include <cstdlib>
++#include <cstring>
++static bool terminal_teachers(){static const bool enabled=[](){const char*v=std::getenv("TL_TERMINAL_TEACHERS");return !v||std::strcmp(v,"0")!=0;}();return enabled;}
+ // Cooperative V12/V13 policy and teaching; all normal inference callbacks direct.
+ #include <array>
+ #include <algorithm>
+@@ -192,14 +195,14 @@
+  for(int s=0;s<2;s++){if(mask[s]<0||mask[s]>511||p[s]<-1||p[s]>1)throw std::logic_error("V16 mask/parent");r.raw[s]=mask[s];int v=mask[s]&255;r.mask[s]=v>=128?v-256:v;r.p[s]=p[s];}
+  for(int k=0;k<790;k++)r.x[k]=F(x[k]);std::copy(fixed16.begin(),fixed16.end(),r.pre);std::copy(pc16.begin(),pc16.end(),r.pre+6);
+  if(!step16(slots16.data(),fixed16.data(),pc16.data(),dt,t,r.mask,r.p,r.x,dp(500+m,64),fb16[m],r.out,r.branch))throw std::logic_error("V16 resident step");
+- advance_branches(m,d,dt,t,r);new_branch(m,d,dt,t,r);std::copy_n(r.out,32,out);last16=d;++work16[0];
++ if(terminal_teachers()){advance_branches(m,d,dt,t,r);new_branch(m,d,dt,t,r);}std::copy_n(r.out,32,out);last16=d;++work16[0];
+  work16[9]=std::max<uint64_t>(work16[9],live_delta);
+  return 1;
+  END
+ }
+ extern "C" int late_v16_current(L*meta,const void**v){if(last16<0||!meta||!v)return 0;std::copy_n(current16.meta,4,meta);v[0]=current16.x;v[1]=current16.raw;v[2]=current16.mask;v[3]=current16.p;v[4]=current16.out;v[5]=current16.pre;return 1;}
+ extern "C" int late_v16_teach(int m,int d,int kind,const I*y,double*z){
+- START authorize(m);auto it=anchors.find(d);if(it==anchors.end()||!y||!z||kind<0||kind>1)throw std::logic_error("V16 teacher identity");auto&a=it->second;
++ START authorize(m);if(!terminal_teachers())throw std::logic_error("terminal V16 teacher requires research mode");auto it=anchors.find(d);if(it==anchors.end()||!y||!z||kind<0||kind>1)throw std::logic_error("V16 teacher identity");auto&a=it->second;
+  if(!kind){if(a.label||d<=lastlabel16)throw std::logic_error("V16 reversed teacher");lastlabel16=d;a.label=true;auto q=deltas.find(d);if(q!=deltas.end()){for(const auto&e:q->second){auto&b=anchors.at(e.anchor);if(!b.owed)throw std::logic_error("V16 contribution identity");for(int md=0;md<2;md++){auto&m=b.m[md];settle(m.a,e.fs[md],e.side[md],y);if(e.yes[md]>=0)settle(m.b,-1,e.yes[md],y);if(e.no[md]>=0)settle(m.b,1,e.no[md],y);}--b.owed;--live_delta;}deltas.erase(q);}++work16[1];return 1;}
+  if(!a.label||a.owed)throw std::logic_error("V16 counterfactual premature witness");for(int md=0;md<2;md++){auto&b=a.m[md];auto o=z+11*md;for(int k=0;k<4;k++){o[k]=double(F(b.a[k]));o[5+k]=double(F(b.b[k]));}o[4]=b.fst;o[9]=b.pst;o[10]=b.chosen;}
+  // If no subsequent offer advanced the branch closure, remove the already
+diff --git a/lineage/native_lifecycle/hft_path.hpp b/lineage/native_lifecycle/hft_path.hpp
+--- a/lineage/native_lifecycle/hft_path.hpp
++++ b/lineage/native_lifecycle/hft_path.hpp
+@@ -16,9 +16,9 @@
+   tr.assign(1,0);var.assign(1,0);pos.assign(1,0);neg.assign(1,0);tw.assign(1,0);sw={};
+   for(auto&w:sw){w.ext=w.turn=mid(q,st);w.et=w.tt=q[st].t;}
+   hi=lo=cash(q,a,a,side);for(int i=0;i<4;i++)firsthit[i]=hi>=std::array<int,4>{100,200,300,500}[i]?a:-1;peaks=troughs=run=ds0=0;ht=lt=q[a].t;for(double&v:ema)v=mid(q,st);vel=slow=0;std::fill(ptr,ptr+10,st);scale=10;pre=0;origin=mid(q,a);last=st;
+-  float dummy[96];for(int j=st+1;j<=a;++j)step(j,dummy);
++  for(int j=st+1;j<=a;++j)receive(j);
+  }
+- void step(int j,float*x){
++ void receive(int j){
+   if(j!=last+1)throw std::runtime_error("HFT path clock");last=j;tr.push_back(0);var.push_back(0);pos.push_back(0);neg.push_back(0);tw.push_back(0);
+  int k=j-st;double p=mid(q,j),p0=mid(q,j-1),d=p-p0,dt=q[j].t-q[j-1].t;tr[k]=tr[k-1]+std::abs(d);var[k]=var[k-1]+d*d;pos[k]=pos[k-1]+(d>0);neg[k]=neg[k-1]+(d<0);tw[k]=tw[k-1]+p0*dt;
+  for(int w=0;w<3;w++){ema[w]+=(p-ema[w])*(-std::expm1(-dt/std::array<double,3>{100,500,2000}[w]));sw[w].step(p,q[j].t,std::array<double,3>{5,15,45}[w]);}
+@@ -26,7 +26,11 @@
+  if(j==a){scale=std::max(10.,std::sqrt(var[k]/std::max(1.,(q[a].t-q[st].t)/1000.)));pre=sg*(origin-mid(q,st));}
+  for(int w=0;w<10;w++)while(ptr[w]<j&&q[ptr[w]+1].t<=q[j].t-W[w])++ptr[w];
+  if(j<=a)return;
+- int cv=cash(q,a,j,side);for(int k=0;k<4;k++)if(firsthit[k]<0&&cv>=std::array<int,4>{100,200,300,500}[k])firsthit[k]=j;if(cv>hi){hi=cv;ht=q[j].t;peaks++;}if(cv<lo){lo=cv;lt=q[j].t;troughs++;}double age=q[j].t-q[a].t;
++ int cv=cash(q,a,j,side);for(int k=0;k<4;k++)if(firsthit[k]<0&&cv>=std::array<int,4>{100,200,300,500}[k])firsthit[k]=j;if(cv>hi){hi=cv;ht=q[j].t;peaks++;}if(cv<lo){lo=cv;lt=q[j].t;troughs++;}
++ }
++ void emit(float*x)const{
++ if(last<=a)throw std::runtime_error("HFT premature frame");
++ const int j=last,k=j-st,cv=cash(q,a,j,side);const double p=mid(q,j),dt=q[j].t-q[j-1].t,age=q[j].t-q[a].t;
+  x[0]=cv/100.;x[1]=hi/100.;x[2]=lo/100.;x[3]=(hi-cv)/100.;x[4]=(cv-lo)/100.;x[5]=age/30000.;x[6]=(q[j].a-q[j].b)/100.;x[7]=(q[a].a-q[a].b)/100.;x[8]=(q[j].t-ht)/1000.;x[9]=(q[j].t-lt)/1000.;x[10]=scale/100.;x[11]=pre/100.;x[12]=sg*(p-origin)/std::max(1.,tr[k]-tr[a-st]);x[13]=peaks/10.;x[14]=troughs/10.;x[15]=dt/1000.;
+  for(int w=0;w<14;w++){int l=w<10?ptr[w]:std::max(st,j-T[w-10]);int u=l-st;double travel=tr[k]-tr[u],disp=sg*(p-mid(q,l)),dur=q[j].t-q[l].t;int b=16+4*w;x[b]=disp/scale;x[b+1]=disp/std::max(1.,travel);x[b+2]=sg*((pos[k]-pos[u])-(neg[k]-neg[u]))/std::max(1,j-l);x[b+3]=w<10?std::min(4.,double(j-l)*100./W[w]):std::min(4.,dur/(100.*T[w-10]));}
+  x[72]=vel/scale;x[73]=slow/scale;x[74]=(vel-slow)/scale;x[75]=run/8.;for(int w=0;w<3;w++)x[76+w]=sg*(p-ema[w])/scale;
+@@ -35,5 +39,6 @@
+  x[95]=std::sin(6.28318530718*(q[j].t%86400000)/86400000.);
+ 
+  }
++ void step(int j,float*x){receive(j);if(j>a)emit(x);}
+ };
+ }
+diff --git a/lineage/native_source_graph/graph.cpp b/lineage/native_source_graph/graph.cpp
+--- a/lineage/native_source_graph/graph.cpp
++++ b/lineage/native_source_graph/graph.cpp
+@@ -1,3 +1,6 @@
++#include <cstdlib>
++#include <cstring>
++static bool terminal_teachers(){static const bool enabled=[](){const char*v=std::getenv("TL_TERMINAL_TEACHERS");return !v||std::strcmp(v,"0")!=0;}();return enabled;}
+ // Native interconnected V19 -> V20 -> V21 original source graph. Frozen
+ // coefficients, distinct stage/side heads, no fit and no order authority.
+ #include <algorithm>
+@@ -338,17 +341,17 @@
+  if(m!=month17){month17=m;rows17.clear();ids17.clear();first17=0;for(auto&md:slots17)for(auto&s:md)s.fill(-1);for(auto&s:branch17)s.fill(-1);for(auto&w:wake17)w={};for(auto&w:active17)w.clear();for(auto&w:ready17)w.clear();}
+  Row17 a{};a.dt=dt;a.t=t;if(m<1||m>9)throw runtime_error("17 policy family");auto&params=policy17_params[m];params.bind(m);
+  for(int md=0;md<2;md++){float z[76];for(int i=0;i<76;i++)z[i]=x[1188+76*md+i];const double*tc=params.c[md],*abi=params.abi[md];const int32_t*fb=params.fb[md];int*o=out+17*md;int v=p[md];constexpr int sk[]={0,0,0,1,1,1,2,0,0,3,3,3,4,4,4,0,0},um[]={0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,0,0},al[]={1,2,3,3,3,3,3,0,0,1,2,3,3,3,3,0,0};float*ss[]={z,z+14,z+28,z+48,z+62};for(int j=0;j<17;j++){const double*b=tc+2*j;if(m==1)o[j]=v;else if(j==7||j==8||j==15||j==16){int s=(j==8||j==16);o[j]=v==1-s&&z[(j<9?42:46)+s]>b[s]?s:v;}else o[j]=fb[j]?v:step17(slots17[md][j],dt,t,v,ss[sk[j]],abi+2*j,um[j],al[j]);}
+-  double inf[]={INFINITY,INFINITY};const double*threshold=fb[5]?inf:abi+10;
++  if(terminal_teachers()){double inf[]={INFINITY,INFINITY};const double*threshold=fb[5]?inf:abi+10;
+   advance_branches17(a,md,v,z+14,threshold);
+   auto&b=a.branch[md];b.state=state17(branch17[md],dt);int j=available17(branch17[md],dt);b.lane[0]=b.lane[1]=branch17[md];
+   b.chosen=step17(branch17[md],dt,t,v,z+14,threshold,0,3);
+-  if(j>=0&&t-dt<=2000){b.lane[0][j]=t+30000;b.lane[0]=canonical17(b.lane[0],dt);b.lane[1]=canonical17(b.lane[1],dt);if(b.lane[0]!=b.lane[1])schedule17(md,wake_time17(b,dt),dt,first17+rows17.size());}
+- }
+- graph17_peak_links=max(graph17_peak_links,uint64_t(a.links.size()));
+- ids17[d]=first17+rows17.size();rows17.push_back(move(a));peak17=max(peak17,rows17.size());return 1;
++  if(j>=0&&t-dt<=2000){b.lane[0][j]=t+30000;b.lane[0]=canonical17(b.lane[0],dt);b.lane[1]=canonical17(b.lane[1],dt);if(b.lane[0]!=b.lane[1])schedule17(md,wake_time17(b,dt),dt,first17+rows17.size());}}
++ }
++ if(terminal_teachers()){graph17_peak_links=max(graph17_peak_links,uint64_t(a.links.size()));
++ ids17[d]=first17+rows17.size();rows17.push_back(move(a));peak17=max(peak17,rows17.size());}return 1;
+  }catch(const exception&e){fprintf(stderr,"17 policy %s\n",e.what());return 0;}}
+ extern "C" int graph17_teach(int m,int d,int kind,const int32_t*y,double*out){try{
+- size_t i=ids17.at(d);if(i<first17)throw runtime_error("expired V17 branch");auto&a=rows17.at(i-first17);
++ if(!terminal_teachers())throw runtime_error("terminal V17 teacher requires research mode");size_t i=ids17.at(d);if(i<first17)throw runtime_error("expired V17 branch");auto&a=rows17.at(i-first17);
+  if(!kind){if(a.mature)throw runtime_error("duplicate V17 label");a.mature=true;
+   for(const auto&link:a.links){if(link.origin<first17||link.origin>=i)throw runtime_error("V17 causal branch witness");auto&sum=rows17[link.origin-first17].branch[link.md].sum;
+    for(int b=0;b<2;b++){int side=b?link.side1:link.side0;if(side<0)continue;int sign=b?1:-1,v=y[0],g=y[1+side];sum[0]+=int64_t(sign)*(v?g:0);sum[1]+=sign*(v&&g>0);sum[2]+=sign;sum[3]+=sign*!v;}++graph17_delivered;
+diff --git a/lineage/native_trailing/driver.cpp b/lineage/native_trailing/driver.cpp
+--- a/lineage/native_trailing/driver.cpp
++++ b/lineage/native_trailing/driver.cpp
+@@ -227,6 +227,7 @@
+  while(input&&src.d==-2&&src.t==n-1)read_source();
+  if(input&&(src.d!=-3||src.t!=n))throw runtime_error("source stream lacks end marker");
+  engine.finish();fprintf(stderr,"PAIR_IDENTITY_CAPACITY issued=%d capacity=%d growths=%llu\n",engine.offer_n,cap,(unsigned long long)identity_growth);if(paired)fprintf(stderr,"PAIR_DIRECT_IDENTITY issued=%lld slots=%lld actual_shadow_live=%lld actual_shadow_peak_sum=%lld actual_shadow_created=%lld corrective_shadow_live=%lld corrective_shadow_peak_sum=%lld corrective_shadow_created=%lld\n",(long long)identity_stat(engine.handle,1),(long long)identity_stat(engine.handle,0),(long long)identity_stat(engine.handle,2),(long long)identity_stat(engine.handle,3),(long long)identity_stat(engine.handle,4),(long long)identity_stat(observer->handle,2),(long long)identity_stat(observer->handle,3),(long long)identity_stat(observer->handle,4));if(paired){observer->finish();if(!op_sink::operational()&&(fflush(actual_trail.get())||fflush(observer_trail.get())))throw runtime_error("trail stream flush");}auto done=chrono::steady_clock::now();engine.export_results(out);
++ fprintf(stderr,"DEMAND_HFT received=%zu frame_publications=%zu tier_eligible=%zu tier_model_evaluations=%zu tier_authority_requests=%zu\n",hft.path_evals+correction_hft.path_evals,hft.frame_publications+correction_hft.frame_publications,hft.h9+correction_hft.h9,hft.nine_evaluations+correction_hft.nine_evaluations,hft.h9requests+correction_hft.h9requests);
+  {ofstream j(out+".hftshare.json");j<<"{\"actual_path_calculations\":"<<hft.path_evals<<",\"corrective_path_calculations\":"<<correction_hft.path_evals<<",\"shared_path_deliveries\":"<<correction_hft.path_reuse<<",\"shared_hft7_geometry\":"<<hft.geometry7_reuse+correction_hft.geometry7_reuse<<",\"shared_hft9_geometry\":"<<hft.geometry9_reuse+correction_hft.geometry9_reuse<<"}\n";}
+  if(paired){observer->export_results(out+".corrective");
+   auto stat=engine.fn<int64_t(*)(void*,int)>("hg_event_online_stat");
+diff --git a/lineage/native_trailing/shared_hft.hpp b/lineage/native_trailing/shared_hft.hpp
+--- a/lineage/native_trailing/shared_hft.hpp
++++ b/lineage/native_trailing/shared_hft.hpp
+@@ -3,32 +3,39 @@
+ #include "../native_lifecycle/hft_forecasts.hpp"
+ struct UniqueHft {
+  shared_ptr<HftMarket> market_ptr;shared_ptr<const HftBank> bank_ptr;HftMarket&market;const HftBank&bank;bool owns_clock;UniqueHft* primary;shared_ptr<hftgeom::Path> path=make_shared<hftgeom::Path>();const Q*q;float frame[96]{};int fill=-1,side=-1,ord=-1;bool eligible=false,ready7=false;
+- struct Memo{int id=-1,j=-1,type=0;HftMenu value{};float features[90]{};};Memo memo7,memo9;HftMenu cache9{};bool ready9=false;size_t h7=0,h9=0,h9requests=0,h7menus=0,h9menus=0,path_evals=0,path_reuse=0,geometry7_reuse=0,geometry9_reuse=0;op_sink::ReceiptSink out;
++ struct Memo{int id=-1,j=-1,type=0;HftMenu value{};float features[90]{};};Memo memo7,memo9;HftMenu cache9{};bool ready9=false,nine_evaluated=false;size_t frame_publications=0,nine_evaluations=0;size_t h7=0,h9=0,h9requests=0,h7menus=0,h9menus=0,path_evals=0,path_reuse=0,geometry7_reuse=0,geometry9_reuse=0;op_sink::ReceiptSink out;
+  UniqueHft(const Q*t,const string&model,const string&stem,UniqueHft* upstream=nullptr,int expected=0):market_ptr(upstream?upstream->market_ptr:make_shared<HftMarket>(t)),bank_ptr(upstream?upstream->bank_ptr:make_shared<HftBank>(model)),market(*market_ptr),bank(*bank_ptr),owns_clock(!upstream),primary(upstream),q(t),out(stem+".hft",ios::binary){if(expected>0?bank.month!=expected:(bank.month!=9||q[0].t<1788220800000LL))throw runtime_error("HFT model cutoff");}
+  static int bucket(int age){return age<4000?age/250:16+(age-4000)/500;}
+  void advance(int i,int f,int s,int id){
+-  if(owns_clock)market.advance(i);else if(market.j!=i)throw runtime_error("shared market clock");eligible=ready9=ready7=false;
++  if(owns_clock)market.advance(i);else if(market.j!=i)throw runtime_error("shared market clock");eligible=ready9=ready7=nine_evaluated=false;
+   if(f<0||i<=f||market.gap>f||q[i].t-q[f].t>=28000)return;
+   // A path is determined only by the common received quotes and exact
+   // position identity. The corrective lane retains its own authority and
+   // may continue the shared path after the actual lane settles.
+   if(primary&&primary->eligible&&primary->fill==f&&primary->side==s&&primary->ord==id){
+-   path=primary->path;fill=f;side=s;ord=id;copy_n(primary->frame,96,frame);++path_reuse;
++   path=primary->path;fill=f;side=s;ord=id;++path_reuse;
+   }else{
+    if(f!=fill){if(!path.unique())path=make_shared<hftgeom::Path>();path->init(q,f,s);fill=f;side=s;ord=id;}
+    if(s!=side||id!=ord||path->last!=i-1)throw runtime_error("HFT position identity");
+-   path->step(i,frame);++path_evals;
++   path->receive(i);++path_evals;
+   }eligible=true;
+   int mark=hftgeom::cash(q,f,i,s),prev=hftgeom::cash(q,f,i-1,s),age=q[i].t-q[f].t;
+   const int prevAge=q[i-1].t-q[f].t;
+   bool anchor=i==f+1||bucket(age)!=bucket(prevAge);for(int a:{0,100,200,300,500})anchor|=mark>=a&&prev<a;
+   ready7=anchor&&age<26250&&mark>=49;
+   bool cross=false;for(int a:{200,215,300,315})cross|=mark>=a&&prev<a;
+-  // Original observed tier forecast independent of whether the hold contract
+-  // delegates execution authority on this quote. Reused on genuine delegation.
+-  if(cross&&age<26500&&mark>=100&&mark<500){
+-   float x[90];cache9={};auto&m=primary?primary->memo9:memo9;if(m.id==id&&m.j==i){cache9=m.value;copy_n(m.features,90,x);++geometry9_reuse;}else{market.nine(f,s,*path,x);bank.nine(x,s,cache9);m={id,i,9,cache9,{}};copy_n(x,90,m.features);}ready9=true;++h9;for(auto k:cache9.mask9)h9menus+=k;record(9,id,i,x,90,nullptr,0,cache9);}
+-
++  // Tier crossing is received on every eligible quote; the forecast is
++  // materialized only for delegated authority or an explicit QC witness.
++  ready9=cross&&age<26500&&mark>=100&&mark<500;
++  if(ready9){++h9;if(out.enabled())get_nine(i);}
++ }
++ void get_nine(int i){
++  if(nine_evaluated)return;nine_evaluated=true;float x[90];cache9={};
++  auto&m=primary?primary->memo9:memo9;
++  if(m.id==ord&&m.j==i){cache9=m.value;if(out.enabled())copy_n(m.features,90,x);++geometry9_reuse;}
++  else{market.nine(fill,side,*path,x);bank.nine(x,side,cache9);++nine_evaluations;m.id=ord;m.j=i;m.type=9;m.value=cache9;if(out.enabled())copy_n(x,90,m.features);}
++  for(auto k:cache9.mask9)h9menus+=k;
++  if(out.enabled())record(9,ord,i,x,90,nullptr,0,cache9);
+  }
+  void record(int type,int id,int j,const float*x,int nx,const float*g,int ng,const HftMenu&m){
+   int32_t h[]={type,id,fill,side,j,nx,ng};out.write((char*)h,sizeof h);out.write((const char*)x,nx*4);out.write((const char*)g,ng*4);
+@@ -40,11 +47,13 @@
+  static int select(void*ctx,int type,int id,int f,int s,int j,HftMenu*m){
+   auto&v=*static_cast<UniqueHft*>(ctx);try{
+    if(!v.eligible)return 0;if(v.fill!=f||v.side!=s||v.ord!=id||v.market.j!=j)throw runtime_error("HFT active identity");
+-   auto q=v.q;int mark=hftgeom::cash(q,f,j,s),prev=hftgeom::cash(q,f,j-1,s),age=q[j].t-q[f].t,prevAge=q[j-1].t-q[f].t;
+-   if(type==7){bool anchor=j==f+1||bucket(age)!=bucket(prevAge);for(int a:{0,100,200,300,500})anchor|=mark>=a&&prev<a;if(!anchor||age>=26250||mark<49)return 0;
+-    float g[20];auto&memo=v.primary?v.primary->memo7:v.memo7;if(memo.id==id&&memo.j==j){*m=memo.value;copy_n(memo.features,20,g);++v.geometry7_reuse;}else{v.market.seven(s,g);v.bank.seven(v.frame,g,s,age,*m);memo={id,j,7,*m,{}};copy_n(g,20,memo.features);}++v.h7;v.h7menus+=m->count;v.record(7,id,j,v.frame,96,g,20,*m);return 1;
++   if(type==7){if(!v.ready7)return 0;
++    float g[20];auto&memo=v.primary?v.primary->memo7:v.memo7;
++    if(memo.id==id&&memo.j==j){*m=memo.value;if(v.out.enabled()){v.path->emit(v.frame);++v.frame_publications;copy_n(memo.features,20,g);}++v.geometry7_reuse;}
++    else{v.path->emit(v.frame);++v.frame_publications;v.market.seven(s,g);v.bank.seven(v.frame,g,s,int(v.q[j].t-v.q[f].t),*m);memo.id=id;memo.j=j;memo.type=7;memo.value=*m;if(v.out.enabled())copy_n(g,20,memo.features);}
++    ++v.h7;v.h7menus+=m->count;if(v.out.enabled())v.record(7,id,j,v.frame,96,g,20,*m);return 1;
+    }
+-   if(type==9){if(!v.ready9)return 0;*m=v.cache9;++v.h9requests;return 1;
++   if(type==9){if(!v.ready9)return 0;v.get_nine(j);*m=v.cache9;++v.h9requests;return 1;
+    }return -1;
+   }catch(const exception&e){cerr<<e.what()<<"\n";return -1;}}
+ };
+diff --git a/lineage/native_trailing/shared_protection.hpp b/lineage/native_trailing/shared_protection.hpp
+--- a/lineage/native_trailing/shared_protection.hpp
++++ b/lineage/native_trailing/shared_protection.hpp
+@@ -33,7 +33,7 @@
+   // Original source produces the exact event feature row from the received prefix.
+   auto&m=primary?primary->memo:memo;
+   if(m.i==i&&m.f==f&&m.s==s&&m.j==j&&m.ev==ev){
+-   copy_n(m.out,65,out);int64_t meta[]={i,f,s,j,ev};trace.write((char*)meta,sizeof meta);trace.write((char*)m.x,125*sizeof(float));trace.write((char*)out,65*sizeof(float));++calls;++side_calls[s];++kind_count[ev];++reuse;*kind=ev;return 1;
++   copy_n(m.out,65,out);if(trace.enabled()){int64_t meta[]={i,f,s,j,ev};trace.write((char*)meta,sizeof meta);trace.write((char*)m.x,125*sizeof(float));trace.write((char*)out,65*sizeof(float));}++calls;++side_calls[s];++kind_count[ev];++reuse;*kind=ev;return 1;
+   }
+   int ord[8];fill_n(ord,8,-1);int8_t typ[8]{},sd=s;float raw[8*36]{},x[141]{};
+   bank.events(q,j+1,&f,&sd,1,ord,typ,raw);int idx=0;while(idx<8&&ord[idx]!=j)idx++;
+@@ -41,7 +41,7 @@
+   copy_n(raw+idx*36,36,x);int off[2]={0,1};bank.geometry(q,j+1,&f,&sd,1,off,&j,x+36);
+   auto end=lower_bound(fills.begin(),fills.end(),j);for(int k=0;k<4;k++){int w[]={1000,3000,7000,14000};auto b=lower_bound(fills.begin(),end,q[j].t-w[k],[&](int i,int64_t t){return q[i].t<t;});x[60+k]=end-b;}
+   x[64]=end==fills.begin()?30.f:float(min(30.,(q[j].t-q[*(end-1)].t)*.001));
+-  copy_n(pre,18,x+65);bank.sequence(q,&f,&sd,1,off,&j,x+83);bank.forecast(x,ev,s,out);m.i=i;m.f=f;m.s=s;m.j=j;m.ev=ev;copy_n(x,125,m.x);copy_n(out,65,m.out);
+-  int64_t meta[]={i,f,s,j,ev};trace.write((char*)meta,sizeof meta);trace.write((char*)x,125*sizeof(float));trace.write((char*)out,65*sizeof(float));++calls;++side_calls[s];++kind_count[ev];*kind=ev;return 1;
++  copy_n(pre,18,x+65);bank.sequence(q,&f,&sd,1,off,&j,x+83);bank.forecast(x,ev,s,out);m.i=i;m.f=f;m.s=s;m.j=j;m.ev=ev;if(trace.enabled())copy_n(x,125,m.x);copy_n(out,65,m.out);
++  if(trace.enabled()){int64_t meta[]={i,f,s,j,ev};trace.write((char*)meta,sizeof meta);trace.write((char*)x,125*sizeof(float));trace.write((char*)out,65*sizeof(float));}++calls;++side_calls[s];++kind_count[ev];*kind=ev;return 1;
+  }
+ };
+diff --git a/lineage/operational_retirement/receipt_sink.hpp b/lineage/operational_retirement/receipt_sink.hpp
+--- a/lineage/operational_retirement/receipt_sink.hpp
++++ b/lineage/operational_retirement/receipt_sink.hpp
+@@ -14,6 +14,7 @@
+  std::string path;std::ofstream out;bool keep=!operational(),check=witness(),closed=false;uint64_t bytes=0,digest=14695981039346656037ULL;
+ public:
+  ReceiptSink(const std::string&p,std::ios::openmode mode):path(p){if(keep)out.open(p,mode);}
++ bool enabled()const{return keep||check;}
+  explicit operator bool()const{return !keep||bool(out);}
+  ReceiptSink&write(const char*p,std::streamsize n){if(keep)out.write(p,n);else if(check){bytes+=n;digest=hash(digest,p,n);}return *this;}
+  void close(){if(closed)return;if(keep)out.close();else if(check)report(path,bytes,digest);closed=true;}
+diff --git a/lineage/single_execution_owner/build_owner.py b/lineage/single_execution_owner/build_owner.py
+--- a/lineage/single_execution_owner/build_owner.py
++++ b/lineage/single_execution_owner/build_owner.py
+@@ -110,7 +110,7 @@
+ extern "C" int owner_step(void*p,int j,int source_ordinal,OwnerEvent*out,OwnerSnapshot*snapshot){
+  if(!p||!out||!snapshot)return -1;auto&o=*static_cast<Owner*>(p);
+  if(o.task.h.done()||o.awaiting!=j||o.offered!=(source_ordinal>=0))return -1;
+- o.count=0;auto start=chrono::steady_clock::now();o.task.h.resume();o.native_ns+=chrono::duration_cast<chrono::nanoseconds>(chrono::steady_clock::now()-start).count();if(o.completed!=j|| (o.task.h.done()&&o.task.h.promise().result!=0))return -1;
++ o.count=0;static const bool time_steps=getenv("TL_OWNER_PHASE_PROFILE")||getenv("TL_OWNER_STEP_PROFILE");if(time_steps){auto start=chrono::steady_clock::now();o.task.h.resume();o.native_ns+=chrono::duration_cast<chrono::nanoseconds>(chrono::steady_clock::now()-start).count();}else o.task.h.resume();if(o.completed!=j|| (o.task.h.done()&&o.task.h.promise().result!=0))return -1;
+  for(int k=0;k<o.count;k++){out[k]=o.events[k];if(out[k].kind==1){if(source_ordinal>=0)++o.projected;else ++o.broad_only;}}
+  *snapshot=o.snapshot;o.discard_replay_pages(j);return o.count;
+ }
+diff --git a/restore_and_run.py b/restore_and_run.py
+--- a/restore_and_run.py
++++ b/restore_and_run.py
+@@ -110,6 +110,7 @@
+         env["TL_VERIFIED_SESSION_SHA256"]=a.session_calendar_sha256.lower()
+     env["PYTHONPATH"]=os.pathsep.join([os.environ.get("PYTHONPATH",""),str(private),str(lineage/"v11_compact_analog")]).strip(os.pathsep)
+     env.pop("TL_MATURE_FIFO",None)
++    env["TL_TERMINAL_TEACHERS"]="1" if a.training_stream else "0"
+     command=[sys.executable,"-u",str(lineage/"bounded_memory/run.py"),"--offset",str(a.offset),"--n",str(a.n),"--chunk",str(a.chunk),"--tag",a.tag]
+     if not a.training_stream:
+         subprocess.run(command,env=env,check=True)
