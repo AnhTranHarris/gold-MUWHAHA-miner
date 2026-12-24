@@ -135,7 +135,7 @@ int main(int argc,char**argv){try{
   if(!observer->fn<int(*)(void*,int(*)(void*,const Lifecycle*),void*)>("hg_native_lifecycle_bind")(observer->handle,Receiver::receive,&correction)||
   !observer->fn<int(*)(void*,int(*)(void*,int,int,int,int,int,HftMenu*),void*)>("hg_native_hft_bind")(observer->handle,UniqueHft::select,&correction_hft))throw runtime_error("observer bind");
  }
- auto step=engine.fn<int(*)(void*,void*,int,void(*)(void*,int),void*)>("hg_native_pair_step");
+ auto step=engine.fn<int(*)(void*,void*,int,void(*)(void*,int),void*,int,int)>("hg_native_pair_step_deliver");
  ReleasePolicy* lanes[]={observer_release.get(),release.get()};
  auto lane=[](void*p,int side){ReleasePolicy::current=static_cast<ReleasePolicy**>(p)[side];};
  using File=unique_ptr<FILE,decltype(&fclose)>;
@@ -143,6 +143,19 @@ int main(int argc,char**argv){try{
  if(paired&&(!actual_trail||!observer_trail))throw runtime_error("trail stream");
  auto drain=engine.fn<int(*)(void*,void*,FILE*,FILE*)>("hg_native_trail_drain");
  auto drained=engine.fn<uint64_t(*)(void*)>("hg_native_trail_drained");
+ auto delivery_stat=engine.fn<int64_t(*)(void*,int)>("hg_pair_delivery_stat");
+ auto rolling_stat=engine.fn<int64_t(*)(void*,int)>("hg_rolling_book_stat");
+ auto memory_stat2=engine.fn<int64_t(*)(void*,int)>("hg_pair_memory_stat");
+ auto report_frontier=[&](int i){
+  long long pages=0,rss=0;{ifstream f("/proc/self/statm");long long total=0;if(f>>total>>pages)rss=pages*sysconf(_SC_PAGESIZE);}
+  fprintf(stderr,"EXECUTION_FRONTIER quote=%d issued=%d capacity=%d rss_bytes=%lld",i+1,engine.offer_n,cap,rss);
+  for(auto*e:{&engine,observer.get()})if(e){
+   fprintf(stderr," lane=%s",e==&engine?"actual":"corrective");
+   for(int z:{0,1,4,5,6,7})fprintf(stderr," book%d=%lld",z,(long long)rolling_stat(e->handle,z));
+   fprintf(stderr," ctx=%lld ctx_peak=%lld",(long long)memory_stat2(e->handle,0),(long long)memory_stat2(e->handle,1));
+   for(int z=0;z<24;z++)fprintf(stderr," delivery%d=%lld",z,(long long)delivery_stat(e->handle,z));
+  }fprintf(stderr,"\n");
+ };
  auto start=chrono::steady_clock::now();ofstream trace(out+".pred",ios::binary),peers(out+".peer",ios::binary);uint64_t candidates=0,edges[3][3]{};
  struct Source{int32_t d,chosen;int64_t t;float frame[16];};static_assert(sizeof(Source)==80);
  Source src{};src.d=-1;uint64_t source_rows=0,source_selected=0,source_overlap=0,source_qualified=0;
@@ -174,7 +187,7 @@ int main(int argc,char**argv){try{
   }
   links.expire(q[i].t);sink.frontier=q[i].t;hft.advance(i,sink.active?sink.live.d+1:-1,sink.active?sink.live.side:-1,sink.active?2*sink.live.ordinal+sink.live.side:-1);if(paired){
    correction.frontier=q[i].t;correction_hft.advance(i,correction.active?correction.live.d+1:-1,correction.active?correction.live.side:-1,correction.active?2*correction.live.ordinal+correction.live.side:-1);
-   if(i){if(!step(observer->handle,engine.handle,i+1,+lane,lanes))throw runtime_error("paired quote advance");engine.frontier=observer->frontier=i+1;}
+   if(i){if(!step(observer->handle,engine.handle,i+1,+lane,lanes,correction_hft.delivery_mask(),hft.delivery_mask()))throw runtime_error("paired quote advance");engine.frontier=observer->frontier=i+1;}
   }else if(i)engine.advance(i+1);virt.advance(i,links,&parent);hold.advance(i,sink);
   int side;uint64_t hash;Pub pub{};Peer peer{};
   bool broad=predictor.update(q[i],side,hash,pub,peer);
@@ -191,6 +204,7 @@ int main(int argc,char**argv){try{
    engine.issue(i,side);protection->issue(i+1);
    if(paired){correction.pending=sink.pending;observer->offer_n=engine.offer_n;observer_protection->issue(i+1);}
   }
+  if((i+1)%50000==0||i+1==n)report_frontier(i);
  }
  if(paired&&!drain(observer->handle,engine.handle,observer_trail.get(),actual_trail.get()))throw runtime_error("trail journal drain");
  }

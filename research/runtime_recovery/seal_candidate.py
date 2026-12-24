@@ -57,6 +57,20 @@ m['whole_engine_bounded_contract']={
  'specialist_contract':'exact inherited features; independent model heads and policies; no fit or model changes',
  'remaining':'skinny identity/receipt arrays and source offer/adviser state scale with issued opportunities; 30k QPS, full population, independent walk-forward, MT5 unresolved'}
 m['validation']={'status':m['candidate_status'],'receipt':'receipts/whole_engine_bounded_receipt.json','distinct_real_quotes':450000,'stable_artifacts_exact_each_run':29,'full_population':'pending','walk_forward':'unproven','mt5':'unqualified'}
+# Conditional execution/evidence checkpoint; do not promote a failed whole-engine gate.
+m['checkpoint']='execution_event_owner_20261223'
+m['candidate_status']='research_candidate_matched450_exact_absolute_qps_and_memory_plateau_unmet'
+m['execution_event_owner_contract']={
+ 'parent_commit':'c902e4b0fb7e1f0ff365f044fa8773be078df903',
+ 'profit_loss':'separate event-local path owners with exact identity/anchor match and independent fallback',
+ 'ledger_view':'proven same lifecycle frontier, split on divergence, rejoin only empty frontier',
+ 'h7':'416-byte active path witness preserving original 70-action oracle and latency arms, direct ready/maturity identity',
+ 'h9':'original readiness, no skipped relevant opportunities',
+ 'receipts':'bounded mutable order rows, append-only research spool never consumed as model evidence',
+ 'ledger_fill_age_ms':120000,'raw_market_horizon_ms':3600000,'model_pins_changed':False,
+ 'memory_plateau':'postwarmup median and slope <=64 MiB; whole-process gate failed',
+ 'known_remaining':['absolute-indexed source adviser/frame and downstream identity/frame arrays','broad prediction and source schedule cost','frozen family availability','economic and walk-forward qualification','MT5']}
+m['validation']={'status':m['candidate_status'],'receipt':'receipts/execution_event_owner_receipt.json','distinct_real_quotes':1200000,'matched_exact_reference_quotes':450000,'stable_artifacts_exact_matched450':29,'full_population':'pending','walk_forward':'unproven','mt5':'unqualified'}
 # Update changed execution and owner pins only; frozen model pins remain immutable.
 catalog=b/'lineage/upstream_redesign/owner_catalog.json'
 c=json.loads(catalog.read_text())

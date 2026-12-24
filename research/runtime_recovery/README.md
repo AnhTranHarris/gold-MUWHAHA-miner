@@ -1,3 +1,7 @@
+# Triple Ledger cooperative native execution and chronological delivery checkpoint
+
+Read [execution-state ownership and QC](lineage/execution_event_owner/README.md) and `receipts/execution_event_owner_receipt.json` first. Conditional independent branch ownership, forward HFT07 witnesses, direct readiness and bounded mutable order receipts. Exact inherited behavior on the matched replay; whole-system throughput, memory plateau, walk-forward and MT5 qualification remain open.
+
 # Triple Ledger whole-engine bounded allocation and cooperative path checkpoint
 
 Read [ownership and QC](lineage/whole_engine_bounded/README.md) and receipts/whole_engine_bounded_receipt.json first. Current source/paired packets, bounded active context, demand-grown identity capacity and shared V6–V16 market features. Specialist authorities and inherited 120-second ledger horizon retained; throughput and walk-forward gates remain open.
