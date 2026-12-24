@@ -215,14 +215,22 @@ diff --git a/lineage/diagnostic_demand_owner/monitor_external.py b/lineage/diagn
 new file mode 100644
 --- /dev/null
 +++ b/lineage/diagnostic_demand_owner/monitor_external.py
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,29 @@
 +from pathlib import Path
 +import os, subprocess,sys,time,json
 +out=Path(sys.argv[1]);p=subprocess.Popen(sys.argv[2:]);samples=[];t0=time.monotonic()
 +def children(pid):
-+ try: ids=[int(s) for s in Path(f"/proc/{pid}/task/{pid}/children").read_text().split()]
-+ except (FileNotFoundError,ProcessLookupError,PermissionError):return []
-+ return ids+[x for c in ids for x in children(c)]
++ # Some sandbox kernels do not expose /proc/PID/task/PID/children.
++ by_parent={}
++ for f in Path("/proc").glob("[0-9]*/status"):
++  try:
++   value=next(int(line.split()[1]) for line in f.read_text().splitlines() if line.startswith("PPid:"))
++   by_parent.setdefault(value,[]).append(int(f.parent.name))
++  except (OSError,StopIteration,ValueError):pass
++ ids=[pid];i=0
++ while i<len(ids):
++  ids.extend(c for c in by_parent.get(ids[i],[]) if c not in ids);i+=1
++ return ids
 +while p.poll() is None:
 + candidates=[]
 + for pid in children(p.pid):
