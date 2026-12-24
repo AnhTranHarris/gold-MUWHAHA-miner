@@ -1,0 +1,918 @@
+diff --git a/lineage/chronological_delivery/build.py b/lineage/chronological_delivery/build.py
+index f0eadd7..bd971c7 100644
+--- a/lineage/chronological_delivery/build.py
++++ b/lineage/chronological_delivery/build.py
+@@ -45,5 +45,7 @@ subprocess.run([sys.executable,str(l/"late_cooperative_owner/install.py"),str(s)
+ subprocess.run([sys.executable,str(l/"diagnostic_demand_owner/install_source.py"),str(s)],check=True)
+ subprocess.run([sys.executable,str(l/"diagnostic_demand_owner/install_late_labels.py"),str(s)],check=True)
+ subprocess.run([sys.executable,str(l/"diagnostic_demand_owner/install_event_arena.py"),str(s)],check=True)
++subprocess.run([sys.executable,str(l/"chronological_maturity_owner/install.py"),str(s)],check=True)
++subprocess.run([sys.executable,str(l/"chronological_maturity_owner/install_clock.py"),str(s)],check=True)
+ if not a.prepare_only:subprocess.run(["bash",str(s/".build_native_retention.sh")],check=True)
+ print("Final chronological source owner:",dest)
+diff --git a/lineage/native_trailing/build.py b/lineage/native_trailing/build.py
+index 0e7ab5e..d741198 100644
+--- a/lineage/native_trailing/build.py
++++ b/lineage/native_trailing/build.py
+@@ -5,7 +5,7 @@ runtime=Path(sys.argv[1]).resolve();here=Path(__file__).resolve().parent
+ s=(runtime/'build_h06r4r_event_engine.sh').read_text()
+ s=s.replace('python add_h06r4r_event_engine.py "$scratch/engine.cpp"','\n'.join(f'python add_h06r4{k}_{name}_engine.py "$scratch/engine.cpp"' for k,name in [('r','event'),('t','fill'),('u','contract'),('w','memory'),('n','hypothesis'),('b','hazard'),('d','surface'),('e','atlas'),('f','sequence')]))
+ s=s.replace('cd "$(dirname "$0")"','')
+-s=s.replace('g++ -O2 -std=c++17','python add_hft08_active_guard_engine.py "$scratch/engine.cpp"\npython add_plerci_cliff_observer.py "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'native_cooperation/install_event_stream.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'native_lifecycle/install_live_hft.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'native_protection/install_protection.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here/'install_trailing.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'execution_event_owner/install.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'source_receipt_owner/install_pair.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'operational_retirement/install_pair.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'paired_learning_owner/install.py'))+' "$scratch/engine.cpp"\ng++ -O2 -ffp-contract=off -std=c++17')
++s=s.replace('g++ -O2 -std=c++17','python add_hft08_active_guard_engine.py "$scratch/engine.cpp"\npython add_plerci_cliff_observer.py "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'native_cooperation/install_event_stream.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'native_lifecycle/install_live_hft.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'native_protection/install_protection.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here/'install_trailing.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'execution_event_owner/install.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'source_receipt_owner/install_pair.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'operational_retirement/install_pair.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'paired_learning_owner/install.py'))+' "$scratch/engine.cpp"\npython '+shlex.quote(str(here.parent/'chronological_maturity_owner/install_native_clock.py'))+' "$scratch/engine.cpp"\ng++ -O2 -ffp-contract=off -std=c++17')
+ s=s.replace('mv "$scratch/engine.so" engine_aovl_h06r4r_event.so','grep " T hg_native_lifecycle_bind$" "$scratch/symbols"\nmv "$scratch/engine.so" engine_native_trailing.so')
+ if "--learning-qc" in sys.argv:
+  s=s.replace("g++ -O2 -ffp-contract=off -std=c++17","g++ -O2 -ffp-contract=off -std=c++17 -DTL_PAIR_LEARNING_QC")
+diff --git a/lineage/native_trailing/shared_hft.hpp b/lineage/native_trailing/shared_hft.hpp
+index 44e6e2e..db86894 100644
+--- a/lineage/native_trailing/shared_hft.hpp
++++ b/lineage/native_trailing/shared_hft.hpp
+@@ -14,6 +14,12 @@ struct UniqueHft {
+   // may continue the shared path after the actual lane settles.
+   if(primary&&primary->eligible&&primary->fill==f&&primary->side==s&&primary->ord==id){
+    path=primary->path;fill=f;side=s;ord=id;++path_reuse;
++   // The shared position is at exactly the same received quote. Tier and
++   // bucket crossing are market facts, not decisions of either policy.
++   eligible=true;ready7=primary->ready7;ready9=primary->ready9;
++   if(ready9){++h9;if(out.enabled())get_nine(i);}
++   return;
++
+   }else{
+    if(f!=fill){if(!path.unique())path=make_shared<hftgeom::Path>();path->init(q,f,s);fill=f;side=s;ord=id;}
+    if(s!=side||id!=ord||path->last!=i-1)throw runtime_error("HFT position identity");
+diff --git a/lineage/single_execution_owner/build_owner.py b/lineage/single_execution_owner/build_owner.py
+index 7822200..8fc1f10 100644
+--- a/lineage/single_execution_owner/build_owner.py
++++ b/lineage/single_execution_owner/build_owner.py
+@@ -36,16 +36,21 @@ struct Task {
+ };
+ struct Owner {
+  Task task;OwnerPacket packet{};bool offered=false,ready=false;
+- const Q*source=nullptr;int source_n=0;uintptr_t retired_page=0;uint64_t retired_bytes=0,retire_calls=0;int page_size=0;bool operational=false;
++ const Q*source=nullptr;int source_n=0;uintptr_t source_page=0,retired_page=0;uint64_t retired_bytes=0,retire_calls=0,advised_bytes=0,retire_failures=0;int page_size=0,retire_quote=0;bool operational=false;
+  void discard_replay_pages(int j){
+-  // Advisory file-backed residency only: no mutation or destruction of data.
+-  // Retain the authorized hour plus a two-minute guard and 1024 increment lag.
+-  // On Linux this releases duplicate RSS growth without limiting market intelligence.
++  // Advisory eviction of the immutable replay mapping, independent of the
++  // 120-second trading ledger. Re-evict the retired prefix because legacy
++  // binary searches can fault previously advised file pages back into RSS.
+   if(!operational||j<65536||j%65536||page_size<=0)return;
+   int end=j-1024;auto cutoff=source[j].t-3720000LL;
+-  const Q*last=std::lower_bound(source,source+end,cutoff,[](const Q&x,int64_t t){return x.t<t;});
++  const Q*last=std::lower_bound(source+retire_quote,source+end,cutoff,[](const Q&x,int64_t t){return x.t<t;});
++  retire_quote=int(last-source);
+   auto page=(uintptr_t(last)/page_size)*page_size;
+-  if(page>retired_page&&madvise((void*)retired_page,page-retired_page,MADV_DONTNEED)==0){retired_bytes+=page-retired_page;retired_page=page;++retire_calls;}
++  if(page>source_page){
++   if(page>retired_page&&madvise((void*)retired_page,page-retired_page,MADV_RANDOM)!=0)++retire_failures;
++   if(madvise((void*)source_page,page-source_page,MADV_DONTNEED)==0){advised_bytes+=page-source_page;retired_bytes+=page-retired_page;retired_page=page;++retire_calls;}
++   else ++retire_failures;
++  }
+  }
+  int awaiting=-1,completed=-1,count=0;OwnerEvent events[2]{};OwnerSnapshot snapshot{};
+  uint64_t projected=0,broad_only=0,steps=0,views=0,native_ns=0;uint64_t phase[7]{};OwnerViews view_fn=nullptr;void*view_handle=nullptr;
+@@ -101,7 +106,7 @@ s=s.replace('return 0;\n }catch(exception&e){cerr<<e.what()<<"\\n";return 1;}}',
+ assert 'co_return 0' in s
+ s+='''
+ extern "C" void* owner_create_from_source(int argc,char**argv,const Q*source,int n){
+- try{if(!source||n<2)return nullptr;auto o=std::make_unique<Owner>();o->source=source;o->source_n=n;o->page_size=int(sysconf(_SC_PAGESIZE));if(o->page_size>0)o->retired_page=(uintptr_t(source)/o->page_size)*o->page_size;o->operational=op_sink::operational();o->task=run_owner(*o,argc,argv);o->task.h.resume();if(o->task.h.done()||!o->ready)return nullptr;return o.release();}catch(...){return nullptr;}
++ try{if(!source||n<2)return nullptr;auto o=std::make_unique<Owner>();o->source=source;o->source_n=n;o->page_size=int(sysconf(_SC_PAGESIZE));if(o->page_size>0)o->source_page=o->retired_page=(uintptr_t(source)/o->page_size)*o->page_size;o->operational=op_sink::operational();o->task=run_owner(*o,argc,argv);o->task.h.resume();if(o->task.h.done()||!o->ready)return nullptr;return o.release();}catch(...){return nullptr;}
+ }
+ extern "C" int owner_offer(void*p,const OwnerPacket*x){
+  if(!p||!x)return 0;auto&o=*static_cast<Owner*>(p);
+@@ -119,7 +124,7 @@ extern "C" int owner_views(void*p,int j,int64_t t,int64_t*dual,int64_t*loss){
+  if(o.task.h.done()||o.completed!=j||!o.view_fn)return 0;
+  if(!o.view_fn(o.view_handle,j,t,dual,loss))return 0;++o.views;return 1;
+ }
+-extern "C" int64_t owner_stat(void*p,int k){auto&o=*static_cast<Owner*>(p);switch(k){case 0:return o.steps;case 1:return o.projected;case 2:return o.broad_only;case 3:return o.task.h.done()?o.task.h.promise().result:-1;case 4:return o.views;case 5:return o.native_ns;case 13:return o.retired_bytes;case 14:return o.retire_calls;default:return k>=6&&k<13?o.phase[k-6]:-1;}}
++extern "C" int64_t owner_stat(void*p,int k){auto&o=*static_cast<Owner*>(p);switch(k){case 0:return o.steps;case 1:return o.projected;case 2:return o.broad_only;case 3:return o.task.h.done()?o.task.h.promise().result:-1;case 4:return o.views;case 5:return o.native_ns;case 13:return o.retired_bytes;case 14:return o.retire_calls;case 15:return o.advised_bytes;case 16:return o.retire_failures;default:return k>=6&&k<13?o.phase[k-6]:-1;}}
+ extern "C" void owner_free(void*p){delete static_cast<Owner*>(p);}
+ '''
+ import sys
+diff --git a/lineage/single_execution_owner/run_owner.py b/lineage/single_execution_owner/run_owner.py
+index 69c7a9f..cee4845 100644
+--- a/lineage/single_execution_owner/run_owner.py
++++ b/lineage/single_execution_owner/run_owner.py
+@@ -58,7 +58,7 @@ class Owner:
+   values=dict(zip(keys,[G.rolling_shared_stat(i) for i in range(len(keys))]))
+   assert values['received_advances']==n,values
+   (Path(str(self.out)+'.market.json')).write_text(json.dumps(values,indent=2)+'\n')
+-  print("SINGLE_SOURCE_MAPPING",dict(mappings=1,replay_pages_released_bytes=self.lib.owner_stat(self.h,13),release_calls=self.lib.owner_stat(self.h,14)),flush=True)
++  print("SINGLE_SOURCE_MAPPING",dict(mappings=1,replay_pages_released_bytes=self.lib.owner_stat(self.h,13),release_calls=self.lib.owner_stat(self.h,14),total_advised_bytes=self.lib.owner_stat(self.h,15),advice_failures=self.lib.owner_stat(self.h,16)),flush=True)
+   self.finished=True
+  def close(self):
+   if self.h:self.lib.owner_free(self.h);self.h=None
+diff --git a/lineage/event_policy_plane/build_views.py b/lineage/event_policy_plane/build_views.py
+index dac38cf..ba34498 100644
+--- a/lineage/event_policy_plane/build_views.py
++++ b/lineage/event_policy_plane/build_views.py
+@@ -3,7 +3,7 @@ view. No full-market tape copy or origin shift. V10 continuity is incremental.""
+ from pathlib import Path
+ import re,sys,subprocess
+ R=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(exist_ok=True)
+-for name in ('v6_geometry','v7_geometry','v8_scan','v9_scan','v10_scan','v11_scan'):
++for name in (sys.argv[3:] or ('v6_geometry','v7_geometry','v8_scan','v9_scan','v10_scan','v11_scan')):
+  s=(R/(name+'.cpp')).read_text()
+  for inc in ('original_v6/decision.cpp','v8_scan_original.cpp'):
+   s=s.replace(f'#include "{inc}"',(R/inc).read_text())
+@@ -26,6 +26,28 @@ struct ContinuityState {std::deque<Pref> p{Pref{}};int base=0,done=0;int64_t fir
+ static ContinuityState continuity_state;
+ static void continuity10(const SourceQuoteView&q,int d,float*out){auto&s=continuity_state;s.receive(q,d);array<float,34>x{};int k=0;for(int h:{1000,5000,30000,120000,300000}){int l=lower_bound(q.begin(),q.begin()+d+1,q[d].t-h,[](const Q&v,int64_t t){return v.t<t;})-q.begin();auto&a=s.at(d+1);auto&b=s.at(l+1);double n=max(1,d-l);x[k++]=log1p(d-l)/10.;x[k++]=double(a.a-b.a)/n;x[k++]=double(a.b-b.b)/n;x[k++]=double(a.c-b.c)/n;x[k++]=log1p(double(a.gap-b.gap)/h);x[k++]=log1p(double(a.spread-s.at(l).spread)/(d-l+1))/5.;}auto last=s.at(d+1).last;x[k++]=last<0?1.:min(1.,log1p(double(q[d].t-q[last].t))/16.);x[k++]=log1p(d?double(q[d].t-q[d-1].t):0.)/12.;double ph=2*acos(-1.)*(q[d].t%86400000)/86400000.;x[k++]=sin(ph);x[k++]=cos(ph);copy(x.begin(),x.end(),out);}
+ ''' +s[b:]
++ # Shared chronological, exact recent sampling (no growing monthly binary-search space).
++ def rep(old,new):
++  global s
++  if s.count(old)!=1:raise RuntimeError((name,old,s.count(old)))
++  s=s.replace(old,new)
++ if name=='v6_geometry':
++  rep('lower_bound(q.begin(),q.begin()+d+1,cur.t-w,[](Q a,int64_t t){return a.t<t;})','tlevidence::recent_lower(q.begin(),q.begin()+d+1,cur.t-w)')
++ if name=='v7_geometry':
++  rep('array<int,33> idx{};idx[32]=d;auto cur=q[d];','array<int,33> idx{};idx[32]=d;auto cur=q[d];const Q* finger=q.begin();')
++  rep('auto it=upper_bound(q.begin(),q.begin()+d+1,t,[](int64_t t,const Q&x){return t<x.t;});','auto it=i?tlevidence::advance_upper(finger,q.begin()+d+1,t):tlevidence::recent_upper(q.begin(),q.begin()+d+1,t);finger=it;')
++ if name=='v10_scan':
++  rep('int32_t a=0,b=0,c=0,last=-1;','int32_t a=0,b=0,c=0;int64_t last_time=-1;')
++  rep('if(dt>2000)z.last=j;','if(dt>2000)z.last_time=q[j].t;')
++  rep('lower_bound(q.begin(),q.begin()+safe+1,q[safe].t-300000,[](const Q&v,int64_t t){return v.t<t;})','tlevidence::recent_lower(q.begin(),q.begin()+safe+1,q[safe].t-300000)')
++  rep('lower_bound(q.begin(),q.begin()+d+1,q[d].t-h,[](const Q&v,int64_t t){return v.t<t;})','tlevidence::recent_lower(q.begin(),q.begin()+d+1,q[d].t-h)')
++  rep('auto last=s.at(d+1).last;','auto last=s.at(d+1).last_time;')
++  rep('q[d].t-q[last].t','q[d].t-last')
++ if name=='v11_scan':
++  rep('int ix[9];for(int j=0;j<9;j++){','int ix[9];const Q* finger=q.begin();for(int j=0;j<9;j++){')
++  rep('auto it=upper_bound(q.begin(),q.begin()+d+1,target,[](int64_t t,const Q&v){return t<v.t;});','auto it=j?tlevidence::advance_upper(finger,q.begin()+d+1,target):tlevidence::recent_upper(q.begin(),q.begin()+d+1,target);finger=it;')
++ if name in ('v6_geometry','v7_geometry','v10_scan','v11_scan'):
++  rep('#include "source_quote_view.hpp"','#include "source_quote_view.hpp"\n#include "chronological_clock.hpp"\n#include "chronological_sampler.hpp"')
+  s=s.replace('extern "C" int aovl','extern "C" __attribute__((visibility("default"))) int aovl')
+  target=out/(name+'.cpp');target.write_text(s)
+- subprocess.run(['g++','-O3','-ffp-contract=off','-std=c++17','-shared','-fPIC','-Wl,-Bsymbolic','-fvisibility=hidden','-fvisibility-inlines-hidden','-I'+str(R),'-I'+str(Path(__file__).resolve().parent.parent/'shared_source_plane'),str(target),'-o',str(R/(name+'_view.so'))],check=True)
++ subprocess.run(['g++','-O3','-ffp-contract=off','-std=c++17','-shared','-fPIC','-Wl,-Bsymbolic','-fvisibility=hidden','-fvisibility-inlines-hidden','-I'+str(R),'-I'+str(Path(__file__).resolve().parent.parent/'shared_source_plane'),'-I'+str(Path(__file__).resolve().parent.parent/'chronological_maturity_owner'),str(target),'-o',str(R/(name+'_view.so'))],check=True)
+diff --git a/lineage/chronological_maturity_owner/README.md b/lineage/chronological_maturity_owner/README.md
+new file mode 100644
+index 0000000..871c4ad
+--- /dev/null
++++ b/lineage/chronological_maturity_owner/README.md
+@@ -0,0 +1,42 @@
++# Source-owned chronological maturity and replay residency candidate
++
++Protected parent: diagnostic demand fixed arena, 2026-12-24; exact archive
++SHA-256 269820010f471bdbf1b198e107e50fab997d836295b77f094c931cbcb80793a0.
++Parent Git reference 3b616d24dfdc19ce514bede65942f05dba04d53a.
++
++## Conceptual contracts
++
++- V9/V10/V12/V16/V18/V19 receive exact independent witness layouts.
++  V11 and V8 stress, V13/V14/V15/V17 request only sufficient grade evidence.
++  Nothing changes a directional decision, specialist authority, frozen parameter,
++  training label, or economic book merely to increase throughput.
++- For 16 successive quotes the next received quote seals exact duration and
++  gap evidence. Threshold-rank run monoids encode weighted duration and
++  price, early positive and excess crossings, continuous positive duration,
++  and original strict peak/ordinal. A block-local extrema tree handles arbitrary
++  partial horizon extrema. Only clipped unsealed/edge durations need local quote
++  reads. No full historical path scan in the operational sealed path.
++- A session opening gap closes all due maturities transactionally *before*
++  expiring evidence. Otherwise an hour-long gap can destroy a specialist's
++  previously legitimately pending 30-second witness. No complete raw quote or trade record is
++  copied; derived price ranks and aggregate states are
++  time-retired after dispatch (120 market seconds).
++- One source-owned fixed chronological directory serves exact 1/5/30/120s
++  and 1h endpoints. V13 uses exact decision-anchored galloping lookup.
++  Actual/Corrective paired clock shares identical market-time endpoints on
++  demand; corridor lookup is also bounded by its received identity.
++- Identical Actual/Corrective HFT position identity receives common tier
++  crossing and anchor readiness once. Separate authority and menus remain
++  private; no assumption of identical lane state following divergence.
++- Replay mapping retirement is advisory only, separate from operational
++  rolling ledgers; no historical record is created. Trade ledger 120,000 ms,
++  1,200 quotes hard cap, 550 ordinary benchmark, R03 governor unchanged.
++
++## QC
++
++Run `test_blocks.cpp` against prepared isolated headers. Operational
++`TL_EVIDENCE_ORACLE=1` compares every requested sealed witness/grade to
++the independent inherited scan, never enabled in performance qualification.
++Full native replay, whole-engine economic and witness parity, separate mature
++training stream parity, external RSS mapping measurements, rollback on
++regression. This is not MT5 qualification or a walk-forward/profit claim.
+diff --git a/lineage/chronological_maturity_owner/build.sh b/lineage/chronological_maturity_owner/build.sh
+new file mode 100755
+index 0000000..220fcf5
+--- /dev/null
++++ b/lineage/chronological_maturity_owner/build.sh
+@@ -0,0 +1,19 @@
++#!/usr/bin/env bash
++set -euo pipefail
++d="$(cd "$(dirname "$0")" && pwd)"
++b="$(cd "$d/../.." && pwd)"
++r="$(realpath "${1:?protected cumulative runtime}")"
++stage="$(realpath -m "${2:?fresh isolated source stage}")"
++test ! -e "$stage"
++python "$b/lineage/chronological_delivery/build.py" "$stage" --runtime "$r"
++cp "$stage/engine_aovl_native_retention.so" "$b/candidate/engine_aovl_historical_independence.so"
++for n in v6_geometry v7_geometry v10_scan v11_scan; do cp "$stage/${n}_view.so" "$b/candidate/${n}_view.so"; done
++python "$b/lineage/cooperative_policy_owner/rebuild_execution.py" "$r" "$stage-paired"
++cp "$stage-paired/engine_native_trailing.so" "$b/execution/engine_native_trailing_owner.so"
++python "$b/lineage/single_execution_owner/build_owner.py"
++python "$b/lineage/mature_training/install_source.py" "$stage"
++sed -i 's/g++ -O2 -ffp-contract=off -std=c++17/g++ -O2 -ffp-contract=off -std=c++17 -DTL_MATURE_STREAM/' "$stage/.build_native_retention.sh"
++bash "$stage/.build_native_retention.sh"
++cp "$stage/engine_aovl_native_retention.so" "$b/training/engine_aovl_mature_training.so"
++python "$b/lineage/single_execution_owner/build_owner.py" --training-only
++python "$d/seal.py"
+diff --git a/lineage/chronological_maturity_owner/chronological_blocks.hpp b/lineage/chronological_maturity_owner/chronological_blocks.hpp
+new file mode 100644
+index 0000000..c0f8fb5
+--- /dev/null
++++ b/lineage/chronological_maturity_owner/chronological_blocks.hpp
+@@ -0,0 +1,175 @@
++#pragma once
++#include <deque>
++#include <array>
++#include <algorithm>
++#include <cstdint>
++#include <cmath>
++#include <stdexcept>
++namespace tlevidence {
++// Chronological blocks are published only on receipt of the successor quote:
++// duration and maximum gap are therefore causal and immutable. No model or
++// specialist decision lives here. Block history is limited to market seconds.
++template<class Q> class ChronologicalBlocks {
++ static constexpr int B=16;
++ struct Run {
++  int64_t duration=0,weighted=0,prefix=0,suffix=0,longest=0;
++  int first=B;
++ };
++ struct Side {
++  std::array<int,B> price{};
++  std::array<Run,B+1> runs{};
++  int min=0,max=0,argmax=0,before=0;
++ };
++ struct Extrema {int high[2]={INT32_MIN,INT32_MIN};int64_t gap=0;};
++ struct Block {
++  int ordinal=0;int64_t endtime=0,gap=0;
++  std::array<Side,2> sides{};
++  std::array<Extrema,2*B> tree{};
++ };
++ std::deque<Block> blocks_;
++ const Q* q_=nullptr;
++ int frontier_=-1;
++ static int price(const Q&q,int s){return s?-q.a:q.b;}
++ static int active(const Side&s,int threshold){
++  int lo=0,hi=B;
++  while(lo<hi){int mid=(lo+hi)/2;if(s.price[mid]>threshold)lo=mid+1;else hi=mid;}
++  return lo;
++ }
++ const Block& block(int absolute)const{
++  const int index=absolute/B;
++  if(blocks_.empty()||index<blocks_.front().ordinal||index>blocks_.back().ordinal)
++   throw std::logic_error("chronological block outside retained evidence");
++  return blocks_[index-blocks_.front().ordinal];
++ }
++ Block build(int base) {
++  Block b{};b.ordinal=base/B;b.endtime=q_[base+B-1].t;
++  int64_t dt[B];
++  for(int i=0;i<B;++i){const int a=base+i;dt[i]=q_[a+1].t-q_[a].t;auto&leaf=b.tree[B+i];leaf.high[0]=q_[a].b;leaf.high[1]=-q_[a].a;leaf.gap=a?q_[a].t-q_[a-1].t:0;b.gap=std::max(b.gap,leaf.gap);}
++  for(int k=B-1;k;--k){auto&x=b.tree[k];const auto&l=b.tree[2*k],&r=b.tree[2*k+1];x.high[0]=std::max(l.high[0],r.high[0]);x.high[1]=std::max(l.high[1],r.high[1]);x.gap=std::max(l.gap,r.gap);}
++  for(int s=0;s<2;++s){
++   Side&x=b.sides[s];int order[B],p[B];
++   x.min=x.max=x.before=price(q_[base],s);
++   for(int i=0;i<B;++i){
++    p[i]=price(q_[base+i],s);x.min=std::min(x.min,p[i]);
++    if(p[i]>x.max){x.max=p[i];x.argmax=i;x.before=x.min;}
++    order[i]=i;
++   }
++   std::sort(order,order+B,[&](int a,int c){return p[a]>p[c]||(p[a]==p[c]&&a<c);});
++   bool on[B]={};int l[B]={},r[B]={};int64_t span[B]={};
++   for(int k=0;k<B;++k){
++    int i=order[k],a=i,z=i;int64_t len=dt[i];
++    if(i>0&&on[i-1]){a=l[i-1];len+=span[i-1];}
++    if(i+1<B&&on[i+1]){z=r[i+1];len+=span[i+1];}
++    on[i]=true;l[z]=a;r[a]=z;span[a]=span[z]=len;
++    x.price[k]=p[i];Run v=x.runs[k];v.duration+=dt[i];v.weighted+=int64_t(p[i])*dt[i];
++    v.longest=std::max(v.longest,len);v.prefix=on[0]?span[0]:0;v.suffix=on[B-1]?span[B-1]:0;
++    v.first=std::min(v.first,i);x.runs[k+1]=v;
++   }
++  }
++  return b;
++ }
++ // Extrema are served from completed blocks and at most two block edges.
++ void extrema(int a,int z,int* high,int64_t* gap=nullptr){
++  while(a<=z){
++   const int base=(a/B)*B;
++   if(base+B<=frontier_){
++    const auto&b=block(a);int end=std::min(z,base+B-1);
++    auto merge=[&](const Extrema&x){for(int s=0;s<2;++s)high[s]=std::max(high[s],x.high[s]);if(gap)*gap=std::max(*gap,x.gap);};
++    if(a==base&&end==base+B-1)merge(b.tree[1]);
++    else{int l=B+a-base,r=B+end-base+1;while(l<r){if(l&1)merge(b.tree[l++]);if(r&1)merge(b.tree[--r]);l/=2;r/=2;}}
++    a=end+1;++extrema_blocks;
++   }else{
++    for(int s=0;s<2;++s)high[s]=std::max(high[s],price(q_[a],s));
++    if(gap)*gap=std::max(*gap,q_[a].t-q_[a-1].t);++a;++edge_reads;
++   }
++  }
++ }
++ int last_at(int a,int z,int64_t t)const {
++  return int(std::upper_bound(q_+a,q_+z+1,t,[](int64_t t,const Q&q){return t<q.t;})-q_)-1;
++ }
++public:
++ uint64_t built=0,full_blocks=0,extrema_blocks=0,edge_reads=0,peak_blocks=0,grade_queries=0,full_queries=0;
++ void begin(const Q*q,int j){
++  if(frontier_>=0&&(q!=q_||j!=frontier_+1))throw std::logic_error("maturity chronological source");
++  q_=q;frontier_=j;
++  if(j>=B&&j%B==0){blocks_.push_back(build(j-B));++built;}
++  peak_blocks=std::max<uint64_t>(peak_blocks,blocks_.size());
++ }
++ // Atomic receive/deliver transaction completes before time expiry.
++ void end(){
++  while(!blocks_.empty()&&blocks_.front().endtime<q_[frontier_].t-120000)blocks_.pop_front();
++ }
++ std::array<int,3> grade(int f){
++  ++grade_queries;int64_t h=q_[f].t+30000;int last=last_at(f+1,frontier_,h);
++  int high[2]={INT32_MIN,INT32_MIN};int64_t gap=0;
++  extrema(f+1,last,high,&gap);
++  const int valid=last>f&&last<frontier_&&std::max(gap,q_[last+1].t-q_[last].t)<=2000;
++  if(last==f)return {0,-100000,-100000};
++  return {valid,std::max(-100000,high[0]-q_[f].a-2),std::max(-100000,high[1]+q_[f].b-2)};
++ }
++ Witness packet(int f){
++  ++full_queries;Witness w{};const auto t=q_[f].t,h=t+30000;
++  const int last=last_at(f+1,frontier_,h),n=last-f;
++  const int th[2]={q_[f].a+2,2-q_[f].b};
++  int peak[2]={-100000,-100000},strict[2]={INT32_MIN,INT32_MIN},lo[2]={},pre[2]={},strict_pre[2]={},ord[2]={-1,-1},tm[2]={},age[2]={},first[2]={30001,30001},first20[2]={30001,30001},count[2]={};
++  int64_t duration[2]={},margin[2]={},run[2]={},len[2]={},area[2]={},ex[2]={},gap=0;
++  // All complete blocks contribute exact threshold-duration and run monoids;
++  // boundary quotes alone need clipped local duration.
++  for(int a=f+1;a<=last;){
++   if(a%B==0&&a+B-1<=last&&a+B<=frontier_&&q_[a+B].t<=h){
++    const auto&b=block(a);++full_blocks;gap=std::max(gap,b.gap);
++    for(int s=0;s<2;++s){
++     const auto&x=b.sides[s];const int y=x.max-th[s];
++     const int before=std::min(lo[s],x.before-th[s]);
++     if(y>peak[s]){peak[s]=y;pre[s]=before;tm[s]=int(q_[a+x.argmax].t-t);}
++     if(y>strict[s]){strict[s]=y;strict_pre[s]=before;ord[s]=a+x.argmax;age[s]=int(q_[ord[s]].t-t);}
++     lo[s]=std::min(lo[s],x.min-th[s]);
++     int k=active(x,th[s]),m=active(x,th[s]+20);const Run&p=x.runs[k],&e=x.runs[m];
++     count[s]+=k;duration[s]+=p.duration;margin[s]+=e.duration;
++     if(k)first[s]=std::min(first[s],int(q_[a+p.first].t-t));
++     if(m)first20[s]=std::min(first20[s],int(q_[a+e.first].t-t));
++     len[s]=std::max({len[s],p.longest,run[s]+p.prefix});
++     run[s]=k==B?run[s]+p.duration:p.suffix;
++     area[s]+=p.weighted-int64_t(th[s])*p.duration;ex[s]+=e.weighted-int64_t(th[s]+20)*e.duration;
++    }
++    a+=B;
++   }else{
++    ++edge_reads;gap=std::max(gap,q_[a].t-q_[a-1].t);
++    int dt=int(std::max<int64_t>(0,std::min(h,q_[a+1].t)-q_[a].t)),elapsed=int(q_[a].t-t);
++    for(int s=0;s<2;++s){
++     const int y=price(q_[a],s)-th[s];lo[s]=std::min(lo[s],y);
++     if(y>peak[s]){peak[s]=y;pre[s]=lo[s];tm[s]=elapsed;}
++     if(y>strict[s]){strict[s]=y;strict_pre[s]=lo[s];ord[s]=a;age[s]=elapsed;}
++     if(y>0){++count[s];duration[s]+=dt;first[s]=std::min(first[s],elapsed);}
++     if(y>20){margin[s]+=dt;first20[s]=std::min(first20[s],elapsed);}
++     run[s]=y>0?run[s]+dt:0;len[s]=std::max(len[s],run[s]);area[s]+=int64_t(std::max(0,y))*dt;ex[s]+=int64_t(std::max(0,y-20))*dt;
++    }++a;
++   }
++  }
++  const int valid=n>0&&last<frontier_&&std::max(gap,q_[last+1].t-q_[last].t)<=2000;
++  int hi[2]={INT32_MIN,INT32_MIN},p5[2]={-100000,-100000},p15[2]={-100000,-100000},h1=f,h5=f,a=f+1,slot=0;
++  for(int ms:{1000,3000,5000,10000,15000,20000,30000}){
++   int z=ms==30000?last:last_at(a,last,t+ms);extrema(a,z,hi);a=z+1;
++   if(ms==1000)h1=z;if(ms==5000)h5=z;
++   for(int s=0;s<2;++s){
++    int y=hi[s]==INT32_MIN?INT32_MIN:hi[s]-th[s];
++    if(ms==5000)p5[s]=std::max(-100000,y);if(ms==15000)p15[s]=std::max(-100000,y);
++    if(ms!=15000)w.v18[s*12+slot]=y==INT32_MIN?float(q_[f].b-q_[f].a-2):float(y);
++   }
++   if(ms!=15000)++slot;
++  }
++  w.v12[0]=valid;w.v12[1]=peak[0];w.v12[2]=peak[1];
++  w.v16={valid,valid?strict[0]:INT32_MIN,valid?strict[1]:INT32_MIN,valid?ord[0]:-1,valid?ord[1]:-1};
++  w.v19={valid,strict[0]==INT32_MIN?-100000:strict[0],strict[1]==INT32_MIN?-100000:strict[1],q_[h1].b+q_[h1].a-q_[f].b-q_[f].a,q_[h5].b+q_[h5].a-q_[f].b-q_[f].a};
++  for(int s=0;s<2;++s){
++   int v9[]={peak[s],int(duration[s]),int(margin[s]),first[s]};
++   int v10[]={peak[s],pre[s],int(len[s]),int(std::round(double(area[s])/30000)),int(std::round(double(ex[s])/30000)),tm[s]};
++   int v12[]={first[s],first20[s],pre[s],p5[s],p15[s],int(duration[s])};
++   std::copy_n(v9,4,w.v9.begin()+4*s);std::copy_n(v10,6,w.v10.begin()+6*s);std::copy_n(v12,6,w.v12.begin()+3+6*s);
++   if(valid){w.v18[12*s+6]=(first[s]==30001?31000:first[s])/31000.;w.v18[12*s+7]=(first20[s]==30001?31000:first20[s])/31000.;w.v18[12*s+8]=age[s]/30000.;w.v18[12*s+9]=strict_pre[s];w.v18[12*s+10]=double(count[s])/std::max(1,n);w.v18[12*s+11]=lo[s];}
++  }
++  if(!valid)w.v18.fill(0);
++  return w;
++ }
++};
++}
+diff --git a/lineage/chronological_maturity_owner/chronological_clock.hpp b/lineage/chronological_maturity_owner/chronological_clock.hpp
+new file mode 100644
+index 0000000..5902bcf
+--- /dev/null
++++ b/lineage/chronological_maturity_owner/chronological_clock.hpp
+@@ -0,0 +1,41 @@
++#pragma once
++#include <array>
++#include <cstdint>
++#include <algorithm>
++#include <stdexcept>
++namespace tlevidence {
++// Exactly equivalent to received-prefix lower_bound(t), but one chronology
++// owner maintains all fixed windows once. Previous frontier stays accessible
++// for decisions attached to the immediately preceding quote.
++template<class Q> class ChronologicalClock {
++ static constexpr std::array<int,5> horizons{1000,5000,30000,120000,3600000};
++ std::array<int,5> current_{},previous_{};
++ int j_=-1;
++ void move(const Q*q,int j){
++  previous_=current_;
++  for(size_t k=0;k<horizons.size();++k){auto cutoff=q[j].t-horizons[k];int&i=current_[k];while(i<j&&q[i].t<cutoff){++i;++cursor_steps;}}
++  j_=j;
++ }
++public:
++ uint64_t cursor_steps=0,requests=0;
++ void begin(const Q*q,int j){if(j_<0&&j>0)move(q,j-1);if(j_>=0&&j_+1!=j)throw std::logic_error("source clock frontier");move(q,j);}
++ int lower(int absolute,int horizon,int origin){
++  if(absolute!=j_&&absolute!=j_-1)throw std::logic_error("source clock historical frontier");
++  auto it=std::find(horizons.begin(),horizons.end(),horizon);
++  if(it==horizons.end()||origin<0||origin>absolute)throw std::logic_error("source clock horizon or origin");
++  ++requests;return std::max(0,(absolute==j_?current_:previous_)[it-horizons.begin()]-origin);
++ }
++};
++// A one-off historical identity query (e.g. V13's four-second neighbor)
++// starts at its own decision frontier, not the beginning of a monthly file.
++// Galloping search is exact, including tied timestamps and large market gaps.
++template<class Q> const Q* recent_lower(const Q*first,const Q*last,int64_t t){
++ if(first==last||(last-1)->t<t)return last;
++ const Q*hi=last;const auto n=last-first;
++ for(decltype(last-first) distance=1;;distance=std::min(n,distance*2)){
++  const Q*probe=last-distance;
++  if(probe->t<t)return std::lower_bound(probe+1,hi,t,[](const Q&x,int64_t key){return x.t<key;});
++  if(probe==first)return first;hi=probe+1;
++ }
++}
++}
+diff --git a/lineage/chronological_maturity_owner/chronological_pair_clock.hpp b/lineage/chronological_maturity_owner/chronological_pair_clock.hpp
+new file mode 100644
+index 0000000..46b0f58
+--- /dev/null
++++ b/lineage/chronological_maturity_owner/chronological_pair_clock.hpp
+@@ -0,0 +1,23 @@
++#pragma once
++#include "chronological_clock.hpp"
++namespace tlevidence {
++// One lazy market-time directory for equivalent received quotes in both
++// trading lanes. Never shares authority, economic state or a model output.
++template<class Q> class PairTimeDirectory {
++ static constexpr std::array<int,9> horizons{250,1000,3000,7000,14000,30000,60000,900000,3600000};
++ const Q*base_=nullptr;
++ std::array<int,9> ord_{},indices_{};
++public:
++ uint64_t queries=0,reuses=0;
++ PairTimeDirectory(){ord_.fill(-1);}
++ const Q* lower(const Q*q,int j,int64_t horizon){
++  if(q!=base_){base_=q;ord_.fill(-1);}
++  auto it=std::find(horizons.begin(),horizons.end(),horizon);
++  if(it==horizons.end()||j<0)throw std::logic_error("paired source clock horizon");
++  const auto k=it-horizons.begin();
++  if(ord_[k]==j){++reuses;return q+indices_[k];}
++  if(ord_[k]>j)throw std::logic_error("paired source clock rewind");
++  ++queries;ord_[k]=j;indices_[k]=int(recent_lower(q,q+j+1,q[j].t-horizon)-q);return q+indices_[k];
++ }
++};
++}
+diff --git a/lineage/chronological_maturity_owner/chronological_sampler.hpp b/lineage/chronological_maturity_owner/chronological_sampler.hpp
+new file mode 100644
+index 0000000..72f0d2d
+--- /dev/null
++++ b/lineage/chronological_maturity_owner/chronological_sampler.hpp
+@@ -0,0 +1,23 @@
++#pragma once
++#include <algorithm>
++#include <cstdint>
++namespace tlevidence {
++// As-of successor, exact for tied timestamps, sparse tape and gaps.
++template<class Q> const Q* recent_upper(const Q*first,const Q*last,int64_t t){
++ if(first==last||(last-1)->t<=t)return last;
++ const Q*hi=last;const auto n=last-first;
++ for(decltype(last-first) distance=1;;distance=std::min(n,distance*2)){
++  const Q*probe=last-distance;
++  if(probe->t<=t)return std::upper_bound(probe+1,hi,t,[](int64_t key,const Q&x){return key<x.t;});
++  if(probe==first)return first;hi=probe+1;
++ }
++}
++// Monotonic sampling grid: previous successor is a certified lower bound
++// for the next successor. Gallop only over newly crossed quotes.
++template<class Q> const Q* advance_upper(const Q*first,const Q*last,int64_t t){
++ if(first==last||first->t>t)return first;
++ const auto n=last-first;decltype(last-first) step=1,lo=1;
++ while(step<n&&first[step].t<=t){lo=step+1;step=std::min(n,step*2);}
++ return std::upper_bound(first+lo,first+std::min(n,step+1),t,[](int64_t key,const Q&x){return key<x.t;});
++}
++}
+diff --git a/lineage/chronological_maturity_owner/install.py b/lineage/chronological_maturity_owner/install.py
+new file mode 100644
+index 0000000..1414fe1
+--- /dev/null
++++ b/lineage/chronological_maturity_owner/install.py
+@@ -0,0 +1,60 @@
++from pathlib import Path
++import sys,shutil
++s=Path(sys.argv[1]);here=Path(__file__).parent
++p=s/'shared_evidence.hpp'
++x=p.read_text()
++def rep(a,b):
++ global x
++ if x.count(a)!=1:raise RuntimeError((a,x.count(a)))
++ x=x.replace(a,b)
++rep('template<class View,class Grade> class Plane {','''}
++#include "chronological_blocks.hpp"
++namespace tlevidence {
++template<class View,class Grade> class Plane {
++    using Quote=typename std::remove_cv<typename std::remove_reference<decltype(std::declval<View>()[0])>::type>::type;
++    ChronologicalBlocks<Quote> blocks_;
++    bool oracle_=std::getenv("TL_EVIDENCE_ORACLE")!=nullptr;
++    static bool equal(const Witness&a,const Witness&b){return a.v9==b.v9&&a.v10==b.v10&&a.v12==b.v12&&a.v16==b.v16&&a.v18==b.v18&&a.v19==b.v19;}
++''')
++rep('struct Path {int64_t t; int frontier; Witness witness;};','struct Path {int64_t t; int frontier; bool full; std::array<int,3> grade; Witness witness;};')
++rep('void begin(int j,int64_t t){','''void begin(const Quote*q,int j){
++        const auto t=q[j].t;blocks_.begin(q,j);''')
++rep('        while(!paths_.empty()&&paths_.begin()->second.t<t-120000){\n            paths_.erase(paths_.begin());++expired;\n        }\n    }','    }\n    void end(){\n        blocks_.end();\n        while(!paths_.empty()&&paths_.begin()->second.t<now_-120000){\n            paths_.erase(paths_.begin());++expired;\n        }\n    }')
++rep('''++path_hits;return it->second.witness;''','''if(it->second.full){++path_hits;return it->second.witness;}''')
++rep('''Witness result=scan_witness(v,f,absolute);++path_scans;
++        if(t>=now_-120000){paths_.emplace(absolute,Path{t,j,result});max_resident=std::max<uint64_t>(max_resident,paths_.size());}''','''Witness result=blocks_.packet(absolute);
++        if(oracle_){if(!equal(result,scan_witness(v,f,absolute)))throw std::logic_error("chronological maturity oracle mismatch");++oracle_checks;}
++        std::array<int,3> g{result.v12[0],result.v12[1],result.v12[2]};
++        if(it!=paths_.end()){if(it->second.grade!=g)throw std::logic_error("shared grade/full mismatch");it->second.full=true;it->second.witness=result;}
++        else {paths_.emplace(absolute,Path{t,j,true,g,result});max_resident=std::max<uint64_t>(max_resident,paths_.size());}''')
++rep('''const auto w=packet(v,f,absolute,j);
++        return Grade{w.v12[0],{w.v12[1],w.v12[2]}};''','''const auto g=grade(v,f,absolute,j);
++        return Grade{g[0],{g[1],g[2]}};''')
++rep('''    template<class Scan> Grade path''','''    uint64_t oracle_checks=0;
++    std::array<int,3> grade(const View&v,int f,int absolute,int j){
++        if(j!=frontier_||f<1||f>=int(v.size())||absolute<0||j-absolute!=int(v.size())-1-f||v.back().t!=now_||v.back().t<=v[f].t+30000)throw std::logic_error("shared grade identity");
++        auto it=paths_.find(absolute);
++        if(it!=paths_.end()){++path_hits;return it->second.grade;}
++        auto g=blocks_.grade(absolute);
++        if(oracle_){const auto w=scan_witness(v,f,absolute);if(g!=std::array<int,3>{w.v12[0],w.v12[1],w.v12[2]})throw std::logic_error("chronological grade oracle mismatch");++oracle_checks;}
++        {paths_.emplace(absolute,Path{v[f].t,j,false,g,{}});max_resident=std::max<uint64_t>(max_resident,paths_.size());}
++        return g;
++    }
++    void report_blocks()const{
++        std::fprintf(stderr,"CHRONO_BLOCKS built=%llu full_queries=%llu grade_queries=%llu full_blocks=%llu extrema_blocks=%llu boundary_reads=%llu peak_blocks=%llu oracle=%llu\\n",(unsigned long long)blocks_.built,(unsigned long long)blocks_.full_queries,(unsigned long long)blocks_.grade_queries,(unsigned long long)blocks_.full_blocks,(unsigned long long)blocks_.extrema_blocks,(unsigned long long)blocks_.edge_reads,(unsigned long long)blocks_.peak_blocks,(unsigned long long)oracle_checks);
++    }
++    template<class Scan> Grade path''')
++x=x.replace('#include <array>','#include <array>\n#include <type_traits>\n#include <utility>')
++if p.is_symlink():p.unlink()
++p.write_text(x)
++dest=s/'chronological_blocks.hpp'
++if dest.is_symlink():dest.unlink()
++shutil.copy2(here/'chronological_blocks.hpp',dest)
++p=s/'aovl_native.hpp';x=p.read_text()
++rep('evidence.begin(j,q[j].t)','evidence.begin(q,j)')
++rep('evidence.packet(SourceQuoteView(q,j+1),e.fill,e.fill,j).v12','evidence.grade(SourceQuoteView(q,j+1),e.fill,e.fill,j)')
++rep('auto w=evidence.packet(SourceQuoteView(q,j+1),a.fill,a.fill,j);std::copy_n(w.v12.begin(),3,a.grade.begin());','auto w=evidence.grade(SourceQuoteView(q,j+1),a.fill,a.fill,j);std::copy_n(w.begin(),3,a.grade.begin());')
++rep('observe_probes(q,j);publish_events(students);','observe_probes(q,j);publish_events(students);evidence.end();')
++rep('profiling.report();source_sequence.report();','profiling.report();source_sequence.report();evidence.report_blocks();')
++if p.is_symlink():p.unlink()
++p.write_text(x)
+diff --git a/lineage/chronological_maturity_owner/install_clock.py b/lineage/chronological_maturity_owner/install_clock.py
+new file mode 100644
+index 0000000..967533a
+--- /dev/null
++++ b/lineage/chronological_maturity_owner/install_clock.py
+@@ -0,0 +1,35 @@
++from pathlib import Path
++import shutil,sys
++s=Path(sys.argv[1]);here=Path(__file__).parent
++def edit(n,pairs):
++ p=s/n;x=p.read_text()
++ for a,b in pairs:
++  if x.count(a)!=1:raise RuntimeError((n,a,x.count(a)))
++  x=x.replace(a,b)
++ if p.is_symlink():p.unlink()
++ p.write_text(x)
++p=s/'chronological_clock.hpp'
++if p.is_symlink():p.unlink()
++shutil.copy2(here/'chronological_clock.hpp',p)
++edit('shared_evidence.hpp',[
++ ('#include "chronological_blocks.hpp"','#include "chronological_blocks.hpp"\n#include "chronological_clock.hpp"'),
++ ('ChronologicalBlocks<Quote> blocks_;','ChronologicalBlocks<Quote> blocks_;\n    ChronologicalClock<Quote> clock_;'),
++ ('const auto t=q[j].t;blocks_.begin(q,j);','const auto t=q[j].t;blocks_.begin(q,j);clock_.begin(q,j);'),
++ ('    template<size_t W,class Scan> void geometry','''    int time_index(const View&v,int d,int absolute,int horizon){
++        if(d<0||d>=int(v.size())||absolute<d)throw std::logic_error("source time window identity");
++        return clock_.lower(absolute,horizon,absolute-d);
++    }
++    template<size_t W,class Scan> void geometry'''),
++ ('auto beg=std::lower_bound(v.begin(),v.begin()+d+1,v[d].t-3600000,[](const auto& q,int64_t t){return q.t<t;});','auto beg=v.begin()+time_index(v,d,absolute,3600000);'),
++ ('(unsigned long long)oracle_checks);','(unsigned long long)oracle_checks);std::fprintf(stderr,"CHRONO_CLOCK requests=%llu cursor_steps=%llu\\n",(unsigned long long)clock_.requests,(unsigned long long)clock_.cursor_steps);'),
++])
++edit('v16_scanner_received.hpp',[
++ ('void feature(const SourceQuoteView&q,int d,float*out){','template<class Clock> void feature(const SourceQuoteView&q,int d,float*out,Clock&clock,int absolute){'),
++ ('st=lower_bound(q.begin(),q.begin()+d+1,tm-ts[w-4],[](Q a,int64_t b){return a.t<b;})-q.begin();','st=clock.time_index(q,d,absolute,ts[w-4]);'),
++])
++edit('v16_received.hpp',[
++ ('feature(qmonth,int(qmonth.size())-2,x.data());','feature(qmonth,int(qmonth.size())-2,x.data(),evidence,r.d);')
++])
++edit('v13_received.hpp',[
++ ('auto begin=lower_bound(q+month_begin,q+j+1,r.dt-4000,[](const Q&a,int64_t b){return a.t<b;});','auto begin=tlevidence::recent_lower(q+month_begin,q+r.d+1,r.dt-4000);')
++])
+diff --git a/lineage/chronological_maturity_owner/install_native_clock.py b/lineage/chronological_maturity_owner/install_native_clock.py
+new file mode 100644
+index 0000000..3d3e1b3
+--- /dev/null
++++ b/lineage/chronological_maturity_owner/install_native_clock.py
+@@ -0,0 +1,19 @@
++from pathlib import Path
++import shutil,sys
++p=Path(sys.argv[1]);here=Path(__file__).parent
++for n in ('chronological_clock.hpp','chronological_pair_clock.hpp'):
++ shutil.copy2(here/n,p.parent/n)
++x=p.read_text()
++def rep(a,b):
++ global x
++ if x.count(a)!=1:raise RuntimeError((a,x.count(a)))
++ x=x.replace(a,b)
++rep('#include "cooperative_trail.hpp"','#include "chronological_pair_clock.hpp"\n#include "cooperative_trail.hpp"')
++rep('struct PairSense42{','struct PairSense42{\n tlevidence::PairTimeDirectory<Q> quote_clock;')
++rep('std::lower_bound(q,q+j+1,now-ws[k],[](const Q&a,int64_t t){return a.t<t;})','sense42->quote_clock.lower(q,j,ws[k])')
++rep('std::lower_bound(q,q+j+1,now-ww[k],[](const Q&a,int64_t t){return a.t<t;})','sense42->quote_clock.lower(q,j,ww[k])')
++rep('deliver(a,o,j);\n  if(common&&limit==a.n)', 'deliver(a,o,j);\n  if(common&&limit==a.n)fprintf(stderr,"PAIRED_CLOCK queries=%llu shared=%llu\\n",(unsigned long long)a.sense42->quote_clock.queries,(unsigned long long)a.sense42->quote_clock.reuses);\n  if(common&&limit==a.n)')
++p.write_text(x)
++p=p.parent/'cooperative_trail.hpp';x=p.read_text()
++rep('std::lower_bound(q,q+current,e.request_time,[](const Q&x,int64_t tm){return x.t<tm;})','tlevidence::recent_lower(q,q+current,e.request_time)')
++p.write_text(x)
+diff --git a/lineage/chronological_maturity_owner/monitor_mappings.py b/lineage/chronological_maturity_owner/monitor_mappings.py
+new file mode 100644
+index 0000000..5ad5b2c
+--- /dev/null
++++ b/lineage/chronological_maturity_owner/monitor_mappings.py
+@@ -0,0 +1,47 @@
++from pathlib import Path
++import os, subprocess,sys,time,json,re
++out=Path(sys.argv[1]);p=subprocess.Popen(sys.argv[2:]);samples=[];t0=time.monotonic()
++def children(pid):
++ # Some sandbox kernels do not expose /proc/PID/task/PID/children.
++ by_parent={}
++ for f in Path("/proc").glob("[0-9]*/status"):
++  try:
++   value=next(int(line.split()[1]) for line in f.read_text().splitlines() if line.startswith("PPid:"))
++   by_parent.setdefault(value,[]).append(int(f.parent.name))
++  except (OSError,StopIteration,ValueError):pass
++ ids=[pid];i=0
++ while i<len(ids):
++  ids.extend(c for c in by_parent.get(ids[i],[]) if c not in ids);i+=1
++ return ids
++while p.poll() is None:
++ candidates=[]
++ for pid in children(p.pid):
++  try:
++   m={}
++   for line in Path(f"/proc/{pid}/smaps_rollup").read_text().splitlines():
++    k,sep,v=line.partition(":")
++    if k in ("Rss","Pss","Pss_Anon","Pss_File","Pss_Shmem"):m[k]=int(v.strip().split()[0])*1024
++   if m:
++    stat=Path(f"/proc/{pid}/stat").read_text().rsplit(")",1)[1].split()
++    m.update(minflt=int(stat[7]),majflt=int(stat[9]),utime=int(stat[11]),stime=int(stat[12]))
++    candidates.append(dict(pid=pid,**m))
++  except (OSError,ValueError):pass
++ if candidates:
++  best=max(candidates,key=lambda x:x.get("Rss",0)); mappings={}
++  try:
++   for line in Path(f"/proc/{best['pid']}/smaps").read_text().splitlines():
++    if re.match(r"^[0-9a-f]+-[0-9a-f]+ ",line):
++     fields=line.split(maxsplit=5); name=fields[5] if len(fields)>5 else "[anon]"
++     row=mappings.setdefault(name,{"Rss":0,"Pss":0,"Anonymous":0});detail=None
++     if name.endswith(".bin"):
++      detail={"range":fields[0],"offset":fields[2],"permissions":fields[1],"Rss":0,"Pss":0};row.setdefault("views",[]).append(detail)
++    elif line.startswith(("Rss:","Pss:","Anonymous:")):
++     k,v=line.split(":",1);value=int(v.split()[0])*1024;row[k]+=value
++     if detail is not None and k in detail:detail[k]+=value
++    elif detail is not None and line.startswith("VmFlags:"):detail["flags"]=line.partition(":")[2].strip()
++  except (OSError,ValueError,NameError):pass
++  samples.append(dict(elapsed_s=time.monotonic()-t0,**best,mappings=mappings))
++  temp=out.with_suffix(".tmp");temp.write_text(json.dumps(samples));temp.replace(out)
++ time.sleep(5)
++out.write_text(json.dumps(samples,indent=2))
++sys.exit(p.returncode)
+diff --git a/lineage/chronological_maturity_owner/qc/bench_blocks.cpp b/lineage/chronological_maturity_owner/qc/bench_blocks.cpp
+new file mode 100644
+index 0000000..2ccdd0d
+--- /dev/null
++++ b/lineage/chronological_maturity_owner/qc/bench_blocks.cpp
+@@ -0,0 +1,23 @@
++#include <vector>
++#include <fstream>
++#include <iostream>
++#include <chrono>
++#include "shared_evidence.hpp"
++struct Q{int64_t t;int b,a;};
++struct View{const Q*p;int n;int size()const{return n;}const Q&operator[](int i)const{return p[i];}};
++int main(int argc,char**argv){std::vector<Q> q(1800000);std::ifstream in(argv[1],std::ios::binary);in.seekg(5015135LL*16);in.read((char*)q.data(),q.size()*16);if(!in)return 1;
++ for(int version:{0,1,0,1}){
++  int64_t digest=0;int f=1,n=0;tlevidence::ChronologicalBlocks<Q> blocks;
++  auto start=std::chrono::steady_clock::now();
++  for(int j=0;j<int(q.size());++j){
++   if(version)blocks.begin(q.data(),j);
++   while(f<j&&q[j].t>q[f].t+30000){int mode=n++%20;
++    if(!version){auto w=tlevidence::scan_witness(View{q.data(),j+1},f,f);digest+=w.v12[0]+w.v12[1]+w.v12[2];if(mode<11)digest+=w.v9[1]+w.v18[0]+w.v16[3];}
++    else {if(mode<18){auto g=blocks.grade(f);digest+=g[0]+g[1]+g[2];}if(mode<11||mode>=18){auto w=blocks.packet(f);if(mode>=18)digest+=w.v12[0]+w.v12[1]+w.v12[2];if(mode<11)digest+=w.v9[1]+w.v18[0]+w.v16[3];}}
++    f+=6;
++   }
++   if(version)blocks.end();
++  }
++  std::cout<<version<<" time="<<std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count()<<" digest="<<digest<<" inquiries="<<n<<" edges="<<blocks.edge_reads<<"\n";
++ }
++}
+diff --git a/lineage/chronological_maturity_owner/qc/page_probe.c b/lineage/chronological_maturity_owner/qc/page_probe.c
+new file mode 100644
+index 0000000..087f7b0
+--- /dev/null
++++ b/lineage/chronological_maturity_owner/qc/page_probe.c
+@@ -0,0 +1,50 @@
++#define _GNU_SOURCE
++#include <sys/mman.h>
++#include <sys/syscall.h>
++#include <sys/types.h>
++#include <signal.h>
++#include <dlfcn.h>
++#include <ucontext.h>
++#include <unistd.h>
++#include <fcntl.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <errno.h>
++static uintptr_t low,high;
++static int fd=-1,initialized=0;static long page;
++static struct sigaction previous;
++struct record {uint64_t ip,address,base,end;};
++static void fault(int sig,siginfo_t*info,void*context){
++ uintptr_t a=(uintptr_t)info->si_addr;
++ if(a>=low&&a<high&&fd>=0){
++  ucontext_t*u=(ucontext_t*)context;struct record r={(uintptr_t)u->uc_mcontext.gregs[REG_RIP],a,low,high};
++  (void)write(fd,&r,sizeof(r));
++  if(syscall(SYS_mprotect,(void*)(a&~(page-1)),page,PROT_READ)==0)return;
++ }
++ sigaction(sig,&previous,0);raise(sig);
++}
++static int is_tape(void*a){
++ FILE*f=fopen("/proc/self/maps","r");if(!f)return 0;
++ char line[4096];unsigned long l,h;int ok=0;
++ while(fgets(line,sizeof line,f))if(sscanf(line,"%lx-%lx",&l,&h)==2&&l<=(uintptr_t)a&&(uintptr_t)a<h&&strstr(line,"month09.bin")){ok=1;break;}
++ fclose(f);return ok;
++}
++int madvise(void*a,size_t length,int advice){
++ static int(*real)(void*,size_t,int);
++ if(!real)real=dlsym(RTLD_NEXT,"madvise");
++ int result=real(a,length,advice);
++ if(result||advice!=MADV_DONTNEED||length<4096||!getenv("TL_PAGE_PROBE")||!is_tape(a))return result;
++ if(!initialized){
++  char path[1024];snprintf(path,sizeof path,"%s.%d.faults",getenv("TL_PAGE_PROBE"),getpid());fd=open(path,O_CREAT|O_WRONLY|O_TRUNC,0600);
++  if(fd<0)return result;page=sysconf(_SC_PAGESIZE);struct sigaction act={0};act.sa_sigaction=fault;act.sa_flags=SA_SIGINFO;sigemptyset(&act.sa_mask);sigaction(SIGSEGV,&act,&previous);initialized=1;low=high=(uintptr_t)a;
++ }
++ char path[1024];snprintf(path,sizeof path,"%s.%d.maps",getenv("TL_PAGE_PROBE"),getpid());FILE*m=fopen(path,"w"),*in=fopen("/proc/self/maps","r");
++ if(m&&in){char buf[4096];while(fgets(buf,sizeof buf,in))fputs(buf,m);}if(m)fclose(m);if(in)fclose(in);
++ uintptr_t newend=(uintptr_t)a+length;
++ // Probe each newly retired page just once, even if a later residency
++ // advisory covers the entire retired prefix again.
++ if(newend>high){uintptr_t start=high>(uintptr_t)a?high:(uintptr_t)a;high=newend;mprotect((void*)start,newend-start,PROT_NONE);}
++ return result;
++}
+diff --git a/lineage/chronological_maturity_owner/qc/parse_page_probe.py b/lineage/chronological_maturity_owner/qc/parse_page_probe.py
+new file mode 100644
+index 0000000..3569ae6
+--- /dev/null
++++ b/lineage/chronological_maturity_owner/qc/parse_page_probe.py
+@@ -0,0 +1,22 @@
++import pathlib,struct,collections,subprocess,bisect,sys
++for f in pathlib.Path('.').glob((sys.argv[1] if len(sys.argv)>1 else 'pageaudit')+'.*.faults'):
++ maps=[]
++ for line in f.with_suffix('.maps').read_text().splitlines():
++  x=line.split(maxsplit=5)
++  if len(x)<6 or not x[5].startswith('/'):continue
++  l,r=map(lambda x:int(x,16),x[0].split('-'))
++  maps.append((l,r,int(x[2],16),x[5]))
++ groups=collections.Counter();bad=0
++ raw=f.read_bytes()
++ for ip,address,base,end in struct.iter_unpack('<QQQQ',raw[:len(raw)//32*32]):
++  for l,r,offset,name in maps:
++   if l<=ip<r:
++    groups[(name,ip-l+offset)]+=1;break
++  else:bad+=1
++ print('faults',len(raw)//32,'unmapped',bad)
++ agg=collections.Counter()
++ for (name,offset),count in groups.most_common(30):
++  try:func=subprocess.check_output(['addr2line','-f','-C','-e',name,hex(offset)],text=True,stderr=subprocess.DEVNULL).splitlines()[0]
++  except Exception:func='?'
++  agg[(pathlib.Path(name).name,func)]+=count
++ for k,v in agg.most_common(15):print(v,k[0],k[1][:200])
+diff --git a/lineage/chronological_maturity_owner/qc/test_sensor_views.py b/lineage/chronological_maturity_owner/qc/test_sensor_views.py
+new file mode 100644
+index 0000000..54c5ecd
+--- /dev/null
++++ b/lineage/chronological_maturity_owner/qc/test_sensor_views.py
+@@ -0,0 +1,17 @@
++from pathlib import Path
++import ctypes as C,sys,numpy as np
++parent=Path(sys.argv[1]).resolve();child=Path(sys.argv[2]).resolve();tape=Path(sys.argv[3])
++q=np.memmap(tape,dtype=[('t','i8'),('b','i4'),('a','i4')],mode='r',offset=5015135*16,shape=(400000,))
++rng=np.random.default_rng(3414);indices=sorted(set([1,2,3,273300,273301,273302,273303,400000]+rng.integers(4,400001,2200).tolist()))
++total=0
++for name,fn,width in [('v6_geometry','aovl6_geometry_received',180),('v7_geometry','aovl7_geometry_received',192),('v10_scan','aovl10_event_received',94),('v11_scan','aovl11_event_received',370)]:
++ f=getattr(C.CDLL(str(parent/(name+'_view.so'))),fn)
++ g=getattr(C.CDLL(str(child/(name+'_view.so'))),fn)
++ for h in (f,g):h.argtypes=[C.c_void_p,C.c_int,C.c_void_p];h.restype=C.c_int
++ for d in indices:
++  a=np.zeros(width,'f4');b=a.copy()
++  assert f(q.ctypes.data,d,a.ctypes.data)==g(q.ctypes.data,d,b.ctypes.data)==1,(name,d)
++  assert a.tobytes()==b.tobytes(),(name,d,np.where(a!=b)[0])
++  total+=width
++ print(name,len(indices),'exact',flush=True)
++print('total exact compared native feature fields=',total)
+diff --git a/lineage/chronological_maturity_owner/seal.py b/lineage/chronological_maturity_owner/seal.py
+new file mode 100644
+index 0000000..1489f7c
+--- /dev/null
++++ b/lineage/chronological_maturity_owner/seal.py
+@@ -0,0 +1,26 @@
++from pathlib import Path
++import json,hashlib
++b=Path(__file__).resolve().parents[2]
++def sha(p):
++ with p.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
++# Only the native execution artifact pin is renewed. Frozen model/checkpoint
++# pins and every other authorization are inherited byte-for-byte.
++catalog=b/"lineage/upstream_redesign/owner_catalog.json"
++c=json.loads(catalog.read_text())
++for family in c["bundles"]:
++ pins=family["runtime_pins"]
++ if "engine_native_trailing_owner.so" in pins:
++  pin=sha(b/"execution/engine_native_trailing_owner.so")
++  if pins["engine_native_trailing_owner.so"] not in ("60089693279fd79981302fd2060134275b69a4fa83cdf02b858c26163ac88802",pin):raise RuntimeError("unexpected native execution pin")
++  pins["engine_native_trailing_owner.so"]=pin
++catalog.write_text(json.dumps(c,indent=2)+"\n")
++for sub in ("native_trailing","native_source_graph"):
++ p=b/"lineage"/sub/"MANIFEST.sha256"
++ p.write_text("".join(sha(p.parent/n)+"  "+n+"\n" for n in (line.split(maxsplit=1)[1] for line in p.read_text().splitlines()) if (p.parent/n).is_file()))
++p=b/"manifest.json";m=json.loads(p.read_text())
++m["checkpoint"]="chronological_maturity_owner_20261224"
++m["candidate_status"]="research_candidate_unpromoted"
++m["validation"]={"status":m["candidate_status"],"promotion":False,"walk_forward":"unproven","mt5":"unqualified","full_population":"pending"}
++m["chronological_maturity_contract"]={"parent_commit":"3b616d24dfdc19ce514bede65942f05dba04d53a","parent_archive_sha256":"269820010f471bdbf1b198e107e50fab997d836295b77f094c931cbcb80793a0","target_qps":300000,"intermediate_qps":30000,"trade_ledger_ttl_ms":120000,"quote_cap":1200,"normal_benchmark":550,"weights_changed":False,"fit_called":False,"blocks":16,"block_retention_ms":120000,"oracle_only_historical_scan":True,"source_time_directory_ms":[1000,5000,30000,120000,3600000],"paired_time_directory_ms":[250,1000,3000,7000,14000,30000,60000,900000,3600000],"mapping_retirement_advice_every_quotes":65536}
++m["files"]={str(f.relative_to(b)):sha(f) for f in sorted(b.rglob("*")) if f.is_file() and f!=p and "__pycache__" not in f.parts}
++p.write_text(json.dumps(m,indent=2)+"\n")
+diff --git a/lineage/chronological_maturity_owner/test_blocks.cpp b/lineage/chronological_maturity_owner/test_blocks.cpp
+new file mode 100644
+index 0000000..6fdc019
+--- /dev/null
++++ b/lineage/chronological_maturity_owner/test_blocks.cpp
+@@ -0,0 +1,27 @@
++#include <random>
++#include <iostream>
++#include <vector>
++#include "shared_evidence.hpp"
++struct Q{int64_t t;int a,b;};
++struct View{const Q*p;int n;int size()const{return n;}const Q&operator[](int i)const{return p[i];}};
++bool equal(const tlevidence::Witness&a,const tlevidence::Witness&b){return a.v9==b.v9&&a.v10==b.v10&&a.v12==b.v12&&a.v16==b.v16&&a.v18==b.v18&&a.v19==b.v19;}
++int main(){
++ std::mt19937 rng(90210);int64_t checked=0;
++ for(int scenario=0;scenario<6;++scenario){
++  std::vector<Q> q(60000);int64_t t=0;int p=190000;
++  for(auto&x:q){if(scenario==5&&(&x-q.data())%500==0)t+=3600000;t+=rng()%(scenario==0?250:scenario==1?40:scenario==2?4000:scenario==3?2:300);p+=int(rng()%41)-20;if(scenario==4&&rng()%400==0)p+=int(rng()%300000)-150000;x={t,p+int(rng()%40),p};}
++  tlevidence::ChronologicalBlocks<Q> blocks;
++  int f=1;
++  for(int j=0;j<int(q.size());++j){
++   blocks.begin(q.data(),j);
++   while(f<j&&q[j].t>q[f].t+30000){
++    {
++     auto a=blocks.packet(f);auto b=tlevidence::scan_witness(View{q.data(),j+1},f,f);auto g=blocks.grade(f);
++     if(!equal(a,b)||g!=std::array<int,3>{b.v12[0],b.v12[1],b.v12[2]}){std::cerr<<"Mismatch scenario="<<scenario<<" f="<<f<<" j="<<j<<"\n";return 1;}++checked;
++    }++f;
++   }
++   blocks.end();
++  }
++ }
++ std::cout<<"exact full witness and grade checks="<<checked<<"\n";
++}
+diff --git a/lineage/chronological_maturity_owner/test_clock.cpp b/lineage/chronological_maturity_owner/test_clock.cpp
+new file mode 100644
+index 0000000..255bc25
+--- /dev/null
++++ b/lineage/chronological_maturity_owner/test_clock.cpp
+@@ -0,0 +1,19 @@
++#include <iostream>
++#include <vector>
++#include <random>
++#include "shared_evidence.hpp"
++#include "chronological_pair_clock.hpp"
++struct Q {int64_t t;int b,a;};
++int main(){
++ std::mt19937 rng(3414);std::vector<Q>q(10000);int64_t t=0;for(auto&v:q){if(rng()%100==0)t+=3600000;t+=rng()%150;v.t=t;}
++ tlevidence::ChronologicalClock<Q> clock;uint64_t checks=0;
++ for(int j=0;j<int(q.size());++j){clock.begin(q.data(),j);for(int d=std::max(0,j-1);d<=j;++d){int origin=rng()%(d+1);for(int h:{1000,5000,30000,120000,3600000}){
++  int want=std::lower_bound(q.begin()+origin,q.begin()+d+1,q[d].t-h,[](const auto&a,auto b){return a.t<b;})-(q.begin()+origin);
++  if(clock.lower(d,h,origin)!=want||tlevidence::recent_lower(q.data()+origin,q.data()+d+1,q[d].t-h)!=q.data()+origin+want)return 1;++checks;
++ }}}std::cout<<"exact source clock and neighbor checks="<<checks<<"\n";
++ tlevidence::PairTimeDirectory<Q> pair;uint64_t pairchecks=0;
++ for(int j=0;j<int(q.size());++j)for(int h:{250,1000,3000,7000,14000,30000,60000,900000,3600000}){
++  auto want=std::lower_bound(q.data(),q.data()+j+1,q[j].t-h,[](const auto&a,auto b){return a.t<b;});
++  if(pair.lower(q.data(),j,h)!=want||pair.lower(q.data(),j,h)!=want)return 2;pairchecks+=2;
++ }std::cout<<"exact paired clock checks="<<pairchecks<<" shared="<<pair.reuses<<"\n";
++}
