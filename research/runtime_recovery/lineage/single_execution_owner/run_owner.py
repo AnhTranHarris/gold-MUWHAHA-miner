@@ -75,6 +75,29 @@ with tempfile.TemporaryDirectory() as t:
   assert 'calendar=np.ascontiguousarray' in s
  s=s.replace("nb=B('dl41_count',[P])(h);",'rolling=[B("hg_rolling_book_stat",[P,I],L)(h,i) for i in range(8)];print("SOURCE_ROLLING",rolling,flush=True);nb=B(\'dl41_count\',[P])(h);')
  s=s.replace("raw=np.memmap(path,QT,'r')[:n]","raw=path[:n] if isinstance(path,np.ndarray) else np.memmap(path,QT,'r')[:n]")
+ # Shared read-only replay tape. Native n is extended only to the next
+ # received batch, never to an allocated future capacity. Preserve the live
+ # copying reference for explicit independent causal checks.
+ if os.getenv('TL_COPY_SOURCE_REFERENCE')!='1':
+  def replace_exact(a,b):
+   global s
+   assert s.count(a)==1,(a,s.count(a));s=s.replace(a,b)
+  replace_exact("q=np.zeros(32 if dynamic else n,QT);q[0]=raw[0]","q=raw[:1] if dynamic else np.array(raw,copy=True)")
+  replace_exact("while quote_cap<end:quote_cap*=2","quote_cap=end")
+  replace_exact("q=np.zeros(quote_cap,QT);q[:j]=oldq[:j]","q=raw[:quote_cap]")
+  replace_exact("oldtimes=port._times;oldgap=port.gap;port.q=q;port._times=np.zeros(len(q),'i8');port._times[:j]=oldtimes[:j];port.gap=np.zeros(len(q),oldgap.dtype);port.gap[:j]=oldgap[:j]","port.q=q;port._times=q['t'];oldgap=port.gap;gapcap=len(oldgap)\n      while gapcap<len(q):gapcap*=2\n      if gapcap!=len(oldgap):\n       port.gap=np.zeros(gapcap,oldgap.dtype);port.gap[:j]=oldgap[:j]")
+  replace_exact("q[j:end]=raw[j:end];port._times[j:end]=q['t'][j:end]","assert q.ctypes.data==raw.ctypes.data and len(q)==end")
+  replace_exact("f==(32 if dynamic else n)","f==(1 if dynamic else n)")
+  # Distinguish a new quote frontier from actual capacity expansion. The native
+  # extension advances n only, with no offer tail rewrites or pointer rebinding.
+  match="bank.grow_storage(newcap);observer.grow_storage(newcap)\n     assert B('hg3_native_forward_grow',[P,P,I,I]+[P]*10)(h,ptr(q),len(q),newcap,*[ptr(a) for a in bank.native_arrays()],*[ptr(a) for a in bank.loss_arrays()]),(j,newcap,quote_cap)"
+  replacement="if newcap!=capacity:\n      bank.grow_storage(newcap);observer.grow_storage(newcap)\n      assert B('hg3_native_forward_grow',[P,P,I,I]+[P]*10)(h,ptr(q),len(q),newcap,*[ptr(a) for a in bank.native_arrays()],*[ptr(a) for a in bank.loss_arrays()]),(j,newcap,quote_cap)\n     else:\n      assert B('hg3_native_forward_extend',[P,P,I])(h,ptr(q),len(q)),(j,quote_cap)"
+  replace_exact(match,replacement)
+  replace_exact("capacity=newcap;growth.append([j,len(q),capacity])","if newcap!=capacity:growth.append([j,len(q),newcap])\n     capacity=newcap")
+  if os.getenv('TL_MEMORY_LANE_QC')!='1':
+   replace_exact("assert B('cap31_init',[P,I,I,P,P,P,P])(h,0,0,ptr(scores),ptr(parent),None,ptr(th));","assert B('hg_pair_bounded_packets',[P])(h);assert B('cap31_init',[P,I,I,P,P,P,P])(h,0,0,ptr(scores),ptr(parent),None,ptr(th));")
+   replace_exact("count=B('hg3_native_forward_count',[P])(h);","print('SOURCE_CURRENT_MEMORY',[B('hg_pair_memory_stat',[P,I],L)(h,k) for k in range(4)],flush=True);count=B('hg3_native_forward_count',[P])(h);")
+
  if os.getenv('TL_MEMORY_LANE_QC')=='1':
   anchor="count=B('hg3_native_forward_count',[P])(h);"
   assert s.count(anchor)==1

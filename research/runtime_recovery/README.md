@@ -1,3 +1,7 @@
+# Triple Ledger whole-engine bounded allocation and cooperative path checkpoint
+
+Read [ownership and QC](lineage/whole_engine_bounded/README.md) and receipts/whole_engine_bounded_receipt.json first. Current source/paired packets, bounded active context, demand-grown identity capacity and shared V6–V16 market features. Specialist authorities and inherited 120-second ledger horizon retained; throughput and walk-forward gates remain open.
+
 # Triple Ledger cooperative inference / continuous V9–V10 checkpoint
 
 Read [engineering lineage and QC](lineage/cooperative_inference_owner/README.md) and receipts/cooperative_inference_owner_receipt.json first. V16–V21 shared inputs, independent heads and passage delivery; V9–V10 continuously expiring route statistics. Optional lean diagnostic path; no promotion because measured throughput has not improved. Prior checkpoint remains intact. Research-only.

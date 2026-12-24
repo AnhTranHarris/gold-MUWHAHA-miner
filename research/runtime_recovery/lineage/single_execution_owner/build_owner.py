@@ -76,6 +76,9 @@ s=exact('}else if(i)engine.advance(i+1);virt.advance(i,links,&parent);hold.advan
 s=exact('  bool broad=predictor.update(q[i],side,hash,pub,peer);','  bool broad=predictor.update(q[i],side,hash,pub,peer);mark(5);')
 s=exact('  owner.completed=i;owner.steps++;owner.offered=false;', '  owner.completed=i;owner.steps++;owner.offered=false;mark(6);')
 s=s.replace('engine.export_results(out);','''engine.export_results(out);
+ auto memory_stat=engine.fn<int64_t(*)(void*,int)>("hg_pair_memory_stat");
+ auto memory_report=[&](Engine&e){fprintf(stderr,"PAIR_MEMORY resident=%lld peak=%lld packet_bytes=%lld context_bytes=%lld\\n",(long long)memory_stat(e.handle,0),(long long)memory_stat(e.handle,1),(long long)memory_stat(e.handle,2),(long long)memory_stat(e.handle,3));};
+ memory_report(engine);if(paired)memory_report(*observer);
  auto rolled=engine.fn<int64_t(*)(void*,int)>("hg_rolling_book_stat");
  {ofstream f(out+".rolling.json");auto emit=[&](Engine&e){f<<"[";for(int i=0;i<8;i++){if(i)f<<",";f<<rolled(e.handle,i);}f<<"]";};f<<"{\\"actual\\":";emit(engine);if(paired){f<<",\\"observer\\":";emit(*observer);}f<<"}\\n";}
 ''')

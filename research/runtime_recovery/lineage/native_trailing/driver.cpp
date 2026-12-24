@@ -89,7 +89,7 @@ int main(int argc,char**argv){try{
  bool active=true;bool input=stoi(argv[19])!=0;bool paired=stoi(argv[18])!=0;
  unique_ptr<ProtectionBank> pb;unique_ptr<SharedProtection> protection;unique_ptr<ReleasePolicy> release;vector<SessionWindowNative> calendar;
  if(active){pb=make_unique<ProtectionBank>(argv[14],stoi(argv[12]),argv[15],argv[16]);protection=make_unique<SharedProtection>(q,*pb,out);calendar=load_calendar(argv[17],q,n);release=make_unique<ReleasePolicy>(*pb,argv[14],(filesystem::path(argv[16]).parent_path()/("release_"+string(argv[12])+".bin")).string(),out);ReleasePolicy::current=release.get();}
- int cap=max(512,n/3+64);
+ int cap=512;
  vector<float> trail_frame(32*cap);vector<uint8_t> trail_valid(2*cap);
  auto configure=[&](Engine&e){
   if(!active)return;
@@ -106,6 +106,15 @@ int main(int argc,char**argv){try{
  Engine engine(argv[4],q,n,cap,configure);
  unique_ptr<Engine> observer;
  if(paired)observer=make_unique<Engine>(argv[4],q,n,cap,configure,&engine);
+ uint64_t identity_growth=0;
+ auto ensure_identity=[&](){
+  if(engine.offer_n<int(engine.parent.size()))return;
+  if(!paired||!observer)throw runtime_error("paired growth requires shared authority");
+  int nextcap=min(n,cap*2);if(nextcap<=cap)throw runtime_error("identity capacity overflow");
+  engine.grow(nextcap);observer->grow(nextcap);trail_frame.resize(size_t(32)*nextcap);trail_valid.resize(size_t(2)*nextcap);
+  engine.rebind(engine,trail_frame.data(),trail_valid.data());observer->rebind(engine,trail_frame.data(),trail_valid.data());
+  cap=nextcap;++identity_growth;
+ };
  Receiver correction(links,out+".corrective",false);
  auto observer_protection=make_unique<SharedProtection>(q,*pb,out+".corrective",protection.get());
  auto observer_release=make_unique<ReleasePolicy>(*pb,argv[14],(filesystem::path(argv[16]).parent_path()/("release_"+string(argv[12])+".bin")).string(),out+".corrective");
@@ -154,7 +163,7 @@ int main(int argc,char**argv){try{
     bool overlap=engine.offer_n&&engine.fill[2*(engine.offer_n-1)]==i;
     source_overlap+=overlap;
     if(!overlap){
-     int ord=engine.offer_n;sink.pending={i-1,src.chosen,0,ord,q[i-1].t,{}};
+     ensure_identity();int ord=engine.offer_n;sink.pending={i-1,src.chosen,0,ord,q[i-1].t,{}};
      engine.issue(i-1,src.chosen);protection->issue(i);
      if(paired){correction.pending=sink.pending;observer->offer_n=engine.offer_n;observer_protection->issue(i);}
     }
@@ -178,7 +187,7 @@ int main(int argc,char**argv){try{
    virt.add(i,q[i].t,predictor.geom.reason,pub,predictor.parent_group,predictor.pred[0],predictor.pred[1]);hold.add(i);
    }
   if(i+1<n&&broad){
-   int ord=engine.offer_n;sink.pending={i,side,predictor.geom.reason,ord,q[i].t,pub};
+   ensure_identity();int ord=engine.offer_n;sink.pending={i,side,predictor.geom.reason,ord,q[i].t,pub};
    engine.issue(i,side);protection->issue(i+1);
    if(paired){correction.pending=sink.pending;observer->offer_n=engine.offer_n;observer_protection->issue(i+1);}
   }
@@ -187,7 +196,7 @@ int main(int argc,char**argv){try{
  }
  while(input&&src.d==-2&&src.t==n-1)read_source();
  if(input&&(src.d!=-3||src.t!=n))throw runtime_error("source stream lacks end marker");
- engine.finish();if(paired){observer->finish();if(fflush(actual_trail.get())||fflush(observer_trail.get()))throw runtime_error("trail stream flush");}auto done=chrono::steady_clock::now();engine.export_results(out);
+ engine.finish();fprintf(stderr,"PAIR_IDENTITY_CAPACITY issued=%d capacity=%d growths=%llu\n",engine.offer_n,cap,(unsigned long long)identity_growth);if(paired){observer->finish();if(fflush(actual_trail.get())||fflush(observer_trail.get()))throw runtime_error("trail stream flush");}auto done=chrono::steady_clock::now();engine.export_results(out);
  {ofstream j(out+".hftshare.json");j<<"{\"actual_path_calculations\":"<<hft.path_evals<<",\"corrective_path_calculations\":"<<correction_hft.path_evals<<",\"shared_path_deliveries\":"<<correction_hft.path_reuse<<",\"shared_hft7_geometry\":"<<hft.geometry7_reuse+correction_hft.geometry7_reuse<<",\"shared_hft9_geometry\":"<<hft.geometry9_reuse+correction_hft.geometry9_reuse<<"}\n";}
  if(paired){observer->export_results(out+".corrective");
   auto stat=engine.fn<int64_t(*)(void*,int)>("hg_event_online_stat");

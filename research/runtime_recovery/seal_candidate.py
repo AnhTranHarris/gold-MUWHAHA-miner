@@ -45,5 +45,28 @@ m['continuity_contract']['known_remaining']=m['cooperative_inference_contract'][
 m['persistent_policy_contract']['known_remaining']=m['continuity_contract']['known_remaining']
 m['persistent_policy_contract']['behavior_change']='direct bounded adaptation and crossing bucket expiry; V9/V10, V12-V14, V19-V21 elapsed-hour blanket renewable market/route statistics replaced'
 m['validation']={'status':'research_candidate_not_promoted_throughput_regression','receipt':'receipts/cooperative_inference_owner_receipt.json','distinct_real_quotes':158000,'full_population':'pending','walk_forward':'unproven','mt5':'unqualified'}
+# Whole-engine checkpoint, verified against the protected parent.
+m['checkpoint']='whole_engine_bounded_20261223'
+m['candidate_status']='research_candidate_larger_replay_improved_absolute_throughput_gate_unmet'
+m['whole_engine_bounded_contract']={
+ 'parent_commit':'400c4aa715ed83cf356e451ce6ee50444c9c7445',
+ 'current_packet_bytes_per_lane':6921,'context_bytes':4200,'context_decision_age_ms':122000,'ledger_fill_age_ms':120000,
+ 'paired_initial_id_capacity':512,'paired_capacity':'demand-grown; HFT07 live menu owner retained',
+ 'source':'received-prefix read-only mapped tape; constant-time extension, current packet; explicit diagnostic copy mode',
+ 'path_cache_bytes':34072,'path_block_increments':16,'raw_market_horizon_ms':3600000,
+ 'specialist_contract':'exact inherited features; independent model heads and policies; no fit or model changes',
+ 'remaining':'skinny identity/receipt arrays and source offer/adviser state scale with issued opportunities; 30k QPS, full population, independent walk-forward, MT5 unresolved'}
+m['validation']={'status':m['candidate_status'],'receipt':'receipts/whole_engine_bounded_receipt.json','distinct_real_quotes':450000,'stable_artifacts_exact_each_run':29,'full_population':'pending','walk_forward':'unproven','mt5':'unqualified'}
+# Update changed execution and owner pins only; frozen model pins remain immutable.
+catalog=b/'lineage/upstream_redesign/owner_catalog.json'
+c=json.loads(catalog.read_text())
+def digest(p):
+    return hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
+for bank in c['bundles']:
+    for k in bank['runtime_pins']:
+        if k=='engine_native_trailing_owner.so':bank['runtime_pins'][k]=digest(b/'execution'/k)
+    for k in bank['lineage_pins']:
+        if k=='single_execution_owner/owner.so':bank['lineage_pins'][k]=digest(b/'lineage'/k)
+catalog.write_text(json.dumps(c,indent=2)+'\n')
 m['files']={str(f.relative_to(b)):hashlib.file_digest(f.open('rb'),'sha256').hexdigest() for f in sorted(b.rglob('*')) if f.is_file() and f!=p and '__pycache__' not in f.parts}
 p.write_text(json.dumps(m,indent=2)+'\n')

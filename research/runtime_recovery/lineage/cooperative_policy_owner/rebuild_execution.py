@@ -9,6 +9,7 @@ subprocess.run(['cp','-as',str(r)+'/.',str(s)],check=True)
 with tempfile.TemporaryDirectory() as t:
  o=Path(t)/'overlay'
  subprocess.run([sys.executable,str(d/'single_execution_owner/install_owner.py'),str(r),str(o)],check=True)
+ subprocess.run([sys.executable,str(d/'whole_engine_bounded/install_pair_memory.py'),str(o)],check=True)
  for f in o.rglob('*'):
   if f.is_file():
    dest=s/f.relative_to(o)

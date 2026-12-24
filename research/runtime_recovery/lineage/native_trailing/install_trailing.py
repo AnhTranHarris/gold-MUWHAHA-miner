@@ -103,7 +103,7 @@ sub('struct ReplayState {', """struct PairSense42{
 };
 struct ReplayState {""")
 sub('hg42::Sensing sense42;', 'std::shared_ptr<PairSense42> sense42=std::make_shared<PairSense42>();bool pair_defer_sense=false;')
-sub('sense42.fast.features(sense42_features.data()+180LL*k);auto sw=sense42.clocks.view();std::copy(sw.begin(),sw.end(),sense42_clocks.begin()+80LL*k);','sense42->packet(sense42_features.data()+180LL*k,sense42_clocks.data()+80LL*k);')
+sub('sense42.fast.features(sense42_features.data()+180LL*packet_slot(k));auto sw=sense42.clocks.view();std::copy(sw.begin(),sw.end(),sense42_clocks.begin()+80LL*packet_slot(k));','sense42->packet(sense42_features.data()+180LL*packet_slot(k),sense42_clocks.data()+80LL*packet_slot(k));')
 sub('if(sense42.enabled)sense42.receive(j,q[j]);','if(sense42->sensor.enabled&&!pair_defer_sense)sense42->receive(j,q[j]);')
 sub('void advance(int limit){if(finalized||failed||limit<next||limit>n)', 'void advance(int limit){if((sense42.use_count()>1&&!pair_defer_sense)||finalized||failed||limit<next||limit>n)')
 # References to the existing market-only sensor remain fully typed.
@@ -127,4 +127,25 @@ sub('try{int j=a.next;lane(ctx,0);o.advance(limit);lane(ctx,1);a.advance(limit);
   return 1;
  }catch(const std::exception&e){o.pair_defer_sense=a.pair_defer_sense=false;a.failed=o.failed=true;fprintf(stderr,"paired native: %s\\n",e.what());return 0;}""")
 
+# Reserve compact replay/report identity slots only on demand. No specialist
+# publication history or context allocation is grown here. Rebind both native
+# paths after stable shared input buffers move; all indexes remain absolute.
+s+='''
+extern "C" int hg_pair_reserve(void*p,int n,const int*f,const int8_t*side,const int*off,const float*score,const int8_t*parent,const float*frame,const uint8_t*valid){
+ if(!p||!f||!side||!off||!score||!parent||!frame||!valid||n%2)return 0;
+ std::lock_guard<std::mutex> lk(event_mutex);
+ auto&r=*static_cast<ReplayState*>(p);
+ if(!r.current_packet_only||r.finalized||r.failed||r.native_forward_schedule||n<r.N||r.cap31_mode||r.cap31_cond||r.sp43.advice||r.loss_specialist.advice||r.routes.enabled()||r.advanced.enabled()||r.range05.enabled()||r.range05full.enabled()||off[n]!=0){
+  fprintf(stderr,"pair reserve guard packets=%d finalized=%d failed=%d schedule=%d new=%d old=%d modes=%d/%d sp=%d loss=%d routes=%d advanced=%d range=%d/%d off=%d\\n",r.current_packet_only,r.finalized,r.failed,r.native_forward_schedule,n,r.N,r.cap31_mode,r.cap31_cond,bool(r.sp43.advice),bool(r.loss_specialist.advice),r.routes.enabled(),r.advanced.enabled(),r.range05.enabled(),r.range05full.enabled(),off[n]);return 0;
+ }
+ try{
+  ReplayState::Activation active(r);int old=r.N;
+  r.receipt.resize(size_t(n)*COLS);for(int i=old;i<n;i++)std::fill_n(r.receipt.data()+size_t(i)*COLS+1,4,-1);
+  r.dl41.by_id.resize(n,-1);r.loss_book.grow_forward(n);r.reciprocal.reserve_pair_ids(n/2);
+  r.N=n;r.f=f;r.side=side;r.off7=r.off9=r.offE=off;if(r.hft_source){if(r.hold.off!=r.hft_off)throw std::logic_error("native HoldBook ownership");}else if(r.hold.enabled())throw std::logic_error("historical HoldBook not supported in dynamic paired owner");r.cap31_scores=score;r.cap31_old=parent;
+  r.native_trail_valid=valid;r.native_trail_rows=n;hgtrail::entry=frame;hgtrail::entry_n=n;
+  return 1;
+ }catch(const std::exception&e){r.failed=true;fprintf(stderr,"paired identity reserve: %s\\n",e.what());return 0;}
+}
+'''
 p.write_text(s)

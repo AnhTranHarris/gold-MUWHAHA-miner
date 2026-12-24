@@ -1,6 +1,7 @@
 #include "clean_geometry.hpp"
 #include "inherited_geometry.hpp"
 #include "cooperative_path.hpp"
+#include "rolling_broad_path.hpp"
 #include "inherited_r123.hpp"
 #include <cstring>
 #include <iomanip>
@@ -53,15 +54,16 @@ struct SharedHeritage{
  array<float,228> feature()const{if(reference)return reference->feature();array<float,228>x{};if(!read(data,int(n),x.data()))throw runtime_error("shared market feature");return x;}
 };
 struct DataPlane{
- Market prior;SharedHeritage heritage;const Q* data=nullptr;size_t cursor=0;bool first=true;size_t original=0,priorN=0,unionN=0;long long sourceN[24]{};
+ Market prior;SharedHeritage heritage;rolling_broad::Owner path_owner;uint64_t v15_reuse=0,v16_reuse=0;const Q* data=nullptr;size_t cursor=0;bool first=true;size_t original=0,priorN=0,unionN=0;long long sourceN[24]{};
  DataPlane(const Q*p):heritage(p),data(p){}
+ ~DataPlane(){fprintf(stderr,"ROLLING_BROAD_PATH decisions=%llu raw_increments=%llu block_builds=%llu cached_block_deliveries=%llu fixed_bytes=%zu V15_shared_windows=%llu V16_shared_windows=%llu\n",(unsigned long long)path_owner.queries,(unsigned long long)path_owner.raw,(unsigned long long)path_owner.builds,(unsigned long long)path_owner.hits,sizeof(path_owner),(unsigned long long)v15_reuse,(unsigned long long)v16_reuse);}
  bool next(Q q){prior.advance(q);heritage.advance(q);if(!first)++cursor;first=false;bool a=prior.events!=0,b=heritage.mask!=0;priorN+=a;original+=b;unionN+=a||b;return a||b;}
  Frame make(InheritedBank*bank,bool eligible){
-  Frame f;f.sources=prior.events;f.primary=heritage.mask;f.eligible=eligible;auto h=heritage.feature();copy(h.begin(),h.end(),f.x.begin());auto g=prior.features();copy(g.begin(),g.end(),f.x.begin()+228);
+  Frame f;f.sources=prior.events;f.primary=heritage.mask;f.eligible=eligible;auto h=heritage.feature();copy(h.begin(),h.end(),f.x.begin());array<SamplePath16,8> shared{};auto g=prior.features(&shared);copy(g.begin(),g.end(),f.x.begin()+228);
   // Every exact received source geometry evaluated once per union decision. No copied
   // prefix vectors, no full-tape access in decision functions; the span ends at cursor.
   auto q=std::span<const Q>(data+heritage.base,cursor-heritage.base+1);int d=q.size()-1;float*p=f.x.data()+228+324;
-  inherited_V6::feat(q,d,p);p+=180;inherited_V7::features(q,d,p);p+=192;cooperative_path::features(q,d,p,p+72,p+72+64);p+=72+64+60;inherited_V11::trajectory(q,d,p);p+=370;inherited_V15::feature(q,d,p);p+=84;inherited_V16::feature(q,d,p);p+=140;
+  inherited_V6::feat(q,d,p);p+=180;inherited_V7::features(q,d,p);p+=192;path_owner.features(data,heritage.base,cursor,p,p+72,p+72+64,p+72+64+60+320);p+=72+64+60;inherited_V11::trajectory(q,d,p,false);p+=370;inherited_V15::feature(q,d,p,&shared,heritage.base,&v15_reuse);p+=84;inherited_V16::feature(q,d,p,&shared,heritage.base,&v16_reuse);p+=140;
   if(p!=f.x.data()+DG)throw runtime_error("geometry width");if(bank&&eligible)f.legacy=bank->predict(h.data());return f;
  }
 };
