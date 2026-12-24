@@ -1,3 +1,7 @@
+# Triple Ledger operational retirement / single identity owner checkpoint
+
+Read [operational retirement contract and QC](lineage/operational_retirement/README.md) and `receipts/operational_retirement_receipt.json` first. One native paired schedule; sparse received-event identity; production-like operational replay discards expired trade and decision history instead of archiving it. Separate specialist authorities and optional independent archival research QC remain. Not promoted to live deployment.
+
 # Triple Ledger active source evidence and diagnostic separation checkpoint
 
 Read [active source ownership and QC](lineage/source_receipt_owner/README.md) and `receipts/source_receipt_owner_receipt.json` first. Active matched adviser and route rows, current source packet, sparse shared trailing provenance and streaming research outputs; lean replay removes disconnected R61 receipt inference and H06/basis diagnostics without suppressing the live source R61 authority. Parent remains rollback; absolute throughput, economic and walk-forward qualification remain open.

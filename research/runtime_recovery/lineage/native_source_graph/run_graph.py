@@ -26,6 +26,9 @@ def send(d,side,t,frame=None):
 old=live.callbacks;old_bind=live.bind;original=live.ForwardEntryBank
 sys.path.insert(0,str(here.parent/'source_receipt_owner'))
 from qc_stream import SourceQCStream
+if os.getenv('TL_OPERATIONAL_REPLAY')=='1':
+ sys.path.insert(0,str(here.parent/'operational_retirement'))
+ from source_operational import OperationalQC as SourceQCStream
 packet=Packet();graph=Graph(a.check);w=SourceQCStream(here/(a.tag+'.source_qc.npy'));frontier=1;setup=0.;advance_time=0.
 class SourceBank(original):
  def receive(self,k,j,d,t,state,out):

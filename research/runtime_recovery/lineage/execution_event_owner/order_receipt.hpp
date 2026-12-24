@@ -5,14 +5,14 @@
 struct OrderReceiptOwner{
  using Row=std::array<int64_t,COLS>;
  std::deque<Row> active;size_t first=0,peak=0;
- FILE* file=nullptr;
+ FILE* file=nullptr;bool live=false,keep=!tl_rolling::operational(),hashing=tl_rolling::witness();uint64_t hash=14695981039346656037ULL;
  OrderReceiptOwner()=default;
- OrderReceiptOwner(const OrderReceiptOwner&o){if(o.file||!o.active.empty())throw std::logic_error("native streamed owner cannot clone");}
+ OrderReceiptOwner(const OrderReceiptOwner&o){if(o.live||!o.active.empty())throw std::logic_error("native streamed owner cannot clone");}
  OrderReceiptOwner&operator=(const OrderReceiptOwner&)=delete;
  ~OrderReceiptOwner(){if(file)fclose(file);}
- bool enabled()const{return file!=nullptr;}
+ bool enabled()const{return live;}
  void init(){
-  if(file||!(file=tmpfile()))throw std::runtime_error("order receipt spool");
+  if(live)throw std::runtime_error("duplicate receipt init");if(keep&&!(file=tmpfile()))throw std::runtime_error("order receipt spool");live=true;
  }
  int64_t*row(int i){
   if(i<0||size_t(i)<first)throw std::logic_error("expired order row accessed");
@@ -26,12 +26,13 @@ struct OrderReceiptOwner{
  void seal(int stop){
   if(stop<0||size_t(stop)<first||size_t(stop)>first+active.size())throw std::logic_error("order receipt frontier");
   while(first<size_t(stop)){
-   if(fwrite(active.front().data(),sizeof(Row),1,file)!=1)throw std::runtime_error("order spool write");
+   if(hashing)hash=tl_rolling::receipt_hash(hash,active.front().data(),sizeof(Row));
+   if(keep&&fwrite(active.front().data(),sizeof(Row),1,file)!=1)throw std::runtime_error("order spool write");
    active.pop_front();++first;
   }
  }
  bool export_to(FILE*out,int count){
-  if(!out||count<0||size_t(count)!=first||!active.empty()||fflush(file)||fseeko(file,0,SEEK_SET))return false;
+  if(!keep||!out||count<0||size_t(count)!=first||!active.empty()||fflush(file)||fseeko(file,0,SEEK_SET))return false;
   std::array<Row,256> buf;
   size_t remaining=first;
   while(remaining){size_t n=std::min(remaining,buf.size());if(fread(buf.data(),sizeof(Row),n,file)!=n||fwrite(buf.data(),sizeof(Row),n,out)!=n)return false;remaining-=n;}

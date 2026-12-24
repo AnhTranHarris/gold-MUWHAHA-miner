@@ -1,0 +1,316 @@
+{
+  "checkpoint": "operational_retirement_20261223",
+  "parent_commit": "84005c4e64cfd8b0f84963c89f69bc55d7083a34",
+  "parent_bundle_sha256": "48694eded500f4f44ef9faf75ca5ae8cfeb5b3269ceb8f735f8e44ee9115cf53",
+  "replay": {
+    "offset": 5015135,
+    "chunk": 317,
+    "tape": "authenticated September real quotes",
+    "distinct_quotes": 1200000
+  },
+  "metrics": {
+    "parent450": {
+      "quotes": 450000,
+      "qps": 6377.57,
+      "entries": 2683,
+      "settled": 2683,
+      "issued": 44310,
+      "end_balance_cents": 713,
+      "execution_s": 70.5598,
+      "total_wall_s": 76.61401671299996,
+      "peak_single_process_rss_mib": 420.6328125,
+      "output_bytes": 98654094
+    },
+    "direct450": {
+      "quotes": 450000,
+      "qps": 6137.06,
+      "entries": 2683,
+      "settled": 2683,
+      "issued": 44310,
+      "end_balance_cents": 713,
+      "execution_s": 73.3251,
+      "total_wall_s": 80.21059443900003,
+      "peak_single_process_rss_mib": 413.08203125,
+      "output_bytes": 98654095
+    },
+    "op450": {
+      "quotes": 450000,
+      "qps": 5848.66,
+      "entries": 2683,
+      "settled": 2683,
+      "issued": 44310,
+      "end_balance_cents": 713,
+      "execution_s": 76.9407,
+      "total_wall_s": 83.85531696099997,
+      "peak_single_process_rss_mib": 410.6640625,
+      "output_bytes": 6415
+    },
+    "op1200": {
+      "quotes": 1200000,
+      "qps": 7711.22,
+      "entries": 2683,
+      "settled": 2683,
+      "issued": 116108,
+      "end_balance_cents": 713,
+      "execution_s": 155.617,
+      "total_wall_s": 162.38873420299979,
+      "peak_single_process_rss_mib": 462.32421875,
+      "output_bytes": 5988
+    }
+  },
+  "stage1_exact": {
+    "exact_artifacts": 29,
+    "expected_artifacts": 29,
+    "different": [],
+    "semantic_differences": [],
+    "hashes": {
+      ".account": "e1bae72b66e280e4f8beff2f7c3af462379d2e66d9900c9ebb07d3d7a2840b59",
+      ".actual_profit": "7b9d52f1b0c2774b3dec7221768a5317b1e28d72626d97fb0cc0ef150399283f",
+      ".corrective.account": "e1bae72b66e280e4f8beff2f7c3af462379d2e66d9900c9ebb07d3d7a2840b59",
+      ".corrective.actual_profit": "7b9d52f1b0c2774b3dec7221768a5317b1e28d72626d97fb0cc0ef150399283f",
+      ".corrective.hft": "79626c305225b15a60d626fec3e2d14eabd01ee9da12c95540c10caf1038a942",
+      ".corrective.lifecycle": "691524205f5ae5357eff9b690539f253062a9df7d8f491acc2305d24c26fd99e",
+      ".corrective.loss": "93690b636fead762e61dc1d9495ad82d37aeeb1efda3015662875bf4801c7d16",
+      ".corrective.orders": "65b46d3eda2da6e95159fda9ec63949a3205f7fdc7c029658b055258b2ce900c",
+      ".corrective.plerci": "ff2c759648850dfb081ad347f544c8a99faff50735fff148070c9570083580fc",
+      ".corrective.release": "a947585ec0befa347826d0c3be67b4983b95eb39ec72861fb86bd13519378d2e",
+      ".corrective.trail": "ce791e343e948c46e71fe2dcabe1e1c97fa15ba6c6a20bfe9e1cf4b302416ad6",
+      ".h06": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".hft": "79626c305225b15a60d626fec3e2d14eabd01ee9da12c95540c10caf1038a942",
+      ".hftshare.json": "482ac6f4ac375d56529dd1c5682c2eea953d1af32161f51091cb33bfdfd6339d",
+      ".lifecycle": "691524205f5ae5357eff9b690539f253062a9df7d8f491acc2305d24c26fd99e",
+      ".loss": "93690b636fead762e61dc1d9495ad82d37aeeb1efda3015662875bf4801c7d16",
+      ".market.json": "8c487198f8834e982407caee5ea12ae60f3c930bfe779760ce54a99eec689427",
+      ".orders": "65b46d3eda2da6e95159fda9ec63949a3205f7fdc7c029658b055258b2ce900c",
+      ".paired.json": "02350484a6a6b701b0c1248f27459a84412038eadd184835db63f07058d5c50c",
+      ".peer": "5cacbf801a4dabb500a3e4098286aec56f60e9ca82971188e306abebee2ace22",
+      ".plerci": "ff2c759648850dfb081ad347f544c8a99faff50735fff148070c9570083580fc",
+      ".pred": "fad944d2d8d9457de36c5f47a0be37caf240a23cdd83cee67c5579fd1f11be3a",
+      ".projection.npz": "e8cf16771d29fa49a78ffe1841e13458bfb70c63214840a0fbda6a5de6389995",
+      ".protection.json": "dd7efc161089ab19b94ee990c1a10c0518cefa967714a04907dadd0aec56edbb",
+      ".r61": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".release": "a947585ec0befa347826d0c3be67b4983b95eb39ec72861fb86bd13519378d2e",
+      ".rolling.json": "bea10ce339d454eacc88b3e577f5fe73aac87f3b5c0989a39c246fe826a51086",
+      ".source_qc.npy": "21c86c991e6d65a6d777cfc6e981ea21816941c155ae7f92dfb5965e22fc666a",
+      ".trail": "ce791e343e948c46e71fe2dcabe1e1c97fa15ba6c6a20bfe9e1cf4b302416ad6"
+    },
+    "reference_qps": 6377.57,
+    "candidate_qps": 6137.06,
+    "relative_change": -0.03771185576951708,
+    "pass_exact": true,
+    "absolute_30k_pass": false,
+    "relative_5pct_gate_pass": true,
+    "fills": 2683,
+    "settled": 2683,
+    "end_balance_cents": 713,
+    "quotes": 450000,
+    "promotion_pass": false
+  },
+  "operational_witness": {
+    "checks": {
+      ".account": true,
+      ".corrective.account": true,
+      ".corrective.hft": true,
+      ".corrective.lifecycle": true,
+      ".corrective.orders": true,
+      ".corrective.plerci": true,
+      ".corrective.release": true,
+      ".corrective.trail": true,
+      ".h06": true,
+      ".hft": true,
+      ".hftshare.json": true,
+      ".lifecycle": true,
+      ".market.json": true,
+      ".orders": true,
+      ".paired.json": true,
+      ".peer": true,
+      ".plerci": true,
+      ".pred": true,
+      ".protection.json": true,
+      ".r61": true,
+      ".release": true,
+      ".rolling.json": true,
+      ".source_qc.npy": true,
+      ".trail": true
+    },
+    "matched": 24,
+    "expected": 24,
+    "historical_outputs_absent": true,
+    "semantic_differences": [],
+    "excluded_materialized_ledger_projections": [
+      ".actual_profit",
+      ".corrective.actual_profit",
+      ".loss",
+      ".corrective.loss",
+      ".projection.npz"
+    ],
+    "pass": true
+  },
+  "archival_compatibility": {
+    "exact_artifacts": 29,
+    "expected_artifacts": 29,
+    "different": [],
+    "semantic_differences": [],
+    "hashes": {
+      ".account": "d5737d0771642b2b68ec8059754349f9c8af027ddf8f1fa82f3460532be9893e",
+      ".actual_profit": "db0b49eac4186e88c9e3304f8aa61132354c2f2f67eb365384dd64db0ad5b4bf",
+      ".corrective.account": "d5737d0771642b2b68ec8059754349f9c8af027ddf8f1fa82f3460532be9893e",
+      ".corrective.actual_profit": "db0b49eac4186e88c9e3304f8aa61132354c2f2f67eb365384dd64db0ad5b4bf",
+      ".corrective.hft": "e87831218c41b8d16697cbe9b0f2cf3b98d1b38cc288f66ad4e966af7bce3324",
+      ".corrective.lifecycle": "4efe657faa4745b61c4aaa9c85d1865ee9080153570d7d39afbfed59da5c2856",
+      ".corrective.loss": "c7a0125e0b93b7c044490115be508ebddc71832c594711bb64581a0e2b92e8da",
+      ".corrective.orders": "fac879f72a6b94df96406e16f27083cd1d66deacca74b38f23662f61db6bd93f",
+      ".corrective.plerci": "23afed932014774a08106c965be8040ef8e0cbae4824e222bcce380801e199df",
+      ".corrective.release": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".corrective.trail": "992d732954e48527aa24a84c3cf78fd04cfe677d27d3ede0e273f8a440de6794",
+      ".h06": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".hft": "e87831218c41b8d16697cbe9b0f2cf3b98d1b38cc288f66ad4e966af7bce3324",
+      ".hftshare.json": "fd0b38b552ec6c92c4c2f24829d42907499f315670502d5693282bd9ab3b74a1",
+      ".lifecycle": "4efe657faa4745b61c4aaa9c85d1865ee9080153570d7d39afbfed59da5c2856",
+      ".loss": "c7a0125e0b93b7c044490115be508ebddc71832c594711bb64581a0e2b92e8da",
+      ".market.json": "b3c6fff223e49a9279c07e0d7b5b03c9da49e7aa3be6d84cc58aadf6d626b364",
+      ".orders": "fac879f72a6b94df96406e16f27083cd1d66deacca74b38f23662f61db6bd93f",
+      ".paired.json": "bc001c6ece153c37a39d8dac0d62b8b77400bac91f1aec9a8a2bcdd423540081",
+      ".peer": "fa84f09ba7c68db83189b03a6a1f98b8db85cbf1e17fc20780d9cd82a2e586fa",
+      ".plerci": "23afed932014774a08106c965be8040ef8e0cbae4824e222bcce380801e199df",
+      ".pred": "7341735560b0459348f468ac49e28bcc9bec942358613e966d5e5705186ec46b",
+      ".projection.npz": "90e569b6234f0dd5310272e231077a9c565d758a2e6c2435edc02dd77f5efe27",
+      ".protection.json": "8ca43ae56a18e3f4292df3c0ab60e6cb04960183456151d525fef73853d561c1",
+      ".r61": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".release": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".rolling.json": "ccaa4c5bd42204c86ea9a5b41f76d0d71f14d927d7c17752f234d673fa21c9a6",
+      ".source_qc.npy": "279d28948f79b29bdfddfafd63f96b6e8be86e6b301b447ba1ef14f9bc14de5d",
+      ".trail": "992d732954e48527aa24a84c3cf78fd04cfe677d27d3ede0e273f8a440de6794"
+    },
+    "reference_qps": 1749,
+    "candidate_qps": 3121.47,
+    "relative_change": 0.7847169811320753,
+    "pass_exact": true,
+    "absolute_30k_pass": false,
+    "relative_5pct_gate_pass": true,
+    "fills": 82,
+    "settled": 81,
+    "end_balance_cents": 49928,
+    "quotes": 8000,
+    "promotion_pass": false
+  },
+  "identities": {
+    "op450": {
+      "PAIR_IDENTITY_CAPACITY": {
+        "issued": 44310,
+        "capacity": 4,
+        "growths": 0
+      },
+      "PAIR_DIRECT_IDENTITY": {
+        "issued": 44310,
+        "slots": 1,
+        "actual_shadow_live": 0,
+        "actual_shadow_peak_sum": 1,
+        "actual_shadow_created": 2,
+        "corrective_shadow_live": 0,
+        "corrective_shadow_peak_sum": 1,
+        "corrective_shadow_created": 2
+      },
+      "SOURCE_IDENTITY_WINDOW": {
+        "anchor_resident": 18,
+        "anchor_peak": 39,
+        "anchor_retired": 5170,
+        "gap_resident": 0,
+        "gap_peak": 45,
+        "gap_retired": 1617
+      },
+      "SOURCE_OPERATIONAL_RETIREMENT": {
+        "enabled": 1,
+        "active_orders": 0,
+        "peak_orders": 3,
+        "receipt_bytes": 0,
+        "fill_bytes": 32,
+        "journal_bytes": 0,
+        "side_offset_bytes": 0
+      },
+      "WHOLE_OWNER_PHASE_NS": {
+        "source_offer": 25368700,
+        "hft_market": 420705385,
+        "paired_native_execution": 8890472528,
+        "virtual_evidence": 250150146,
+        "research_hold_journal": 31145249,
+        "broad_prediction": 10949493043,
+        "publication_and_snapshot": 143308244
+      }
+    },
+    "op1200": {
+      "PAIR_IDENTITY_CAPACITY": {
+        "issued": 116108,
+        "capacity": 4,
+        "growths": 0
+      },
+      "PAIR_DIRECT_IDENTITY": {
+        "issued": 116108,
+        "slots": 1,
+        "actual_shadow_live": 0,
+        "actual_shadow_peak_sum": 1,
+        "actual_shadow_created": 2,
+        "corrective_shadow_live": 0,
+        "corrective_shadow_peak_sum": 1,
+        "corrective_shadow_created": 2
+      },
+      "SOURCE_IDENTITY_WINDOW": {
+        "anchor_resident": 23,
+        "anchor_peak": 39,
+        "anchor_retired": 13163,
+        "gap_resident": 0,
+        "gap_peak": 49,
+        "gap_retired": 4164
+      },
+      "SOURCE_OPERATIONAL_RETIREMENT": {
+        "enabled": 1,
+        "active_orders": 0,
+        "peak_orders": 3,
+        "receipt_bytes": 0,
+        "fill_bytes": 32,
+        "journal_bytes": 0,
+        "side_offset_bytes": 0
+      },
+      "WHOLE_OWNER_PHASE_NS": {
+        "source_offer": 60417777,
+        "hft_market": 558135853,
+        "paired_native_execution": 12603791614,
+        "virtual_evidence": 598864471,
+        "research_hold_journal": 65477417,
+        "broad_prediction": 23928935424,
+        "publication_and_snapshot": 255873418
+      }
+    }
+  },
+  "unit": {
+    "identity": "{'quotes': 1000000, 'offers': 53628, 'identity_epoch_checks': 1131960, 'anchor_peak': 45, 'anchor_retired': 53611, 'gap_peak': 28, 'gap_retired': 19850}",
+    "retirement": "PASS 10000 actual/virtual rows, 1000000 discarded report rows and shadow identities; strict 120s, late settlement once, expired inference inaccessible"
+  },
+  "memory_plateau": {
+    "quotes": 1200000,
+    "first_postwarmup_median_mib": 405.5390625,
+    "last_median_mib": 458.94921875,
+    "increase_mib": 53.41015625,
+    "slope_mib_per_million_quotes": 66.7626953125,
+    "allowed_mib": 64.0,
+    "rss_plateau_pass": false,
+    "peak_paired_order_rows": 44,
+    "peak_paired_context_rows": 100,
+    "peak_paired_H7_witnesses": 3,
+    "peak_paired_ledger_rows": 11
+  },
+  "quality_gates": {
+    "operational_450k_stream_parity": true,
+    "operational_1200k_no_history": true,
+    "absolute_30k_qps": false,
+    "relative_5pct_gate_parent_vs_op450": false,
+    "rss_plateau": false,
+    "promotion": false
+  },
+  "caveats": [
+    "Operational compares 24 checks; five materialized ledger projection files deliberately absent. FNV checks are not cryptographic assurance. Full archived compatibility checked at 8k; stage1 full lean 29 exact at 450k.",
+    "Matched trade outcomes are not profitability: ending balance 713 cents on inherited trial, no new settlements after 450k.",
+    "Remaining whole-process RSS slope, 30k target, model date authorization, full walk-forward, MT5 deployment unqualified.",
+    "Replay uses a mapped historical market input tape; operational trade record archive is absent, not a proof that all native and Python allocation is flat."
+  ]
+}

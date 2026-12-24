@@ -33,5 +33,6 @@ dest=s/"engine_aovl_native_retention.so"
 if dest.is_symlink():dest.unlink()
 subprocess.run([sys.executable,str(l/"whole_engine_bounded/install_source_memory.py"),str(s)],check=True)
 subprocess.run([sys.executable,str(l/"source_receipt_owner/install.py"),str(s)],check=True)
+subprocess.run([sys.executable,str(l/"operational_retirement/install_source.py"),str(s)],check=True)
 subprocess.run(["bash",str(s/".build_native_retention.sh")],check=True)
 print("Final chronological source owner:",dest)

@@ -89,7 +89,16 @@ with tempfile.TemporaryDirectory() as t:
   replace_exact("q=np.zeros(32 if dynamic else n,QT);q[0]=raw[0]","q=raw[:1] if dynamic else np.array(raw,copy=True)")
   replace_exact("while quote_cap<end:quote_cap*=2","quote_cap=end")
   replace_exact("q=np.zeros(quote_cap,QT);q[:j]=oldq[:j]","q=raw[:quote_cap]")
-  replace_exact("oldtimes=port._times;oldgap=port.gap;port.q=q;port._times=np.zeros(len(q),'i8');port._times[:j]=oldtimes[:j];port.gap=np.zeros(len(q),oldgap.dtype);port.gap[:j]=oldgap[:j]","port.q=q;port._times=q['t'];oldgap=port.gap;gapcap=len(oldgap)\n      while gapcap<len(q):gapcap*=2\n      if gapcap!=len(oldgap):\n       port.gap=np.zeros(gapcap,oldgap.dtype);port.gap[:j]=oldgap[:j]")
+  # Expiring anchor identities and discontinuities are not historical tapes.
+  sys.path.insert(0,str(D.parent/'operational_retirement'))
+  from received_identity import AnchorWindow,GapClock
+  live.AnchorWindow=AnchorWindow;live.GapClock=GapClock
+  replace_exact("ns['v16'].r99_port=port;observer=CooperativeEntry(capacity)","port.anchor=AnchorWindow();port.gap=GapClock();ns['v16'].r99_port=port;observer=CooperativeEntry(capacity)")
+  replace_exact("for sd in (0,1):port.anchor[d+1,sd]=2*k+sd","port.anchor.publish(d+1,k,q['t'][d+1])")
+  replace_exact("oldtimes=port._times;oldgap=port.gap;port.q=q;port._times=np.zeros(len(q),'i8');port._times[:j]=oldtimes[:j];port.gap=np.zeros(len(q),oldgap.dtype);port.gap[:j]=oldgap[:j]","port.q=q;port._times=q['t']")
+  replace_exact("for z in range(j,end):port.gap[z]=port.gap[z-1]+int(q['t'][z]-q['t'][z-1]>2000)","port.gap.advance(q,j,end)")
+  replace_exact("assert B('hg_event_advance',[P,I])(h,end),(joint.error,bank.error,ns['errors'][-2:])","assert B('hg_event_advance',[P,I])(h,end),(joint.error,bank.error,ns['errors'][-2:])\n   port.anchor.expire(q['t'][end-1]);port.gap.expire(q)")
+  replace_exact("if dynamic:assert B('hg3_native_forward_seal',[P])(h)","print('SOURCE_IDENTITY_WINDOW',dict(anchor_resident=len(port.anchor),anchor_peak=port.anchor.peak,anchor_retired=port.anchor.retired,gap_resident=len(port.gap.gaps),gap_peak=port.gap.peak,gap_retired=port.gap.retired),flush=True)\n  if dynamic:assert B('hg3_native_forward_seal',[P])(h)")
   replace_exact("q[j:end]=raw[j:end];port._times[j:end]=q['t'][j:end]","assert q.ctypes.data==raw.ctypes.data and len(q)==end")
   replace_exact("f==(32 if dynamic else n)","f==(1 if dynamic else n)")
   # Distinguish a new quote frontier from actual capacity expansion. The native
@@ -106,6 +115,23 @@ with tempfile.TemporaryDirectory() as t:
   anchor="count=B('hg3_native_forward_count',[P])(h);"
   assert s.count(anchor)==1
   s=s.replace(anchor,"from native_lane_qc import run as lane_qc;lane_qc(B,h,n);"+anchor)
+ if os.getenv('TL_OPERATIONAL_REPLAY')=='1':
+  if os.getenv('TL_COPY_SOURCE_REFERENCE')=='1' or os.getenv('TL_MEMORY_LANE_QC')=='1':raise RuntimeError('operational replay excludes archival QC')
+  from source_operational import current_observer
+  current_observer(live)
+  # All final archive reads were research-only. Verify native union, callback
+  # identity and count online, and preserve exact paired account economics.
+  begin=s.index("  if dynamic:out=np.zeros((capacity*2,17),'i8')")
+  end=s.index("  assert np.all(f==",begin)
+  s=s[:begin]+"""  assert B('hg_event_finish',[P])(h)
+  count=B('hg3_native_forward_count',[P])(h);assert count==len(port.offer_history)==observer.counts['callbacks'] and count>0
+  coverage=joint.coverage();assert coverage['complete'] and coverage['matched']==count and not ns['errors'] and not joint.error and not bank.error
+  stats=[B('hg_source_operational_stat',[P,I],L)(h,k) for k in range(7)]
+  assert stats[0]==1 and stats[3]==0 and stats[5]==0,stats
+  print('SOURCE_OPERATIONAL_RETIREMENT',dict(zip(('enabled','active_orders','peak_orders','receipt_bytes','fill_bytes','journal_bytes','side_offset_bytes'),stats)),flush=True)
+  nb=B('dl41_count',[P])(h);assert nb==B('ml_count',[P])(h)
+  fills=journal=a=b=None;out=np.empty((0,17),'i8')
+"""+s[end:]
  a=s.index('def run(path,n,chunk):');b=s.index('\nif __name__',a)
  exec(compile(s[a:b],str(R/'test_native_forward_entry.py'),'exec'),live.__dict__)
  old=runpy.run_path
@@ -134,7 +160,8 @@ def send(d,side,t,frame=None):
    code=code.replace("temp=here/(a.tag+'.input.bin');temp.write_bytes(q.tobytes())","temp=None")
    code=code.replace("live.run(temp,a.n,a.chunk)","live.run(q,a.n,a.chunk)")
    code=code.replace("temp.unlink(missing_ok=True)","pass")
-   code=code.replace("owner.finish(a.n)","owner.finish(a.n)\n np.savez_compressed(here/(a.tag+'.projection.npz'),actual_profit=engine[-2],loss=engine[-1])")
+   if os.getenv('TL_OPERATIONAL_REPLAY')!='1':
+    code=code.replace("owner.finish(a.n)","owner.finish(a.n)\n np.savez_compressed(here/(a.tag+'.projection.npz'),actual_profit=engine[-2],loss=engine[-1])")
    code=code.replace('if proc.poll() is None:proc.kill();proc.wait()','owner.close()')
    assert 'proc.' not in code
    g={'__file__':str(p),'__name__':'__main__','Owner':Owner};exec(compile(code,str(p),'exec'),g);return g

@@ -1,8 +1,9 @@
+#include "../operational_retirement/receipt_sink.hpp"
 #pragma once
 #include "../native_lifecycle/hft_forecasts.hpp"
 struct UniqueHft {
  shared_ptr<HftMarket> market_ptr;shared_ptr<const HftBank> bank_ptr;HftMarket&market;const HftBank&bank;bool owns_clock;UniqueHft* primary;shared_ptr<hftgeom::Path> path=make_shared<hftgeom::Path>();const Q*q;float frame[96]{};int fill=-1,side=-1,ord=-1;bool eligible=false,ready7=false;
- struct Memo{int id=-1,j=-1,type=0;HftMenu value{};float features[90]{};};Memo memo7,memo9;HftMenu cache9{};bool ready9=false;size_t h7=0,h9=0,h9requests=0,h7menus=0,h9menus=0,path_evals=0,path_reuse=0,geometry7_reuse=0,geometry9_reuse=0;ofstream out;
+ struct Memo{int id=-1,j=-1,type=0;HftMenu value{};float features[90]{};};Memo memo7,memo9;HftMenu cache9{};bool ready9=false;size_t h7=0,h9=0,h9requests=0,h7menus=0,h9menus=0,path_evals=0,path_reuse=0,geometry7_reuse=0,geometry9_reuse=0;op_sink::ReceiptSink out;
  UniqueHft(const Q*t,const string&model,const string&stem,UniqueHft* upstream=nullptr,int expected=0):market_ptr(upstream?upstream->market_ptr:make_shared<HftMarket>(t)),bank_ptr(upstream?upstream->bank_ptr:make_shared<HftBank>(model)),market(*market_ptr),bank(*bank_ptr),owns_clock(!upstream),primary(upstream),q(t),out(stem+".hft",ios::binary){if(expected>0?bank.month!=expected:(bank.month!=9||q[0].t<1788220800000LL))throw runtime_error("HFT model cutoff");}
  static int bucket(int age){return age<4000?age/250:16+(age-4000)/500;}
  void advance(int i,int f,int s,int id){

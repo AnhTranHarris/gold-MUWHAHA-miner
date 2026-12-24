@@ -9,7 +9,7 @@ extern "C" void scan(const Q*,int,const int*,const int*,const int8_t*,const int*
 struct Lifecycle {int64_t id,fill,decision_quote,received_quote,time,side,units,unit_cash,kind;};
 struct Issue {int d=-1,side=-1,group=0,ordinal=-1;I issued=0;Pub pub;};
 struct Receiver {
- Recip& links;ofstream output;Issue pending,live;bool active=false;size_t fills=0,settled=0;I frontier=0;bool publish_actual=true;
+ Recip& links;op_sink::ReceiptSink output;Issue pending,live;bool active=false;size_t fills=0,settled=0;I frontier=0;bool publish_actual=true;
  Receiver(Recip&r,const string&out,bool publish=true):links(r),publish_actual(publish),output(out+".lifecycle",ios::binary){}
  static int receive(void*p,const Lifecycle*e){
   auto&r=*static_cast<Receiver*>(p);
@@ -22,7 +22,7 @@ struct Receiver {
  }
 };
 struct R61Packet {
- const bool enabled=!(getenv("TL_LEAN_REPLAY")&&string(getenv("TL_LEAN_REPLAY"))=="1");void* lib=nullptr;using Infer=int(*)(int,int,const float*,const float*,double*);Infer infer;int month;ofstream out;size_t count=0;
+ const bool enabled=!(getenv("TL_LEAN_REPLAY")&&string(getenv("TL_LEAN_REPLAY"))=="1");void* lib=nullptr;using Infer=int(*)(int,int,const float*,const float*,double*);Infer infer;int month;op_sink::ReceiptSink out;size_t count=0;
  R61Packet(const string&libpath,const string&bank,int m,const string&path):month(m),out(path+".r61",ios::binary){
   if(!enabled)return;lib=dlopen(libpath.c_str(),RTLD_NOW|RTLD_LOCAL);if(!lib)throw runtime_error(dlerror());
   auto load=reinterpret_cast<int(*)(const char*)>(dlsym(lib,"route_load"));infer=reinterpret_cast<Infer>(dlsym(lib,"native_r61_static"));
@@ -32,7 +32,7 @@ struct R61Packet {
  ~R61Packet(){if(lib)dlclose(lib);}
 };
 struct HoldFrames {
- const bool diagnostics=!(getenv("TL_LEAN_REPLAY")&&string(getenv("TL_LEAN_REPLAY"))=="1");const Q*q;struct Ticket{int d;uint64_t epoch;};uint64_t epoch=0;deque<Ticket> waiting;ofstream out;size_t frames=0,actual=0,invalid=0;
+ const bool diagnostics=!(getenv("TL_LEAN_REPLAY")&&string(getenv("TL_LEAN_REPLAY"))=="1");const Q*q;struct Ticket{int d;uint64_t epoch;};uint64_t epoch=0;deque<Ticket> waiting;op_sink::ReceiptSink out;size_t frames=0,actual=0,invalid=0;
  HoldFrames(const Q*p,const string&path):q(p),out(path+".h06",ios::binary){}
  void add(int d){if(diagnostics)waiting.push_back({d,epoch});}
  void advance(int i,const Receiver&r){
@@ -89,7 +89,7 @@ int main(int argc,char**argv){try{
  bool active=true;bool input=stoi(argv[19])!=0;bool paired=stoi(argv[18])!=0;
  unique_ptr<ProtectionBank> pb;unique_ptr<SharedProtection> protection;unique_ptr<ReleasePolicy> release;vector<SessionWindowNative> calendar;
  if(active){pb=make_unique<ProtectionBank>(argv[14],stoi(argv[12]),argv[15],argv[16]);protection=make_unique<SharedProtection>(q,*pb,out);calendar=load_calendar(argv[17],q,n);release=make_unique<ReleasePolicy>(*pb,argv[14],(filesystem::path(argv[16]).parent_path()/("release_"+string(argv[12])+".bin")).string(),out);ReleasePolicy::current=release.get();}
- int cap=512;
+ int cap=paired?4:512;
  // A qualified source frame may influence a live Actual or corrective
  // position, never an earlier expired identity. Identical two-side source
  // frame is published once; borrowed only during the current pair step.
@@ -116,7 +116,7 @@ int main(int argc,char**argv){try{
  if(paired)observer=make_unique<Engine>(argv[4],q,n,cap,configure,&engine);
  uint64_t identity_growth=0;
  auto ensure_identity=[&](){
-  if(engine.offer_n<int(engine.parent.size()))return;
+  if(engine.direct_issue||engine.offer_n<int(engine.parent.size()))return;
   if(!paired||!observer)throw runtime_error("paired growth requires shared authority");
   int nextcap=min(n,cap*2);if(nextcap<=cap)throw runtime_error("identity capacity overflow");
   engine.grow(nextcap);observer->grow(nextcap);
@@ -145,12 +145,18 @@ int main(int argc,char**argv){try{
   if(!observer->fn<int(*)(void*,int(*)(void*,const Lifecycle*),void*)>("hg_native_lifecycle_bind")(observer->handle,Receiver::receive,&correction)||
   !observer->fn<int(*)(void*,int(*)(void*,int,int,int,int,int,HftMenu*),void*)>("hg_native_hft_bind")(observer->handle,UniqueHft::select,&correction_hft))throw runtime_error("observer bind");
  }
+ if(paired){
+  auto pair_bind=engine.fn<int(*)(void*,void*)>("hg_pair_identity_bind");
+  if(!pair_bind(observer->handle,engine.handle))throw runtime_error("direct pair identity owner bind");
+  engine.direct_issue=engine.fn<Engine::PairIssue>("hg_pair_identity_issue");engine.peer_handle=observer->handle;
+ }
+ auto identity_stat=engine.fn<int64_t(*)(void*,int)>("hg_pair_active_identity_stat");
  auto step=engine.fn<int(*)(void*,void*,int,void(*)(void*,int),void*,int,int)>("hg_native_pair_step_deliver");
  ReleasePolicy* lanes[]={observer_release.get(),release.get()};
  auto lane=[](void*p,int side){ReleasePolicy::current=static_cast<ReleasePolicy**>(p)[side];};
  using File=unique_ptr<FILE,decltype(&fclose)>;
- File actual_trail(paired?fopen((out+".trail").c_str(),"wb"):nullptr,fclose),observer_trail(paired?fopen((out+".corrective.trail").c_str(),"wb"):nullptr,fclose);
- if(paired&&(!actual_trail||!observer_trail))throw runtime_error("trail stream");
+ File actual_trail(paired&&!op_sink::operational()?fopen((out+".trail").c_str(),"wb"):nullptr,fclose),observer_trail(paired&&!op_sink::operational()?fopen((out+".corrective.trail").c_str(),"wb"):nullptr,fclose);
+ if(paired&&!op_sink::operational()&&(!actual_trail||!observer_trail))throw runtime_error("trail stream");
  auto drain=engine.fn<int(*)(void*,void*,FILE*,FILE*)>("hg_native_trail_drain");
  auto drained=engine.fn<uint64_t(*)(void*)>("hg_native_trail_drained");
  auto delivery_stat=engine.fn<int64_t(*)(void*,int)>("hg_pair_delivery_stat");
@@ -166,7 +172,7 @@ int main(int argc,char**argv){try{
    for(int z=0;z<24;z++)fprintf(stderr," delivery%d=%lld",z,(long long)delivery_stat(e->handle,z));
   }fprintf(stderr,"\n");
  };
- auto start=chrono::steady_clock::now();ofstream trace(out+".pred",ios::binary),peers(out+".peer",ios::binary);uint64_t candidates=0,edges[3][3]{};
+ auto start=chrono::steady_clock::now();op_sink::ReceiptSink trace(out+".pred",ios::binary),peers(out+".peer",ios::binary);uint64_t candidates=0,edges[3][3]{};
  struct Source{int32_t d,chosen;int64_t t;float frame[16];};static_assert(sizeof(Source)==80);
  Source src{};src.d=-1;uint64_t source_rows=0,source_selected=0,source_overlap=0,source_qualified=0;
  double wait_s=0;
@@ -183,7 +189,7 @@ int main(int argc,char**argv){try{
    for(float x:src.frame)if(!isfinite(x))throw runtime_error("source frame");
    ++source_rows;source_selected+=src.chosen>=0;
    if(src.chosen>=0){
-    bool overlap=engine.offer_n&&engine.fill[2*(engine.offer_n-1)]==i;
+    bool overlap=engine.last_issued_fill==i;
     source_overlap+=overlap;
     if(!overlap){
      ensure_identity();int ord=engine.offer_n;sink.pending={i-1,src.chosen,0,ord,q[i-1].t,{}};
@@ -220,7 +226,7 @@ int main(int argc,char**argv){try{
  }
  while(input&&src.d==-2&&src.t==n-1)read_source();
  if(input&&(src.d!=-3||src.t!=n))throw runtime_error("source stream lacks end marker");
- engine.finish();fprintf(stderr,"PAIR_IDENTITY_CAPACITY issued=%d capacity=%d growths=%llu\n",engine.offer_n,cap,(unsigned long long)identity_growth);if(paired){observer->finish();if(fflush(actual_trail.get())||fflush(observer_trail.get()))throw runtime_error("trail stream flush");}auto done=chrono::steady_clock::now();engine.export_results(out);
+ engine.finish();fprintf(stderr,"PAIR_IDENTITY_CAPACITY issued=%d capacity=%d growths=%llu\n",engine.offer_n,cap,(unsigned long long)identity_growth);if(paired)fprintf(stderr,"PAIR_DIRECT_IDENTITY issued=%lld slots=%lld actual_shadow_live=%lld actual_shadow_peak_sum=%lld actual_shadow_created=%lld corrective_shadow_live=%lld corrective_shadow_peak_sum=%lld corrective_shadow_created=%lld\n",(long long)identity_stat(engine.handle,1),(long long)identity_stat(engine.handle,0),(long long)identity_stat(engine.handle,2),(long long)identity_stat(engine.handle,3),(long long)identity_stat(engine.handle,4),(long long)identity_stat(observer->handle,2),(long long)identity_stat(observer->handle,3),(long long)identity_stat(observer->handle,4));if(paired){observer->finish();if(!op_sink::operational()&&(fflush(actual_trail.get())||fflush(observer_trail.get())))throw runtime_error("trail stream flush");}auto done=chrono::steady_clock::now();engine.export_results(out);
  {ofstream j(out+".hftshare.json");j<<"{\"actual_path_calculations\":"<<hft.path_evals<<",\"corrective_path_calculations\":"<<correction_hft.path_evals<<",\"shared_path_deliveries\":"<<correction_hft.path_reuse<<",\"shared_hft7_geometry\":"<<hft.geometry7_reuse+correction_hft.geometry7_reuse<<",\"shared_hft9_geometry\":"<<hft.geometry9_reuse+correction_hft.geometry9_reuse<<"}\n";}
  if(paired){observer->export_results(out+".corrective");
   auto stat=engine.fn<int64_t(*)(void*,int)>("hg_event_online_stat");

@@ -33,7 +33,11 @@ def main():
     ap.add_argument("--tag",default="restored90k")
     ap.add_argument("--verify-only",action="store_true")
     ap.add_argument("--lean-replay",action="store_true",help="Omit research-only H06 shadow scans, broad basis checksum and disconnected broad R61 receipt inference; active R61 specialists and all trading authorities remain")
+    ap.add_argument("--operational-replay",action="store_true",help="No retired trade/decision history; only active receipts and aggregate reporting. Implies lean mode.")
+    ap.add_argument("--operational-witness",action="store_true",help="Record bounded stream checksums for QC without retaining historical rows.")
     a=ap.parse_args()
+    if a.operational_witness and not a.operational_replay:ap.error("witness requires operational mode")
+    if a.operational_replay and (a.check or a.early_check or a.legacy_v18):ap.error("operational mode requires the connected finite production candidate, not archival research")
     if a.finite_v18 and a.check:ap.error("--finite-v18 cannot be compared to the infinite-memory reference with --check")
     bundle=P(__file__).resolve().parent; root=a.runtime.resolve(); work=a.work.resolve()
     if not root.is_dir() or work.exists() or work==root or root in work.parents or bundle in work.parents:
@@ -70,7 +74,9 @@ def main():
         TL_INHERITED_RUNTIME=str(private),TL_QUOTE_TAPE=str(tape),TL_NATIVE_RETENTION_REPORT="1",TL_MEMORY_LANE_QC="1" if a.check else "0",TL_UPSTREAM_CHECK="1" if a.check else "0",TL_FUSION_CHECK="1" if a.check else "0",TL_R03_GOVERNOR="1",TL_EVENT_UNION_NATIVE="1",TL_GEOMETRY_CAP="1",
         OPENBLAS_NUM_THREADS="1",OMP_NUM_THREADS="1",MKL_NUM_THREADS="1")
     env["TL_V18_FINITE"]="0" if a.check or a.legacy_v18 else "1"
-    env["TL_LEAN_REPLAY"]="1" if a.lean_replay else "0"
+    env["TL_LEAN_REPLAY"]="1" if a.lean_replay or a.operational_replay else "0"
+    env["TL_OPERATIONAL_REPLAY"]="1" if a.operational_replay else "0"
+    env["TL_OPERATIONAL_WITNESS"]="1" if a.operational_witness else "0"
     env["TL_EARLY_PACKET_CHECK"]="1" if a.check or a.early_check else "0"
     # Single-row resident models already use one thread. Avoid OpenMP workers
     # spinning on the sequential source clock.

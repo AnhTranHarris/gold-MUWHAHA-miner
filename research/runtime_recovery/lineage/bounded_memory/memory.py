@@ -203,7 +203,13 @@ class MemoryBridge(Bridge):
         original=ForwardOperationalR99Port.__init__
         def initialize(port,*args,**kwargs):
             original(port,*args,**kwargs)
-            port.offer_history=OfferIdentityJournal()
+            import os
+            if os.getenv('TL_OPERATIONAL_REPLAY')=='1':
+                import sys
+                sys.path.insert(0,str(D.parent/'operational_retirement'))
+                from source_operational import CountedOfferJournal
+                port.offer_history=CountedOfferJournal()
+            else:port.offer_history=OfferIdentityJournal()
             self.offer_audit=port.offer_history
         ForwardOperationalR99Port.__init__=initialize
 
@@ -213,7 +219,7 @@ class MemoryBridge(Bridge):
             r62_pending=sum(len(s[1])+len(s[3]) for s in self.streams.values()),
             v13_native_pending=self.v13_stat(0),
             v13_native_peak_sum=self.v13_stat(1),
-            v13_native_retired=self.v13_stat(2),qc_offer_identities=len(getattr(self,'offer_audit',())),qc_offer_bytes=4*len(getattr(self,'offer_audit',())))
+            v13_native_retired=self.v13_stat(2),qc_offer_identities=len(getattr(self,'offer_audit',())),qc_offer_bytes=getattr(getattr(self,'offer_audit',()),'retained_bytes',4*len(getattr(self,'offer_audit',()))))
         labels=('resident','peak_sum','expired','stale_on_arrival','accepted','capacity_bytes')
         r['finite_adaptation']=dict(horizon_ms=3600000,
             source_age='fill_timestamp',half_life_ms=1800000,
