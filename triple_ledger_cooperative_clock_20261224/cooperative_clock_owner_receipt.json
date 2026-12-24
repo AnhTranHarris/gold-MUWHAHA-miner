@@ -1,0 +1,2566 @@
+{
+  "status": "research_candidate_unpromoted",
+  "parent_commit": "372c81bc66a494b22437fe4a933c6d3ae3019139",
+  "parent_archive_sha256": "672daaddc67bd36ab0956187f347e5a304ff824b3fb7cb6d12a7d53c85a0ecbf",
+  "goal_qps": 300000,
+  "intermediate_gate_qps": 30000,
+  "trade_ledger_ttl_ms": 120000,
+  "trade_ledger_quote_cap": 1200,
+  "normal_quote_benchmark": 550,
+  "distinct_authentic_quotes": 900000,
+  "full_pretraining_source_plane": true,
+  "model_weights_changed": false,
+  "training_performed": false,
+  "operational_profile_source": "same host sequential 900k parent and final, without phase timing instrumentation",
+  "runs": {
+    "ref450": {
+      "quotes": 450000,
+      "offset": 5015135,
+      "chunk": 317,
+      "end_to_end_qps": 13029.801277671286,
+      "wall_s": 34.536213593000014,
+      "total_wall_including_setup_s": 40.382586247999996,
+      "native_qps": 12951.9,
+      "advance_qps": 13799.818946909383,
+      "peak_tree_rss_bytes": 435634176,
+      "peak_single_process_rss_bytes": 416731136,
+      "rss_frontiers": [
+        {
+          "quote": 50000,
+          "rss_bytes": 403599360
+        },
+        {
+          "quote": 100000,
+          "rss_bytes": 404865024
+        },
+        {
+          "quote": 150000,
+          "rss_bytes": 408502272
+        },
+        {
+          "quote": 200000,
+          "rss_bytes": 411754496
+        },
+        {
+          "quote": 250000,
+          "rss_bytes": 412872704
+        },
+        {
+          "quote": 300000,
+          "rss_bytes": 413646848
+        },
+        {
+          "quote": 350000,
+          "rss_bytes": 414191616
+        },
+        {
+          "quote": 400000,
+          "rss_bytes": 414842880
+        },
+        {
+          "quote": 450000,
+          "rss_bytes": 416731136
+        }
+      ],
+      "actual_entries": 2683,
+      "actual_settled": 2683,
+      "end_balance_cents": 713,
+      "source_offers": 5188,
+      "source_coverage": {
+        "scheduled": 5188,
+        "native": 5188,
+        "matched": 5188,
+        "scheduled_only": 0,
+        "native_only": 0,
+        "gaps": [],
+        "complete": true
+      },
+      "ledger_window": {
+        "quote_limit": 1200,
+        "normal_benchmark": 550,
+        "peak": 1050,
+        "resident": 822,
+        "time_retired": 449178,
+        "count_retired": 0,
+        "censored_outside_window": 4
+      },
+      "source_plane": "full-pretraining",
+      "fit_called": false,
+      "source_rows": {
+        "V17": {
+          "issued": 40046,
+          "mature": 39984,
+          "resident": 63,
+          "peak": 77,
+          "row_bytes": 11024
+        },
+        "V18": {
+          "issued": 40046,
+          "mature": 40030,
+          "resident": 60,
+          "peak": 73,
+          "row_bytes": 5560
+        },
+        "V19": {
+          "issued": 120138,
+          "mature": 120089,
+          "resident": 180,
+          "peak": 218,
+          "row_bytes": 7480
+        },
+        "V20": {
+          "issued": 120138,
+          "mature": 120089,
+          "resident": 180,
+          "peak": 218,
+          "row_bytes": 6168
+        },
+        "V21": {
+          "issued": 43355,
+          "mature": 43335,
+          "resident": 75,
+          "peak": 88,
+          "row_bytes": 5488
+        }
+      },
+      "upstream": {
+        "R4": {
+          "calls": 8794,
+          "ns": 258214810
+        },
+        "V5": {
+          "calls": 8794,
+          "ns": 781984457
+        },
+        "V5local": {
+          "calls": 8794,
+          "ns": 64968593
+        },
+        "V6": {
+          "calls": 8794,
+          "ns": 767611526
+        },
+        "V7": {
+          "calls": 8794,
+          "ns": 1116692644
+        },
+        "V8": {
+          "calls": 8794,
+          "ns": 664433884
+        },
+        "V9": {
+          "calls": 8794,
+          "ns": 360902653
+        },
+        "V10": {
+          "calls": 8794,
+          "ns": 994281044
+        },
+        "V11": {
+          "calls": 8794,
+          "ns": 1071965489
+        },
+        "V12": {
+          "calls": 450000,
+          "ns": 210221368
+        },
+        "V13": {
+          "calls": 450000,
+          "ns": 577356335
+        },
+        "V14": {
+          "calls": 450000,
+          "ns": 555167682
+        },
+        "V15": {
+          "calls": 450000,
+          "ns": 740919967
+        },
+        "V16": {
+          "calls": 450000,
+          "ns": 2052696482
+        },
+        "V17": {
+          "calls": 450000,
+          "ns": 926398534
+        },
+        "V18": {
+          "calls": 74610,
+          "ns": 1061379270
+        },
+        "V19": {
+          "calls": 450000,
+          "ns": 1343104665
+        },
+        "V20": {
+          "calls": 450000,
+          "ns": 1804730475
+        },
+        "V21": {
+          "calls": 450000,
+          "ns": 875394315
+        },
+        "transition": {
+          "calls": 450000,
+          "ns": 430812761
+        },
+        "stress": {
+          "calls": 450000,
+          "ns": 117592413
+        },
+        "probe_due": {
+          "calls": 450000,
+          "ns": 78787244
+        },
+        "V11_maturity": {
+          "calls": 450000,
+          "ns": 73995362
+        }
+      },
+      "owner": {
+        "quotes": 450000,
+        "projected_actual_fills": 165,
+        "broad_only_actual_fills": 2518,
+        "completion_status": 0,
+        "canonical_book_view_deliveries": 5188,
+        "native_owner_step_s": 9.36499276,
+        "independent_source_execution": false
+      },
+      "source_historical_rows_exported": false
+    },
+    "new450": {
+      "quotes": 450000,
+      "offset": 5015135,
+      "chunk": 317,
+      "end_to_end_qps": 13776.792308081003,
+      "wall_s": 32.66362662200004,
+      "total_wall_including_setup_s": 37.65090881099991,
+      "native_qps": 13709.2,
+      "advance_qps": 14313.477526910518,
+      "peak_tree_rss_bytes": 435195904,
+      "peak_single_process_rss_bytes": 416301056,
+      "rss_frontiers": [
+        {
+          "quote": 50000,
+          "rss_bytes": 403034112
+        },
+        {
+          "quote": 100000,
+          "rss_bytes": 404418560
+        },
+        {
+          "quote": 150000,
+          "rss_bytes": 408031232
+        },
+        {
+          "quote": 200000,
+          "rss_bytes": 411181056
+        },
+        {
+          "quote": 250000,
+          "rss_bytes": 412299264
+        },
+        {
+          "quote": 300000,
+          "rss_bytes": 413073408
+        },
+        {
+          "quote": 350000,
+          "rss_bytes": 413618176
+        },
+        {
+          "quote": 400000,
+          "rss_bytes": 414269440
+        },
+        {
+          "quote": 450000,
+          "rss_bytes": 416301056
+        }
+      ],
+      "actual_entries": 2683,
+      "actual_settled": 2683,
+      "end_balance_cents": 713,
+      "source_offers": 5188,
+      "source_coverage": {
+        "scheduled": 5188,
+        "native": 5188,
+        "matched": 5188,
+        "scheduled_only": 0,
+        "native_only": 0,
+        "gaps": [],
+        "complete": true
+      },
+      "ledger_window": {
+        "quote_limit": 1200,
+        "normal_benchmark": 550,
+        "peak": 1050,
+        "resident": 822,
+        "time_retired": 449178,
+        "count_retired": 0,
+        "censored_outside_window": 4
+      },
+      "source_plane": "full-pretraining",
+      "fit_called": false,
+      "source_rows": {
+        "V17": {
+          "issued": 40046,
+          "mature": 39984,
+          "resident": 63,
+          "peak": 77,
+          "row_bytes": 11024
+        },
+        "V18": {
+          "issued": 40046,
+          "mature": 40030,
+          "resident": 60,
+          "peak": 73,
+          "row_bytes": 5560
+        },
+        "V19": {
+          "issued": 120138,
+          "mature": 120089,
+          "resident": 180,
+          "peak": 218,
+          "row_bytes": 7480
+        },
+        "V20": {
+          "issued": 120138,
+          "mature": 120089,
+          "resident": 180,
+          "peak": 218,
+          "row_bytes": 6168
+        },
+        "V21": {
+          "issued": 43355,
+          "mature": 43335,
+          "resident": 75,
+          "peak": 88,
+          "row_bytes": 5488
+        }
+      },
+      "upstream": {
+        "R4": {
+          "calls": 8794,
+          "ns": 240126038
+        },
+        "V5": {
+          "calls": 8794,
+          "ns": 719067150
+        },
+        "V5local": {
+          "calls": 8794,
+          "ns": 61617047
+        },
+        "V6": {
+          "calls": 8794,
+          "ns": 723007133
+        },
+        "V7": {
+          "calls": 8794,
+          "ns": 1079120537
+        },
+        "V8": {
+          "calls": 8794,
+          "ns": 622543250
+        },
+        "V9": {
+          "calls": 8794,
+          "ns": 338964914
+        },
+        "V10": {
+          "calls": 8794,
+          "ns": 916752143
+        },
+        "V11": {
+          "calls": 8794,
+          "ns": 1075347222
+        },
+        "V12": {
+          "calls": 450000,
+          "ns": 208900482
+        },
+        "V13": {
+          "calls": 450000,
+          "ns": 559231006
+        },
+        "V14": {
+          "calls": 450000,
+          "ns": 541715614
+        },
+        "V15": {
+          "calls": 450000,
+          "ns": 738259842
+        },
+        "V16": {
+          "calls": 450000,
+          "ns": 2039499362
+        },
+        "V17": {
+          "calls": 450000,
+          "ns": 908619547
+        },
+        "V18": {
+          "calls": 74610,
+          "ns": 1044453178
+        },
+        "V19": {
+          "calls": 450000,
+          "ns": 1103017819
+        },
+        "V20": {
+          "calls": 450000,
+          "ns": 1777501776
+        },
+        "V21": {
+          "calls": 450000,
+          "ns": 856148519
+        },
+        "transition": {
+          "calls": 450000,
+          "ns": 429890715
+        },
+        "stress": {
+          "calls": 450000,
+          "ns": 116351891
+        },
+        "probe_due": {
+          "calls": 450000,
+          "ns": 78789002
+        },
+        "V11_maturity": {
+          "calls": 450000,
+          "ns": 67384653
+        }
+      },
+      "owner": {
+        "quotes": 450000,
+        "projected_actual_fills": 165,
+        "broad_only_actual_fills": 2518,
+        "completion_status": 0,
+        "canonical_book_view_deliveries": 5188,
+        "native_owner_step_s": 9.081190859,
+        "independent_source_execution": false
+      },
+      "source_historical_rows_exported": false
+    },
+    "ref90": {
+      "quotes": 90000,
+      "offset": 5015135,
+      "chunk": 317,
+      "end_to_end_qps": 12428.563389895015,
+      "wall_s": 7.241383993999989,
+      "total_wall_including_setup_s": 12.04074003200003,
+      "native_qps": 12237,
+      "advance_qps": 14956.249574923122,
+      "peak_tree_rss_bytes": 421085184,
+      "peak_single_process_rss_bytes": 402173952,
+      "rss_frontiers": [
+        {
+          "quote": 50000,
+          "rss_bytes": 401199104
+        },
+        {
+          "quote": 90000,
+          "rss_bytes": 402165760
+        }
+      ],
+      "actual_entries": 1008,
+      "actual_settled": 1007,
+      "end_balance_cents": 36151,
+      "source_offers": 696,
+      "source_coverage": {
+        "scheduled": 696,
+        "native": 696,
+        "matched": 696,
+        "scheduled_only": 0,
+        "native_only": 0,
+        "gaps": [],
+        "complete": true
+      },
+      "ledger_window": {
+        "quote_limit": 1200,
+        "normal_benchmark": 550,
+        "peak": 723,
+        "resident": 436,
+        "time_retired": 89564,
+        "count_retired": 0,
+        "censored_outside_window": 0
+      },
+      "source_plane": "full-pretraining",
+      "fit_called": false,
+      "source_rows": {
+        "V17": {
+          "issued": 8365,
+          "mature": 8322,
+          "resident": 43,
+          "peak": 68,
+          "row_bytes": 11024
+        },
+        "V18": {
+          "issued": 8365,
+          "mature": 8355,
+          "resident": 42,
+          "peak": 64,
+          "row_bytes": 5560
+        },
+        "V19": {
+          "issued": 25095,
+          "mature": 25064,
+          "resident": 126,
+          "peak": 191,
+          "row_bytes": 7480
+        },
+        "V20": {
+          "issued": 25095,
+          "mature": 25064,
+          "resident": 126,
+          "peak": 191,
+          "row_bytes": 6168
+        },
+        "V21": {
+          "issued": 8794,
+          "mature": 8784,
+          "resident": 42,
+          "peak": 76,
+          "row_bytes": 5488
+        }
+      },
+      "upstream": {
+        "R4": {
+          "calls": 1636,
+          "ns": 48502963
+        },
+        "V5": {
+          "calls": 1636,
+          "ns": 124032877
+        },
+        "V5local": {
+          "calls": 1636,
+          "ns": 12149736
+        },
+        "V6": {
+          "calls": 1636,
+          "ns": 104333597
+        },
+        "V7": {
+          "calls": 1636,
+          "ns": 190068302
+        },
+        "V8": {
+          "calls": 1636,
+          "ns": 106151699
+        },
+        "V9": {
+          "calls": 1636,
+          "ns": 59173404
+        },
+        "V10": {
+          "calls": 1636,
+          "ns": 158604171
+        },
+        "V11": {
+          "calls": 1636,
+          "ns": 166211309
+        },
+        "V12": {
+          "calls": 90000,
+          "ns": 37377482
+        },
+        "V13": {
+          "calls": 90000,
+          "ns": 110447486
+        },
+        "V14": {
+          "calls": 90000,
+          "ns": 103098297
+        },
+        "V15": {
+          "calls": 90000,
+          "ns": 140213295
+        },
+        "V16": {
+          "calls": 90000,
+          "ns": 273500066
+        },
+        "V17": {
+          "calls": 90000,
+          "ns": 173214548
+        },
+        "V18": {
+          "calls": 15451,
+          "ns": 191920675
+        },
+        "V19": {
+          "calls": 90000,
+          "ns": 245367755
+        },
+        "V20": {
+          "calls": 90000,
+          "ns": 330335537
+        },
+        "V21": {
+          "calls": 90000,
+          "ns": 158260970
+        },
+        "transition": {
+          "calls": 90000,
+          "ns": 69050574
+        },
+        "stress": {
+          "calls": 90000,
+          "ns": 17826302
+        },
+        "probe_due": {
+          "calls": 90000,
+          "ns": 15709599
+        },
+        "V11_maturity": {
+          "calls": 90000,
+          "ns": 13700301
+        }
+      },
+      "owner": {
+        "quotes": 90000,
+        "projected_actual_fills": 38,
+        "broad_only_actual_fills": 970,
+        "completion_status": 0,
+        "canonical_book_view_deliveries": 696,
+        "native_owner_step_s": 2.166859014,
+        "independent_source_execution": false
+      },
+      "source_historical_rows_exported": false
+    },
+    "new90": {
+      "quotes": 90000,
+      "offset": 5015135,
+      "chunk": 317,
+      "end_to_end_qps": 12080.979366864254,
+      "wall_s": 7.449727151000047,
+      "total_wall_including_setup_s": 12.29386862900003,
+      "native_qps": 11821.1,
+      "advance_qps": 14268.44806615383,
+      "peak_tree_rss_bytes": 422707200,
+      "peak_single_process_rss_bytes": 403812352,
+      "rss_frontiers": [
+        {
+          "quote": 50000,
+          "rss_bytes": 402853888
+        },
+        {
+          "quote": 90000,
+          "rss_bytes": 403877888
+        }
+      ],
+      "actual_entries": 1008,
+      "actual_settled": 1007,
+      "end_balance_cents": 36151,
+      "source_offers": 696,
+      "source_coverage": {
+        "scheduled": 696,
+        "native": 696,
+        "matched": 696,
+        "scheduled_only": 0,
+        "native_only": 0,
+        "gaps": [],
+        "complete": true
+      },
+      "ledger_window": {
+        "quote_limit": 1200,
+        "normal_benchmark": 550,
+        "peak": 723,
+        "resident": 436,
+        "time_retired": 89564,
+        "count_retired": 0,
+        "censored_outside_window": 0
+      },
+      "source_plane": "full-pretraining",
+      "fit_called": false,
+      "source_rows": {
+        "V17": {
+          "issued": 8365,
+          "mature": 8322,
+          "resident": 43,
+          "peak": 68,
+          "row_bytes": 11024
+        },
+        "V18": {
+          "issued": 8365,
+          "mature": 8355,
+          "resident": 42,
+          "peak": 64,
+          "row_bytes": 5560
+        },
+        "V19": {
+          "issued": 25095,
+          "mature": 25064,
+          "resident": 126,
+          "peak": 191,
+          "row_bytes": 7480
+        },
+        "V20": {
+          "issued": 25095,
+          "mature": 25064,
+          "resident": 126,
+          "peak": 191,
+          "row_bytes": 6168
+        },
+        "V21": {
+          "issued": 8794,
+          "mature": 8784,
+          "resident": 42,
+          "peak": 76,
+          "row_bytes": 5488
+        }
+      },
+      "upstream": {
+        "R4": {
+          "calls": 1636,
+          "ns": 52666306
+        },
+        "V5": {
+          "calls": 1636,
+          "ns": 141756441
+        },
+        "V5local": {
+          "calls": 1636,
+          "ns": 11626009
+        },
+        "V6": {
+          "calls": 1636,
+          "ns": 114468119
+        },
+        "V7": {
+          "calls": 1636,
+          "ns": 205600035
+        },
+        "V8": {
+          "calls": 1636,
+          "ns": 114326565
+        },
+        "V9": {
+          "calls": 1636,
+          "ns": 66651524
+        },
+        "V10": {
+          "calls": 1636,
+          "ns": 168875266
+        },
+        "V11": {
+          "calls": 1636,
+          "ns": 183388011
+        },
+        "V12": {
+          "calls": 90000,
+          "ns": 37563831
+        },
+        "V13": {
+          "calls": 90000,
+          "ns": 109603728
+        },
+        "V14": {
+          "calls": 90000,
+          "ns": 103887494
+        },
+        "V15": {
+          "calls": 90000,
+          "ns": 142252280
+        },
+        "V16": {
+          "calls": 90000,
+          "ns": 315543067
+        },
+        "V17": {
+          "calls": 90000,
+          "ns": 180594626
+        },
+        "V18": {
+          "calls": 15451,
+          "ns": 207684094
+        },
+        "V19": {
+          "calls": 90000,
+          "ns": 213355423
+        },
+        "V20": {
+          "calls": 90000,
+          "ns": 342448584
+        },
+        "V21": {
+          "calls": 90000,
+          "ns": 168348532
+        },
+        "transition": {
+          "calls": 90000,
+          "ns": 72110462
+        },
+        "stress": {
+          "calls": 90000,
+          "ns": 18271582
+        },
+        "probe_due": {
+          "calls": 90000,
+          "ns": 15286137
+        },
+        "V11_maturity": {
+          "calls": 90000,
+          "ns": 12972596
+        }
+      },
+      "owner": {
+        "quotes": 90000,
+        "projected_actual_fills": 38,
+        "broad_only_actual_fills": 970,
+        "completion_status": 0,
+        "canonical_book_view_deliveries": 696,
+        "native_owner_step_s": 2.185588616,
+        "independent_source_execution": false
+      },
+      "source_historical_rows_exported": false
+    },
+    "newtrain90": {
+      "quotes": 90000,
+      "offset": 5015135,
+      "chunk": 317,
+      "end_to_end_qps": 10067.891870139296,
+      "wall_s": 8.939309356999956,
+      "total_wall_including_setup_s": 14.059908914999937,
+      "native_qps": 9864.35,
+      "advance_qps": 11690.653376286527,
+      "peak_tree_rss_bytes": 439009280,
+      "peak_single_process_rss_bytes": 404516864,
+      "rss_frontiers": [
+        {
+          "quote": 50000,
+          "rss_bytes": 403505152
+        },
+        {
+          "quote": 90000,
+          "rss_bytes": 404582400
+        }
+      ],
+      "actual_entries": 1008,
+      "actual_settled": 1007,
+      "end_balance_cents": 36151,
+      "source_offers": 696,
+      "source_coverage": {
+        "scheduled": 696,
+        "native": 696,
+        "matched": 696,
+        "scheduled_only": 0,
+        "native_only": 0,
+        "gaps": [],
+        "complete": true
+      },
+      "ledger_window": {
+        "quote_limit": 1200,
+        "normal_benchmark": 550,
+        "peak": 723,
+        "resident": 436,
+        "time_retired": 89564,
+        "count_retired": 0,
+        "censored_outside_window": 0
+      },
+      "source_plane": "full-pretraining",
+      "fit_called": false,
+      "source_rows": {
+        "V17": {
+          "issued": 8365,
+          "mature": 8322,
+          "resident": 43,
+          "peak": 68,
+          "row_bytes": 11024
+        },
+        "V18": {
+          "issued": 8365,
+          "mature": 8355,
+          "resident": 42,
+          "peak": 64,
+          "row_bytes": 5560
+        },
+        "V19": {
+          "issued": 25095,
+          "mature": 25064,
+          "resident": 126,
+          "peak": 191,
+          "row_bytes": 7480
+        },
+        "V20": {
+          "issued": 25095,
+          "mature": 25064,
+          "resident": 126,
+          "peak": 191,
+          "row_bytes": 6168
+        },
+        "V21": {
+          "issued": 8794,
+          "mature": 8784,
+          "resident": 42,
+          "peak": 76,
+          "row_bytes": 5488
+        }
+      },
+      "upstream": {
+        "R4": {
+          "calls": 1636,
+          "ns": 58277883
+        },
+        "V5": {
+          "calls": 1636,
+          "ns": 151908117
+        },
+        "V5local": {
+          "calls": 1636,
+          "ns": 13104831
+        },
+        "V6": {
+          "calls": 1636,
+          "ns": 123113773
+        },
+        "V7": {
+          "calls": 1636,
+          "ns": 206711589
+        },
+        "V8": {
+          "calls": 1636,
+          "ns": 112292953
+        },
+        "V9": {
+          "calls": 1636,
+          "ns": 68100255
+        },
+        "V10": {
+          "calls": 1636,
+          "ns": 183690956
+        },
+        "V11": {
+          "calls": 1636,
+          "ns": 188563612
+        },
+        "V12": {
+          "calls": 90000,
+          "ns": 48202051
+        },
+        "V13": {
+          "calls": 90000,
+          "ns": 126432807
+        },
+        "V14": {
+          "calls": 90000,
+          "ns": 125858560
+        },
+        "V15": {
+          "calls": 90000,
+          "ns": 166280906
+        },
+        "V16": {
+          "calls": 90000,
+          "ns": 314148629
+        },
+        "V17": {
+          "calls": 90000,
+          "ns": 596423986
+        },
+        "V18": {
+          "calls": 15451,
+          "ns": 255496768
+        },
+        "V19": {
+          "calls": 90000,
+          "ns": 434505880
+        },
+        "V20": {
+          "calls": 90000,
+          "ns": 515995505
+        },
+        "V21": {
+          "calls": 90000,
+          "ns": 237048154
+        },
+        "transition": {
+          "calls": 90000,
+          "ns": 88265948
+        },
+        "stress": {
+          "calls": 90000,
+          "ns": 23967322
+        },
+        "probe_due": {
+          "calls": 90000,
+          "ns": 18121453
+        },
+        "V11_maturity": {
+          "calls": 90000,
+          "ns": 15901048
+        }
+      },
+      "owner": {
+        "quotes": 90000,
+        "projected_actual_fills": 38,
+        "broad_only_actual_fills": 970,
+        "completion_status": 0,
+        "canonical_book_view_deliveries": 696,
+        "native_owner_step_s": 2.400906427,
+        "independent_source_execution": false
+      },
+      "source_historical_rows_exported": false
+    },
+    "sustained900": {
+      "quotes": 900000,
+      "offset": 5015135,
+      "chunk": 317,
+      "end_to_end_qps": 14976.189613972821,
+      "wall_s": 60.09539296699995,
+      "total_wall_including_setup_s": 65.08265546400003,
+      "native_qps": 14930.6,
+      "advance_qps": 15321.961864504623,
+      "peak_tree_rss_bytes": 442195968,
+      "peak_single_process_rss_bytes": 423288832,
+      "rss_frontiers": [
+        {
+          "quote": 50000,
+          "rss_bytes": 402759680
+        },
+        {
+          "quote": 100000,
+          "rss_bytes": 404094976
+        },
+        {
+          "quote": 150000,
+          "rss_bytes": 407707648
+        },
+        {
+          "quote": 200000,
+          "rss_bytes": 410865664
+        },
+        {
+          "quote": 250000,
+          "rss_bytes": 411983872
+        },
+        {
+          "quote": 300000,
+          "rss_bytes": 412758016
+        },
+        {
+          "quote": 350000,
+          "rss_bytes": 413302784
+        },
+        {
+          "quote": 400000,
+          "rss_bytes": 413954048
+        },
+        {
+          "quote": 450000,
+          "rss_bytes": 416055296
+        },
+        {
+          "quote": 500000,
+          "rss_bytes": 416534528
+        },
+        {
+          "quote": 550000,
+          "rss_bytes": 417333248
+        },
+        {
+          "quote": 600000,
+          "rss_bytes": 417792000
+        },
+        {
+          "quote": 650000,
+          "rss_bytes": 419168256
+        },
+        {
+          "quote": 700000,
+          "rss_bytes": 420179968
+        },
+        {
+          "quote": 750000,
+          "rss_bytes": 420704256
+        },
+        {
+          "quote": 800000,
+          "rss_bytes": 421232640
+        },
+        {
+          "quote": 850000,
+          "rss_bytes": 422539264
+        },
+        {
+          "quote": 900000,
+          "rss_bytes": 423288832
+        }
+      ],
+      "actual_entries": 2683,
+      "actual_settled": 2683,
+      "end_balance_cents": 713,
+      "source_offers": 10187,
+      "source_coverage": {
+        "scheduled": 10187,
+        "native": 10187,
+        "matched": 10187,
+        "scheduled_only": 0,
+        "native_only": 0,
+        "gaps": [],
+        "complete": true
+      },
+      "ledger_window": {
+        "quote_limit": 1200,
+        "normal_benchmark": 550,
+        "peak": 1050,
+        "resident": 649,
+        "time_retired": 899351,
+        "count_retired": 0,
+        "censored_outside_window": 8
+      },
+      "source_plane": "full-pretraining",
+      "fit_called": false,
+      "source_rows": {
+        "V17": {
+          "issued": 79016,
+          "mature": 78958,
+          "resident": 58,
+          "peak": 77,
+          "row_bytes": 11024
+        },
+        "V18": {
+          "issued": 79016,
+          "mature": 79003,
+          "resident": 54,
+          "peak": 73,
+          "row_bytes": 5560
+        },
+        "V19": {
+          "issued": 237047,
+          "mature": 237008,
+          "resident": 161,
+          "peak": 218,
+          "row_bytes": 7480
+        },
+        "V20": {
+          "issued": 237047,
+          "mature": 237008,
+          "resident": 161,
+          "peak": 218,
+          "row_bytes": 6168
+        },
+        "V21": {
+          "issued": 85467,
+          "mature": 85453,
+          "resident": 58,
+          "peak": 88,
+          "row_bytes": 5488
+        }
+      },
+      "upstream": {},
+      "owner": {
+        "quotes": 900000,
+        "projected_actual_fills": 165,
+        "broad_only_actual_fills": 2518,
+        "completion_status": 0,
+        "canonical_book_view_deliveries": 10187,
+        "native_owner_step_s": 14.44764751,
+        "independent_source_execution": false
+      },
+      "source_historical_rows_exported": false
+    },
+    "ref900": {
+      "quotes": 900000,
+      "offset": 5015135,
+      "chunk": 317,
+      "end_to_end_qps": 15480.895212352727,
+      "wall_s": 58.13617285400005,
+      "total_wall_including_setup_s": 63.282696676999876,
+      "native_qps": 15438.9,
+      "advance_qps": 15857.715280384386,
+      "peak_tree_rss_bytes": 439697408,
+      "peak_single_process_rss_bytes": 420794368,
+      "rss_frontiers": [
+        {
+          "quote": 50000,
+          "rss_bytes": 400474112
+        },
+        {
+          "quote": 100000,
+          "rss_bytes": 401858560
+        },
+        {
+          "quote": 150000,
+          "rss_bytes": 405504000
+        },
+        {
+          "quote": 200000,
+          "rss_bytes": 408657920
+        },
+        {
+          "quote": 250000,
+          "rss_bytes": 409702400
+        },
+        {
+          "quote": 300000,
+          "rss_bytes": 410476544
+        },
+        {
+          "quote": 350000,
+          "rss_bytes": 411021312
+        },
+        {
+          "quote": 400000,
+          "rss_bytes": 411672576
+        },
+        {
+          "quote": 450000,
+          "rss_bytes": 413806592
+        },
+        {
+          "quote": 500000,
+          "rss_bytes": 414285824
+        },
+        {
+          "quote": 550000,
+          "rss_bytes": 415105024
+        },
+        {
+          "quote": 600000,
+          "rss_bytes": 415563776
+        },
+        {
+          "quote": 650000,
+          "rss_bytes": 416940032
+        },
+        {
+          "quote": 700000,
+          "rss_bytes": 417951744
+        },
+        {
+          "quote": 750000,
+          "rss_bytes": 418197504
+        },
+        {
+          "quote": 800000,
+          "rss_bytes": 418725888
+        },
+        {
+          "quote": 850000,
+          "rss_bytes": 420032512
+        },
+        {
+          "quote": 900000,
+          "rss_bytes": 420794368
+        }
+      ],
+      "actual_entries": 2683,
+      "actual_settled": 2683,
+      "end_balance_cents": 713,
+      "source_offers": 10187,
+      "source_coverage": {
+        "scheduled": 10187,
+        "native": 10187,
+        "matched": 10187,
+        "scheduled_only": 0,
+        "native_only": 0,
+        "gaps": [],
+        "complete": true
+      },
+      "ledger_window": {
+        "quote_limit": 1200,
+        "normal_benchmark": 550,
+        "peak": 1050,
+        "resident": 649,
+        "time_retired": 899351,
+        "count_retired": 0,
+        "censored_outside_window": 8
+      },
+      "source_plane": "full-pretraining",
+      "fit_called": false,
+      "source_rows": {
+        "V17": {
+          "issued": 79016,
+          "mature": 78958,
+          "resident": 58,
+          "peak": 77,
+          "row_bytes": 11024
+        },
+        "V18": {
+          "issued": 79016,
+          "mature": 79003,
+          "resident": 54,
+          "peak": 73,
+          "row_bytes": 5560
+        },
+        "V19": {
+          "issued": 237047,
+          "mature": 237008,
+          "resident": 161,
+          "peak": 218,
+          "row_bytes": 7480
+        },
+        "V20": {
+          "issued": 237047,
+          "mature": 237008,
+          "resident": 161,
+          "peak": 218,
+          "row_bytes": 6168
+        },
+        "V21": {
+          "issued": 85467,
+          "mature": 85453,
+          "resident": 58,
+          "peak": 88,
+          "row_bytes": 5488
+        }
+      },
+      "upstream": {},
+      "owner": {
+        "quotes": 900000,
+        "projected_actual_fills": 165,
+        "broad_only_actual_fills": 2518,
+        "completion_status": 0,
+        "canonical_book_view_deliveries": 10187,
+        "native_owner_step_s": 14.897850148,
+        "independent_source_execution": false
+      },
+      "source_historical_rows_exported": false
+    },
+    "final900": {
+      "quotes": 900000,
+      "offset": 5015135,
+      "chunk": 317,
+      "end_to_end_qps": 16278.647041516448,
+      "wall_s": 55.287149951999936,
+      "total_wall_including_setup_s": 60.25410843299983,
+      "native_qps": 16232.8,
+      "advance_qps": 16695.3764103497,
+      "peak_tree_rss_bytes": 438435840,
+      "peak_single_process_rss_bytes": 419536896,
+      "rss_frontiers": [
+        {
+          "quote": 50000,
+          "rss_bytes": 399151104
+        },
+        {
+          "quote": 100000,
+          "rss_bytes": 400691200
+        },
+        {
+          "quote": 150000,
+          "rss_bytes": 404062208
+        },
+        {
+          "quote": 200000,
+          "rss_bytes": 406970368
+        },
+        {
+          "quote": 250000,
+          "rss_bytes": 408088576
+        },
+        {
+          "quote": 300000,
+          "rss_bytes": 408862720
+        },
+        {
+          "quote": 350000,
+          "rss_bytes": 409407488
+        },
+        {
+          "quote": 400000,
+          "rss_bytes": 410058752
+        },
+        {
+          "quote": 450000,
+          "rss_bytes": 412241920
+        },
+        {
+          "quote": 500000,
+          "rss_bytes": 412721152
+        },
+        {
+          "quote": 550000,
+          "rss_bytes": 413646848
+        },
+        {
+          "quote": 600000,
+          "rss_bytes": 414105600
+        },
+        {
+          "quote": 650000,
+          "rss_bytes": 415481856
+        },
+        {
+          "quote": 700000,
+          "rss_bytes": 416493568
+        },
+        {
+          "quote": 750000,
+          "rss_bytes": 417017856
+        },
+        {
+          "quote": 800000,
+          "rss_bytes": 417546240
+        },
+        {
+          "quote": 850000,
+          "rss_bytes": 418852864
+        },
+        {
+          "quote": 900000,
+          "rss_bytes": 419536896
+        }
+      ],
+      "actual_entries": 2683,
+      "actual_settled": 2683,
+      "end_balance_cents": 713,
+      "source_offers": 10187,
+      "source_coverage": {
+        "scheduled": 10187,
+        "native": 10187,
+        "matched": 10187,
+        "scheduled_only": 0,
+        "native_only": 0,
+        "gaps": [],
+        "complete": true
+      },
+      "ledger_window": {
+        "quote_limit": 1200,
+        "normal_benchmark": 550,
+        "peak": 1050,
+        "resident": 649,
+        "time_retired": 899351,
+        "count_retired": 0,
+        "censored_outside_window": 8
+      },
+      "source_plane": "full-pretraining",
+      "fit_called": false,
+      "source_rows": {
+        "V17": {
+          "issued": 79016,
+          "mature": 78958,
+          "resident": 58,
+          "peak": 77,
+          "row_bytes": 11024
+        },
+        "V18": {
+          "issued": 79016,
+          "mature": 79003,
+          "resident": 54,
+          "peak": 73,
+          "row_bytes": 5560
+        },
+        "V19": {
+          "issued": 237047,
+          "mature": 237008,
+          "resident": 161,
+          "peak": 218,
+          "row_bytes": 644
+        },
+        "V20": {
+          "issued": 237047,
+          "mature": 237008,
+          "resident": 161,
+          "peak": 218,
+          "row_bytes": 596
+        },
+        "V21": {
+          "issued": 85467,
+          "mature": 85453,
+          "resident": 58,
+          "peak": 88,
+          "row_bytes": 2072
+        }
+      },
+      "upstream": {},
+      "owner": {
+        "quotes": 900000,
+        "projected_actual_fills": 165,
+        "broad_only_actual_fills": 2518,
+        "completion_status": 0,
+        "canonical_book_view_deliveries": 10187,
+        "native_owner_step_s": 13.863789509,
+        "independent_source_execution": false
+      },
+      "source_historical_rows_exported": false
+    },
+    "final90": {
+      "quotes": 90000,
+      "offset": 5015135,
+      "chunk": 317,
+      "end_to_end_qps": 12754.72602043044,
+      "wall_s": 7.056208017000017,
+      "total_wall_including_setup_s": 12.286451219000128,
+      "native_qps": 12452.7,
+      "advance_qps": 15356.233964122297,
+      "peak_tree_rss_bytes": 418103296,
+      "peak_single_process_rss_bytes": 399196160,
+      "rss_frontiers": [
+        {
+          "quote": 50000,
+          "rss_bytes": 398028800
+        },
+        {
+          "quote": 90000,
+          "rss_bytes": 399261696
+        }
+      ],
+      "actual_entries": 1008,
+      "actual_settled": 1007,
+      "end_balance_cents": 36151,
+      "source_offers": 696,
+      "source_coverage": {
+        "scheduled": 696,
+        "native": 696,
+        "matched": 696,
+        "scheduled_only": 0,
+        "native_only": 0,
+        "gaps": [],
+        "complete": true
+      },
+      "ledger_window": {
+        "quote_limit": 1200,
+        "normal_benchmark": 550,
+        "peak": 723,
+        "resident": 436,
+        "time_retired": 89564,
+        "count_retired": 0,
+        "censored_outside_window": 0
+      },
+      "source_plane": "full-pretraining",
+      "fit_called": false,
+      "source_rows": {
+        "V17": {
+          "issued": 8365,
+          "mature": 8322,
+          "resident": 43,
+          "peak": 68,
+          "row_bytes": 11024
+        },
+        "V18": {
+          "issued": 8365,
+          "mature": 8355,
+          "resident": 42,
+          "peak": 64,
+          "row_bytes": 5560
+        },
+        "V19": {
+          "issued": 25095,
+          "mature": 25064,
+          "resident": 126,
+          "peak": 191,
+          "row_bytes": 644
+        },
+        "V20": {
+          "issued": 25095,
+          "mature": 25064,
+          "resident": 126,
+          "peak": 191,
+          "row_bytes": 596
+        },
+        "V21": {
+          "issued": 8794,
+          "mature": 8784,
+          "resident": 42,
+          "peak": 76,
+          "row_bytes": 2072
+        }
+      },
+      "upstream": {
+        "R4": {
+          "calls": 1636,
+          "ns": 46665669
+        },
+        "V5": {
+          "calls": 1636,
+          "ns": 119952091
+        },
+        "V5local": {
+          "calls": 1636,
+          "ns": 12791596
+        },
+        "V6": {
+          "calls": 1636,
+          "ns": 111115465
+        },
+        "V7": {
+          "calls": 1636,
+          "ns": 186506608
+        },
+        "V8": {
+          "calls": 1636,
+          "ns": 111698463
+        },
+        "V9": {
+          "calls": 1636,
+          "ns": 63100706
+        },
+        "V10": {
+          "calls": 1636,
+          "ns": 155222783
+        },
+        "V11": {
+          "calls": 1636,
+          "ns": 168274660
+        },
+        "V12": {
+          "calls": 90000,
+          "ns": 42956505
+        },
+        "V13": {
+          "calls": 90000,
+          "ns": 103687294
+        },
+        "V14": {
+          "calls": 90000,
+          "ns": 103256434
+        },
+        "V15": {
+          "calls": 90000,
+          "ns": 145280731
+        },
+        "V16": {
+          "calls": 90000,
+          "ns": 279409213
+        },
+        "V17": {
+          "calls": 90000,
+          "ns": 168926621
+        },
+        "V18": {
+          "calls": 15451,
+          "ns": 195543631
+        },
+        "V19": {
+          "calls": 90000,
+          "ns": 176298751
+        },
+        "V20": {
+          "calls": 90000,
+          "ns": 305368152
+        },
+        "V21": {
+          "calls": 90000,
+          "ns": 157231129
+        },
+        "transition": {
+          "calls": 90000,
+          "ns": 71822623
+        },
+        "stress": {
+          "calls": 90000,
+          "ns": 17948784
+        },
+        "probe_due": {
+          "calls": 90000,
+          "ns": 14733721
+        },
+        "V11_maturity": {
+          "calls": 90000,
+          "ns": 13528691
+        }
+      },
+      "owner": {
+        "quotes": 90000,
+        "projected_actual_fills": 38,
+        "broad_only_actual_fills": 970,
+        "completion_status": 0,
+        "canonical_book_view_deliveries": 696,
+        "native_owner_step_s": 2.082610169,
+        "independent_source_execution": false
+      },
+      "source_historical_rows_exported": false
+    },
+    "finaltrain90": {
+      "quotes": 90000,
+      "offset": 5015135,
+      "chunk": 317,
+      "end_to_end_qps": 9158.455773559657,
+      "wall_s": 9.826984179999954,
+      "total_wall_including_setup_s": 14.831742561000056,
+      "native_qps": 8983.06,
+      "advance_qps": 10693.271079003518,
+      "peak_tree_rss_bytes": 436588544,
+      "peak_single_process_rss_bytes": 402083840,
+      "rss_frontiers": [
+        {
+          "quote": 50000,
+          "rss_bytes": 401154048
+        },
+        {
+          "quote": 90000,
+          "rss_bytes": 402149376
+        }
+      ],
+      "actual_entries": 1008,
+      "actual_settled": 1007,
+      "end_balance_cents": 36151,
+      "source_offers": 696,
+      "source_coverage": {
+        "scheduled": 696,
+        "native": 696,
+        "matched": 696,
+        "scheduled_only": 0,
+        "native_only": 0,
+        "gaps": [],
+        "complete": true
+      },
+      "ledger_window": {
+        "quote_limit": 1200,
+        "normal_benchmark": 550,
+        "peak": 723,
+        "resident": 436,
+        "time_retired": 89564,
+        "count_retired": 0,
+        "censored_outside_window": 0
+      },
+      "source_plane": "full-pretraining",
+      "fit_called": false,
+      "source_rows": {
+        "V17": {
+          "issued": 8365,
+          "mature": 8322,
+          "resident": 43,
+          "peak": 68,
+          "row_bytes": 11024
+        },
+        "V18": {
+          "issued": 8365,
+          "mature": 8355,
+          "resident": 42,
+          "peak": 64,
+          "row_bytes": 5560
+        },
+        "V19": {
+          "issued": 25095,
+          "mature": 25064,
+          "resident": 126,
+          "peak": 191,
+          "row_bytes": 7480
+        },
+        "V20": {
+          "issued": 25095,
+          "mature": 25064,
+          "resident": 126,
+          "peak": 191,
+          "row_bytes": 6168
+        },
+        "V21": {
+          "issued": 8794,
+          "mature": 8784,
+          "resident": 42,
+          "peak": 76,
+          "row_bytes": 5488
+        }
+      },
+      "upstream": {
+        "R4": {
+          "calls": 1636,
+          "ns": 68466327
+        },
+        "V5": {
+          "calls": 1636,
+          "ns": 166165877
+        },
+        "V5local": {
+          "calls": 1636,
+          "ns": 15143751
+        },
+        "V6": {
+          "calls": 1636,
+          "ns": 125043962
+        },
+        "V7": {
+          "calls": 1636,
+          "ns": 226066552
+        },
+        "V8": {
+          "calls": 1636,
+          "ns": 122615345
+        },
+        "V9": {
+          "calls": 1636,
+          "ns": 75768291
+        },
+        "V10": {
+          "calls": 1636,
+          "ns": 197932849
+        },
+        "V11": {
+          "calls": 1636,
+          "ns": 216425479
+        },
+        "V12": {
+          "calls": 90000,
+          "ns": 49244740
+        },
+        "V13": {
+          "calls": 90000,
+          "ns": 136112023
+        },
+        "V14": {
+          "calls": 90000,
+          "ns": 125282463
+        },
+        "V15": {
+          "calls": 90000,
+          "ns": 161445636
+        },
+        "V16": {
+          "calls": 90000,
+          "ns": 329316316
+        },
+        "V17": {
+          "calls": 90000,
+          "ns": 734180758
+        },
+        "V18": {
+          "calls": 15451,
+          "ns": 325217551
+        },
+        "V19": {
+          "calls": 90000,
+          "ns": 510430320
+        },
+        "V20": {
+          "calls": 90000,
+          "ns": 676763970
+        },
+        "V21": {
+          "calls": 90000,
+          "ns": 258341255
+        },
+        "transition": {
+          "calls": 90000,
+          "ns": 85489662
+        },
+        "stress": {
+          "calls": 90000,
+          "ns": 24329431
+        },
+        "probe_due": {
+          "calls": 90000,
+          "ns": 18707475
+        },
+        "V11_maturity": {
+          "calls": 90000,
+          "ns": 15616079
+        }
+      },
+      "owner": {
+        "quotes": 90000,
+        "projected_actual_fills": 38,
+        "broad_only_actual_fills": 970,
+        "completion_status": 0,
+        "canonical_book_view_deliveries": 696,
+        "native_owner_step_s": 2.46904619,
+        "independent_source_execution": false
+      },
+      "source_historical_rows_exported": false
+    }
+  },
+  "comparisons": {
+    "compare450": {
+      "checks": {
+        ".account": true,
+        ".corrective.account": true,
+        ".hftshare.json": true,
+        ".ledger_window.json": true,
+        ".market.json": true,
+        ".paired.json": true,
+        ".protection.json": true,
+        ".rolling.json": true,
+        "native.quotes": true,
+        "native.candidates": true,
+        "native.issued": true,
+        "native.entries": true,
+        "native.settled": true,
+        "native.end_balance_cents": true,
+        "native.production_only": true,
+        "native.disconnected_reciprocal_observer": true,
+        "native.research_h06_and_basis_hash": true,
+        "native.r61_packets": true,
+        "native.parent_virtual_maturities": true,
+        "native.virtual_censored": true,
+        "native.virtual_pending": true,
+        "native.h7_native_events": true,
+        "native.h9_native_events": true,
+        "native.h9_authority_requests": true,
+        "native.h7_menu_actions": true,
+        "native.h9_menu_actions": true,
+        "source.quotes": true,
+        "source.chunk": true,
+        "source.offers": true,
+        "source.coverage": true,
+        "source.entries": true,
+        "source.original_source_callbacks": true,
+        "source.recipient_queries": true,
+        "source.prior_matured_records": true,
+        "source.external_offer_rows_supplied": true,
+        "source.original_fallback_used": true,
+        "source.month": true,
+        "source.route_bank": true,
+        "source.fit_called": true,
+        "source.retrospective_direction": true,
+        "source.fold_transitions": true,
+        "source.final_month": true,
+        "source.storage_growth": true,
+        "source.initial_offer_capacity": true,
+        "source.final_offer_capacity": true,
+        "source.source_plane": true
+      },
+      "matched": 46,
+      "expected": 46,
+      "pass_all": true,
+      "parent_end_to_end_qps": 13029.801277671286,
+      "candidate_end_to_end_qps": 13776.792308081003,
+      "parent_native_qps": 12951.9,
+      "candidate_native_qps": 13709.2
+    },
+    "compare90": {
+      "checks": {
+        ".account": true,
+        ".corrective.account": true,
+        ".corrective.hft.witness": true,
+        ".corrective.lifecycle.witness": true,
+        ".corrective.orders.witness": true,
+        ".corrective.plerci.witness": true,
+        ".corrective.release.witness": true,
+        ".corrective.trail.witness": true,
+        ".hft.witness": true,
+        ".hftshare.json": true,
+        ".ledger_window.json": true,
+        ".lifecycle.witness": true,
+        ".market.json": true,
+        ".orders.witness": true,
+        ".paired.json": true,
+        ".plerci.witness": true,
+        ".pred.witness": true,
+        ".protection.json": true,
+        ".release.witness": true,
+        ".rolling.json": true,
+        ".source_qc.npy.witness": true,
+        ".trail.witness": true,
+        "native.quotes": true,
+        "native.candidates": true,
+        "native.issued": true,
+        "native.entries": true,
+        "native.settled": true,
+        "native.end_balance_cents": true,
+        "native.production_only": true,
+        "native.disconnected_reciprocal_observer": true,
+        "native.research_h06_and_basis_hash": true,
+        "native.r61_packets": true,
+        "native.parent_virtual_maturities": true,
+        "native.virtual_censored": true,
+        "native.virtual_pending": true,
+        "native.h7_native_events": true,
+        "native.h9_native_events": true,
+        "native.h9_authority_requests": true,
+        "native.h7_menu_actions": true,
+        "native.h9_menu_actions": true,
+        "source.quotes": true,
+        "source.chunk": true,
+        "source.offers": true,
+        "source.coverage": true,
+        "source.entries": true,
+        "source.original_source_callbacks": true,
+        "source.recipient_queries": true,
+        "source.prior_matured_records": true,
+        "source.external_offer_rows_supplied": true,
+        "source.original_fallback_used": true,
+        "source.month": true,
+        "source.route_bank": true,
+        "source.fit_called": true,
+        "source.retrospective_direction": true,
+        "source.fold_transitions": true,
+        "source.final_month": true,
+        "source.storage_growth": true,
+        "source.initial_offer_capacity": true,
+        "source.final_offer_capacity": true,
+        "source.source_plane": true
+      },
+      "matched": 60,
+      "expected": 60,
+      "pass_all": true,
+      "parent_end_to_end_qps": 12428.563389895015,
+      "candidate_end_to_end_qps": 12080.979366864254,
+      "parent_native_qps": 12237,
+      "candidate_native_qps": 11821.1
+    },
+    "compare_train90": {
+      "checks": {
+        ".account": true,
+        ".corrective.account": true,
+        ".corrective.hft.witness": true,
+        ".corrective.lifecycle.witness": true,
+        ".corrective.orders.witness": true,
+        ".corrective.plerci.witness": true,
+        ".corrective.release.witness": true,
+        ".corrective.trail.witness": true,
+        ".hft.witness": true,
+        ".hftshare.json": true,
+        ".ledger_window.json": true,
+        ".lifecycle.witness": true,
+        ".market.json": true,
+        ".orders.witness": true,
+        ".paired.json": true,
+        ".plerci.witness": true,
+        ".pred.witness": true,
+        ".protection.json": true,
+        ".release.witness": true,
+        ".rolling.json": true,
+        ".source_qc.npy.witness": true,
+        ".trail.witness": true,
+        "native.quotes": true,
+        "native.candidates": true,
+        "native.issued": true,
+        "native.entries": true,
+        "native.settled": true,
+        "native.end_balance_cents": true,
+        "native.production_only": true,
+        "native.disconnected_reciprocal_observer": true,
+        "native.research_h06_and_basis_hash": true,
+        "native.r61_packets": true,
+        "native.parent_virtual_maturities": true,
+        "native.virtual_censored": true,
+        "native.virtual_pending": true,
+        "native.h7_native_events": true,
+        "native.h9_native_events": true,
+        "native.h9_authority_requests": true,
+        "native.h7_menu_actions": true,
+        "native.h9_menu_actions": true,
+        "source.quotes": true,
+        "source.chunk": true,
+        "source.offers": true,
+        "source.coverage": true,
+        "source.entries": true,
+        "source.original_source_callbacks": true,
+        "source.recipient_queries": true,
+        "source.prior_matured_records": true,
+        "source.external_offer_rows_supplied": true,
+        "source.original_fallback_used": true,
+        "source.month": true,
+        "source.route_bank": true,
+        "source.fit_called": true,
+        "source.retrospective_direction": true,
+        "source.fold_transitions": true,
+        "source.final_month": true,
+        "source.storage_growth": true,
+        "source.initial_offer_capacity": true,
+        "source.final_offer_capacity": true,
+        "source.source_plane": true
+      },
+      "matched": 60,
+      "expected": 60,
+      "pass_all": true,
+      "parent_end_to_end_qps": 12428.563389895015,
+      "candidate_end_to_end_qps": 10067.891870139296,
+      "parent_native_qps": 12237,
+      "candidate_native_qps": 9864.35
+    },
+    "compare_final900": {
+      "checks": {
+        ".account": true,
+        ".corrective.account": true,
+        ".hftshare.json": true,
+        ".ledger_window.json": true,
+        ".market.json": true,
+        ".paired.json": true,
+        ".protection.json": true,
+        ".rolling.json": true,
+        "native.quotes": true,
+        "native.candidates": true,
+        "native.issued": true,
+        "native.entries": true,
+        "native.settled": true,
+        "native.end_balance_cents": true,
+        "native.production_only": true,
+        "native.disconnected_reciprocal_observer": true,
+        "native.research_h06_and_basis_hash": true,
+        "native.r61_packets": true,
+        "native.parent_virtual_maturities": true,
+        "native.virtual_censored": true,
+        "native.virtual_pending": true,
+        "native.h7_native_events": true,
+        "native.h9_native_events": true,
+        "native.h9_authority_requests": true,
+        "native.h7_menu_actions": true,
+        "native.h9_menu_actions": true,
+        "source.quotes": true,
+        "source.chunk": true,
+        "source.offers": true,
+        "source.coverage": true,
+        "source.entries": true,
+        "source.original_source_callbacks": true,
+        "source.recipient_queries": true,
+        "source.prior_matured_records": true,
+        "source.external_offer_rows_supplied": true,
+        "source.original_fallback_used": true,
+        "source.month": true,
+        "source.route_bank": true,
+        "source.fit_called": true,
+        "source.retrospective_direction": true,
+        "source.fold_transitions": true,
+        "source.final_month": true,
+        "source.storage_growth": true,
+        "source.initial_offer_capacity": true,
+        "source.final_offer_capacity": true,
+        "source.source_plane": true
+      },
+      "matched": 46,
+      "expected": 46,
+      "pass_all": true,
+      "parent_end_to_end_qps": 15480.895212352727,
+      "candidate_end_to_end_qps": 16278.647041516448,
+      "parent_native_qps": 15438.9,
+      "candidate_native_qps": 16232.8
+    },
+    "compare_final90": {
+      "checks": {
+        ".account": true,
+        ".corrective.account": true,
+        ".corrective.hft.witness": true,
+        ".corrective.lifecycle.witness": true,
+        ".corrective.orders.witness": true,
+        ".corrective.plerci.witness": true,
+        ".corrective.release.witness": true,
+        ".corrective.trail.witness": true,
+        ".hft.witness": true,
+        ".hftshare.json": true,
+        ".ledger_window.json": true,
+        ".lifecycle.witness": true,
+        ".market.json": true,
+        ".orders.witness": true,
+        ".paired.json": true,
+        ".plerci.witness": true,
+        ".pred.witness": true,
+        ".protection.json": true,
+        ".release.witness": true,
+        ".rolling.json": true,
+        ".source_qc.npy.witness": true,
+        ".trail.witness": true,
+        "native.quotes": true,
+        "native.candidates": true,
+        "native.issued": true,
+        "native.entries": true,
+        "native.settled": true,
+        "native.end_balance_cents": true,
+        "native.production_only": true,
+        "native.disconnected_reciprocal_observer": true,
+        "native.research_h06_and_basis_hash": true,
+        "native.r61_packets": true,
+        "native.parent_virtual_maturities": true,
+        "native.virtual_censored": true,
+        "native.virtual_pending": true,
+        "native.h7_native_events": true,
+        "native.h9_native_events": true,
+        "native.h9_authority_requests": true,
+        "native.h7_menu_actions": true,
+        "native.h9_menu_actions": true,
+        "source.quotes": true,
+        "source.chunk": true,
+        "source.offers": true,
+        "source.coverage": true,
+        "source.entries": true,
+        "source.original_source_callbacks": true,
+        "source.recipient_queries": true,
+        "source.prior_matured_records": true,
+        "source.external_offer_rows_supplied": true,
+        "source.original_fallback_used": true,
+        "source.month": true,
+        "source.route_bank": true,
+        "source.fit_called": true,
+        "source.retrospective_direction": true,
+        "source.fold_transitions": true,
+        "source.final_month": true,
+        "source.storage_growth": true,
+        "source.initial_offer_capacity": true,
+        "source.final_offer_capacity": true,
+        "source.source_plane": true
+      },
+      "matched": 60,
+      "expected": 60,
+      "pass_all": true,
+      "parent_end_to_end_qps": 12428.563389895015,
+      "candidate_end_to_end_qps": 12754.72602043044,
+      "parent_native_qps": 12237,
+      "candidate_native_qps": 12452.7
+    },
+    "compare_finaltrain90": {
+      "checks": {
+        ".account": true,
+        ".corrective.account": true,
+        ".corrective.hft.witness": true,
+        ".corrective.lifecycle.witness": true,
+        ".corrective.orders.witness": true,
+        ".corrective.plerci.witness": true,
+        ".corrective.release.witness": true,
+        ".corrective.trail.witness": true,
+        ".hft.witness": true,
+        ".hftshare.json": true,
+        ".ledger_window.json": true,
+        ".lifecycle.witness": true,
+        ".market.json": true,
+        ".orders.witness": true,
+        ".paired.json": true,
+        ".plerci.witness": true,
+        ".pred.witness": true,
+        ".protection.json": true,
+        ".release.witness": true,
+        ".rolling.json": true,
+        ".source_qc.npy.witness": true,
+        ".trail.witness": true,
+        "native.quotes": true,
+        "native.candidates": true,
+        "native.issued": true,
+        "native.entries": true,
+        "native.settled": true,
+        "native.end_balance_cents": true,
+        "native.production_only": true,
+        "native.disconnected_reciprocal_observer": true,
+        "native.research_h06_and_basis_hash": true,
+        "native.r61_packets": true,
+        "native.parent_virtual_maturities": true,
+        "native.virtual_censored": true,
+        "native.virtual_pending": true,
+        "native.h7_native_events": true,
+        "native.h9_native_events": true,
+        "native.h9_authority_requests": true,
+        "native.h7_menu_actions": true,
+        "native.h9_menu_actions": true,
+        "source.quotes": true,
+        "source.chunk": true,
+        "source.offers": true,
+        "source.coverage": true,
+        "source.entries": true,
+        "source.original_source_callbacks": true,
+        "source.recipient_queries": true,
+        "source.prior_matured_records": true,
+        "source.external_offer_rows_supplied": true,
+        "source.original_fallback_used": true,
+        "source.month": true,
+        "source.route_bank": true,
+        "source.fit_called": true,
+        "source.retrospective_direction": true,
+        "source.fold_transitions": true,
+        "source.final_month": true,
+        "source.storage_growth": true,
+        "source.initial_offer_capacity": true,
+        "source.final_offer_capacity": true,
+        "source.source_plane": true
+      },
+      "matched": 60,
+      "expected": 60,
+      "pass_all": true,
+      "parent_end_to_end_qps": 12428.563389895015,
+      "candidate_end_to_end_qps": 9158.455773559657,
+      "parent_native_qps": 12237,
+      "candidate_native_qps": 8983.06
+    }
+  },
+  "final_qps_improvement_pct": 5.153137581650746,
+  "compact_payload": {
+    "row_sizes": {
+      "V19": {
+        "parent_row_bytes": 7480,
+        "candidate_row_bytes": 644,
+        "candidate_peak_rows": 218,
+        "reduction_pct": 91.3903743315508
+      },
+      "V20": {
+        "parent_row_bytes": 6168,
+        "candidate_row_bytes": 596,
+        "candidate_peak_rows": 218,
+        "reduction_pct": 90.33722438391699
+      },
+      "V21": {
+        "parent_row_bytes": 5488,
+        "candidate_row_bytes": 2072,
+        "candidate_peak_rows": 88,
+        "reduction_pct": 62.244897959183675
+      }
+    },
+    "nominal_explanatory_bytes_not_materialized": 2939382800,
+    "aggregate_individual_peak_row_payload_bytes_avoided": 3005552,
+    "note": "Calculated from field counts and individual peak row counts, not measured memory bus traffic or simultaneous peak RSS."
+  },
+  "unit_oracles": {
+    "windows": "33,600,000 bit-identical fields",
+    "calendar_and_posterior": "20,300,000 exact values",
+    "legacy_forests": "120,000 bit-identical predictions",
+    "full_native_graph": "GRAPH_ORACLE exact=true families=9 field_comparisons={'graph17': 964800, 'graph19': 2052000, 'graph20': 1676160, 'graph21': 963360} seconds={'graph17': [0.009736003002444704, 0.00828018799916208], 'graph19': [0.022351793996904235, 0.020566926999663337], 'graph20': [0.038883721006868655, 0.03736176699430871], 'graph21': [0.012490078002201699, 0.013362780004172237]}",
+    "compact_policy_priority": "COMPACT_GRAPH_ORACLE exact=855360 policy/priority fields; nine families, full/omitted feature outputs"
+  },
+  "external_audit": {
+    "scope": "separate instrumented pre-compact 90k candidate, no audit binary shipped",
+    "source_phase_ns": {
+      "source_prefill": 3729538376,
+      "source_admission": 639493210,
+      "context_range_and_advanced": 4459359,
+      "source_sensing": 27537433,
+      "source_ledger_quote_and_clock": 6278980,
+      "legacy_local_management": 7423644,
+      "source_order_projection": 3146365,
+      "authoritative_owner_and_projection": 2293533791,
+      "cooperative_source_observe_and_retire": 87374097,
+      "coverage_and_received_tail": 5025502
+    },
+    "inclusive_upstream_ns": {
+      "R4": {
+        "calls": 1636,
+        "ns": 54537213
+      },
+      "V5": {
+        "calls": 1636,
+        "ns": 148932985
+      },
+      "V5local": {
+        "calls": 1636,
+        "ns": 12092718
+      },
+      "V6": {
+        "calls": 1636,
+        "ns": 161780813
+      },
+      "V7": {
+        "calls": 1636,
+        "ns": 237958596
+      },
+      "V8": {
+        "calls": 1636,
+        "ns": 125802412
+      },
+      "V9": {
+        "calls": 1636,
+        "ns": 76245910
+      },
+      "V10": {
+        "calls": 1636,
+        "ns": 182289993
+      },
+      "V11": {
+        "calls": 1636,
+        "ns": 201887306
+      },
+      "V12": {
+        "calls": 90000,
+        "ns": 40495351
+      },
+      "V13": {
+        "calls": 90000,
+        "ns": 123155457
+      },
+      "V14": {
+        "calls": 90000,
+        "ns": 105815839
+      },
+      "V15": {
+        "calls": 90000,
+        "ns": 154254422
+      },
+      "V16": {
+        "calls": 90000,
+        "ns": 375842874
+      },
+      "V17": {
+        "calls": 90000,
+        "ns": 182724985
+      },
+      "V18": {
+        "calls": 15451,
+        "ns": 207413448
+      },
+      "V19": {
+        "calls": 90000,
+        "ns": 221679735
+      },
+      "V20": {
+        "calls": 90000,
+        "ns": 360531168
+      },
+      "V21": {
+        "calls": 90000,
+        "ns": 187637116
+      },
+      "transition": {
+        "calls": 90000,
+        "ns": 80713681
+      },
+      "stress": {
+        "calls": 90000,
+        "ns": 18749384
+      },
+      "probe_due": {
+        "calls": 90000,
+        "ns": 16303311
+      },
+      "V11_maturity": {
+        "calls": 90000,
+        "ns": 14377122
+      },
+      "source_finalize": {
+        "calls": 89999,
+        "ns": 2745566
+      },
+      "source_probes_inclusive": {
+        "calls": 89999,
+        "ns": 3712778195
+      },
+      "source_publish": {
+        "calls": 89999,
+        "ns": 2912223
+      },
+      "actual_peer_delivery": {
+        "calls": 89999,
+        "ns": 4019246
+      },
+      "source_retirement": {
+        "calls": 89999,
+        "ns": 73694136
+      }
+    },
+    "witness_parity": {
+      "checks": {
+        ".account": true,
+        ".corrective.account": true,
+        ".corrective.hft.witness": true,
+        ".corrective.lifecycle.witness": true,
+        ".corrective.orders.witness": true,
+        ".corrective.plerci.witness": true,
+        ".corrective.release.witness": true,
+        ".corrective.trail.witness": true,
+        ".hft.witness": true,
+        ".hftshare.json": true,
+        ".ledger_window.json": true,
+        ".lifecycle.witness": true,
+        ".market.json": true,
+        ".orders.witness": true,
+        ".paired.json": true,
+        ".plerci.witness": true,
+        ".pred.witness": true,
+        ".protection.json": true,
+        ".release.witness": true,
+        ".rolling.json": true,
+        ".source_qc.npy.witness": true,
+        ".trail.witness": true,
+        "native.quotes": true,
+        "native.candidates": true,
+        "native.issued": true,
+        "native.entries": true,
+        "native.settled": true,
+        "native.end_balance_cents": true,
+        "native.production_only": true,
+        "native.disconnected_reciprocal_observer": true,
+        "native.research_h06_and_basis_hash": true,
+        "native.r61_packets": true,
+        "native.parent_virtual_maturities": true,
+        "native.virtual_censored": true,
+        "native.virtual_pending": true,
+        "native.h7_native_events": true,
+        "native.h9_native_events": true,
+        "native.h9_authority_requests": true,
+        "native.h7_menu_actions": true,
+        "native.h9_menu_actions": true,
+        "source.quotes": true,
+        "source.chunk": true,
+        "source.offers": true,
+        "source.coverage": true,
+        "source.entries": true,
+        "source.original_source_callbacks": true,
+        "source.recipient_queries": true,
+        "source.prior_matured_records": true,
+        "source.external_offer_rows_supplied": true,
+        "source.original_fallback_used": true,
+        "source.month": true,
+        "source.route_bank": true,
+        "source.fit_called": true,
+        "source.retrospective_direction": true,
+        "source.fold_transitions": true,
+        "source.final_month": true,
+        "source.storage_growth": true,
+        "source.initial_offer_capacity": true,
+        "source.final_offer_capacity": true,
+        "source.source_plane": true
+      },
+      "matched": 60,
+      "expected": 60,
+      "pass_all": true,
+      "parent_end_to_end_qps": 12428.563389895015,
+      "candidate_end_to_end_qps": 11132.677854175248,
+      "parent_native_qps": 12237,
+      "candidate_native_qps": 10999.2
+    },
+    "notes": "Prefill includes source specialists; downstream owner includes broad and paired execution. Inclusive timings overlap, not additive. External process sampler was unavailable; compiler instrumented audit was isolated."
+  },
+  "external_mature_stream": {
+    "status": "causal_stream_verified_not_fitted",
+    "counts": {
+      "0:0": 1007,
+      "1:0": 6568,
+      "17:0": 8355,
+      "18:0": 8355,
+      "19:0": 25064,
+      "20:0": 25064,
+      "21:0": 8784,
+      "17:1": 8322
+    },
+    "stage_names": {
+      "0": "actual_settlement",
+      "1": "profit_and_loss_independent_buy_sell",
+      "17": "V17_regime",
+      "18": "V18_path",
+      "19": "V19_executable",
+      "20": "V20_passage",
+      "21": "V21_renewal"
+    },
+    "sha256": {
+      "0:0": "8e8374639001f391b6d6bfde9c8317cbbedc04c00d5713273270317528e95bf1",
+      "1:0": "604118d85117cc2a357f976d2b20b6768b2c83bb45b6a5105e27bb4366fd8f10",
+      "17:0": "c41bc689b5d39272f2f8015d40a04cc33359d9adaf0caea60302cd35fab289ec",
+      "18:0": "fb2de5fc1426263d4042f764a4c382080bf3b0a09d9682b73a5b15dbb1bf456b",
+      "19:0": "447691fc9389d86509735c990d24bc390815d9d9659b2b35e721d9f282e3239e",
+      "20:0": "28d297ea1cff8052e3155e4303b2146697ba15ef5a6fef3934ff02377db5d44e",
+      "21:0": "7a22cbe5dcf06790cd99f83ef5041452d4f9a558911a20da06537ce335cdb448",
+      "17:1": "41b9d1f01474c7ca7d6eb9f7240a14b4a7aec76a18fa5ab6477fb45d86255f91"
+    },
+    "last_received_quote": 89987,
+    "model_families": [
+      9
+    ],
+    "actual_settled_buy_sell": {
+      "0": 498,
+      "1": 509
+    },
+    "actual_cash_cents": -13849,
+    "actual_with_source_frame": 26,
+    "actual_with_broad_frame": 1003,
+    "independent_profit_teacher_packets": 6568,
+    "independent_loss_teacher_packets": 6568,
+    "peak_external_duplicate_identity_window": 783,
+    "retained_training_rows": 0,
+    "model_fitting": false,
+    "strict_latency_teacher_mask_counts": {
+      "3": 6568
+    },
+    "strict_latency_teacher_sha256": "0ce4a22fa8b87ebac950f7bae16caf8daf37e9e666dd60d9b5ace095028d6c0a",
+    "strict_latency_teacher": {
+      "quotes_received": 89834,
+      "delay_transitions": 359319,
+      "queries": 6568,
+      "capacity_or_gap_censored": 0,
+      "peak_rolling_quotes": 723
+    }
+  },
+  "mature_stream_matches_parent_exact": true,
+  "artifact_sha256": {
+    "candidate/engine_aovl_historical_independence.so": "2d053698ee135320a14d70ba6a634c9b8ca5f0aad6b5b223428f545161620bba",
+    "lineage/native_source_graph/source_graph.so": "e3de059488aea6bed90232efd4a19332bf4ffd2113e2eb045676b7d053ed794a",
+    "lineage/single_execution_owner/owner.so": "83cc5ee3a02366938482a2c2a501276cfd0ce54c7c3cf341ebf275146ab888bf",
+    "training/engine_aovl_mature_training.so": "fa47ab090d960ba6250bb4615bbd538dcd796b6665021f9277b62672aa684688",
+    "training/owner_training.so": "80961b1b58bf71adbfd84eda5ea37d220dfcef5c8e57c1f16400b5597cbe2df5",
+    "lineage/native_source_graph/source_graph.bin": "d02ffdce5cfa2528b597bd4f392d5f1f5430cd54533852cc5fabd61dcfc04691"
+  },
+  "limitations": [
+    "No walk-forward or MT5 installation qualification; only authorized September family 9 and real-tick interval tested, not the complete 71.8M-quote population.",
+    "Parent and candidate still fail account survivability on 900k window. Same economic result is continuity, not profitability.",
+    "Normal V19\u2013V21 full-row historical read APIs are intentionally unavailable: external training stream preserves full mature frames; V21 retains exactly its Actual learning basis.",
+    "V17 specialist counterfactual evidence retains its inherited 125-second final deadline, not an executed trade ledger; universal strict two-minute specialist evidence horizon needs a separately verified replacement.",
+    "One-hour market sensor state is separate from two-minute trade ledgers. RSS still increases with mapped replay and working state; no strict whole-process plateau certified.",
+    "No new fitted model weights, no model promotion, no live orders. Full inherited specialists default; serving-only mode was not used in performance benchmark."
+  ]
+}
