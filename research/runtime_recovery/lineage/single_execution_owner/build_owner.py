@@ -76,6 +76,8 @@ s=exact('}else if(i)engine.advance(i+1);trail_frames.retire(sink.active?sink.liv
 s=exact('  bool broad=predictor.update(q[i],side,hash,pub,peer);','  bool broad=predictor.update(q[i],side,hash,pub,peer);mark(5);')
 s=exact('  owner.completed=i;owner.steps++;owner.offered=false;', '  owner.completed=i;owner.steps++;owner.offered=false;mark(6);')
 s=s.replace('engine.export_results(out);','''engine.export_results(out);
+ {ofstream f(out+".ledger_window.json");f<<"{\\"quote_limit\\":"<<virt.market.cap<<",\\"normal_benchmark\\":"<<virt.market.normal_benchmark<<",\\"peak\\":"<<virt.market.peak<<",\\"resident\\":"<<(virt.market.next-virt.market.front)<<",\\"time_retired\\":"<<virt.market.time_retired<<",\\"count_retired\\":"<<virt.market.count_retired<<",\\"censored_outside_window\\":"<<virt.capacity_censored<<"}\\n";}
+
  auto memory_stat=engine.fn<int64_t(*)(void*,int)>("hg_pair_memory_stat");
  auto memory_report=[&](Engine&e){fprintf(stderr,"PAIR_MEMORY resident=%lld peak=%lld packet_bytes=%lld context_bytes=%lld\\n",(long long)memory_stat(e.handle,0),(long long)memory_stat(e.handle,1),(long long)memory_stat(e.handle,2),(long long)memory_stat(e.handle,3));};
  memory_report(engine);if(paired)memory_report(*observer);

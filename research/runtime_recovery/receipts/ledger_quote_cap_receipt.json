@@ -1,0 +1,133 @@
+{
+  "checkpoint": "ledger_quote_cap_20261223",
+  "parent_commit": "a45256d528da87d21b41d2c0e11c74bcfdc5afd0",
+  "parent_bundle_sha256": "49ff013f7438cee23376e05f83236eb3dc21bcef6d07efa7d34f5b774edaa1f7",
+  "contract": {
+    "market_ttl_ms": 120000,
+    "received_quotes_max_including_current": 1200,
+    "normal_benchmark_quotes": 550,
+    "normal_playback_qps": 4.535933729584753,
+    "hard_cap_all_incoming_quotes_processed": true,
+    "raw_ledger_quote_copies": 0,
+    "fixed_shared_extrema_leaf_slots": 1200,
+    "fixed_tree_bytes": 38400,
+    "R03_changed": false,
+    "model_pins_changed": false
+  },
+  "full_population_index_test": {
+    "quotes": 71794750,
+    "peak": 1189,
+    "count_retired": 0,
+    "test_scope": "index only, not trading outcomes",
+    "log": "ledger_quote_cap_population.log"
+  },
+  "match_90k": {
+    "prior_operational": {
+      "quotes": 90000,
+      "qps": 5656.22,
+      "entries": 1008,
+      "settled": 1007,
+      "issued": 8952,
+      "end_balance_cents": 36151,
+      "execution_s": 15.9117,
+      "peak_process_RSS_MiB": 388.44140625,
+      "total_wall_s": 23.673542034000093
+    },
+    "candidate_operational": {
+      "quotes": 90000,
+      "qps": 6172.13,
+      "entries": 1008,
+      "settled": 1007,
+      "issued": 8952,
+      "end_balance_cents": 36151,
+      "execution_s": 14.5817,
+      "peak_process_RSS_MiB": 388.3046875,
+      "total_wall_s": 21.927170053000054,
+      "window": {
+        "quote_limit": 1200,
+        "normal_benchmark": 550,
+        "peak": 723,
+        "resident": 436,
+        "time_retired": 89564,
+        "count_retired": 0,
+        "censored_outside_window": 0
+      }
+    },
+    "relative_qps_change": 0.09121109150634177,
+    "note": "single matched run per variant, both with operational witness; not proof of sustained speed",
+    "witness_grade": {
+      "checks": {
+        ".account": true,
+        ".corrective.account": true,
+        ".corrective.hft": true,
+        ".corrective.lifecycle": true,
+        ".corrective.orders": true,
+        ".corrective.plerci": true,
+        ".corrective.release": true,
+        ".corrective.trail": true,
+        ".h06": true,
+        ".hft": true,
+        ".hftshare.json": true,
+        ".lifecycle": true,
+        ".market.json": true,
+        ".orders": true,
+        ".paired.json": true,
+        ".peer": true,
+        ".plerci": true,
+        ".pred": true,
+        ".protection.json": true,
+        ".r61": true,
+        ".release": true,
+        ".rolling.json": true,
+        ".source_qc.npy": true,
+        ".trail": true
+      },
+      "matched": 24,
+      "expected": 24,
+      "historical_outputs_absent": true,
+      "semantic_differences": [],
+      "excluded_materialized_ledger_projections": [
+        ".actual_profit",
+        ".corrective.actual_profit",
+        ".loss",
+        ".corrective.loss",
+        ".projection.npz"
+      ],
+      "pass": true
+    }
+  },
+  "synthetic_100qps_end_to_end": {
+    "description": "24,000 real-price-sequence quotes with synthetic 10ms timestamp spacing; QC only; not investment or historical performance evidence",
+    "metrics": {
+      "quotes": 24000,
+      "qps": 8750.53,
+      "entries": 12,
+      "settled": 11,
+      "issued": 188,
+      "end_balance_cents": 51286,
+      "execution_s": 2.74269,
+      "window": {
+        "quote_limit": 1200,
+        "normal_benchmark": 550,
+        "peak": 1200,
+        "resident": 1200,
+        "time_retired": 0,
+        "count_retired": 22800,
+        "censored_outside_window": 175
+      }
+    },
+    "all_quotes_processed": true
+  },
+  "unit_tests": {
+    "range": "PASS quotes=100000 cap=1200 peak=1200 exact_range_queries=9091 count_retired=41950 time_retired=58049 censored_outside_window=5708 quotes_processed=100000",
+    "ledger": "PASS quotes=10001 resident_peak=60 count_and_time_expiration=true late_settlement_once=true",
+    "identity": "{'quotes': 1000000, 'offers': 53628, 'identity_epoch_checks': 1131960, 'anchor_peak': 45, 'anchor_retired': 53611, 'gap_peak': 28, 'gap_retired': 19850}\nPASS dense same-timestamp 4000 quotes; 1200 causal received identities; time independently enforced"
+  },
+  "limitations": [
+    "A future burst over the cap intentionally retires oldest ledger evidence; incomplete virtual labels outside the cap are censored. All incoming ticks still processed; essential live broker settlement state retained.",
+    "Other authorized one-hour market geometry and compact specialist adaptation are not ledger quote storage.",
+    "30,000 QPS not reached; sustained RSS plateau and full trading population walk-forward/MT5 qualification remain open.",
+    "90k witness comparison intentionally excludes materialized historical book outputs and 5 historical projections; no profitability conclusion."
+  ],
+  "promotion": false
+}

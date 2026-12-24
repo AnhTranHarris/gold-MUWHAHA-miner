@@ -7,6 +7,11 @@ def load(tag,ext):return json.loads((g/f'{tag}.{ext}.json').read_text())
 def raw(tag,ext,width):return np.fromfile(g/f'{tag}.{ext}',dtype='<i8').reshape(-1,width)
 def grade(tag):
  o=load(tag,'owner');s=load(tag,'source');r=json.loads((g/f'{tag}.json').read_text());p=load(tag,'protection');roll=load(tag,'rolling')
+ window=load(tag,'ledger_window')
+ assert window['quote_limit']==1200 and window['normal_benchmark']==550
+ assert 0<=window['resident']<=window['peak']<=window['quote_limit']
+ assert window['time_retired']+window['count_retired']+window['resident']==r['quotes']
+ assert window['censored_outside_window']>=0
  if os.getenv('TL_OPERATIONAL_REPLAY')=='1':
   paired=load(tag,'paired')
   assert r['entries']==o['projected_actual_fills']+o['broad_only_actual_fills']
@@ -19,7 +24,7 @@ def grade(tag):
   assert not s['fit_called'] and not s['retrospective_direction'] and not s['external_offer_rows_supplied']
   for ext in ('actual_profit','loss','corrective.actual_profit','corrective.loss','projection.npz','source_qc.npy','orders','corrective.orders','lifecycle','hft','peer','pred','r61','h06','plerci','release','trail'):
    assert not (g/f'{tag}.{ext}').exists(),ext
-  return dict(quotes=r['quotes'],wall_s=s['wall_s'],end_to_end_qps=r['quotes']/s['wall_s'],source_offers=s['offers'],fills=r['entries'],settlements=r['settled'],source_projection=s['entries'],rolling=roll,max_open=p['max_open'],historical_rows_exported=False,matched_book_columns=None,operational=True)
+  return dict(quotes=r['quotes'],wall_s=s['wall_s'],end_to_end_qps=r['quotes']/s['wall_s'],source_offers=s['offers'],fills=r['entries'],settlements=r['settled'],source_projection=s['entries'],rolling=roll,max_open=p['max_open'],historical_rows_exported=False,matched_book_columns=None,operational=True,ledger_window=window)
  a,b=raw(tag,'actual_profit',23),raw(tag,'loss',23);ev=raw(tag,'lifecycle',9)
  sa=np.load(g/f'{tag}.projection.npz')
  na=sa['actual_profit'];nl=sa['loss'];source=np.load(g/f'{tag}.source_qc.npy')

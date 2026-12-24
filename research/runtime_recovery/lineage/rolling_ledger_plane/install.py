@@ -27,7 +27,7 @@ public:
  size_t evicted()const{return report.size();}
  int64_t peak_resident=0;
  void expire(int64_t t){
-  while(resident()&&t-actual[first_index()].ms>tl_rolling::ttl){
+  while(resident()&&tl_rolling::expired(t,actual[first_index()].ms,last,actual[first_index()].fill)){
    const size_t i=first_index();const auto&a=actual[i];
    if(a.settle<0){if(report.retaining())awaiting_settlement.emplace(a.id,i);else live_late_settlement.emplace(a.id,a);}
    report.append({a,perfect[i]});by_id.erase(a.id);actual.pop_front();perfect.pop_front();
@@ -48,7 +48,7 @@ public:
   auto it=awaiting_settlement.find(id);if(it==awaiting_settlement.end())throw std::logic_error("unknown expired settlement");
   auto z=report.read(it->second);settle_row(z.a);report.patch(it->second,z);awaiting_settlement.erase(it);''')
  s=put(s,'for(size_t i=actual.size();i>0;)','for(size_t i=actual.size();i>actual.first_index();)')
- s=put(s,'if(age>clocks.back()&&ordage>events.back())break;','if(age>tl_rolling::ttl)break;')
+ s=put(s,'if(age>clocks.back()&&ordage>events.back())break;','if(age>tl_rolling::ttl||ordage>=tl_rolling::quote_limit)break;')
  return s
 def loss(s):
  s=put(s,' using hg41::Ledger::size;',' using hg41::Ledger::size;\n using hg41::Ledger::first_index;\n using hg41::Ledger::resident;\n using hg41::Ledger::peak_resident;\n using hg41::Ledger::evicted;\n using hg41::Ledger::audit_virtual_at;')
@@ -94,7 +94,7 @@ def engine(s):
  s=''.join(lines)
  s=put(s,'const auto&z=a.reciprocal.aovl().record(i);','const auto z=a.finalized?a.reciprocal.aovl().report_record(i):a.reciprocal.aovl().record(i);')
  s=put(s,'for(size_t i=size_t(first);i<r.dl41.size()&&out<capacity;++i){','for(size_t i=std::max(size_t(first),r.dl41.first_index());i<r.dl41.size()&&out<capacity;++i){')
- s=put(s,'  if(a.fill>=d||cutoff<=a.ms+32000)break;','  if(now-a.ms>tl_rolling::ttl)continue;\n  if(a.fill>=d||cutoff<=a.ms+32000)break;')
+ s=put(s,'  if(a.fill>=d||cutoff<=a.ms+32000)break;','  if(tl_rolling::expired(now,a.ms,d,a.fill))continue;\n  if(a.fill>=d||cutoff<=a.ms+32000)break;')
  s+='''\nextern "C" int64_t dl41_first_active(void*p){return p?static_cast<ReplayState*>(p)->dl41.first_index():-1;}
 extern "C" int64_t hg_rolling_book_stat(void*p,int k){if(!p)return -1;auto&r=*static_cast<ReplayState*>(p);switch(k){case 0:return r.dl41.resident();case 1:return r.loss_book.resident();case 2:return r.dl41.evicted();case 3:return r.loss_book.evicted();case 4:return r.dl41.peak_resident;case 5:return r.loss_book.peak_resident;case 6:return r.dl41.by_id.resident();case 7:return r.reciprocal.aovl().resident_records();default:return -1;}}
 '''
@@ -105,6 +105,6 @@ edit('r99_live_book_port.py',lambda s:put(put(s,'        if n==self._snapshot_cu
         if first is not None:
             first.argtypes=[C.c_void_p];first.restype=C.c_int64
             self._snapshot_cursor=max(self._snapshot_cursor,first(self.handle))
-            self._snapshot_records[:]=[r for r in self._snapshot_records if now-int(self._times[r['fill']])<=120000]
+            self._snapshot_records[:]=[r for r in self._snapshot_records if now-int(self._times[r['fill']])<=120000 and d-int(r['fill'])<1200]
         if n==self._snapshot_cursor or d==0:return self._snapshot_records'''),'                if f>=d:break','                if f>=d:break'))
 shutil.copy2(H/'rolling_storage.hpp',O/'parent/dual/rolling_storage.hpp')

@@ -1,3 +1,7 @@
+# Triple Ledger dual-bound quote cap checkpoint
+
+Read [Ledger quote limit and validation](lineage/ledger_quote_cap/README.md) and `receipts/ledger_quote_cap_receipt.json` first. Hard rolling 1,200 received quotes / 120,000 market milliseconds; 550 benchmark only. Fixed shared native extrema slots and count-aware ledger retention. Frozen models and R03 ladder unchanged.
+
 # Triple Ledger operational retirement / single identity owner checkpoint
 
 Read [operational retirement contract and QC](lineage/operational_retirement/README.md) and `receipts/operational_retirement_receipt.json` first. One native paired schedule; sparse received-event identity; production-like operational replay discards expired trade and decision history instead of archiving it. Separate specialist authorities and optional independent archival research QC remain. Not promoted to live deployment.

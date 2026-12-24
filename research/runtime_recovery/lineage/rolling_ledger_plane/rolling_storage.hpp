@@ -13,6 +13,17 @@
 // no historical fallback: operational accesses to retired indices fail.
 namespace tl_rolling {
 constexpr int64_t ttl=120000;
+constexpr int64_t quote_limit=1200;
+constexpr int64_t normal_quote_benchmark=550;
+// Include current received quote in the 1200, and retain an exact 120000ms boundary.
+// No wall time or order count is involved.
+inline bool retained(int64_t now,int64_t at,int64_t received,int64_t origin){
+ return at<=now&&origin<=received&&now-at<=ttl&&received-origin<quote_limit;
+}
+inline bool expired(int64_t now,int64_t at,int64_t received,int64_t origin){
+ return now-at>ttl||received-origin>=quote_limit;
+}
+
 inline bool operational(){const char*v=std::getenv("TL_OPERATIONAL_REPLAY");return v&&std::strcmp(v,"1")==0;}
 inline bool witness(){const char*v=std::getenv("TL_OPERATIONAL_WITNESS");return v&&std::strcmp(v,"1")==0;}
 inline uint64_t receipt_hash(uint64_t h,const void*p,size_t n){const auto* b=static_cast<const unsigned char*>(p);while(n--){h^=*b++;h*=1099511628211ULL;}return h;}

@@ -16,7 +16,7 @@ s=rep(s,'using Row=std::array<int64_t,23>;', '''struct PairVirtualDelivery {
  std::vector<const Virtual*> packets;
  int j=-1;size_t cursor=0,peak=0;uint64_t evaluated=0,reused=0,branches=0;
  void begin(int at){if(at!=j+1&&j>=0)throw std::logic_error("pair virtual frontier");j=at;packets.clear();cursor=0;}
- void publish(const Virtual&v,int64_t now){++evaluated;if(now-v.ms<=tl_rolling::ttl){if(!packets.empty()&&packets.back()->id>=v.id)throw std::logic_error("pair virtual identity order");packets.push_back(&v);peak=std::max(peak,packets.size());}}
+ void publish(const Virtual&v,int64_t now){++evaluated;if(tl_rolling::retained(now,v.ms,j,v.fill)){if(!packets.empty()&&packets.back()->id>=v.id)throw std::logic_error("pair virtual identity order");packets.push_back(&v);peak=std::max(peak,packets.size());}}
  bool receive(Virtual&v,int at){
   if(at!=j)throw std::logic_error("pair virtual delivery frontier");
   while(cursor<packets.size()&&packets[cursor]->id<v.id)++cursor;

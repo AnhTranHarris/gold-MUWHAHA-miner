@@ -97,7 +97,7 @@ with tempfile.TemporaryDirectory() as t:
   replace_exact("for sd in (0,1):port.anchor[d+1,sd]=2*k+sd","port.anchor.publish(d+1,k,q['t'][d+1])")
   replace_exact("oldtimes=port._times;oldgap=port.gap;port.q=q;port._times=np.zeros(len(q),'i8');port._times[:j]=oldtimes[:j];port.gap=np.zeros(len(q),oldgap.dtype);port.gap[:j]=oldgap[:j]","port.q=q;port._times=q['t']")
   replace_exact("for z in range(j,end):port.gap[z]=port.gap[z-1]+int(q['t'][z]-q['t'][z-1]>2000)","port.gap.advance(q,j,end)")
-  replace_exact("assert B('hg_event_advance',[P,I])(h,end),(joint.error,bank.error,ns['errors'][-2:])","assert B('hg_event_advance',[P,I])(h,end),(joint.error,bank.error,ns['errors'][-2:])\n   port.anchor.expire(q['t'][end-1]);port.gap.expire(q)")
+  replace_exact("assert B('hg_event_advance',[P,I])(h,end),(joint.error,bank.error,ns['errors'][-2:])","assert B('hg_event_advance',[P,I])(h,end),(joint.error,bank.error,ns['errors'][-2:])\n   port.anchor.expire(q['t'][end-1],end-1);port.gap.expire(q)")
   replace_exact("if dynamic:assert B('hg3_native_forward_seal',[P])(h)","print('SOURCE_IDENTITY_WINDOW',dict(anchor_resident=len(port.anchor),anchor_peak=port.anchor.peak,anchor_retired=port.anchor.retired,gap_resident=len(port.gap.gaps),gap_peak=port.gap.peak,gap_retired=port.gap.retired),flush=True)\n  if dynamic:assert B('hg3_native_forward_seal',[P])(h)")
   replace_exact("q[j:end]=raw[j:end];port._times[j:end]=q['t'][j:end]","assert q.ctypes.data==raw.ctypes.data and len(q)==end")
   replace_exact("f==(32 if dynamic else n)","f==(1 if dynamic else n)")
