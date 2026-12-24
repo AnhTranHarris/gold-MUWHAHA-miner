@@ -1,0 +1,653 @@
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,7 @@
++# Triple Ledger production authority separation — 2026-12-24
++
++Read [architecture, dependency audit and reproduction](lineage/production_owner/README.md) and receipts/production_authority_receipt.json first. Source plane defaults to full-pretraining; explicit serving excludes only the currently unconsumed V17–V21 pretraining graph. Both are frozen research replays. No promotion, no training completed, no MT5 qualification.
++
+ # Triple Ledger incremental path and bounded V11 source checkpoint
+ 
+ Read [incremental source/path architecture and QC](lineage/incremental_path_owner/README.md) and receipts/incremental_path_owner_receipt.json first. Exact matched witnesses, sustained memory gate passed, absolute speed and walk-forward unqualified. Full inherited specialist authority preserved on tested inputs.
+--- a/lineage/bounded_memory/memory.py
++++ b/lineage/bounded_memory/memory.py
+@@ -15,7 +15,8 @@
+         self.ns=ns
+         super().__init__(ns,check)
+         self.bind_v16(ns['v16'])
+-        self.bind_offer_audit()
++        import os
++        if os.getenv("TL_OPERATIONAL_REPLAY")!="1":self.bind_offer_audit()
+ 
+     def bind_v12(self,v):
+         self.v12=v;old_policy=v.policy;old_teach=v.teach
+--- a/lineage/cooperative_event_owner/aovl_native.hpp
++++ b/lineage/cooperative_event_owner/aovl_native.hpp
+@@ -108,12 +108,22 @@
+ struct Recipient {std::array<Lane,2> sides;};
+ class Connection {
+ public:
+- ~Connection(){fprintf(stderr,"EARLY_V1 history_calls=%llu history_avoided=%llu fused_oracle=%llu scalar_grade=%llu oracle_checks=%llu grade_checks=%llu\n",(unsigned long long)v1_history_calls,(unsigned long long)v1_history_avoided,(unsigned long long)v1_maturity_calls,(unsigned long long)v1_grade_calls,(unsigned long long)v1_oracle_checked,(unsigned long long)v1_grade_checked);profiling.report();transition_frames.report("transition_frames");transition_probes.report("transition_probes");v8_frames.report("stress_frames");v8_probes.report("stress_probes");frame_path_agenda.report("V9_V10_frames");event_agenda.report("V11_events");fprintf(stderr,"CHRONO_MATURITY fused=%llu partial=%llu reference=%llu full_prefix_copies=0\n",(unsigned long long)maturity_full,(unsigned long long)maturity_partial,(unsigned long long)maturity_reference);fprintf(stderr,"SHARED_EVIDENCE path_hits=%llu path_scans=%llu partial=%llu expired=%llu peak=%llu topology_hits=%llu topology_scans=%llu morphology_hits=%llu morphology_scans=%llu rewinds=%llu,%llu,%llu\n",(unsigned long long)evidence.path_hits,(unsigned long long)evidence.path_scans,(unsigned long long)evidence.partial_scans,(unsigned long long)evidence.expired,(unsigned long long)evidence.max_resident,(unsigned long long)evidence.topology_hits,(unsigned long long)evidence.topology_scans,(unsigned long long)evidence.morphology_hits,(unsigned long long)evidence.morphology_scans,(unsigned long long)evidence.rewinds[0],(unsigned long long)evidence.rewinds[1],(unsigned long long)evidence.rewinds[2]);if(source_plane)fprintf(stderr,"EVENT_POLICY commits=%llu previews=%llu mature=%llu peak_pending=%llu fallback=%llu check6=%llu check7=%llu check8=%llu\n",(unsigned long long)source_plane->commits,(unsigned long long)source_plane->previews,(unsigned long long)source_plane->matures,(unsigned long long)source_plane->maxpending,(unsigned long long)source_fallback,(unsigned long long)source_checks[0],(unsigned long long)source_checks[1],(unsigned long long)source_checks[2]);if(source_plane){auto&s=*source_plane.operator->();fprintf(stderr,"FINITE_678 added=%llu expired=%llu stale=%llu late_waits=%llu peak_impulses=%llu resident=%zu pending=%zu impulse_bytes=%zu pending_bytes=%zu issued_commits=%llu preview_commits=%llu rewinds=%llu\n",(unsigned long long)s.added,(unsigned long long)s.expired,(unsigned long long)s.stale,(unsigned long long)s.late,(unsigned long long)s.peak_impulses,s.impulses.size()-s.expired_head,s.queue.size()-s.head,sizeof(tl_event_policy::EvidencePacket),sizeof(tl_event_policy::Pending),(unsigned long long)s.issued_commits,(unsigned long long)s.preview_commits,(unsigned long long)s.rewinds);}fprintf(stderr,"SOURCE_RECORDS frame_capacity=%zu frame_issued=%zu frame_peak=%zu frame_retired=%zu frame_live=%zu frame_bytes=%zu probe_issued=%zu probe_peak=%zu probe_retired=%zu probe_live=%zu probe_bytes=%zu r4_delivered=%zu v5_delivered=%zu labels_live=%zu v5_wait=%zu merged_triggers=%zu\n",frames.size(),frames.issued,frames.peak,frames.retired,frames.resident(),sizeof(Frame),probes.size(),probes.peak,probes.first_index(),probes.resident(),sizeof(Probe),r4_cursor,v5_delivered,delivered_labels.size(),v5_teachers.size(),merged_probe_triggers);fprintf(stderr,"FINITE_R4 delivered=%llu accepted=%llu expired=%llu stale=%llu invalid=%llu duplicates=%llu resident=%zu peak=%zu impulse_bytes=%zu cells=%d cell_bytes=%zu prior_reads=%llu reads=%llu peak_touched=%zu touched=%zu raw_teaching_rows=0 historical_undo_rows=0\n",(unsigned long long)r4_book.delivered,(unsigned long long)r4_book.accepted,(unsigned long long)r4_book.expired,(unsigned long long)r4_book.stale,(unsigned long long)r4_book.invalid,(unsigned long long)r4_book.duplicates,r4_book.resident(),r4_book.peak,sizeof(tl_r4::Impulse),tl_r4::total_cells,sizeof(tl_r4::Cell),(unsigned long long)r4_book.prior_reads(),(unsigned long long)r4_book.reads(),r4_book.peak_touched,r4_book.touched());fprintf(stderr,"COOPERATIVE_EVENTS issued=%zu resident=%zu peak=%zu teacher_issued=%zu teacher_resident=%zu teacher_peak=%zu copied_lane_ordinals=0\n",v11_events.size(),v11_events.resident(),v11_events.peak,event_teachers.size(),event_teachers.resident(),event_teachers.peak);v17.report();v18.report();v19.report();v20.report();v21.report();}
++ ~Connection(){fprintf(stderr,"EARLY_V1 history_calls=%llu history_avoided=%llu fused_oracle=%llu scalar_grade=%llu oracle_checks=%llu grade_checks=%llu\n",(unsigned long long)v1_history_calls,(unsigned long long)v1_history_avoided,(unsigned long long)v1_maturity_calls,(unsigned long long)v1_grade_calls,(unsigned long long)v1_oracle_checked,(unsigned long long)v1_grade_checked);profiling.report();transition_frames.report("transition_frames");transition_probes.report("transition_probes");v8_frames.report("stress_frames");v8_probes.report("stress_probes");frame_path_agenda.report("V9_V10_frames");event_agenda.report("V11_events");fprintf(stderr,"CHRONO_MATURITY fused=%llu partial=%llu reference=%llu full_prefix_copies=0\n",(unsigned long long)maturity_full,(unsigned long long)maturity_partial,(unsigned long long)maturity_reference);fprintf(stderr,"SHARED_EVIDENCE path_hits=%llu path_scans=%llu partial=%llu expired=%llu peak=%llu topology_hits=%llu topology_scans=%llu morphology_hits=%llu morphology_scans=%llu rewinds=%llu,%llu,%llu\n",(unsigned long long)evidence.path_hits,(unsigned long long)evidence.path_scans,(unsigned long long)evidence.partial_scans,(unsigned long long)evidence.expired,(unsigned long long)evidence.max_resident,(unsigned long long)evidence.topology_hits,(unsigned long long)evidence.topology_scans,(unsigned long long)evidence.morphology_hits,(unsigned long long)evidence.morphology_scans,(unsigned long long)evidence.rewinds[0],(unsigned long long)evidence.rewinds[1],(unsigned long long)evidence.rewinds[2]);if(source_plane)fprintf(stderr,"EVENT_POLICY commits=%llu previews=%llu mature=%llu peak_pending=%llu fallback=%llu check6=%llu check7=%llu check8=%llu\n",(unsigned long long)source_plane->commits,(unsigned long long)source_plane->previews,(unsigned long long)source_plane->matures,(unsigned long long)source_plane->maxpending,(unsigned long long)source_fallback,(unsigned long long)source_checks[0],(unsigned long long)source_checks[1],(unsigned long long)source_checks[2]);if(source_plane){auto&s=*source_plane.operator->();fprintf(stderr,"FINITE_678 added=%llu expired=%llu stale=%llu late_waits=%llu peak_impulses=%llu resident=%zu pending=%zu impulse_bytes=%zu pending_bytes=%zu issued_commits=%llu preview_commits=%llu rewinds=%llu\n",(unsigned long long)s.added,(unsigned long long)s.expired,(unsigned long long)s.stale,(unsigned long long)s.late,(unsigned long long)s.peak_impulses,s.impulses.size()-s.expired_head,s.queue.size()-s.head,sizeof(tl_event_policy::EvidencePacket),sizeof(tl_event_policy::Pending),(unsigned long long)s.issued_commits,(unsigned long long)s.preview_commits,(unsigned long long)s.rewinds);}fprintf(stderr,"SOURCE_RECORDS frame_capacity=%zu frame_issued=%zu frame_peak=%zu frame_retired=%zu frame_live=%zu frame_bytes=%zu probe_issued=%zu probe_peak=%zu probe_retired=%zu probe_live=%zu probe_bytes=%zu r4_delivered=%zu v5_delivered=%zu labels_live=%zu v5_wait=%zu merged_triggers=%zu\n",frames.size(),frames.issued,frames.peak,frames.retired,frames.resident(),sizeof(Frame),probes.size(),probes.peak,probes.first_index(),probes.resident(),sizeof(Probe),r4_cursor,v5_delivered,delivered_labels.size(),v5_teachers.size(),merged_probe_triggers);fprintf(stderr,"FINITE_R4 delivered=%llu accepted=%llu expired=%llu stale=%llu invalid=%llu duplicates=%llu resident=%zu peak=%zu impulse_bytes=%zu cells=%d cell_bytes=%zu prior_reads=%llu reads=%llu peak_touched=%zu touched=%zu raw_teaching_rows=0 historical_undo_rows=0\n",(unsigned long long)r4_book.delivered,(unsigned long long)r4_book.accepted,(unsigned long long)r4_book.expired,(unsigned long long)r4_book.stale,(unsigned long long)r4_book.invalid,(unsigned long long)r4_book.duplicates,r4_book.resident(),r4_book.peak,sizeof(tl_r4::Impulse),tl_r4::total_cells,sizeof(tl_r4::Cell),(unsigned long long)r4_book.prior_reads(),(unsigned long long)r4_book.reads(),r4_book.peak_touched,r4_book.touched());fprintf(stderr,"COOPERATIVE_EVENTS issued=%zu resident=%zu peak=%zu teacher_issued=%zu teacher_resident=%zu teacher_peak=%zu copied_lane_ordinals=0\n",v11_events.size(),v11_events.resident(),v11_events.peak,event_teachers.size(),event_teachers.resident(),event_teachers.peak);fprintf(stderr,"LATE_PRETRAINING_PLANE allocated=%d bytes=%zu\n",bool(late_pretraining),late_pretraining?sizeof(LatePretraining):0);if(late_pretraining){auto&g=*late_pretraining;g.v17.report();g.v18.report();g.v19.report();g.v20.report();g.v21.report();}}
+ private:
+  bool source_bound=false;OracleFn oracle=nullptr;GradeFn grade=nullptr;
+  const bool early_check=std::getenv("TL_EARLY_PACKET_CHECK")&&std::string(std::getenv("TL_EARLY_PACKET_CHECK"))=="1";
+  uint64_t v1_history_calls=0,v1_history_avoided=0,v1_maturity_calls=0,v1_grade_calls=0,v1_oracle_checked=0,v1_grade_checked=0;R1Fn r1=nullptr;R1LabelFn r1label=nullptr;
+- R1Fn r2=nullptr;R3Fn r3=nullptr;ExecFn exec=nullptr;MemFn mem=nullptr;R5Fn r5a=nullptr,r5b=nullptr;R5CDEFn r5cde=nullptr;V4Fn v4=nullptr;V4PathFn v4path=nullptr;V5Fn v5=nullptr;TransitionFn transition=nullptr;LocalFn local=nullptr;V6Fn v6=nullptr;V7Fn v7=nullptr;V8Fn v8=nullptr;hgaovl_event::Clock v11_clock;mutable tlevidence::Profile profiling;hgaovl12::Evidence evidence;hgaovl12::Connection v12;hgaovl13::Connection v13;hgaovl14::Connection v14;hgaovl15::Connection v15;hgaovl16::Connection v16;SourceQuoteView policy_quotes;int policy_month=-1;hgaovl17::Connection v17;hgaovl18::Connection v18;hgaovl19::Connection v19;hgaovl20::Connection v20;hgaovl21::Connection v21;std::array<int64_t,3> v16_v4_slots{-1,-1,-1};int v16_v4_month=-1;V11EventFn v11_event_cb=nullptr;V11UnionFn v11_union_cb=nullptr;
++ R1Fn r2=nullptr;R3Fn r3=nullptr;ExecFn exec=nullptr;MemFn mem=nullptr;R5Fn r5a=nullptr,r5b=nullptr;R5CDEFn r5cde=nullptr;V4Fn v4=nullptr;V4PathFn v4path=nullptr;V5Fn v5=nullptr;TransitionFn transition=nullptr;LocalFn local=nullptr;V6Fn v6=nullptr;V7Fn v7=nullptr;V8Fn v8=nullptr;hgaovl_event::Clock v11_clock;mutable tlevidence::Profile profiling;hgaovl12::Evidence evidence;hgaovl12::Connection v12;hgaovl13::Connection v13;hgaovl14::Connection v14;hgaovl15::Connection v15;hgaovl16::Connection v16;struct LatePretraining { SourceQuoteView policy_quotes;int policy_month=-1;hgaovl17::Connection v17;hgaovl18::Connection v18;hgaovl19::Connection v19;hgaovl20::Connection v20;hgaovl21::Connection v21; };struct LateHolder {
++  std::unique_ptr<LatePretraining> p;
++  LateHolder()=default;
++  LateHolder(const LateHolder&o):p(o.p?std::make_unique<LatePretraining>(*o.p):nullptr){}
++  LateHolder&operator=(const LateHolder&o){if(this!=&o)p=o.p?std::make_unique<LatePretraining>(*o.p):nullptr;return *this;}
++  LateHolder&operator=(std::unique_ptr<LatePretraining>x){p=std::move(x);return *this;}
++  explicit operator bool()const{return bool(p);}
++  LatePretraining*operator->(){return p.get();}
++  const LatePretraining*operator->()const{return p.get();}
++  LatePretraining&operator*(){return *p;}
++ } late_pretraining;std::array<int64_t,3> v16_v4_slots{-1,-1,-1};int v16_v4_month=-1;V11EventFn v11_event_cb=nullptr;V11UnionFn v11_union_cb=nullptr;
+  struct EventRow {int64_t dt,t;int32_t f,valid,reason,native,y[2];};static_assert(sizeof(EventRow)==40);
+  struct Event {int64_t decision=-1,fill=-1,ready=-1,teacher=-1;int reason=0,valid=0;std::array<int32_t,2> y{{-100000,-100000}};V11EventStatic x{};V11Union proposal{},final{};V4Horizon path{};};
+  tl_source_records::Sequence<Event> v11_events;tl_source_records::Sequence<size_t> event_teachers;std::set<size_t> v11_event_pending,v11_event_publish_ready;
+@@ -245,21 +255,21 @@
+  void bind_v16(hgaovl16::OfferFn a,hgaovl16::StaticFn b,hgaovl16::PolicyFn c,hgaovl16::TeachFn d){if(!v15.enabled()||received>=0)throw std::logic_error("V16 requires V15");v16.bind(a,b,c,d);}
+  template<class Students> size_t v16_count(const Students&ss,int r,int s,int t,int ts)const{if(!v16.enabled()||r<0||r>2||s<0||s>1||t<-2||t>2||t==r||ts<0||ts>1)return 0;return v16.count(t!=-2);}
+  template<class Students> bool v16_read(const Students&ss,int r,int s,int t,int ts,int k,int64_t c,int64_t*m,double*x,int32_t*o,int32_t*y,int32_t*parent,double*tg)const{if(k<0||size_t(k)>=v16_count(ss,r,s,t,ts))return false;return v16.read(t!=-2,k,c,m,x,o,y,parent,tg);}
+- void bind_v17(hgaovl17::StaticFn a,hgaovl17::PolicyFn b,hgaovl17::TeachFn c){if(!v16.enabled()||received>=0)throw std::logic_error("V17 requires V16");v17.bind(a,b,c);}
+- template<class Students> size_t v17_count(const Students&ss,int r,int s,int t,int ts)const{if(!v17.enabled()||r<0||r>2||s<0||s>1||t<-2||t>2||t==r||ts<0||ts>1)return 0;return v17.count(t!=-2);}
+- template<class Students> bool v17_read(const Students&ss,int r,int s,int t,int ts,int k,int64_t c,int64_t*m,double*x,int32_t*o,int32_t*y,int32_t*parent,double*tg)const{if(k<0||size_t(k)>=v17_count(ss,r,s,t,ts))return false;return v17.read(t!=-2,k,c,m,x,o,y,parent,tg);}
+- void bind_v18(hgaovl18::FrameFn a,hgaovl18::TeachFn b){if(!v17.enabled()||received>=0)throw std::logic_error("V18 requires V17");v18.bind(a,b);}
+- template<class Students> size_t v18_count(const Students&ss,int r,int s,int t,int ts)const{if(!v18.enabled()||r<0||r>2||s<0||s>1||t<-2||t>2||t==r||ts<0||ts>1)return 0;return v18.count(t!=-2);}
+- template<class Students> bool v18_read(const Students&ss,int r,int s,int t,int ts,int k,int64_t c,int64_t*m,double*x,int32_t*o,float*y,int32_t*parent,int32_t*tg)const{if(k<0||size_t(k)>=v18_count(ss,r,s,t,ts))return false;return v18.read(t!=-2,k,c,m,x,o,y,parent,tg);}
+- void bind_v19(hgaovl19::FrameFn a){if(!v18.enabled()||received>=0)throw std::logic_error("V18 requires V17");v19.bind(a);}
+- template<class Students> size_t v19_count(const Students&ss,int r,int s,int t,int ts)const{if(!v19.enabled()||r<0||r>2||s<0||s>1||t<-2||t>2||t==r||ts<0||ts>1)return 0;return v19.count(t!=-2);}
+- template<class Students> bool v19_read(const Students&ss,int r,int s,int t,int ts,int k,int64_t c,int64_t*m,double*x,int32_t*o,float*pr,int32_t*y,int32_t*parent)const{if(k<0||size_t(k)>=v19_count(ss,r,s,t,ts))return false;return v19.read(t!=-2,k,c,m,x,o,pr,y,parent);}
+- void bind_v20(hgaovl20::FrameFn a){if(!v19.enabled()||received>=0)throw std::logic_error("V18 requires V17");v20.bind(a);}
+- template<class Students> size_t v20_count(const Students&ss,int r,int s,int t,int ts)const{if(!v20.enabled()||r<0||r>2||s<0||s>1||t<-2||t>2||t==r||ts<0||ts>1)return 0;return v20.count(t!=-2);}
+- template<class Students> bool v20_read(const Students&ss,int r,int s,int t,int ts,int k,int64_t c,int64_t*m,double*x,int32_t*o,float*pr,float*y,int32_t*parent)const{if(k<0||size_t(k)>=v20_count(ss,r,s,t,ts))return false;return v20.read(t!=-2,k,c,m,x,o,pr,y,parent);}
+- void bind_v21(hgaovl21::FrameFn a,hgaovl21::TargetFn b){if(!v20.enabled()||received>=0)throw std::logic_error("V21 requires V20");v21.bind(a,b);}
+- template<class Students> size_t v21_count(const Students&ss,int r,int s,int t,int ts)const{if(!v21.enabled()||r<0||r>2||s<0||s>1||t<-2||t>2||t==r||ts<0||ts>1)return 0;return v21.count(t!=-2);}
+- template<class Students> bool v21_read(const Students&ss,int r,int s,int t,int ts,int k,int64_t c,int64_t*m,double*x,int32_t*o,float*pr,float*y,int32_t*parent)const{if(k<0||size_t(k)>=v21_count(ss,r,s,t,ts))return false;return v21.read(t!=-2,k,c,m,x,o,pr,y,parent);}
++ void bind_v17(hgaovl17::StaticFn a,hgaovl17::PolicyFn b,hgaovl17::TeachFn c){if(!v16.enabled()||received>=0||late_pretraining)throw std::logic_error("V17 requires V16");auto g=std::make_unique<LatePretraining>();g->v17.bind(a,b,c);late_pretraining=std::move(g);}
++ template<class Students> size_t v17_count(const Students&ss,int r,int s,int t,int ts)const{if(!late_pretraining||!late_pretraining->v17.enabled()||r<0||r>2||s<0||s>1||t<-2||t>2||t==r||ts<0||ts>1)return 0;return late_pretraining->v17.count(t!=-2);}
++ template<class Students> bool v17_read(const Students&ss,int r,int s,int t,int ts,int k,int64_t c,int64_t*m,double*x,int32_t*o,int32_t*y,int32_t*parent,double*tg)const{if(k<0||size_t(k)>=v17_count(ss,r,s,t,ts))return false;return late_pretraining->v17.read(t!=-2,k,c,m,x,o,y,parent,tg);}
++ void bind_v18(hgaovl18::FrameFn a,hgaovl18::TeachFn b){if(!late_pretraining||!late_pretraining->v17.enabled()||received>=0)throw std::logic_error("V18 requires V17");late_pretraining->v18.bind(a,b);}
++ template<class Students> size_t v18_count(const Students&ss,int r,int s,int t,int ts)const{if(!late_pretraining||!late_pretraining->v18.enabled()||r<0||r>2||s<0||s>1||t<-2||t>2||t==r||ts<0||ts>1)return 0;return late_pretraining->v18.count(t!=-2);}
++ template<class Students> bool v18_read(const Students&ss,int r,int s,int t,int ts,int k,int64_t c,int64_t*m,double*x,int32_t*o,float*y,int32_t*parent,int32_t*tg)const{if(k<0||size_t(k)>=v18_count(ss,r,s,t,ts))return false;return late_pretraining->v18.read(t!=-2,k,c,m,x,o,y,parent,tg);}
++ void bind_v19(hgaovl19::FrameFn a){if(!late_pretraining||!late_pretraining->v18.enabled()||received>=0)throw std::logic_error("V18 requires V17");late_pretraining->v19.bind(a);}
++ template<class Students> size_t v19_count(const Students&ss,int r,int s,int t,int ts)const{if(!late_pretraining||!late_pretraining->v19.enabled()||r<0||r>2||s<0||s>1||t<-2||t>2||t==r||ts<0||ts>1)return 0;return late_pretraining->v19.count(t!=-2);}
++ template<class Students> bool v19_read(const Students&ss,int r,int s,int t,int ts,int k,int64_t c,int64_t*m,double*x,int32_t*o,float*pr,int32_t*y,int32_t*parent)const{if(k<0||size_t(k)>=v19_count(ss,r,s,t,ts))return false;return late_pretraining->v19.read(t!=-2,k,c,m,x,o,pr,y,parent);}
++ void bind_v20(hgaovl20::FrameFn a){if(!late_pretraining||!late_pretraining->v19.enabled()||received>=0)throw std::logic_error("V18 requires V17");late_pretraining->v20.bind(a);}
++ template<class Students> size_t v20_count(const Students&ss,int r,int s,int t,int ts)const{if(!late_pretraining||!late_pretraining->v20.enabled()||r<0||r>2||s<0||s>1||t<-2||t>2||t==r||ts<0||ts>1)return 0;return late_pretraining->v20.count(t!=-2);}
++ template<class Students> bool v20_read(const Students&ss,int r,int s,int t,int ts,int k,int64_t c,int64_t*m,double*x,int32_t*o,float*pr,float*y,int32_t*parent)const{if(k<0||size_t(k)>=v20_count(ss,r,s,t,ts))return false;return late_pretraining->v20.read(t!=-2,k,c,m,x,o,pr,y,parent);}
++ void bind_v21(hgaovl21::FrameFn a,hgaovl21::TargetFn b){if(!late_pretraining||!late_pretraining->v20.enabled()||received>=0)throw std::logic_error("V21 requires V20");late_pretraining->v21.bind(a,b);}
++ template<class Students> size_t v21_count(const Students&ss,int r,int s,int t,int ts)const{if(!late_pretraining||!late_pretraining->v21.enabled()||r<0||r>2||s<0||s>1||t<-2||t>2||t==r||ts<0||ts>1)return 0;return late_pretraining->v21.count(t!=-2);}
++ template<class Students> bool v21_read(const Students&ss,int r,int s,int t,int ts,int k,int64_t c,int64_t*m,double*x,int32_t*o,float*pr,float*y,int32_t*parent)const{if(k<0||size_t(k)>=v21_count(ss,r,s,t,ts))return false;return late_pretraining->v21.read(t!=-2,k,c,m,x,o,pr,y,parent);}
+  bool v12_targets(int d,int64_t c,double*x)const{return v12.targets_read(d,c,x);}
+  bool v12_read(int d,int64_t c,int64_t*m,double*x,int32_t*f,int32_t*y)const{return v12.read(d,c,m,x,f,y);}
+  void bind_v11_event(V11EventFn a,V11UnionFn b){if(!v11||!a||!b||v11_event_cb||received>=0)throw std::logic_error("V11 event bind");v11_event_cb=a;v11_union_cb=b;}
+@@ -290,15 +300,16 @@
+   }
+ 
+   int reason=v11_clock.advance(q,j,nat);if(reason){Event e;e.decision=j;e.reason=reason;if(!v11_event_cb(aovl_source_month(q[j].t)%12+1,reason,v11_clock.x.data(),e.x.data()))throw std::logic_error("V11 event frozen heads");event_union(q,j,nullptr,&e,e.proposal);v12.decision(q,j,reason,v11_clock.x.data(),e.proposal.data());v11_event_pending.insert(v11_events.size());event_agenda.expect(v11_events.size());v11_events.push_back(e);}{auto timing=profiling.time(10);v13.observe(q,j,nat?0:reason?1:2,v12,evidence);}{auto timing=profiling.time(11);v14.observe(q,j,v13,evidence);}{auto timing=profiling.time(12);v15.observe(q,j,v14,v13,evidence);}{auto timing=profiling.time(13);v16_observe(q,j);}// One received-prefix transition, five independent policy authorities.
+-  int pm=aovl_source_month(q[j].t);if(pm!=policy_month){policy_month=pm;policy_quotes.clear();}
+-  policy_quotes.refresh(q);const auto before=policy_quotes;policy_quotes.receive(q,j);
+-  {auto timing=profiling.time(14);v17.observe(q,j,v14,v16,evidence,pm,before,policy_quotes);}
+-  v18.frontier(j,pm);if(v17.issued_now()||!v17.labels_now().empty()){auto timing=profiling.time(15);v18.observe(q,j,v17,evidence,pm,before,policy_quotes);}
+-  {auto timing=profiling.time(16);v19.observe(q,j,v17,evidence,pm,before);}
+-  {auto timing=profiling.time(17);v20.observe(q,j,v19,v17,pm,before,policy_quotes);}
++  if(!late_pretraining)return;auto&g=*late_pretraining;
++  int pm=aovl_source_month(q[j].t);if(pm!=g.policy_month){g.policy_month=pm;g.policy_quotes.clear();}
++  g.policy_quotes.refresh(q);const auto before=g.policy_quotes;g.policy_quotes.receive(q,j);
++  {auto timing=profiling.time(14);g.v17.observe(q,j,v14,v16,evidence,pm,before,g.policy_quotes);}
++  g.v18.frontier(j,pm);if(g.v17.issued_now()||!g.v17.labels_now().empty()){auto timing=profiling.time(15);g.v18.observe(q,j,g.v17,evidence,pm,before,g.policy_quotes);}
++  {auto timing=profiling.time(16);g.v19.observe(q,j,g.v17,evidence,pm,before);}
++  {auto timing=profiling.time(17);g.v20.observe(q,j,g.v19,g.v17,pm,before,g.policy_quotes);}
+   // V19 and V20 both consume the previous-quote flow. Advance exactly once after both.
+-  v19.commit_flow(q[j],before);
+-  {auto timing=profiling.time(18);v21.observe(q,j,v20,v17,v18,evidence,pm,before);}}
++  g.v19.commit_flow(q[j],before);
++  {auto timing=profiling.time(18);g.v21.observe(q,j,g.v20,g.v17,g.v18,evidence,pm,before);}}
+  template<class Students> void publish_events(Students&){if(!v11_event_cb)return;for(auto k:v11_event_publish_ready)event_teachers.push_back(k);v11_event_publish_ready.clear();}
+  template<class Students> size_t event_count(const Students&ss,int r,int s,int t,int ts)const{if(!v11_event_cb||r<0||r>2||s<0||s>1||t<-2||t>2||t==r||ts<0||ts>1)return 0;return t==-2?v11_events.size():event_teachers.size();}
+  template<class Students> bool event_read(const Students&ss,int r,int s,int t,int ts,int k,int64_t c,int64_t*m,double*x,int32_t*y,int32_t*p,int32_t*f)const{if(k<0||size_t(k)>=event_count(ss,r,s,t,ts)||c>received||c<0||!m||!x||!y||!p||!f)return false;if(t!=-2&&!event_teachers.contains(k))return false;size_t id=t==-2?size_t(k):event_teachers[k];if(!v11_events.contains(id))return false;const auto&e=v11_events[id];if(e.decision>c||(t>=-1&&(e.teacher<0||e.teacher>=c)))return false;m[0]=e.decision;m[1]=e.fill<=c?e.fill:-1;m[2]=e.reason;m[3]=e.ready>=0&&e.ready<=c?e.ready:-1;m[4]=e.teacher>=0&&e.teacher<=c?e.teacher:-1;m[5]=m[3]>=0?e.valid:-1;std::copy(e.x.begin(),e.x.end(),x);std::copy(e.proposal.begin(),e.proposal.end(),p);if(m[1]>=0)std::copy(e.final.begin(),e.final.end(),f);else std::fill(f,f+14,-2);if(m[3]>=0)std::copy(e.y.begin(),e.y.end(),y);else std::fill(y,y+2,-100000);return true;}
+@@ -538,7 +549,7 @@
+ 
+  for(;seen<dual.size();++seen){const auto&a=dual.actual[seen];const auto&l=loss.anchor_at(seen);if(a.id!=l.id||a.fill!=l.fill||a.side!=l.side||a.units!=l.units||a.ms!=l.ms||a.bid!=l.bid||a.ask!=l.ask)throw std::logic_error("AOVL anchor mismatch");auto&f=frames.at(a.id/2);if(f.decision!=a.fill-1)throw std::logic_error("AOVL source missing at actual anchor");Record z;z.id=a.id;z.fill=a.fill;z.decision=f.decision;z.actual_side=a.side;z.units=a.units;records.push_back(z);pending.insert(seen);}
+  for(auto it=pending.begin();it!=pending.end();){size_t k=*it;if(k<dual.first_index()){it=pending.erase(it);continue;}auto&z=records[k];const auto&a=dual.actual[k];const auto&p=dual.perfect[k];const auto&l=loss.virtual_at(k);if(!(z.path_ready<0&&p.mature>=0))advance_v4path(q,j,a.fill,z.v4path);std::array<std::array<bool,2>,3> before{};for(int b=0;b<3;b++)for(int s=0;s<2;s++)before[b][s]=available(z,b,s);
+-  if(z.actual_ready<0&&a.settle>=0){if(a.settle!=j||a.total_cash!=a.unit_cash*a.units)throw std::logic_error("AOVL actual settlement");z.actual_ready=j;z.actual_cash=a.unit_cash;if(v21.enabled()&&hgobserved::observed_path(q,a,z.observed)){if(v21.observed_basis(a.fill-1,z.observed.basis.data())&&v21.observed_target(a.side,z.observed.raw.data(),z.observed.cols.data(),z.observed.payload.data()))z.observed.ready=j;else z.observed.reason=6;}}
++  if(z.actual_ready<0&&a.settle>=0){if(a.settle!=j||a.total_cash!=a.unit_cash*a.units)throw std::logic_error("AOVL actual settlement");z.actual_ready=j;z.actual_cash=a.unit_cash;if(late_pretraining&&late_pretraining->v21.enabled()&&hgobserved::observed_path(q,a,z.observed)){if(late_pretraining->v21.observed_basis(a.fill-1,z.observed.basis.data())&&late_pretraining->v21.observed_target(a.side,z.observed.raw.data(),z.observed.cols.data(),z.observed.payload.data()))z.observed.ready=j;else z.observed.reason=6;}}
+   if(z.path_ready<0&&p.mature>=0){if(p.mature!=j||l.mature!=j||q[j].t<=a.ms+30000)throw std::logic_error("AOVL strict received witness");auto packet=mature(q,j,a.fill,frames.at(a.id/2).r2.data(),true);z.path=packet.v1;z.meta=packet.v1meta;++v1_maturity_calls;if(!z.meta[1]||z.meta[4]>j)throw std::logic_error("V1 native witness");if(early_check){Path rp{};Meta rm{};if(oracle(q,j+1,a.fill,rp.data(),rm.data())!=1||!tl_chrono::same(rp,z.path)||rm!=z.meta)throw std::logic_error("V1 fused oracle parity");++v1_oracle_checked;}advance_v4path(q,j,a.fill,z.v4path,&packet);z.path_ready=j;z.raw_valid=z.meta[0]>0;z.strict_valid=p.strict_covered&&l.strict_covered;for(int s=0;s<2;s++){z.strict_profit[s]=p.strict_peak[s];z.strict_loss[s]=-l.strict_peak[s];}if(exec){z.exec=packet.exec;z.exits=packet.exits;z.exec_ready=true;}
+    if(z.raw_valid){for(int s=0;s<2;s++){auto*x=z.path.data()+12*s;if(x[0]!=p.peak[s]||x[1]!=p.exit[s]||x[3]!=-l.peak[s])throw std::logic_error("V1 raw extrema mismatch");}}
+    if(r1label){z.r1_label=packet.r1;z.r1_meta=packet.meta;z.r1_label_ready=j;z.r1_valid=z.r1_meta[0]&&z.r1_meta[1]<=2000;if(z.r1_valid)for(int s=0;s<2;s++)if(z.r1_label[s*12]!=z.path[s*12])throw std::logic_error("R1 native peak mismatch");}}
+@@ -568,7 +579,7 @@
+    v11_events.pop_front();
+  }
+  while(!event_teachers.empty()&&!v11_events.contains(event_teachers.front()))event_teachers.pop_front();
+- v21.retire(q,stable);v20.retire(q,stable);v19.retire(q,stable);v18.retire(q,stable);v17.retire(q,stable);
++ if(late_pretraining){auto&g=*late_pretraining;g.v21.retire(q,stable);g.v20.retire(q,stable);g.v19.retire(q,stable);g.v18.retire(q,stable);g.v17.retire(q,stable);}
+  while(!probes.empty()){
+   size_t k=probes.first_index();auto&p=probes.front();
+   if(p.fill<0||stable-q[p.fill].t<=120000)break;
+@@ -582,7 +593,7 @@
+  while(!delivered_labels.empty()&&delivered_labels.begin()->first<fence)delivered_labels.erase(delivered_labels.begin());
+  }
+  template<class Students> bool decision_read(const Students&students,int r,int s,int index,int64_t cutoff,int64_t*out,double*hist,float*r1out)const{return false;}
+- template<class Students> size_t observed_count(const Students&ss,int r,int rs,int t,int ts)const{if(!v21.enabled()||r<0||r>2||rs<0||rs>1||t<-1||t>2||t==r||ts<0||ts>1||(r!=0&&t!=0))return 0;const auto&l=ss[r].aovl_source.sides[rs];const auto&v=t<0?l.own:l.incoming[t][ts];size_t n=0;for(auto k:v)if(records[k].observed.ready>=0)++n;return n;}
++ template<class Students> size_t observed_count(const Students&ss,int r,int rs,int t,int ts)const{if(!late_pretraining||!late_pretraining->v21.enabled()||r<0||r>2||rs<0||rs>1||t<-1||t>2||t==r||ts<0||ts>1||(r!=0&&t!=0))return 0;const auto&l=ss[r].aovl_source.sides[rs];const auto&v=t<0?l.own:l.incoming[t][ts];size_t n=0;for(auto k:v)if(records[k].observed.ready>=0)++n;return n;}
+  template<class Students> bool observed_read(const Students&ss,int r,int rs,int t,int ts,int index,int64_t c,int64_t*m,float*x,float*raw,float*y,int32_t*cols)const{if(index<0||size_t(index)>=observed_count(ss,r,rs,t,ts)||c<0||c>received||!m||!x||!raw||!y||!cols)return false;const auto&l=ss[r].aovl_source.sides[rs];const auto&v=t<0?l.own:l.incoming[t][ts];for(auto k:v){const auto&z=records[k];const auto&o=z.observed;if(o.ready<0)continue;if(index--)continue;if(o.ready>=c||maturity(z,r)>=c||(t>=0&&maturity(z,t)>=c))return false;auto cash=[&](int b,int s){return b==0?z.actual_cash:int64_t(z.path[s*12+(b==1?0:3)]);};m[0]=z.id;m[1]=z.fill;m[2]=z.decision;m[3]=o.ready;m[4]=z.actual_side;m[5]=o.duration;m[6]=z.actual_cash;m[7]=z.units;m[8]=r;m[9]=rs;m[10]=t;m[11]=ts;m[12]=t<0?-1:maturity(z,t);m[13]=t<0?0:cash(t,ts);m[14]=maturity(z,r);m[15]=cash(r,rs);std::copy(o.basis.begin(),o.basis.end(),x);std::copy(o.raw.begin(),o.raw.end(),raw);std::copy(o.payload.begin(),o.payload.end(),y);std::copy(o.cols.begin(),o.cols.end(),cols);return true;}return false;}
+  // R99 original three-book target domains, with a strict 120s received window.
+  // No hypothetical targets enter Actual; no fitted state is modified here.
+--- a/lineage/native_cooperation/range_books.hpp
++++ b/lineage/native_cooperation/range_books.hpp
+@@ -19,7 +19,10 @@
+   if(i&&q[i].t-q[i-1].t>2000)++gaps;
+   // Clear time-expired slots. Avoid writing a slot twice if the current
+   // received quote will overwrite it. The cap is never resized.
+-  while(front<i&&q[front].t<q[i].t-TTL){if(front%cap!=i%cap)insert(front,{});++front;++time_retired;}
++  // Range() validates [front,next) and decomposes only those slots.
++  // Overwrite the retired slot on reuse; clearing it would update the same
++  // tree a second time with no observable effect on any permissible range.
++  while(front<i&&q[front].t<q[i].t-TTL){++front;++time_retired;}
+   while(i-front>=cap){++front;++count_retired;} // overwritten by this quote
+   insert(i,Extreme::value(q[i]));++next;peak=max(peak,next-front);
+  }
+--- a/lineage/native_late_source/configure_late.py
++++ b/lineage/native_late_source/configure_late.py
+@@ -103,7 +103,7 @@
+         else:
+             self.current16=v16.rows=CurrentV16(A);v16.r99_query_count=Counter();v16.r99_connection=None
+             from r99_book_connection import ORIGINS
+-            from lazy_publication import Publication
++            from production_source_port import Publication
+             self.publication=Publication()
+             @ns['V16POL']
+             def publish(*args):
+@@ -111,7 +111,6 @@
+                     assert policy(*args)
+                     m,d=args[:2];v16.month=m
+                     row=self.current16.publish(d)
+-                    v16.r99_query_count.update(ORIGINS)
+                     self.publication.offer(v16,row)
+                     return 1
+                 except BaseException:
+--- a/lineage/native_source_graph/run_graph.py
++++ b/lineage/native_source_graph/run_graph.py
+@@ -77,7 +77,7 @@
+  p=json.loads((here/(a.tag+'.paired.json')).read_text())
+  assert p['source_rows']==len(w)==result['offers']
+  assert p['source_selected']==w.selected==p['qualified_offers']
+- result.update(wall_s=time.perf_counter()-begin,paired=p,source_stream=True,source_input_archive=False,graph=graph.receipt(),callback_initialization_s=setup,advance_s=advance_time,advance_qps=a.n/advance_time)
++ result.update(source_plane=os.getenv('TL_SOURCE_PLANE','full-pretraining'),wall_s=time.perf_counter()-begin,paired=p,source_stream=True,source_input_archive=False,graph=graph.receipt(),callback_initialization_s=setup,advance_s=advance_time,advance_qps=a.n/advance_time)
+  (here/(a.tag+'.source.json')).write_text(json.dumps(result,indent=2)+'\n')
+  print(json.dumps(dict(offers=len(w),selected=p['source_selected'],wall_s=result['wall_s'],paired=p),indent=2))
+ finally:
+--- /dev/null
++++ b/lineage/production_owner/README.md
+@@ -0,0 +1,27 @@
++# Production authority separation — 2026-12-24
++
++Parent: 4e26d17cbbf1bf8bf0476fb66f6d32e38f187565; verified parent bundle SHA256 a32cc6bd3470b574dd866eeca38be11b8498e487dd179e68cd88c9380e849b85. Unpromoted engineering candidate.
++
++## Dependency audit and boundaries
++
++- Actual broad order side is computed from the existing 1714-coordinate DataPlane, additive frozen heads, inherited economic bank, and rolling independent BUY/SELL parent residual. The broad Recip::infer result went only to peer receipts and edge_available; its cross-moment updates, own Actual forecast, Pub and Peer payloads, early virtual range, and RGeometry reason clock feed that disconnected survey, not chosen order side, source advice, protection or account. The active native source reciprocal routes, independent Actual/Profit/Loss book views and bank weights are distinct and unchanged. No new training. Removed the disconnected survey, not the native cooperative authorities.
++- H06 research shadow scan, broad R61 receipt-only inference, broad basis hash and standalone hindsight teacher/extract/replay code are excluded from the serving-owner compilation. Original source code and parent checkpoint retain reproducible research, but no optional archive is executable in the redesigned owner. R61 live source specialists are unchanged. Optional bounded action witnesses hash only existing actual serving events for explicit QA.
++- The source Python R99 port had no authorized independent shadow provider. Current snapshot/readback, fill-anchor and gap clocks, unmaterialized 54-origin query enumeration, empty variant observer, all were disconnected from execution. A current-identity bridge now rejects any unauthorized future provider and delivers the protected native decision without manufacturing alternate candidates. Native source book evidence and adviser publications still bind normally. No historical source queries, not a data archive.
++- Broad virtual evidence retains exactly the independently computed late peak and adverse path that the rolling parent actually consumes. Raw ledger quote identities expire by 120 seconds MARKET TIME or 1200 quotes, whichever comes first; 550 is informational. Range-tree updates on expired slots removed: all query intervals validate the active frontier, retired bytes cannot be read by an authorized interval and are overwritten on reuse. Fixed 1200-slot derived extrema, not an archive; no stale access. No changes to R03, lot, balance or frozen model weights.
++- V17–V21 are not generic diagnostics. Their V20/R132 and V21/R145 consumers explicitly call themselves pretraining readers with no original order authority. The protected V16 source returns its original selected policy at index 28 before the downstream branch. The isolated dependency probe compared actual native output with those five binds omitted, then the production source was refactored into an independent, lazily allocated pretraining plane. It is retained (including actual observed-path specialist target) in full-pretraining mode. Serving mode does not create the plane or poll it at all. This is NOT permission to delete the concepts, nor is serving replay evidence that they have been trained or promoted. Future integration must explicitly bind causally authorized trained specialist output to a real consumer. The default remains full-pretraining to protect completeness of developmental runs; serving is an explicit decision-path-only replay. Both are frozen replays, not optimization or training.
++- A failed compile was fixed: late holder deep-copies its allocated state on legacy clone exactly as the prior by-value graph; no sharing of mutable training state. V21 observed actual-path generation and count/read preserved when allocated. Protected runtime untouched.
++
++## Reproduce
++
++Use pinned Python runtime and protected input, as in parent checkpoint. Rebuild the full native source with python lineage/chronological_delivery/build.py /fresh/private/stage --runtime /protected/triple_ledger_cumulative and copy the generated source .so to candidate/engine_aovl_historical_independence.so. Build downstream with python lineage/single_execution_owner/build_owner.py. Seal via python lineage/production_owner/seal.py. Use restore_and_run.py; default source-plane full-pretraining, explicit --source-plane serving excludes ONLY the currently unconsumed downstream pretraining population. No archive output or actual fitting in either; use isolated earlier research checkpoint for historical reference, not production. Native source and serving owner artifacts must ship together. External compare.py tests proof of selected policy + execution, not profitability. test_virtual.cpp checks exact long-run BUY/SELL parent profit/loss state and random active-window extrema. No system promotion until 30k full inherited QPS, genuine training, held-out economic survival and MT5 qualification.
++
++## Measured QC (same input ranges and frozen configuration)
++
++| Real quotes | Parent E2E QPS | Final full-pretraining E2E QPS | Final explicit serving E2E QPS | Checks, each candidate |
++|---:|---:|---:|---:|---:|
++| 90,000 | 4,891.36 | 5,021.81 | 6,515.07 | 52/52 |
++| 450,000 | 5,768.89 | 5,534.02 | 7,341.83 | 35/35 |
++
++The 450k full-pretraining replay is 4.07% slower, not an accepted throughput breakthrough. The serving replay is 27.26% faster and does not imply a trained V17–V21 replacement. Comparison includes 3 intentional absent debug witnesses on the 90k run, rather than claiming equality for removed diagnostic rows. The 450k full-pretraining result still spent 15.698s summed late specialist timers; the serving plane performed zero V17–V21 callbacks and allocated zero late-plane bytes (full plane struct 483,192 bytes, excluding dynamic storage). Parent summed timers 15.014s over 1,874,610 V17–V21 calls. These were research pretraining consumers, not active order authority. The broad predictor and paired native execution remain 11.945s and 9.785s in full-pretraining. Peak process RSS 396.48 MiB parent, 396.12 MiB full, 385.77 MiB serving. This does not prove a long-run memory plateau. The 450k ledger peak was 1,050; 24k synthetic burst capped at 1,200 and retired 22,800 by count, censored 175. The 550k unit comparison preserved legal extrema and parent profit/loss evidence exactly. In both long real replays, 2,683 fills/settlements, balance $7.13 from $500, so economic survival is not met. No change to trading policy or fitting. No promotion. End-to-end QPS here measures replay-stage wall (excluding initialization); absolute target 30k remains unmet.
++
++Next: a separately compiled nonarchival training consumer should stream newly matured evidence to model fitting/checkpointing without retaining diagnostic row populations inside the EA. Then explicitly authorize V17–V21 outputs and benchmark all authorized intelligence. Continue shared inference and execution transition work. The inherited source/replay harness still contains research hooks; this checkpoint is not a single stripped MT5 EA or proof that all diagnostic mechanisms have been removed.
+--- /dev/null
++++ b/lineage/production_owner/compare.py
+@@ -0,0 +1,24 @@
++import json,sys
++from pathlib import Path
++r,rt,c,ct=sys.argv[1:5]
++r=Path(r)/'lineage/native_source_graph';c=Path(c)/'lineage/native_source_graph'
++def read(path,tag,suffix):return json.loads((path/(tag+suffix)).read_text())
++checks={}
++removed=['.peer.witness','.r61.witness','.h06.witness']
++for p in sorted(r.glob(rt+'.*')):
++ suffix=p.name[len(rt):]
++ if suffix in removed:
++  checks['removed'+suffix]=not (c/(ct+suffix)).exists();continue
++ if suffix.endswith('.witness') or suffix in ('.account','.corrective.account','.rolling.json','.ledger_window.json','.market.json','.hftshare.json','.protection.json','.paired.json'):
++  q=c/(ct+suffix);checks[suffix]=q.exists() and p.read_bytes()==q.read_bytes()
++a=read(r,rt,'.json');b=read(c,ct,'.json')
++for k in ['quotes','candidates','issued','entries','settled','end_balance_cents','virtual_censored','virtual_pending','h7_native_events','h9_native_events','h9_authority_requests','h7_menu_actions','h9_menu_actions']:
++ checks['native.'+k]=a[k]==b[k]
++checks['mature_parent_virtual']=a['maturity'][1]==b['parent_virtual_maturities']
++x=read(r,rt,'.source.json');y=read(c,ct,'.source.json')
++for k in ['quotes','offers','coverage','entries','original_source_callbacks','external_offer_rows_supplied','fit_called','retrospective_direction','month','final_month','route_bank']:
++ checks['source.'+k]=x[k]==y[k]
++checks['source.recipient_queries_removed']=x['recipient_queries']>0 and y['recipient_queries']==0
++checks['serving_only']=b['production_only'] and not b['disconnected_reciprocal_observer'] and not b['research_h06_and_basis_hash'] and b['r61_packets']==0
++d=dict(checks=checks,matched=sum(checks.values()),expected=len(checks),pass_all=all(checks.values()),parent_end_to_end_qps=a['quotes']/x['wall_s'],candidate_end_to_end_qps=b['quotes']/y['wall_s'],parent_native_qps=a['qps'],candidate_native_qps=b['qps'],removed_recipient_query_addresses=x['recipient_queries'])
++print(json.dumps(d,indent=2));sys.exit(not d['pass_all'])
+--- /dev/null
++++ b/lineage/production_owner/make_receipt.py
+@@ -0,0 +1,25 @@
++"""Generate aggregate receipt from external, matched replay workspaces; no event history copied."""
++import ast,json,re,sys
++from pathlib import Path
++w=Path(sys.argv[1]).resolve()
++b=Path(__file__).resolve().parents[2]
++def read(name):return json.loads((w/name).read_text())
++def result(tag):
++ p=w/tag/'lineage/native_source_graph'
++ x=json.loads((p/(tag+'.json')).read_text());s=json.loads((p/(tag+'.source.json')).read_text())
++ log=(w/(tag+'.log')).read_text()
++ mem=w/(tag+'.memory.json')
++ return dict(quotes=x['quotes'],end_to_end_qps=x['quotes']/s['wall_s'],native_qps=x['qps'],elapsed_s=s['wall_s'],entries=x['entries'],settled=x['settled'],end_balance_cents=x['end_balance_cents'],fit_called=s['fit_called'],source_plane=s.get('source_plane','inherited'),window=json.loads((p/(tag+'.ledger_window.json')).read_text()),
++  late_allocation=re.findall(r'^LATE_PRETRAINING_PLANE allocated=(\d+) bytes=(\d+)',log,re.M),
++  specialist_profile={k:dict(calls=int(n),seconds=int(ns)/1e9) for k,n,ns in re.findall(r'^UPSTREAM_PROFILE (\S+) calls=(\d+) ns=(\d+)',log,re.M)},
++  owner_phase_ns=ast.literal_eval(re.search(r'^WHOLE_OWNER_PHASE_NS (.+)$',log,re.M)[1]) if re.search(r'^WHOLE_OWNER_PHASE_NS (.+)$',log,re.M) else {},
++  peak_process_rss_bytes=json.loads(mem.read_text())['peak_rss'] if mem.exists() else None,
++  late_report=[line for line in log.splitlines() if re.match(r'^(?:V17|V18|V19|V20|V21)[_ ]',line)][:40])
++v=dict(checkpoint='production_authority_separation_20261224',parent_commit='4e26d17cbbf1bf8bf0476fb66f6d32e38f187565',parent_sha256='a32cc6bd3470b574dd866eeca38be11b8498e487dd179e68cd88c9380e849b85',status='unpromoted_research_candidate',default_source_plane='full-pretraining',serving_explicit=True,full_population=False,fit_performed=False,mt5_qualified=False,walk_forward_qualified=False,absolute_qps_target=30000,trade_ledger_ttl_ms=120000,trade_ledger_quote_cap=1200,normal_benchmark=550,results={t:result(t) for t in ('ref90','ref450','finalfull90','finalfull450','finalserve90','finalserve450','finalstress')},
++ parity_90k=read('finalfull90.parity.json'),parity_450k=read('finalfull450.parity.json'),serving_parity_90k=read('finalserve90.parity.json'),serving_parity_450k=read('finalserve450.parity.json'),virtual_oracle=(w/'virtual_test.log').read_text().strip(),removed_debug_output=['peer','r61','h06'],limitations=['Matched frozen replay does not establish behavioral equivalence on all future data or profitability.','Serving excludes V17–V21 not authorized for active order decisions: preserved full-pretraining plane, not a trained replacement.','R132/R145 need causal model binding and an external streaming matured-event training path.','No full-population run or MT5 build. Absolute QPS and inherited account survival fail.','Source wrapper and legacy research symbols remain outside the dedicated downstream serving binary; a fully stripped single EA is not yet built. Full sustained multi-month memory plateau remains unverified.','External QC monitors and logging overhead included in measured stage profile; measured end-to-end QPS is replay-stage wall, excluding bundle setup.'])
++for k in ('parity_90k','parity_450k','serving_parity_90k','serving_parity_450k'):assert v[k]['pass_all'],k
++for tag in ('finalserve90','finalserve450'):
++ a=v['results'][tag];assert a['late_allocation']==[('0','0')] and not any(k in a['specialist_profile'] for k in ('V17','V18','V19','V20','V21'))
++for tag in ('finalfull90','finalfull450'):assert v['results'][tag]['late_allocation'][0][0]=='1'
++assert v['results']['finalstress']['window']['peak']==1200 and v['results']['finalstress']['window']['count_retired']==22800
++(b/'receipts/production_authority_receipt.json').write_text(json.dumps(v,indent=2)+'\n')
+--- /dev/null
++++ b/lineage/production_owner/rewrite.py
+@@ -0,0 +1,63 @@
++"""Compile a live-only broad owner from the frozen driver.
++
++The archived parent owns the disconnected research forecast and extraction
++program. This build preserves order, source, policy and matured parent inputs;
++no shadow reciprocal survey, R61 receipt inference or H06 diagnostic scans.
++"""
++def production(s):
++ def exact(a,b):
++  nonlocal s
++  assert s.count(a)==1,(a,s.count(a))
++  s=s.replace(a,b)
++ # Driver body receives actual order events; the observer-only Recip sink
++ # had no path to any execution or model decision.
++ exact('struct Issue {int d=-1,side=-1,group=0,ordinal=-1;I issued=0;Pub pub;};',
++       'struct Issue {int d=-1,side=-1,ordinal=-1;};')
++ exact(' Recip& links;op_sink::ReceiptSink output;',' op_sink::ReceiptSink output;')
++ exact('bool publish_actual=true;Owner* owner=nullptr;', 'Owner* owner=nullptr;')
++ exact(' Receiver(Recip&r,const string&out,bool publish=true):links(r),publish_actual(publish),output(out+".lifecycle",ios::binary){}',
++       ' Receiver(const string&out):output(out+".lifecycle",ios::binary){}')
++ a=s.index('   EventEvidence x{');b=s.index('r.active=false;++r.settled;',a)
++ s=s[:a]+'   '+s[b:]
++ # Replace the full research prediction/receipt graph by one serving-only
++ # projection; all additive heads and frozen legacy economics stay identical.
++ a=s.index('struct R61Packet {');b=s.index('struct SessionWindowNative',a)
++ s=s[:a]+'''#include "../production_owner/virtual.hpp"
++struct Prediction {
++ DataPlane p;InheritedBank heritage;Additive model;SharedDirection&books;
++ int parent_group=0;double pred[2]{};
++ Prediction(const Q*q,const string&models,const string&weights,SharedDirection&b):p(q),heritage(models),model(weights),books(b){}
++ bool update(Q q,int&chosen){
++  if(!p.next(q))return false;
++  bool eligible=q.t>=1780272000000LL;auto f=p.make(&heritage,eligible);auto y=model.predict(f);double score[2];
++  for(int s=0;s<2;s++){auto*z=y.data()+s*T;score[s]=z[0]+.7*z[1]+.6*z[2]+.5*z[3]+.9*(z[4]-.5)+.20*z[7];}
++  double ld=eligible?.25*(f.legacy[5]-f.legacy[4])+.55*(f.legacy[11]-f.legacy[10])+.20*(f.legacy[17]-f.legacy[16]):0;
++  int g=sourceGroup(f.sources,f.primary);double a=score[0]+books.profit(g,0),b=score[1]+.4*clip(ld,-3,3)+books.profit(g,1);chosen=better(a,b);parent_group=g;pred[0]=y[0];pred[1]=y[T];return true;
++ }
++};
++'''+s[b:]
++ exact('Recip links;SharedDirection parent;Receiver sink(links,out);sink.owner=&owner;FastVirtual virt(q);HoldFrames hold(q,out);\n R61Packet r61(argv[10],argv[11],stoi(argv[12]),out);Prediction predictor(q,argv[7],argv[5],argv[6],links,r61,parent);',
++       'SharedDirection parent;Receiver sink(out);sink.owner=&owner;ProductionVirtual virt(q);Prediction predictor(q,argv[5],argv[6],parent);')
++ exact('Receiver correction(links,out+".corrective",false);','Receiver correction(out+".corrective");')
++ exact('sink.pending={i-1,src.chosen,0,ord,q[i-1].t,{}};','sink.pending={i-1,src.chosen,ord};')
++ exact('mark(0);links.expire(q[i].t);','mark(0);')
++ exact('virt.advance(i,links,&parent);mark(3);hold.advance(i,sink);mark(4);','virt.advance(i,parent);mark(3);mark(4);')
++ exact('int side;uint64_t hash;Pub pub{};Peer peer{};\n  bool broad=predictor.update(q[i],side,hash,pub,peer);','int side;\n  bool broad=predictor.update(q[i],side);')
++ exact('op_sink::ReceiptSink trace(out+".pred",ios::binary),peers(out+".peer",ios::binary);uint64_t candidates=0,edges[3][3]{};',
++       'op_sink::ReceiptSink trace(out+".pred",ios::binary);uint64_t candidates=0;')
++ a=s.index('   int64_t rec[]={i,q[i].t,side,');b=s.index('\n   }\n  if(i+1<n&&broad)',a)
++ s=s[:a]+'''   // Bounded decision witness is only constructed when external QC requests it.
++   if(op_sink::witness()){int64_t rec[]={i,q[i].t,side,predictor.p.prior.events,predictor.p.heritage.mask,0};trace.write((char*)rec,sizeof rec);}
++   ++candidates;
++   virt.add(i,predictor.parent_group,predictor.pred[0],predictor.pred[1]);'''+s[b:]
++ exact('sink.pending={i,side,predictor.geom.reason,ord,q[i].t,pub};','sink.pending={i,side,ord};')
++ # Diagnostic graph statistics do not justify preserving that graph.
++ a=s.index(' ofstream receipt(out+".json");');b=s.index('\n cerr<<n',a)
++ orig=s[a:b]
++ start=orig[:orig.index('<<",\\"maturity\\":')]
++ start+='<<",\\"production_only\\":true,\\"disconnected_reciprocal_observer\\":false,\\"research_h06_and_basis_hash\\":false,\\"r61_packets\\":0,\\"parent_virtual_maturities\\":"<<parent.state.published<<",\\"virtual_censored\\":"<<virt.censored<<",\\"virtual_pending\\":"<<virt.pending.size()<<",\\"h7_native_events\\":"<<hft.h7<<",\\"h9_native_events\\":"<<hft.h9<<",\\"h9_authority_requests\\":"<<hft.h9requests<<",\\"h7_menu_actions\\":"<<hft.h7menus<<",\\"h9_menu_actions\\":"<<hft.h9menus<<"}\\n";'
++ s=s[:a]+start+s[b:]
++ # Production ABI cannot accidentally run in archive mode.
++ exact('if(!source||n<2)return nullptr;','if(!source||n<2||!op_sink::operational())return nullptr;')
++ # Do not link the offline H06 scan or legacy training extraction into the executable.
++ return s
+--- /dev/null
++++ b/lineage/production_owner/seal.py
+@@ -0,0 +1,20 @@
++from pathlib import Path
++import hashlib,json
++b=Path(__file__).resolve().parents[2];p=b/'manifest.json';m=json.loads(p.read_text())
++def sha(x):return hashlib.file_digest(x.open('rb'),'sha256').hexdigest()
++c=b/'lineage/upstream_redesign/owner_catalog.json';d=json.loads(c.read_text())
++for bank in d['bundles']:
++ for k in bank['lineage_pins']:
++  if k=='single_execution_owner/owner.so':bank['lineage_pins'][k]=sha(b/'lineage'/k)
++c.write_text(json.dumps(d,indent=2)+'\n')
++m['checkpoint']='production_authority_separation_20261224'
++m['candidate_status']='production_architecture_research_candidate_qc_pending'
++m['validation']={'status':m['candidate_status'],'promotion':False}
++r=b/'receipts/production_authority_receipt.json'
++if r.exists():
++ v=json.loads(r.read_text());assert all(v[k]['pass_all'] for k in ('parity_90k','parity_450k','serving_parity_90k','serving_parity_450k'))
++ m['candidate_status']='production_architecture_exact_trading_parity_absolute_speed_and_economics_unmet'
++ m['validation']={'status':m['candidate_status'],'receipt':str(r.relative_to(b)),'promotion':False,'walk_forward':'unproven','mt5':'unqualified','full_population':'pending'}
++m['production_authority_contract']={'parent_commit':'4e26d17cbbf1bf8bf0476fb66f6d32e38f187565','trade_ledger_ttl_ms':120000,'trade_ledger_quote_cap':1200,'normal_benchmark':550,'archival_reference_separate':True,'active_source_native_reciprocal_unchanged':True,'broad_disconnected_reciprocal_survey_removed':True,'source_python_shadow_query_port_removed':True,'R03_changed':False,'model_pins_changed':False,'default_source_plane':'full-pretraining','explicit_serving_allocates_late_graph':False,'V17_V21_concepts_retained':True,'training_performed':False}
++m['files']={str(f.relative_to(b)):sha(f) for f in sorted(b.rglob('*')) if f.is_file() and f!=p and '__pycache__' not in f.parts}
++p.write_text(json.dumps(m,indent=2)+'\n')
+--- /dev/null
++++ b/lineage/production_owner/source_port.py
+@@ -0,0 +1,50 @@
++"""Current-identity bridge, not a research adviser/query archive.
++
++Frozen authorized independent native source banks are already bound through
++ForwardEntryBank and hg_owner_book_views. The optional Python independent
++provider is unbound; activating it requires a separate causal training build.
++"""
++class Port:
++    def __init__(self,engine,handle,q,month,f,s):
++        if f or s:raise RuntimeError('production requires live source identities')
++        self.q=q;self.month=month;self.calls=0;self.reference_checks=0
++        self._query_count=0;self.latest_records=();self.fold_transitions=[]
++        self.provider=None;self.publication_sink=None;self._finalized=False
++        self.source=None;self.last=None;self.last_candidate=None;self.last_publications=None
++        self.offer_history=self
++    def __len__(self):return self.calls
++    def append(self,row):
++        d=int(row['d'])
++        if self.last is not None and d<=self.last:raise RuntimeError('source time reversal')
++        self.last=d;self.calls+=1
++    @property
++    def retained_bytes(self):return 0
++    def bind_future_provider(self,*args,**kwargs):
++        raise RuntimeError('training provider cannot bind to frozen production owner')
++
++class Publication:
++    def __init__(self):self.calls=0
++    def offer(self,source,row):
++        port=source.r99_port
++        if not isinstance(port,Port) or port.provider is not None or port.publication_sink is not None or port._finalized or source.month!=port.month:
++            raise RuntimeError('unauthorized production source')
++        d,now=row['d'],row['dt']
++        if int(port.q['t'][d])!=now:raise RuntimeError('source frontier')
++        port.source=source;port.append(row);self.calls+=1
++    def receipt(self):
++        return dict(calls=self.calls,available_query_addresses=0,materialized_queries=0,diagnostic_snapshot_reads=0,duplicate_reference_router_in_production=False,authorized_independent_provider=False)
++
++class CurrentAdmission:
++    """The reference observer has no bound alternative candidate; its exact
++    output is the protected native dual decision. Do not construct 10 missing
++    variant slots, or call a disconnected provider to obtain empty maps."""
++    def __init__(self,n):self.counts={'callbacks':0};self.last=-1;self.port=None
++    def attach(self,port):
++        if not isinstance(port,Port) or self.port is not None:raise RuntimeError('production source attachment')
++        self.port=port
++    def grow_storage(self,n):pass
++    def __call__(self,joint,h,k,d,t,state,parent,dual):
++        if self.port is None or k!=self.counts['callbacks'] or d<=self.last or self.port.last!=d or self.port.provider is not None or self.port.last_candidate is not None:
++            raise RuntimeError('invalid production admission')
++        self.last=d;self.counts['callbacks']+=1
++        return dual
+--- /dev/null
++++ b/lineage/production_owner/test_virtual.cpp
+@@ -0,0 +1,39 @@
++// External research fixture. No executable trading owner or tape export.
++#define TL_PRODUCTION_OWNER
++#include "../reciprocal/directional.cpp"
++#include "../native_cooperation/range_books.hpp"
++#include "virtual.hpp"
++#include <cassert>
++#include <random>
++#include <cstring>
++static uint64_t tested=0,decisions=0,matured=0,censored=0,forced=0;
++static void test(const Q*q,size_t n){
++ FastVirtual ref(q);ProductionVirtual serving(q);SharedDirection a,b;Recip research;
++ std::mt19937 gen(7913);
++ for(size_t i=0;i<n;i++){
++  research.expire(q[i].t);ref.advance(i,research,&a);serving.advance(i,b);
++  assert(ref.market.front==serving.market.front&&ref.market.next==serving.market.next);
++  assert(ref.pending.size()==serving.pending.size()&&ref.censored==serving.censored&&ref.capacity_censored==serving.capacity_censored);
++  assert(a.state.published==b.state.published&&a.state.mature.size()==b.state.mature.size());
++  assert(!memcmp(a.state.er,b.state.er,sizeof(a.state.er))&&!memcmp(a.state.ad,b.state.ad,sizeof(a.state.ad))&&!memcmp(a.state.n,b.state.n,sizeof(a.state.n)));
++  for(int s=0;s<2;s++)for(int g=0;g<6;g++)assert(a.profit(g,s)==b.profit(g,s));
++  if(gen()%7==0){
++   int g=1+gen()%5;double x=(int(gen()%100)-50)*.13,y=(int(gen()%100)-50)*.11;Pub p{};
++   p.ok[0][0][1]=p.ok[0][1][1]=p.ok[1][0][1]=p.ok[1][1][1]=p.ok[2][0][1]=p.ok[2][1][1]=true;
++   ref.add(i,q[i].t,1,p,g,x,y);serving.add(i,g,x,y);++decisions;
++  }
++  if(i%17==0){
++   size_t l=serving.market.front+gen()%(i-serving.market.front+1),r=l+1+gen()%(i-l+1);
++   Extreme oracle{};for(size_t z=l;z<r;z++)oracle=merge(oracle,Extreme::value(q[z]));auto x=serving.market.range(l,r);
++   assert(!memcmp(&x,&oracle,sizeof(x)));
++  }
++ }
++ tested+=n;matured+=a.state.published;censored+=ref.censored;forced+=ref.capacity_censored;
++}
++int main(int argc,char**argv){
++ assert(argc==2);Tape t(argv[1]);assert(t.n>=5465135);test(t.q+5015135,450000);
++ std::vector<Q> q(100000);std::mt19937 rng(771);I time=0;int base=200000;
++ for(size_t i=0;i<q.size();i++){time+=i%10000==0?130001:i<50000?rng()%3:100+rng()%400;base+=int(rng()%21)-10;q[i]={time,base,base+int(2+rng()%8)};}
++ test(q.data(),q.size());assert(forced>0);
++ std::cout<<"PASS quotes="<<tested<<" decisions="<<decisions<<" parent_maturities="<<matured<<" censored="<<censored<<" hard_cap_censored="<<forced<<" exact_parent_profit_and_loss_state=true exact_range_oracle=true\n";
++}
+--- /dev/null
++++ b/lineage/production_owner/virtual.hpp
+@@ -0,0 +1,33 @@
++#pragma once
++// The live broad decision consumes the parent profit residual, NOT the
++// observer's six-edge regression matrix. Keep independent BUY/SELL peak and
++// loss evidence; do not construct disconnected early/late receipt packets.
++struct ProductionVirtual {
++ struct Ticket {size_t d;uint64_t gap;int parent_group;double pred[2];};
++ QuoteRange market;
++ std::deque<Ticket> pending;
++ size_t censored=0,capacity_censored=0;
++ explicit ProductionVirtual(const Q*q):market(q){}
++ void add(size_t d,int grp,double a,double b){
++  if(d+1!=market.next)throw std::runtime_error("virtual issue frontier");
++  pending.push_back({d,market.gaps,grp,{a,b}});
++ }
++ void advance(size_t i,SharedDirection&parent){
++  market.append(i);const Q*q=market.q;
++  while(!pending.empty()){
++   const auto&v=pending.front();size_t f=v.d+1;
++   if(f<market.front){++censored;++capacity_censored;pending.pop_front();continue;}
++   if(f>=i||q[i].t<=q[f].t+30000)break;
++   if(v.gap!=market.gaps||q[i].t-q[f].t<30001){++censored;pending.pop_front();continue;}
++   size_t s15=market.lower(f+1,i,q[f].t+15000),e30=market.upper(f+1,i,q[f].t+30000),l30=market.lower(f+1,i,q[f].t+30000);
++   size_t l15=s15+1;
++   if(l15>=l30){++censored;pending.pop_front();continue;}
++   auto late=market.range(l15,l30),all=market.range(f+1,e30);
++   double lp[2]={.01*(late.bmax-q[f].a)-ENTRY_COST,.01*(q[f].b-late.amin)-ENTRY_COST};
++   double ml[2]={min(0.,.01*(all.bmin-q[f].a)-ENTRY_COST),min(0.,.01*(q[f].b-all.amax)-ENTRY_COST)};
++   parent.mature(q[f].t,q[i].t,v.parent_group,v.pred,lp,ml);
++   pending.pop_front();
++  }
++  parent.expire(q[i].t);
++ }
++};
+--- a/lineage/reciprocal/directional.cpp
++++ b/lineage/reciprocal/directional.cpp
+@@ -12,8 +12,10 @@
+ constexpr int sourceBits=22;
+ static_assert(228+324+180+192+72+64+60+370+84+140==DG);
+ constexpr double ENTRY_COST=.02;
++double executable(int s,Q fill,Q q){return .01*(s?fill.b-q.a:q.b-fill.a)-ENTRY_COST;}
++#ifndef TL_PRODUCTION_OWNER
+ struct Teacher {bool valid=false;float y[Y]{};double abspeak[2]{-1e30,-1e30},robust[2]{-1e30,-1e30},minv[2]{1e30,1e30};};
+-double executable(int s,Q fill,Q q){return .01*(s?fill.b-q.a:q.b-fill.a)-ENTRY_COST;}
++
+ // Offline only: next physical quote, strict 15–30s requests and latency robustness.
+ Teacher teacher(const Q*q,size_t n,size_t d){
+  Teacher z;size_t f=d+1;if(f>=n||q[f].t-q[d].t>2000)return z;I end=q[f].t+30000;size_t w=f+1;
+@@ -23,6 +25,7 @@
+  for(int s=0;s<2;s++){double p=executable(s,q[f],q[j+1]);z.abspeak[s]=max(z.abspeak[s],p);if(k250<w&&k1000<w&&q[k250].t<end&&q[k1000].t<end)z.robust[s]=max(z.robust[s],min({p,executable(s,q[f],q[k250]),executable(s,q[f],q[k1000])}));}}
+  if(z.abspeak[0]<-1e20||z.robust[0]<-1e20)return z;z.valid=true;for(int s=0;s<2;s++){auto*y=z.y+s*T;double a=z.abspeak[s];y[0]=clip(a,-20,40);y[1]=a>=1.5;y[2]=a>=3;y[3]=a>=5;y[4]=a==z.abspeak[1-s]?.5:a>z.abspeak[1-s];y[5]=clip(-z.minv[s],0,40);y[6]=z.minv[s]<-3&&a<1.5;y[7]=clip(z.robust[s],-20,40);}return z;
+ }
++#endif
+ struct Frame{array<float,DG>x{};array<float,18> legacy{};int sources=0,primary=0;bool eligible=false;};
+ // Research extraction may construct the sealed legacy reference independently;
+ // the operational owner is compiled fail-closed against the shared native ABI.
+@@ -71,10 +74,12 @@
+ static_assert(sizeof(TrainRow)==(DG+Y+4)*4);
+ float transform(float x){if(!isfinite(x))throw runtime_error("nonfinite source coordinate");return x/(1+abs(x));}
+ int sourceGroup(int mask,int primary){if(primary)return 1;if(mask&3)return 2;if(mask&252)return 3;if(mask&((4095)<<8))return 4;return 5;}
++#ifndef TL_PRODUCTION_OWNER
+ void extract(Tape&t,const string&receipt,size_t limit){
+  DataPlane p(t.q);size_t rows=0,invalid=0,by[6]{};auto start=chrono::steady_clock::now();for(size_t i=0;i<limit;i++){if(!p.next(t.q[i]))continue;auto y=teacher(t.q,limit,i);if(!y.valid){++invalid;continue;}auto f=p.make(nullptr,false);TrainRow row{};for(int k=0;k<DG;k++)row.x[k]=transform(f.x[k]);copy(y.y,y.y+Y,row.y);row.meta[0]=sourceGroup(f.sources,f.primary);row.meta[1]=f.primary;row.meta[2]=f.sources;row.meta[3]=float(i);if(fwrite(&row,sizeof(row),1,stdout)!=1)throw runtime_error("row write");++rows;++by[int(row.meta[0])];}
+  if(fflush(stdout))throw runtime_error("training flush");ofstream o(receipt);o<<"{\"quotes\":"<<limit<<",\"union_offers\":"<<p.unionN<<",\"prior_offers\":"<<p.priorN<<",\"original_clock_offers\":"<<p.original<<",\"valid_teacher\":"<<rows<<",\"censored\":"<<invalid<<",\"peak_market_quotes\":"<<p.heritage.peakQuotes<<",\"seconds\":"<<chrono::duration<double>(chrono::steady_clock::now()-start).count()<<",\"source_counts\":[";for(int k=1;k<=5;k++)o<<(k>1?",":"")<<by[k];o<<"]}\n";
+ }
++#endif
+ struct Head{int width=0;vector<float>w;array<double,Y> eval(const float*x)const{array<double,Y>r{};for(int k=0;k<Y;k++){auto*p=w.data()+k*(width+1);double v=p[0];for(int j=0;j<width;j++)v+=double(p[j+1])*x[j];r[k]=v;}return r;}};
+ struct Additive{
+  array<Head,G>group;array<Head,5>special;float weights[G][T]{};bool calibrated=false;
+@@ -102,8 +107,9 @@
+  double profit(int g,int s)const{return .12*er[0][s]/(n[0]+12.)+.12*er[g][s]/(n[g]+8.);}
+  double loss(int g,int s)const{return .12*ad[0][s]/(n[0]+12.)+.12*ad[g][s]/(n[g]+8.);}
+ };
++int better(double a,double b){return b>a?1:0;}
++#ifndef TL_PRODUCTION_OWNER
+ struct Decision{int32_t ordinal,mask,primary,chosen,raw,legacy,cooperative,adaptive,lossCorrected;float scores[2];};static_assert(sizeof(Decision)==44);
+-int better(double a,double b){return b>a?1:0;}
+ struct Grade{size_t n=0,correct=0,high=0,highCorrect=0,zone=0,oracleZone=0,exclusive=0,exclusiveCorrect=0,tie=0;double sum=0,oracle=0,robust=0,robustOracle=0;void add(const Teacher&t,int s){if(s<0)return;double b=max(t.abspeak[0],t.abspeak[1]);double v=t.abspeak[s];++n;correct+=v>=t.abspeak[1-s];tie+=t.abspeak[0]==t.abspeak[1];high+=b>=1.5;highCorrect+=b>=1.5&&v>=t.abspeak[1-s];zone+=v>=1.5;oracleZone+=b>=1.5;bool excl=(t.abspeak[0]>=1.5)!=(t.abspeak[1]>=1.5);exclusive+=excl;exclusiveCorrect+=excl&&v>=1.5;sum+=v;oracle+=b;robust+=t.robust[s];robustOracle+=max(t.robust[0],t.robust[1]);}
+  void json(ostream&o)const{o<<"{\"n\":"<<n<<",\"correct\":"<<correct<<",\"ties\":"<<tie<<",\"high_n\":"<<high<<",\"high_correct\":"<<highCorrect<<",\"zone\":"<<zone<<",\"oracle_zone\":"<<oracleZone<<",\"exclusive\":"<<exclusive<<",\"exclusive_correct\":"<<exclusiveCorrect<<",\"virtual_peak_sum\":"<<sum<<",\"oracle_peak_sum\":"<<oracle<<",\"robust_peak_sum\":"<<robust<<",\"robust_oracle_sum\":"<<robustOracle<<"}";}
+ };
+@@ -126,3 +132,5 @@
+  else if(m=="replay"){if(argc<7)throw runtime_error("replay args");replay(t,argv[3],argv[4],argv[5],argc>7?min(t.n,size_t(stoull(argv[7]))):t.n,stoi(argv[6])!=0,argc>8?stod(argv[8]):.40);}
+  else if(m=="qc"){size_t n=argc>4?min(t.n,size_t(stoull(argv[4]))):t.n;R123Geometry r;ofstream f(argv[3],ios::binary);for(size_t i=0;i<n;i++){r.advance(t.q[i]);if((i+1)%10000==0||i+1==n){auto x=r.feature();f.write((char*)x.data(),228*4);}}}else throw runtime_error("unknown mode");}
+  catch(exception&e){cerr<<e.what()<<"\n";return 1;}return 0;}
++
++#endif
+--- a/lineage/single_execution_owner/build_owner.py
++++ b/lineage/single_execution_owner/build_owner.py
+@@ -122,6 +122,10 @@
+ extern "C" int64_t owner_stat(void*p,int k){auto&o=*static_cast<Owner*>(p);switch(k){case 0:return o.steps;case 1:return o.projected;case 2:return o.broad_only;case 3:return o.task.h.done()?o.task.h.promise().result:-1;case 4:return o.views;case 5:return o.native_ns;case 13:return o.retired_bytes;case 14:return o.retire_calls;default:return k>=6&&k<13?o.phase[k-6]:-1;}}
+ extern "C" void owner_free(void*p){delete static_cast<Owner*>(p);}
+ '''
++import sys
++sys.path.insert(0,str(d.parent/'production_owner'))
++from rewrite import production
++s=production(s)
+ src=d/'owner_generated.cpp';src.write_text(s)
+-try:subprocess.run(['g++','-O3','-std=c++20','-ffp-contract=off','-DTL_SHARED_MARKET_REQUIRED','-shared','-fPIC','-I'+str(p),'-I'+str(d),str(src),str(d.parent/'native_cooperation/h06_contracts_original.cpp'),'-ldl','-o',str(d/'owner.so')],check=True)
++try:subprocess.run(['g++','-O3','-std=c++20','-ffp-contract=off','-DTL_SHARED_MARKET_REQUIRED','-DTL_PRODUCTION_OWNER','-shared','-fPIC','-I'+str(p),'-I'+str(d),str(src),'-ldl','-o',str(d/'owner.so')],check=True)
+ finally:src.unlink()
+--- a/lineage/single_execution_owner/run_owner.py
++++ b/lineage/single_execution_owner/run_owner.py
+@@ -67,6 +67,31 @@
+  subprocess.run([sys.executable,str(D.parent/'rolling_ledger_plane/install.py'),str(R),t],check=True)
+  sys.path.insert(0,t)
+  import test_native_forward_entry as live
++ # The production source port cannot allocate archival identities or a
++ # historical projection. It has no optional shadow provider.
++ sys.path.insert(0,str(D.parent/'production_owner'))
++ import source_port
++ sys.modules['production_source_port']=source_port
++ live.ForwardOperationalR99Port=source_port.Port
++ # The inherited registration code already owns the explicit bind flags.
++ # Serving never binds the five pretraining-only connections; full mode
++ # retains the exact complete graph. No fake success callbacks or fallback.
++ if os.getenv('TL_SOURCE_PLANE')=='serving':
++  base_callbacks=live.callbacks
++  def serving_callbacks():
++   ns=base_callbacks();setup=ns['setup']
++   def bind_serving(lib,h):
++    keys=tuple('ENABLE_V'+str(v) for v in range(17,22))
++    old={k:os.environ.get(k) for k in keys}
++    for k in keys:os.environ[k]='0'
++    try:return setup(lib,h)
++    finally:
++     for k,value in old.items():
++      if value is None:os.environ.pop(k,None)
++      else:os.environ[k]=value
++   ns['setup']=bind_serving
++   return ns
++  live.callbacks=serving_callbacks
+  if os.getenv('TL_MEMORY_LANE_QC')!='1' and os.getenv('TL_COPY_SOURCE_REFERENCE')!='1':
+   sys.path.insert(0,str(D.parent/'source_receipt_owner'))
+   from current_bank import install as install_current_bank
+@@ -94,16 +119,12 @@
+   replace_exact("q=np.zeros(32 if dynamic else n,QT);q[0]=raw[0]","q=raw[:1] if dynamic else np.array(raw,copy=True)")
+   replace_exact("while quote_cap<end:quote_cap*=2","quote_cap=end")
+   replace_exact("q=np.zeros(quote_cap,QT);q[:j]=oldq[:j]","q=raw[:quote_cap]")
+-  # Expiring anchor identities and discontinuities are not historical tapes.
+-  sys.path.insert(0,str(D.parent/'operational_retirement'))
+-  from received_identity import AnchorWindow,GapClock
+-  live.AnchorWindow=AnchorWindow;live.GapClock=GapClock
+-  replace_exact("ns['v16'].r99_port=port;observer=CooperativeEntry(capacity)","port.anchor=AnchorWindow();port.gap=GapClock();ns['v16'].r99_port=port;observer=CooperativeEntry(capacity)")
+-  replace_exact("for sd in (0,1):port.anchor[d+1,sd]=2*k+sd","port.anchor.publish(d+1,k,q['t'][d+1])")
+-  replace_exact("oldtimes=port._times;oldgap=port.gap;port.q=q;port._times=np.zeros(len(q),'i8');port._times[:j]=oldtimes[:j];port.gap=np.zeros(len(q),oldgap.dtype);port.gap[:j]=oldgap[:j]","port.q=q;port._times=q['t']")
+-  replace_exact("for z in range(j,end):port.gap[z]=port.gap[z-1]+int(q['t'][z]-q['t'][z-1]>2000)","port.gap.advance(q,j,end)")
+-  replace_exact("assert B('hg_event_advance',[P,I])(h,end),(joint.error,bank.error,ns['errors'][-2:])","assert B('hg_event_advance',[P,I])(h,end),(joint.error,bank.error,ns['errors'][-2:])\n   port.anchor.expire(q['t'][end-1],end-1);port.gap.expire(q)")
+-  replace_exact("if dynamic:assert B('hg3_native_forward_seal',[P])(h)","print('SOURCE_IDENTITY_WINDOW',dict(anchor_resident=len(port.anchor),anchor_peak=port.anchor.peak,anchor_retired=port.anchor.retired,gap_resident=len(port.gap.gaps),gap_peak=port.gap.peak,gap_retired=port.gap.retired),flush=True)\n  if dynamic:assert B('hg3_native_forward_seal',[P])(h)")
++  # Research-only snapshot/gap/anchor bridge is absent. The canonical
++  # native source ledger still owns all received book views and gap clocks.
++  replace_exact("for sd in (0,1):port.anchor[d+1,sd]=2*k+sd","assert j_is_current(d,k,port)")
++  live.j_is_current=lambda d,k,port: port.last==d and len(port)==k+1
++  replace_exact("oldtimes=port._times;oldgap=port.gap;port.q=q;port._times=np.zeros(len(q),'i8');port._times[:j]=oldtimes[:j];port.gap=np.zeros(len(q),oldgap.dtype);port.gap[:j]=oldgap[:j]","port.q=q")
++  replace_exact("for z in range(j,end):port.gap[z]=port.gap[z-1]+int(q['t'][z]-q['t'][z-1]>2000)","pass")
+   replace_exact("q[j:end]=raw[j:end];port._times[j:end]=q['t'][j:end]","assert q.ctypes.data==raw.ctypes.data and len(q)==end")
+   replace_exact("f==(32 if dynamic else n)","f==(1 if dynamic else n)")
+   # Distinguish a new quote frontier from actual capacity expansion. The native
+@@ -122,8 +143,7 @@
+   s=s.replace(anchor,"from native_lane_qc import run as lane_qc;lane_qc(B,h,n);"+anchor)
+  if os.getenv('TL_OPERATIONAL_REPLAY')=='1':
+   if os.getenv('TL_COPY_SOURCE_REFERENCE')=='1' or os.getenv('TL_MEMORY_LANE_QC')=='1':raise RuntimeError('operational replay excludes archival QC')
+-  from source_operational import current_observer
+-  current_observer(live)
++  live.CooperativeEntry=source_port.CurrentAdmission
+   # All final archive reads were research-only. Verify native union, callback
+   # identity and count online, and preserve exact paired account economics.
+   begin=s.index("  if dynamic:out=np.zeros((capacity*2,17),'i8')")
+--- a/restore_and_run.py
++++ b/restore_and_run.py
+@@ -33,11 +33,12 @@
+     ap.add_argument("--tag",default="restored90k")
+     ap.add_argument("--verify-only",action="store_true")
+     ap.add_argument("--lean-replay",action="store_true",help="Omit research-only H06 shadow scans, broad basis checksum and disconnected broad R61 receipt inference; active R61 specialists and all trading authorities remain")
+-    ap.add_argument("--operational-replay",action="store_true",help="No retired trade/decision history; only active receipts and aggregate reporting. Implies lean mode.")
++    ap.add_argument("--operational-replay",action="store_true",default=True,help="Mandatory production-only mode; historical research remains in the prior reference checkpoint.")
++    ap.add_argument("--source-plane",choices=("full-pretraining","serving"),default="full-pretraining",help="Full inherited specialist replay (default); serving excludes the currently unconsumed V17–V21 pretraining branch, not active order authorities.")
+     ap.add_argument("--operational-witness",action="store_true",help="Record bounded stream checksums for QC without retaining historical rows.")
+     a=ap.parse_args()
+     if a.operational_witness and not a.operational_replay:ap.error("witness requires operational mode")
+-    if a.operational_replay and (a.check or a.early_check or a.legacy_v18):ap.error("operational mode requires the connected finite production candidate, not archival research")
++    if a.check or a.early_check or a.legacy_v18:ap.error("This checkpoint is a production owner. Use the archived parent for research/reference comparisons.")
+     if a.finite_v18 and a.check:ap.error("--finite-v18 cannot be compared to the infinite-memory reference with --check")
+     bundle=P(__file__).resolve().parent; root=a.runtime.resolve(); work=a.work.resolve()
+     if not root.is_dir() or work.exists() or work==root or root in work.parents or bundle in work.parents:
+@@ -77,13 +78,14 @@
+     env["TL_LEAN_REPLAY"]="1" if a.lean_replay or a.operational_replay else "0"
+     env["TL_OPERATIONAL_REPLAY"]="1" if a.operational_replay else "0"
+     env["TL_OPERATIONAL_WITNESS"]="1" if a.operational_witness else "0"
++    env["TL_SOURCE_PLANE"]=a.source_plane
+     env["TL_EARLY_PACKET_CHECK"]="1" if a.check or a.early_check else "0"
+     # Single-row resident models already use one thread. Avoid OpenMP workers
+     # spinning on the sequential source clock.
+     env.update(OMP_THREAD_LIMIT="1",NUMBA_NUM_THREADS="1",OMP_WAIT_POLICY="PASSIVE",GOMP_SPINCOUNT="0")
+ 
+     # Clear optional experiment switches rather than inadvertently enabling stress or calibration.
+-    for k in ("TL_CALIBRATED","TL_STRESS_CAPITAL_CENTS","TL_RESIDENT_CHECK","TL_PLANE_ROUTE_CHECK","TL_EVIDENCE_CHECK"):env.pop(k,None)
++    for k in ("TL_CALIBRATED","TL_STRESS_CAPITAL_CENTS","TL_RESIDENT_CHECK","TL_PLANE_ROUTE_CHECK","TL_EVIDENCE_CHECK","TL_COPY_SOURCE_REFERENCE"):env.pop(k,None)
+     if bool(a.session_calendar)!=bool(a.session_calendar_sha256):raise ValueError("session calendar requires path and SHA256")
+     env.pop("TL_VERIFIED_SESSION_CALENDAR",None);env.pop("TL_VERIFIED_SESSION_SHA256",None)
+     if a.session_calendar:
