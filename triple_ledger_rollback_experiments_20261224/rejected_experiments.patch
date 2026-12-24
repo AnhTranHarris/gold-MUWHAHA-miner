@@ -1,0 +1,256 @@
+--- a/lineage/chronological_delivery/build.py
++++ b/lineage/chronological_delivery/build.py
+@@ -42,5 +42,6 @@
+ subprocess.run([sys.executable,str(l/"source_path_owner/install.py"),str(s)],check=True)
+ subprocess.run([sys.executable,str(l/"source_path_owner/install_basis.py"),str(s)],check=True)
+ subprocess.run([sys.executable,str(l/"late_cooperative_owner/install.py"),str(s)],check=True)
++subprocess.run([sys.executable,str(l/"chronological_time_owner/install.py"),str(s)],check=True)
+ if not a.prepare_only:subprocess.run(["bash",str(s/".build_native_retention.sh")],check=True)
+ print("Final chronological source owner:",dest)
+--- /dev/null
++++ b/lineage/chronological_time_owner/install.py
+@@ -0,0 +1,28 @@
++"""Stage-only exact temporal boundary owner; no specialist policy edits."""
++from pathlib import Path
++import shutil,sys
++root=Path(sys.argv[1])
++def edit(name,changes):
++ p=root/name;s=p.read_text()
++ for a,b in changes:
++  if s.count(a)!=1:raise RuntimeError((name,a,s.count(a)))
++  s=s.replace(a,b)
++ if p.is_symlink():p.unlink()
++ p.write_text(s)
++dest=root/'time_index.hpp'
++if dest.is_symlink():dest.unlink()
++shutil.copy2(Path(__file__).with_name('time_index.hpp'),dest)
++edit('shared_evidence.hpp',[
++ ('#include <cstdlib>','#include <cstdlib>\n#include <type_traits>\n#include <utility>\n#include "time_index.hpp"'),
++ ('int64_t now_=0;\npublic:', 'int64_t now_=0;\n    using Quote=std::remove_cv_t<std::remove_reference_t<decltype(std::declval<View>()[0])>>;\n    ChronologicalTimeIndex<Quote> index_;\npublic:'),
++ ('void begin(int j,int64_t t){','void begin(const Quote*q,int j){\n        index_.receive(q,j);int64_t t=q[j].t;'),
++ ('    Witness packet(const View&v','    int four_begin(int j,int origin){return index_.four_begin(j,origin);}\n    Witness packet(const View&v'),
++ ('auto beg=std::lower_bound(v.begin(),v.begin()+d+1,v[d].t-3600000,[](const auto& q,int64_t t){return q.t<t;});','auto beg=v.begin()+(index_.hour_begin(absolute,origin)-origin);')
++])
++edit('aovl_native.hpp',[('evidence.begin(j,q[j].t);','evidence.begin(q,j);')])
++edit('v13_received.hpp',[
++ ('neighbor=-1,pop=2','neighbor=-1,neighbor_begin=-1,pop=2'),
++ ('auto begin=lower_bound(q+month_begin,q+j+1,r.dt-4000,[](const Q&a,int64_t b){return a.t<b;});','auto begin=q+max(month_begin,r.neighbor_begin);'),
++ ('r.dt=q[j].t;r.m=m%12+1;','r.dt=q[j].t;if(pop==2)r.neighbor_begin=evidence.four_begin(j,month_begin);r.m=m%12+1;')
++])
++print('Chronological time boundary owner installed')
+--- /dev/null
++++ b/lineage/chronological_time_owner/seal.py
+@@ -0,0 +1,12 @@
++"""Seal normal operating experiment; not a release or mature training build."""
++from pathlib import Path
++import hashlib,json
++b=Path(__file__).resolve().parents[2];p=b/'manifest.json';m=json.loads(p.read_text())
++def sha(f):
++ with f.open('rb') as x:return hashlib.file_digest(x,'sha256').hexdigest()
++m['checkpoint']='chronological_time_owner_experiment_20261224'
++m['candidate_status']='experimental_unpromoted'
++m['chronological_time_owner_contract']={'parent_commit':'200a4aca40a141f3274d4e06b333ef0b4818f462','parent_archive_sha256':'8dc410b98e9c7dd9c9264296d58f830224c98c0c8e8d3a6bc81498f6c3709e63','source_plane':'full-pretraining','raw_history_added':False,'trade_ledger_ttl_ms':120000,'quote_cap':1200,'normal_benchmark':550,'model_weights_changed':False,'training_performed':False,'training_binary':'parent-only until rebuilt and verified','promoted':False}
++m['validation']={'status':'experimental_unpromoted','promotion':False}
++m['files']={str(f.relative_to(b)):sha(f) for f in sorted(b.rglob('*')) if f.is_file() and f!=p and '__pycache__' not in f.parts}
++p.write_text(json.dumps(m,indent=2)+'\n')
+--- /dev/null
++++ b/lineage/chronological_time_owner/test.cpp
+@@ -0,0 +1,32 @@
++#include "time_index.hpp"
++#include <cassert>
++#include <fstream>
++#include <iostream>
++#include <vector>
++struct Q {int64_t t;int32_t b,a;};
++long checks=0;
++void test(const std::vector<Q>&q){
++ tlevidence::ChronologicalTimeIndex<Q> t;
++ for(int j=0;j<int(q.size());j++){
++  t.receive(q.data(),j);
++  for(int d:{j,std::max(0,j-1),j}){
++   for(int origin:{0,std::max(0,d-1200)}){
++    auto check=[&](int64_t h,int result){
++     int expected=std::lower_bound(q.begin()+origin,q.begin()+d+1,q[d].t-h,[](const Q&x,int64_t v){return x.t<v;})-q.begin();
++     if(result!=expected)throw std::logic_error("time boundary mismatch");
++     ++checks;
++    };
++    check(3600000,t.hour_begin(d,origin));
++    check(4000,t.four_begin(d,origin));
++   }
++  }
++ }
++}
++int main(int argc,char**argv){
++ if(argc!=2)return 1;
++ std::ifstream f(argv[1],std::ios::binary);f.seekg(5015135LL*16);
++ std::vector<Q>q(900000);f.read(reinterpret_cast<char*>(q.data()),q.size()*sizeof(Q));if(!f)throw std::runtime_error("tape read");
++ test(q);
++ q.resize(10000);int64_t t=0;for(size_t j=0;j<q.size();j++){t+=(j%151==0?14400000:j%7==0?4000:j%11==0?1:0);q[j].t=t;}
++ test(q);std::cout<<checks<<" exact chronological boundary comparisons passed\n";
++}
+--- /dev/null
++++ b/lineage/chronological_time_owner/time_index.hpp
+@@ -0,0 +1,69 @@
++#pragma once
++#include <algorithm>
++#include <cstdint>
++#include <stdexcept>
++#include <limits>
++namespace tlevidence {
++// One bounded chronological boundary owner. No raw quotes, no per-quote
++// directory and no archived prefix copies. Both sensors share a horizon
++// witness; the short V13 horizon is resolved only on an actual issue.
++template<class Quote> class ChronologicalTimeIndex {
++ struct Boundary {
++  int index=0, ordinal=-1;
++  int64_t cutoff=std::numeric_limits<int64_t>::min();
++ };
++ Boundary hour_, four_;
++ const Quote* tape_=nullptr;
++ int frontier_=-1;
++ // Gallop from the last exact boundary, then binary search the bracket.
++ // Handles equal timestamps, long gaps and an authorized one-quote rewind.
++ int locate(Boundary& b,int ordinal,int64_t span,int origin) {
++  if(!tape_||ordinal<0||ordinal>frontier_||ordinal<frontier_-1||origin<0||origin>ordinal)
++   throw std::logic_error("chronological boundary authority");
++  const int64_t cutoff=tape_[ordinal].t-span;
++  if(b.ordinal==ordinal) return std::max(origin,b.index);
++  int l=0,r=ordinal+1;
++  // On initial access there is no older witness; start at the received
++  // frontier and gallop backwards instead of searching the entire prefix.
++  const int pivot=std::min(b.ordinal<0?ordinal:b.index,ordinal);
++  if(b.ordinal>=0&&b.index<=ordinal&&tape_[pivot].t>=cutoff&&(pivot==0||tape_[pivot-1].t<cutoff)){
++   b={pivot,ordinal,cutoff};return std::max(origin,pivot);
++  }
++  if(tape_[pivot].t<cutoff) {
++   l=pivot+1;
++   int64_t step=1;
++   while(l<r) {
++    int k=int(std::min<int64_t>(ordinal,int64_t(pivot)+step));
++    if(tape_[k].t>=cutoff) {r=k+1;break;}
++    l=k+1;
++    if(k==ordinal)break;
++    step*=2;
++   }
++  } else {
++   r=pivot+1;
++   int64_t step=1;
++   while(l<r) {
++    int k=int(std::max<int64_t>(0,int64_t(pivot)-step));
++    if(tape_[k].t<cutoff) {l=k+1;break;}
++    r=k+1;
++    if(k==0)break;
++    step*=2;
++   }
++  }
++  while(l<r) {
++   int m=l+(r-l)/2;
++   if(tape_[m].t<cutoff)l=m+1;else r=m;
++  }
++  b={l,ordinal,cutoff};
++  return std::max(origin,l);
++ }
++public:
++ void receive(const Quote*q,int j) {
++  if(j!=frontier_+1||j<0||(j&&q[j].t<q[j-1].t))
++   throw std::logic_error("chronological time frontier");
++  tape_=q;frontier_=j;
++ }
++ int hour_begin(int j,int origin) {return locate(hour_,j,3600000,origin);}
++ int four_begin(int j,int origin) {return locate(four_,j,4000,origin);}
++};
++}
+--- /dev/null
++++ b/experiments/geometry_lab/reference.hpp
+@@ -0,0 +1,10 @@
++#pragma once
++#include <algorithm>
++#include <cmath>
++#include <cstdint>
++#include <array>
++struct Q{int64_t t;int32_t b,a;};
++#include "source_quote_view.hpp"
++using namespace std;
++inline void old_top(const SourceQuoteView&q,int d,float*o){for(int s=0;s<2;s++)for(int h:{32,128,512}){int l=max(0,d-h);double p[17],c[17];int ord[17];for(int k=0;k<=16;k++){ord[k]=l+(d-l)*k/16;auto &z=q[ord[k]];p[k]=s?-z.b:z.a;c[k]=s?-z.a:z.b;}int im=min_element(p,p+17)-p,ic=min_element(c,c+17)-c;double hi=*max_element(p,p+17),lo=p[im],den=1+hi-lo+q[d].a-q[d].b;double fall=0,rise=0,area=0,anti=0,post=0,pre=0,retest=0,failed=0,sp=0;int sign=0;for(int k=1;k<=16;k++){double a=p[k]-p[k-1],b=c[k]-c[k-1];fall+=max(0.,-a);rise+=max(0.,a);area+=(p[k-1]-p[0])*b-(c[k-1]-c[0])*a;anti+=a*b<0; if(k<=im)pre+=abs(a);else post+=abs(a);if(k>im&&p[k]<=lo+.15*(hi-lo))retest++;if(k>im&&a<0&&sign>0)failed++;if(a)sign=a>0?1:-1;sp+=p[k]-c[k];} *o++=(p[16]-lo)/den;*o++=(c[16]-c[ic])/den;*o++=(p[0]-lo)/den;*o++=(16-im)/16.;*o++=(im-ic)/16.;*o++=(rise-fall)/(1+rise+fall);*o++=(p[16]-lo)/(1+post);*o++=(p[0]-lo)/(1+pre);*o++=retest/16.;*o++=failed/16.;*o++=area/(den*den);*o++=anti/16.;*o++=((p[16]-c[16])-sp/16)/den;*o++=log1p(double(q[d].t-q[l].t))/12.;}}
++inline void old_morph(const SourceQuoteView&q,int d,float*x){const int lag[]={1,2,3,4,6,8,12,16,24,32,48,64,96,128,256,512};const int ms[]={125,250,500,1000,2000,5000,15000,30000};auto v=q[d];float*p=x;double scale=1+v.a-v.b;auto emit=[&](int j){*p++=asinh((v.b-q[j].b)/scale);*p++=asinh((v.a-q[j].a)/scale);*p++=asinh((v.a-v.b-q[j].a+q[j].b)/scale);*p++=log1p(double(v.t-q[j].t))/12.;};for(int k:lag)emit(max(0,d-k));for(int k:ms){auto it=upper_bound(q.begin(),q.begin()+d+1,v.t-k,[](int64_t t,const Q&a){return t<a.t;});emit(max(0,int(it-q.begin())-1));}}
+--- /dev/null
++++ b/experiments/geometry_lab/alternative.hpp
+@@ -0,0 +1,2 @@
++inline void new_top(const SourceQuoteView&q,int d,float*out){int hidx=0;for(int h:{32,128,512}){int l=max(0,d-h);int32_t bid[17],ask[17];for(int k=0;k<=16;k++){auto &z=q[l+(d-l)*k/16];bid[k]=z.b;ask[k]=z.a;}for(int s=0;s<2;s++){float*o=out+42*s+14*hidx;double p[17],c[17];for(int k=0;k<=16;k++){p[k]=s?-bid[k]:ask[k];c[k]=s?-ask[k]:bid[k];}int im=min_element(p,p+17)-p,ic=min_element(c,c+17)-c;double hi=*max_element(p,p+17),lo=p[im],den=1+hi-lo+q[d].a-q[d].b;double fall=0,rise=0,area=0,anti=0,post=0,pre=0,retest=0,failed=0,sp=0;int sign=0;for(int k=1;k<=16;k++){double a=p[k]-p[k-1],b=c[k]-c[k-1];fall+=max(0.,-a);rise+=max(0.,a);area+=(p[k-1]-p[0])*b-(c[k-1]-c[0])*a;anti+=a*b<0; if(k<=im)pre+=abs(a);else post+=abs(a);if(k>im&&p[k]<=lo+.15*(hi-lo))retest++;if(k>im&&a<0&&sign>0)failed++;if(a)sign=a>0?1:-1;sp+=p[k]-c[k];} *o++=(p[16]-lo)/den;*o++=(c[16]-c[ic])/den;*o++=(p[0]-lo)/den;*o++=(16-im)/16.;*o++=(im-ic)/16.;*o++=(rise-fall)/(1+rise+fall);*o++=(p[16]-lo)/(1+post);*o++=(p[0]-lo)/(1+pre);*o++=retest/16.;*o++=failed/16.;*o++=area/(den*den);*o++=anti/16.;*o++=((p[16]-c[16])-sp/16)/den;*o++=log1p(double(q[d].t-q[l].t))/12.;}++hidx;}}
++inline void new_morph(const SourceQuoteView&q,int d,float*x){const int lag[]={1,2,3,4,6,8,12,16,24,32,48,64,96,128,256,512};const int ms[]={125,250,500,1000,2000,5000,15000,30000};auto v=q[d];float*p=x;double scale=1+v.a-v.b;auto emit=[&](int j){*p++=asinh((v.b-q[j].b)/scale);*p++=asinh((v.a-q[j].a)/scale);*p++=asinh((v.a-v.b-q[j].a+q[j].b)/scale);*p++=log1p(double(v.t-q[j].t))/12.;};for(int k:lag)emit(max(0,d-k));int right=d;for(int k:ms){const int64_t target=v.t-k;if(q[0].t>target){right=0;emit(0);continue;}if(q[right].t<=target){emit(right);continue;}int lo=0,hi=right;int64_t step=1;while(hi>0){int p=int(max<int64_t>(0,int64_t(right)-step));if(q[p].t<=target){lo=p;break;}hi=p;step*=2;}while(lo+1<hi){int m=lo+(hi-lo)/2;if(q[m].t<=target)lo=m;else hi=m;}right=lo;emit(right);}}
+--- /dev/null
++++ b/experiments/geometry_lab/source_quote_view.hpp
+@@ -0,0 +1,49 @@
++#pragma once
++#include <algorithm>
++#include <cstdint>
++#include <queue>
++#include <stdexcept>
++#include <vector>
++// Non-owning, received-prefix-only market sensor view. No trading/teacher
++// data is produced by this type. All specialist index origins are preserved.
++class SourceQuoteView {
++ const Q* base_=nullptr;
++ int origin_=-1;
++ size_t count_=0;
++public:
++ SourceQuoteView()=default;
++ SourceQuoteView(const Q* p,size_t n):base_(p),count_(n){}
++ SourceQuoteView(const std::vector<Q>&v):base_(v.data()),count_(v.size()){}
++ void clear(){base_=nullptr;origin_=-1;count_=0;}
++ void refresh(const Q* all){if(origin_>=0)base_=all+origin_;}
++ void receive(const Q* all,int ordinal){
++   if(!count_)origin_=ordinal;
++   if(ordinal!=origin_+int(count_))throw std::logic_error("source plane frontier");
++   base_=all+origin_;++count_;
++ }
++ size_t size()const{return count_;}
++ bool empty()const{return !count_;}
++ const Q* data()const{return base_;}
++ const Q* begin()const{return base_;}
++ const Q* end()const{return count_?base_+count_:base_;}
++ const Q& operator[](size_t i)const{return base_[i];}
++ const Q& back()const{return base_[count_-1];}
++};
++// Exact close-time notification. Due IDs are sorted in original decision
++// order, including when a gap makes multiple deadlines mature at one tick.
++class SourceAgenda {
++ using E=std::pair<int64_t,int>;
++ std::priority_queue<E,std::vector<E>,std::greater<E>> queue_;
++ std::vector<int> due_;
++public:
++ void clear(){queue_={};due_.clear();}
++ void add(int64_t t,int d){queue_.emplace(t,d);}
++ const std::vector<int>& ready(int64_t t){
++  due_.clear();
++  while(!queue_.empty()&&queue_.top().first<=t){
++    due_.push_back(queue_.top().second);queue_.pop();
++  }
++  if(due_.size()>1){std::sort(due_.begin(),due_.end());due_.erase(std::unique(due_.begin(),due_.end()),due_.end());}
++  return due_;
++ }
++};
+--- /dev/null
++++ b/experiments/geometry_lab/test.cpp
+@@ -0,0 +1,21 @@
++#include "reference.hpp"
++#include "alternative.hpp"
++#include <fstream>
++#include <iostream>
++#include <chrono>
++#include <cstring>
++#include <vector>
++int main(int argc,char**argv){
++ if(argc!=2)return 2;std::ifstream f(argv[1],std::ios::binary);f.seekg(5015135LL*16);std::vector<Q> all(900000);f.read((char*)all.data(),all.size()*16);if(!f)return 3;
++ struct Event{int l,d;};std::vector<Event> ev;int l=0;
++ for(int d=0;d<int(all.size());++d){
++  while(l<d&&all[l].t<all[d].t-3600000)++l;
++  if(d%11==0||d<512)ev.push_back({l,d});
++ }
++ std::array<float,180>a{},b{};for(auto e:ev){SourceQuoteView q(all.data()+e.l,e.d-e.l+1);int d=q.size()-1;old_top(q,d,a.data());old_morph(q,d,a.data()+84);new_top(q,d,b.data());new_morph(q,d,b.data()+84);if(memcmp(a.data(),b.data(),sizeof(a))){std::cerr<<"mismatch "<<e.d<<"\n";return 1;}}
++ double sum=0;
++ auto run=[&](bool newer){using Clock=std::chrono::steady_clock;auto t=Clock::now();for(auto e:ev){SourceQuoteView q(all.data()+e.l,e.d-e.l+1);int d=q.size()-1;if(newer){new_top(q,d,b.data());new_morph(q,d,b.data()+84);}else{old_top(q,d,b.data());old_morph(q,d,b.data()+84);}sum+=b[unsigned(e.d)%180];}return std::chrono::duration<double,std::milli>(Clock::now()-t).count();};
++ std::cout<<"events="<<ev.size()<<" coordinates="<<ev.size()*180<<" exact=true\n";
++ for(int i=0;i<3;i++){double x,y;if(i%2){y=run(1);x=run(0);}else{x=run(0);y=run(1);}std::cout<<"reference_ms="<<x<<" candidate_ms="<<y<<" ratio="<<x/y<<"\n";}
++ std::cout<<"digest="<<sum<<"\n";
++}
