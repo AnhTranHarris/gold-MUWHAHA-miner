@@ -1,0 +1,513 @@
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,7 @@
++# Triple Ledger incremental path and bounded V11 source checkpoint
++
++Read [incremental source/path architecture and QC](lineage/incremental_path_owner/README.md) and receipts/incremental_path_owner_receipt.json first. Exact matched witnesses, sustained memory gate passed, absolute speed and walk-forward unqualified. Full inherited specialist authority preserved on tested inputs.
++
+ # Triple Ledger dual-bound quote cap checkpoint
+ 
+ Read [Ledger quote limit and validation](lineage/ledger_quote_cap/README.md) and `receipts/ledger_quote_cap_receipt.json` first. Hard rolling 1,200 received quotes / 120,000 market milliseconds; 550 benchmark only. Fixed shared native extrema slots and count-aware ledger retention. Frozen models and R03 ladder unchanged.
+--- a/lineage/reciprocal/rolling_broad_path.hpp
++++ b/lineage/reciprocal/rolling_broad_path.hpp
+@@ -1,12 +1,6 @@
+ #pragma once
+-// Causal composable path blocks. At most 34x32 increments, keyed by absolute
+-// identity. Cache only complete received blocks; partial boundaries evaluated
+-// from the current received span. No window recreation or archive growth.
++// Causal fixed-size dyadic path and rank summaries. No repeated raw suffix scans.
+ namespace rolling_broad {
+-#ifndef TL_BROAD_BLOCK_SIZE
+-#define TL_BROAD_BLOCK_SIZE 16
+-#endif
+-constexpr int BlockSize=TL_BROAD_BLOCK_SIZE,BlockCount=1024/BlockSize+2;
+ struct Side {
+  double lo=0,hi=0,rv=0,pos=0,neg=0,delta=0,weight=0;
+  int64_t ilo=0,ihi=0;int up=0,down=0,rise=0,fall=0,first=0,last=0,occ=0;
+@@ -53,7 +47,6 @@
+   return z;
+  }
+ };
+-struct Block{int64_t start=-1;Path path;array<int32_t,BlockSize>b{},a{};};
+ struct TransitionOwner {
+  struct Window{int64_t left=1,right=0;array<int,25> count{};}w[2];
+  uint64_t updates=0;
+@@ -70,20 +63,45 @@
+   }
+  }
+ };
++// One circular dyadic path owner. Every used market increment is evaluated at
++// most once while inside the 1,024-increment horizon. Complete nodes are
++// composed from received children; sorted bid/ask ranks remain exact and
++// separate (current thresholds must never be cached as a model result).
++// All slots and rank storage are fixed; no historical tape/vector is copied.
+ struct Owner{TransitionOwner transition;
+- array<Block,BlockCount> blocks{};uint64_t raw=0,builds=0,hits=0,queries=0;
++ static constexpr int Levels=11,N=1024;
++ struct Node{int64_t start=-1;Path path;};
++ array<Node,2*N-1> nodes{};
++ array<int32_t,Levels*N> bid{},ask{};
++ uint64_t raw=0,builds=0,hits=0,queries=0,deliveries=0;
++ static int slot(int64_t l,int k){return int((l>>k)&((N>>k)-1));}
++ static int index(int64_t l,int k){return 2*N-(2*N>>k)+slot(l,k);}
++ static int rankindex(int64_t l,int k){return k*N+(slot(l,k)<<k);}
++ const Path& node(const Q*data,int64_t l,int k){
++  auto&z=nodes[index(l,k)];if(z.start==l){++hits;return z.path;}
++  int at=rankindex(l,k),len=1<<k;
++  if(k==0){
++   auto y=data[l+1];z.path=Path::one(data[l],y,l,y);z.path.b.occ=z.path.a.occ=0;
++   bid[at]=y.b;ask[at]=y.a;++raw;
++  }else{
++   int h=len/2;const Path&x=node(data,l,k-1);const Path&y=node(data,l+h,k-1);
++   z.path=Path::join(x,y);
++   int a=rankindex(l,k-1),b=rankindex(l+h,k-1);
++   std::merge(bid.begin()+a,bid.begin()+a+h,bid.begin()+b,bid.begin()+b+h,bid.begin()+at);
++   std::merge(ask.begin()+a,ask.begin()+a+h,ask.begin()+b,ask.begin()+b+h,ask.begin()+at);
++   ++builds;
++  }
++  z.start=l;return z.path;
++ }
+  Path segment(const Q*data,int64_t l,int64_t end,Q cur){
+   Path z;
+   while(l<end){
+-   if(l%BlockSize==0&&end-l>=BlockSize){
+-    auto &v=blocks[(l/BlockSize)%BlockCount];
+-    if(v.start!=l){
+-     v.start=l;v.path=Path{};++builds;
+-     for(int i=0;i<BlockSize;i++){Q y=data[l+i+1];v.path.append(data[l+i],y,l+i,cur);v.b[i]=y.b;v.a[i]=y.a;++raw;}
+-     sort(v.b.begin(),v.b.end());sort(v.a.begin(),v.a.end());
+-    }else ++hits;
+-    Path p=v.path;p.b.occ=v.b.end()-lower_bound(v.b.begin(),v.b.end(),cur.b);p.a.occ=upper_bound(v.a.begin(),v.a.end(),cur.a)-v.a.begin();z=Path::join(z,p);l+=BlockSize;
+-   }else{z.append(data[l],data[l+1],l,cur);++l;++raw;}
++   int k=63-__builtin_clzll((unsigned long long)(end-l));
++   if(l)k=min(k,__builtin_ctzll((unsigned long long)l));
++   int len=1<<k,at=rankindex(l,k);Path p=node(data,l,k);
++   p.b.occ=(bid.begin()+at+len)-lower_bound(bid.begin()+at,bid.begin()+at+len,cur.b);
++   p.a.occ=upper_bound(ask.begin()+at,ask.begin()+at+len,cur.a)-(ask.begin()+at);
++   z=Path::join(z,p);l+=len;++deliveries;
+   }
+   return z;
+  }
+--- a/lineage/reciprocal/directional.cpp
++++ b/lineage/reciprocal/directional.cpp
+@@ -56,7 +56,7 @@
+ struct DataPlane{
+  Market prior;SharedHeritage heritage;rolling_broad::Owner path_owner;uint64_t v15_reuse=0,v16_reuse=0;const Q* data=nullptr;size_t cursor=0;bool first=true;size_t original=0,priorN=0,unionN=0;long long sourceN[24]{};
+  DataPlane(const Q*p):heritage(p),data(p){}
+- ~DataPlane(){fprintf(stderr,"ROLLING_BROAD_PATH decisions=%llu raw_increments=%llu block_builds=%llu cached_block_deliveries=%llu fixed_bytes=%zu V15_shared_windows=%llu V16_shared_windows=%llu\n",(unsigned long long)path_owner.queries,(unsigned long long)path_owner.raw,(unsigned long long)path_owner.builds,(unsigned long long)path_owner.hits,sizeof(path_owner),(unsigned long long)v15_reuse,(unsigned long long)v16_reuse);}
++ ~DataPlane(){fprintf(stderr,"ROLLING_BROAD_PATH decisions=%llu raw_increments=%llu block_builds=%llu cached_block_deliveries=%llu fixed_bytes=%zu V15_shared_windows=%llu V16_shared_windows=%llu dyadic_deliveries=%llu\n",(unsigned long long)path_owner.queries,(unsigned long long)path_owner.raw,(unsigned long long)path_owner.builds,(unsigned long long)path_owner.hits,sizeof(path_owner),(unsigned long long)v15_reuse,(unsigned long long)v16_reuse,(unsigned long long)path_owner.deliveries);}
+  bool next(Q q){prior.advance(q);heritage.advance(q);if(!first)++cursor;first=false;bool a=prior.events!=0,b=heritage.mask!=0;priorN+=a;original+=b;unionN+=a||b;return a||b;}
+  Frame make(InheritedBank*bank,bool eligible){
+   Frame f;f.sources=prior.events;f.primary=heritage.mask;f.eligible=eligible;auto h=heritage.feature();copy(h.begin(),h.end(),f.x.begin());array<SamplePath16,8> shared{};auto g=prior.features(&shared);copy(g.begin(),g.end(),f.x.begin()+228);
+--- a/lineage/chronological_delivery/build.py
++++ b/lineage/chronological_delivery/build.py
+@@ -34,5 +34,8 @@
+ subprocess.run([sys.executable,str(l/"whole_engine_bounded/install_source_memory.py"),str(s)],check=True)
+ subprocess.run([sys.executable,str(l/"source_receipt_owner/install.py"),str(s)],check=True)
+ subprocess.run([sys.executable,str(l/"operational_retirement/install_source.py"),str(s)],check=True)
++# The inherited event clock header is still a protected symlink. Overlay only
++# the verified source after preceding patches, then build the sealed ABI.
++subprocess.run([sys.executable,str(l/"incremental_path_owner/patch_v11.py"),str(s/"v11_event_clock.hpp"),str(s/"v11_event_clock.hpp")],check=True)
+ subprocess.run(["bash",str(s/".build_native_retention.sh")],check=True)
+ print("Final chronological source owner:",dest)
+--- a/lineage/single_execution_owner/build_owner.py
++++ b/lineage/single_execution_owner/build_owner.py
+@@ -8,6 +8,8 @@
+  assert s.count(old)==1,old
+  return s.replace(old,new)
+ s=exact('if(argc!=20)','if(argc!=21)')
++s=exact('Tape t(argv[1]);int offset=stoi(argv[2]),n=stoi(argv[3]),batch=stoi(argv[9]);if(offset<0||n<2||batch<1||size_t(offset)+n>t.n)throw runtime_error("range");const Q*q=t.q+offset;',
++ 'int offset=stoi(argv[2]),n=stoi(argv[3]),batch=stoi(argv[9]);if(offset<0||n<2||batch<1||n!=owner.source_n||!owner.source)throw runtime_error("shared source range");const Q*q=owner.source;')
+ s=exact('string bank=filesystem::path(argv[6]).filename().string();if(bank!="four.bin"||q[0].t<1788220800000LL)throw runtime_error("QC bank not available at frontier (September or later)");','if(q[0].t<stoll(argv[20]))throw runtime_error("execution bank not yet causally eligible");')
+ s=exact('||m!=9)','||m<1||m>9)')
+ s=exact('UniqueHft hft(q,argv[13],out);','UniqueHft hft(q,argv[13],out,nullptr,stoi(argv[12]));')
+@@ -34,6 +36,17 @@
+ };
+ struct Owner {
+  Task task;OwnerPacket packet{};bool offered=false,ready=false;
++ const Q*source=nullptr;int source_n=0;uintptr_t retired_page=0;uint64_t retired_bytes=0,retire_calls=0;int page_size=0;bool operational=false;
++ void discard_replay_pages(int j){
++  // Advisory file-backed residency only: no mutation or destruction of data.
++  // Retain the authorized hour plus a two-minute guard and 1024 increment lag.
++  // On Linux this releases duplicate RSS growth without limiting market intelligence.
++  if(!operational||j<65536||j%65536||page_size<=0)return;
++  int end=j-1024;auto cutoff=source[j].t-3720000LL;
++  const Q*last=std::lower_bound(source,source+end,cutoff,[](const Q&x,int64_t t){return x.t<t;});
++  auto page=(uintptr_t(last)/page_size)*page_size;
++  if(page>retired_page&&madvise((void*)retired_page,page-retired_page,MADV_DONTNEED)==0){retired_bytes+=page-retired_page;retired_page=page;++retire_calls;}
++ }
+  int awaiting=-1,completed=-1,count=0;OwnerEvent events[2]{};OwnerSnapshot snapshot{};
+  uint64_t projected=0,broad_only=0,steps=0,views=0,native_ns=0;uint64_t phase[7]{};OwnerViews view_fn=nullptr;void*view_handle=nullptr;
+ };''')
+@@ -87,8 +100,8 @@
+ s=s.replace('return 0;\n }catch(exception&e){cerr<<e.what()<<"\\n";return 1;}}','co_return 0;\n }catch(exception&e){cerr<<e.what()<<"\\n";co_return 1;}}')
+ assert 'co_return 0' in s
+ s+='''
+-extern "C" void* owner_create(int argc,char**argv){
+- try{auto o=std::make_unique<Owner>();o->task=run_owner(*o,argc,argv);o->task.h.resume();if(o->task.h.done()||!o->ready)return nullptr;return o.release();}catch(...){return nullptr;}
++extern "C" void* owner_create_from_source(int argc,char**argv,const Q*source,int n){
++ try{if(!source||n<2)return nullptr;auto o=std::make_unique<Owner>();o->source=source;o->source_n=n;o->page_size=int(sysconf(_SC_PAGESIZE));if(o->page_size>0)o->retired_page=(uintptr_t(source)/o->page_size)*o->page_size;o->operational=op_sink::operational();o->task=run_owner(*o,argc,argv);o->task.h.resume();if(o->task.h.done()||!o->ready)return nullptr;return o.release();}catch(...){return nullptr;}
+ }
+ extern "C" int owner_offer(void*p,const OwnerPacket*x){
+  if(!p||!x)return 0;auto&o=*static_cast<Owner*>(p);
+@@ -99,14 +112,14 @@
+  if(o.task.h.done()||o.awaiting!=j||o.offered!=(source_ordinal>=0))return -1;
+  o.count=0;auto start=chrono::steady_clock::now();o.task.h.resume();o.native_ns+=chrono::duration_cast<chrono::nanoseconds>(chrono::steady_clock::now()-start).count();if(o.completed!=j|| (o.task.h.done()&&o.task.h.promise().result!=0))return -1;
+  for(int k=0;k<o.count;k++){out[k]=o.events[k];if(out[k].kind==1){if(source_ordinal>=0)++o.projected;else ++o.broad_only;}}
+- *snapshot=o.snapshot;return o.count;
++ *snapshot=o.snapshot;o.discard_replay_pages(j);return o.count;
+ }
+ extern "C" int owner_views(void*p,int j,int64_t t,int64_t*dual,int64_t*loss){
+  if(!p)return 0;auto&o=*static_cast<Owner*>(p);
+  if(o.task.h.done()||o.completed!=j||!o.view_fn)return 0;
+  if(!o.view_fn(o.view_handle,j,t,dual,loss))return 0;++o.views;return 1;
+ }
+-extern "C" int64_t owner_stat(void*p,int k){auto&o=*static_cast<Owner*>(p);switch(k){case 0:return o.steps;case 1:return o.projected;case 2:return o.broad_only;case 3:return o.task.h.done()?o.task.h.promise().result:-1;case 4:return o.views;case 5:return o.native_ns;default:return k>=6&&k<13?o.phase[k-6]:-1;}}
++extern "C" int64_t owner_stat(void*p,int k){auto&o=*static_cast<Owner*>(p);switch(k){case 0:return o.steps;case 1:return o.projected;case 2:return o.broad_only;case 3:return o.task.h.done()?o.task.h.promise().result:-1;case 4:return o.views;case 5:return o.native_ns;case 13:return o.retired_bytes;case 14:return o.retire_calls;default:return k>=6&&k<13?o.phase[k-6]:-1;}}
+ extern "C" void owner_free(void*p){delete static_cast<Owner*>(p);}
+ '''
+ src=d/'owner_generated.cpp';src.write_text(s)
+--- a/lineage/single_execution_owner/run_owner.py
++++ b/lineage/single_execution_owner/run_owner.py
+@@ -12,7 +12,7 @@
+ class Packet(C.Structure):
+  _fields_=[('d',C.c_int32),('chosen',C.c_int32),('t',L),('frame',C.c_float*16)]
+ class Owner:
+- def __init__(self,a,here):
++ def __init__(self,a,here,q):
+   import lightgbm
+   os.environ["TL_SHARED_GEOMETRY"]=str(D.parent/'event_policy_plane/geometry.so')
+   self.lib=C.CDLL(str(D/'owner.so'))
+@@ -26,12 +26,16 @@
+   out=here/a.tag
+   args=['owner',approved.tape,a.offset,a.n,root/'engine_native_trailing_owner.so',approved.path('models'),approved.path('weights'),approved.path('projection'),out,4096,approved.path('source_lib'),approved.path('source_bank'),bank['source_id'],approved.path('hft_bank'),root/'original_plerci',lgb,approved.path('protection_bank'),approved.session_calendar,1,1,bank['available_ms']]
+   self.argv=(C.c_char_p*len(args))(*[os.fsencode(str(x)) for x in args])
+-  self.lib.owner_create.argtypes=[I,C.POINTER(C.c_char_p)];self.lib.owner_create.restype=P
++  # Keep the authenticated, read-only NumPy mapping alive for both native lanes
++  # and the specialist producer. No independent native tape allocation.
++  assert q.dtype==live.QT and q.dtype.itemsize==16 and len(q)==a.n and q.flags.c_contiguous and not q.flags.writeable
++  self.quotes=q
++  self.lib.owner_create_from_source.argtypes=[I,C.POINTER(C.c_char_p),P,I];self.lib.owner_create_from_source.restype=P
+   self.lib.owner_offer.argtypes=[P,C.POINTER(Packet)];self.lib.owner_offer.restype=I
+   self.lib.owner_step.argtypes=[P,I,I,P,P];self.lib.owner_step.restype=I
+   self.lib.owner_stat.argtypes=[P,I];self.lib.owner_stat.restype=L
+   self.lib.owner_free.argtypes=[P];self.lib.owner_free.restype=None
+-  self.h=self.lib.owner_create(len(args),self.argv);assert self.h,'owner initialization'
++  self.h=self.lib.owner_create_from_source(len(args),self.argv,P(q.ctypes.data),len(q));assert self.h,'shared source owner initialization'
+   self.step=C.cast(self.lib.owner_step,P);self.views=C.cast(self.lib.owner_views,P);events=(L*18)();snapshot=(L*6)()
+   assert self.lib.owner_step(self.h,0,-1,C.addressof(events),C.addressof(snapshot))==0
+   self.out=out;self.finished=False
+@@ -54,6 +58,7 @@
+   values=dict(zip(keys,[G.rolling_shared_stat(i) for i in range(len(keys))]))
+   assert values['received_advances']==n,values
+   (Path(str(self.out)+'.market.json')).write_text(json.dumps(values,indent=2)+'\n')
++  print("SINGLE_SOURCE_MAPPING",dict(mappings=1,replay_pages_released_bytes=self.lib.owner_stat(self.h,13),release_calls=self.lib.owner_stat(self.h,14)),flush=True)
+   self.finished=True
+  def close(self):
+   if self.h:self.lib.owner_free(self.h);self.h=None
+@@ -144,7 +149,7 @@
+    code=code.replace(old_tape,"Path(os.environ.get('TL_QUOTE_TAPE',str(ROOT.parent/'tl_range05_scratch/raw/month09.bin')))")
+ 
+    a=code.index('proc=subprocess.Popen(');b=code.index('old=live.callbacks',a)
+-   code=code[:a]+'''owner=Owner(a,here)
++   code=code[:a]+'''owner=Owner(a,here,q)
+ def send(d,side,t,frame=None):
+  owner.offer(d,side,t,frame)
+ '''+code[b:]
+--- /dev/null
++++ b/lineage/incremental_path_owner/README.md
+@@ -0,0 +1,33 @@
++# Incremental broad path and V11 source ownership — 2026-12-24
++
++Parent trading checkpoint e57dd2afd4311a1e5b8d53fa9f7ecb132231f03f; parent bundle SHA256 b809aead29dcde703a61f0b8c21bb00b3cd90b58b6e54df280a9ce2beb13c1ad. Audit checkpoint 11b3c3ec81f4aa02b6c67e92ad017d339a9e91d6. Research candidate, not a deployed EA or economically qualified policy.
++
++## Preserved conceptual lineage
++- V11 acquisition/distribution and recovery trigger, spread/velocity, 2/10/30/120-second windows, original 16-quote lag, exact feature order and independent source authorities preserved. The inherited source-family function may hold a family across calendar months; it is not necessarily a monthly reset in authorized deployment. No changes to family availability or frozen parameters; no additional renewal/reset.
++- Replace family-wide copied raw quote vector with received-only view and explicit active read frontier. Four extrema deques retain only active identity metadata. No raw copies. The source view may reference >1200 observations on synthetic high-density input because market sensors are distinct from capped raw trading ledgers.
++- Broad V8–V10 trajectories and V11 transition basis remain distinct, preserving executable-side occupancy, additive path area, lag, directional extrema order, sign runs, and current threshold ranks. Dyadic node composition stores received increments once; circular keys invalidate retired identities; exact sorted side ranks remain current-price dependent. Fixed 876448-byte owner vs 34072-byte former block owner. Fixed additional workspace 842376 bytes deliberately buys fewer redundant raw increments. Other V6/V7/V11 trajectory features remain active.
++- Native execution borrows the authenticated NumPy memmap used by the received source. Python retains ownership lifetime. Original chronological owner_step and received-prefix ABI remain. Operational Linux replay advisories discharge obsolete mapped pages on coarse frontiers (one-hour raw-market horizon plus two-minute guard and 1024 increment lag). Advisories do not truncate data or change outcomes. File-backed pages can refault; separate from retained trading memory. No claim every old raw lookup is removed.
++- R03, 120-second market-time ledger expiration and 1200 received quote hard limit (550 informational benchmark) unchanged. No trading mechanism disabled.
++
++## Measured QC
++test_v11.cpp used 1.2M real ticks plus two 50k synthetic cases, including high density, equal timestamps, gap, family/calendar boundaries. All 1.3M events, outputs and recursive state matched without mismatches. Real active view peak 1050, inherited raw vector capacity 2,097,152 Q records, redesigned copy bytes 0. whole_engine_bounded/test_path.cpp: 14,155 packet oracle cases, zero bit mismatches, max difference zero; fixed cache.
++
++Matched 90k operational witness, offset 5,015,135, chunk 317, phase timers enabled, one run per variant same environment: 36/36 output and summary comparisons. Parent 4547.81 QPS vs final 4950.63 QPS (+8.86%). Same 1008 fills/1007 settlements, balance 36151 cents. Raw path visits 1,029,265 -> 89,970 (-91.26%). Broad phase timing varied: final 2.506s vs parent 2.464s. Raw-visit reduction does not guarantee proportional CPU speed.
++
++Sustained 1.2M operational replay: 5899.93 QPS, 2683 fills/settlements, exact 23 non-timing metrics and ledger-window equality vs prior sealed audit, ending balance 713 cents; economic survivability failed. Prior long audit 6337.33 QPS in previous environment; not a controlled comparison, and 30k gate still fails. All incoming ticks processed. Ledger peak 1050, final 844, count evictions 0, 14 expired counterfactual labels censored; no archive rows. Raw increments 13,421,283 -> 1,199,927, 91.06% fewer. Residual node/rank computations remain measurable.
++
++Peak RSS 405.02 MiB vs prior audit 471.67; anonymous RAM 269.26 -> 277.55 MiB at 50k–1.15M (8.29 MiB vs 51.70 prior), latter approx plateau. Existing warmup-excluded four-frontier median 394.40 -> 404.42 MiB; 12.52 MiB/million vs 64 threshold: gate passes. One mapped quote file in smaps; advisory 18,587,648 bytes cumulatively released in 18 calls; file-backed resident pages still rose to 16.27 MiB at 1.15M; physical working state not inferred solely from RSS. Finite test; further longer varied replays and allocation attribution required.
++
++Synthetic 100 quotes/market second, 24,000 ticks: all processed, cap peak/resident 1200; 22,800 count evictions, 175 counterfactual labels censored; same entries/settlements/balance and ledger counts as prior synthetic checkpoint. Capacity QC, no economic inference.
++
++## Reproduction
++Use sealed bundle restore_and_run.py, protected runtime, Python pinned requirements.
++1. python lineage/chronological_delivery/build.py /fresh/private/stage --runtime /protected/triple_ledger_cumulative
++2. cp /fresh/private/stage/engine_aovl_native_retention.so candidate/engine_aovl_historical_independence.so
++3. python lineage/single_execution_owner/build_owner.py
++4. python lineage/incremental_path_owner/seal.py
++
++Source script overlays V11 after earlier chronological, operational source and ledger overlays. No protected source write. New C ABI owner_create_from_source and matching Python binding must ship together. test_v11.cpp uses inherited source_month.hpp, reference snapshot and generated header in this directory. See receipts/incremental_path_owner_receipt.json and logs. make_receipt.py aggregates exact evidence; external monitor has no trading logic. Repo delta is relative to parent bundle source, not standalone repository/runtime.
++
++## Next gate
++No promotion. Target remaining broad DataPlane::make (V6/V7/V11 time sampling/feature overlap, dyadic rank/join CPU, independent heads and model preparation), V16–V21 callbacks, paired transitions. Quantify exact per-sensor cost and stale evidence callbacks, address old source lookup/page refault patterns; do not prune specialized economic intelligence or skip genuine decisions. Retain prior checkpoint as rollback. Full 71,794,750-quote trading outcomes, independent walk-forward survival, 30k QPS and MT5 port remain unresolved.
+--- /dev/null
++++ b/lineage/incremental_path_owner/compare.py
+@@ -0,0 +1,16 @@
++import json,sys,hashlib
++from pathlib import Path
++ra,rt,ca,ct=sys.argv[1:5]
++r=Path(ra)/'lineage/native_source_graph';c=Path(ca)/'lineage/native_source_graph'
++checks={}
++for p in sorted(r.glob(rt+'*')):
++ if not p.is_file() or p.is_symlink():continue
++ suffix=p.name[len(rt):]
++ if suffix.endswith('.witness') or suffix in ('.account','.corrective.account','.rolling.json','.paired.json','.ledger_window.json','.market.json','.hftshare.json','.protection.json'):
++  q=c/(ct+suffix);checks[suffix]=q.exists() and p.read_bytes()==q.read_bytes()
++x=json.loads((r/(rt+'.json')).read_text());y=json.loads((c/(ct+'.json')).read_text())
++for k in ['quotes','candidates','issued','entries','settled','end_balance_cents','maturity','expired_evidence','virtual_censored','edge_deliveries','edge_available']:
++ checks['summary.'+k]=x.get(k)==y.get(k)
++d=dict(checks=checks,matched=sum(checks.values()),expected=len(checks),pass_all=bool(checks) and all(checks.values()),reference_qps=x['qps'],candidate_qps=y['qps'])
++print(json.dumps(d,indent=2))
++sys.exit(not d['pass_all'])
+--- /dev/null
++++ b/lineage/incremental_path_owner/make_receipt.py
+@@ -0,0 +1,40 @@
++"""Summarize actual completed QC runs, including performance non-promotion."""
++import ast,json,re,hashlib,sys
++from pathlib import Path
++root=Path(sys.argv[1]).resolve();b=Path(__file__).resolve().parents[2]
++sys.path.insert(0,str(b/'lineage/execution_event_owner'))
++from grade import plateau
++def read(p):return json.loads((root/p).read_text())
++def run(folder,tag):
++ d=root/folder/'lineage/native_source_graph'
++ return dict(metrics=json.loads((d/(tag+'.json')).read_text()),ledger=json.loads((d/(tag+'.ledger_window.json')).read_text()))
++def perf(log):
++ s=(root/log).read_text()
++ raw=re.search(r'^ROLLING_BROAD_PATH (.*)$',s,re.M)[1]
++ r={k:int(v) for k,v in re.findall(r'(\w+)=(\d+)',raw)}
++ m=re.search(r'^WHOLE_OWNER_PHASE_NS (.*)$',s,re.M)
++ if m:r['owner_phase_ns']=ast.literal_eval(m[1])
++ m=re.search(r'^SINGLE_SOURCE_MAPPING (.*)$',s,re.M)
++ if m:r['shared_mapping']=ast.literal_eval(m[1])
++ return r
++a=run('reference90','ref90');c=run('final90','final90');long=run('final1200','final1200');stress=run('stress24000','stress24000')
++old=read('previous_audit_receipt.json')
++keys=[k for k in old['whole_replay'] if k not in ('setup_s','execution_s','qps','resident_qps','qps_including_setup')]
++same={k:old['whole_replay'][k]==long['metrics'].get(k) for k in keys};same['ledger_window']=old['ledger_window']==long['ledger']
++mem=read('final1200.memory.json');samples=[x for x in mem['samples'] if x['frontier'] and x['maps'] and x['tape_mapping_count']]
++chosen=[]
++for q in (50000,250000,450000,550000,1000000,1150000):
++ z=min(samples,key=lambda a:abs(a['frontier']-q));m=z['maps']
++ chosen.append(dict(frontier=z['frontier'],rss_mib=z['rss_bytes']/2**20,anonymous_mib=sum(k['anon_kib'] for k in m.values())/1024,tape_rss_mib=m.get('quote_tape',{}).get('rss_kib',0)/1024,tape_mappings=z['tape_mapping_count']))
++pl=plateau(root/'final1200.log')
++d=dict(checkpoint='incremental_path_owner_20261224',parent_commit='e57dd2afd4311a1e5b8d53fa9f7ecb132231f03f',parent_bundle_sha256='b809aead29dcde703a61f0b8c21bb00b3cd90b58b6e54df280a9ce2beb13c1ad',audit_sha256='57a2ab9d398e4b2e4926c8a5a4cdd2fd0d451ab2436714286c2dcc1ff0edbcf3',contract=dict(ledger_ttl_ms=120000,ledger_quote_cap=1200,informational_benchmark=550,source_mapping_count=1,R03_changed=False,models_changed=False,source_market_horizon_ms=3600000,raw_v11_quote_copy_bytes=0,original_model_family_epoch_preserved=True),
++ component_v11=(root/'v11_qc.log').read_text().strip(),component_path=(root/'path_qc.log').read_text().strip(),
++ matched_90k=dict(reference=a,candidate=c,parity=read('final90.parity.json'),reference_path=perf('reference90.log'),candidate_path=perf('final90.log')),
++ sustained_1200k=dict(candidate=long,prior_summary_match=same,prior_qps=old['whole_replay']['qps'],candidate_path=perf('final1200.log'),previous_path_raw_increments=13421283,peak_RSS_mib=mem['peak_rss']/2**20,prior_peak_RSS_mib=old['peak_rss_mib'],memory_samples=chosen,prior_memory_samples=old['memory_summary'],full_wall_s=mem['total_wall_s'],plateau={k:v for k,v in pl.items() if k!='frontiers'}),
++ overload_100qps=dict(synthetic_clock=True,run=stress,path=perf('stress24000.log')),
++ limitations=['No 30k QPS or economic/walk-forward/MT5 promotion; 1.2M ending balance 713 cents, identical to failed prior outcome.','Matched 90k measured on same host sequentially, one trial per candidate, instrumented; prior 1.2M from previous audit/environment is not controlled speed comparison.','Fixed path cache 876448 B vs former 34072 B; still fixed, independent of replay duration.','Mapping advisory releases 18,587,648 bytes cumulatively; old file-backed pages can refault; tape RSS still increases. No claim all historical reads eliminated.','Other authorized source-market state and finite adaptive summaries use separate 1h contract, not the ledger cap. V11 retains no copy, references bounded age/16-quote lag; stress active view >1200 is market source, not ledger data.','V11 original source-family reset deliberately preserved; in authorized deployment family index may stay fixed across months. No arbitrary reset or new training.','Remaining per-quote specialist callbacks, raw V6/V7/V11 broad feature and model costs, rank and summary joins require measured follow-up.' ],
++ promotion=False)
++assert all(same.values()) and d['matched_90k']['parity']['pass_all'] and pl['rss_plateau_pass']
++assert stress['ledger']['peak']==1200 and stress['ledger']['count_retired']==22800 and stress['metrics']['quotes']==24000
++(b/'receipts/incremental_path_owner_receipt.json').write_text(json.dumps(d,indent=2)+'\n')
++print('PASS matched90',d['matched_90k']['parity']['matched'],'long summary',sum(same.values()),'memory slope',pl['slope_mib_per_million_quotes'],'overload cap',stress['ledger']['peak'],'promotion',d['promotion'])
+--- /dev/null
++++ b/lineage/incremental_path_owner/monitor.py
+@@ -0,0 +1,44 @@
++"""External RSS/PSS/anonymous memory sampler; never reads quote contents."""
++import json,time,subprocess,sys,re,os
++from pathlib import Path
++import psutil
++label=sys.argv[1];cmd=sys.argv[2:];samples=[];start=time.monotonic()
++header=re.compile(r'^[0-9a-f]+-[0-9a-f]+\s')
++def mapping(pid):
++ data={};tape=[]
++ try:
++  for line in Path(f'/proc/{pid}/smaps').read_text().splitlines():
++   if header.match(line):
++    x=line.split(None,5);name=x[5] if len(x)>5 else ''
++    cat='quote_tape' if 'month09.bin' in name else 'heap' if name=='[heap]' else 'anonymous' if not name or name.startswith('[anon') else 'shared_library' if '.so' in name else 'other'
++    if cat=='quote_tape':tape.append(x[0])
++    v=data.setdefault(cat,dict(rss_kib=0,anon_kib=0,pss_kib=0,virtual_kib=0))
++   elif line.startswith(('Rss:','Anonymous:','Pss:','Size:')):
++    k,val=line.split(':',1);v[dict(Rss='rss_kib',Anonymous='anon_kib',Pss='pss_kib',Size='virtual_kib')[k]]+=int(val.split()[0])
++ except (OSError,ProcessLookupError):return {},0
++ return data,len(tape)
++def frontier(p):
++ try:
++  with p.open('rb') as f:f.seek(max(0,p.stat().st_size-262144));data=f.read().decode(errors='replace')
++  a=re.findall(r'EXECUTION_FRONTIER quote=(\d+)',data);return int(a[-1]) if a else 0
++ except OSError:return 0
++log=Path(label+'.log')
++with log.open('w') as out:
++ p=subprocess.Popen(cmd,stdout=out,stderr=subprocess.STDOUT);parent=psutil.Process(p.pid)
++ while p.poll() is None:
++  try:
++   rows=[]
++   for k in [parent]+parent.children(recursive=True):
++    try:rows.append((k,k.memory_info().rss))
++    except psutil.Error:pass
++   if rows:
++    k,rss=max(rows,key=lambda r:r[1]);q=frontier(log)
++    sm,num=mapping(k.pid)
++    samples.append(dict(wall_s=round(time.monotonic()-start,3),frontier=q,rss_bytes=rss,maps=sm,tape_mapping_count=num,tree_rss_bytes=sum(x[1] for x in rows)))
++  except (psutil.Error,OSError):pass
++  time.sleep(3)
++rc=p.wait()
++s=dict(returncode=rc,total_wall_s=time.monotonic()-start,peak_rss=max((x['rss_bytes'] for x in samples),default=0),samples=samples)
++Path(label+'.memory.json').write_text(json.dumps(s,indent=2)+'\n')
++print(label,rc,s['total_wall_s'],s['peak_rss'],flush=True)
++sys.exit(rc)
+--- /dev/null
++++ b/lineage/incremental_path_owner/patch_v11.py
+@@ -0,0 +1,32 @@
++"""Install a received-only, bounded V11 event view, preserving the inherited feature arithmetic."""
++from pathlib import Path
++import sys
++src,dst=map(Path,sys.argv[1:3]);s=src.read_text()
++def replace(a,b):
++ global s
++ if s.count(a)!=1:raise RuntimeError(f"V11 source mismatch: {a}")
++ s=s.replace(a,b)
++replace('using namespace std;','''using namespace std;
++// Only the shared received source is referenced. Month-local ordinals preserve
++// the inherited warmup and feature widths; the lower frontier is enforced.
++// The 16-quote lag is separate from the time windows, and retains no raw copy.
++struct EventView {
++ const Q* source=nullptr;int origin=-1,front=0,count=0;
++ void clear(){source=nullptr;origin=-1;front=count=0;}
++ void receive(const Q*all,int j){if(origin<0)origin=j;if(j!=origin+count)throw logic_error("V11 received frontier");source=all+origin;++count;}
++ int size()const{return count;}
++ const Q& operator[](int i)const{if(i<front||i>=count)throw logic_error("V11 read outside active event view");return source[i];}
++ void expire(int i){if(i<front||i>=count)throw logic_error("V11 event retirement frontier");front=i;}
++};''')
++# Avoid allocation of a raw quote vector and disallow reads outside the
++# active prior window during the next advancement.
++if s.count('const vector<Q>&q')!=2:raise RuntimeError('window API mismatch')
++s=s.replace('const vector<Q>&q','const EventView&q')
++replace('vector<Q> q;array<Window,4>', 'EventView q;uint64_t peak_live=0;array<Window,4>')
++replace('ordinal=j;q.push_back(all[j]);int i=int(q.size())-1;',
++        'ordinal=j;q.receive(all,j);int i=int(q.size())-1;')
++replace('if(reason)last=q[i].t;return nat?0:reason;',
++        'if(reason)last=q[i].t;q.expire(min(w[3].l,max(0,i-16)));peak_live=max(peak_live,uint64_t(q.size()-q.front));return nat?0:reason;')
++# Month reset behavior, adaptive quantities and both trigger flags unchanged.
++if dst.is_symlink():dst.unlink()
++dst.write_text(s)
+--- /dev/null
++++ b/lineage/incremental_path_owner/seal.py
+@@ -0,0 +1,22 @@
++"""Reseal revised candidate with unchanged protected inputs and immutable model pins."""
++from pathlib import Path
++import json,hashlib
++b=Path(__file__).resolve().parents[2];p=b/'manifest.json';m=json.loads(p.read_text())
++m['checkpoint']='incremental_path_owner_20261224'
++r=b/'receipts/incremental_path_owner_receipt.json'
++m['candidate_status']='research_candidate_qc_pending'
++if r.is_file():
++    v=json.loads(r.read_text())
++    assert v['matched_90k']['parity']['pass_all'] and all(v['sustained_1200k']['prior_summary_match'].values()) and v['sustained_1200k']['plateau']['rss_plateau_pass']
++    m['candidate_status']='research_candidate_exact_parity_memory_gate_pass_absolute_speed_and_economics_unmet'
++    m['validation']={'status':m['candidate_status'],'receipt':'receipts/incremental_path_owner_receipt.json','matched_90k_checks':36,'sustained_real_trading_quotes':1200000,'prior_1200k_nontiming_and_ledger_checks':24,'memory_plateau_pass':True,'candidate_qps':v['sustained_1200k']['candidate']['metrics']['qps'],'absolute_30k_pass':False,'full_trading_population':'pending','walk_forward':'unproven','mt5':'unqualified','promotion':False}
++m['incremental_path_contract']={'parent_commit':'e57dd2afd4311a1e5b8d53fa9f7ecb132231f03f','trade_ledger_ttl_ms':120000,'trade_ledger_quote_cap':1200,'normal_benchmark':550,'v11':'received chronological view; 4 original time windows and 16 quote lag; zero raw copy, original bound-family transitions unchanged','broad_path':'fixed 1024 increment dyadic composable geometry with exact conditional bid/ask ranks','single_source_mapping':'shared borrowed read-only mapped input; owner ABI and Python binding coupled; operational page residency advisory','model_pins_changed':False,'R03_changed':False}
++# Only executable-owner pins change. Frozen bank and source data pins unchanged.
++c=b/'lineage/upstream_redesign/owner_catalog.json';d=json.loads(c.read_text())
++def sha(x):return hashlib.file_digest(x.open('rb'),'sha256').hexdigest()
++for bank in d['bundles']:
++ for k in bank['lineage_pins']:
++  if k=='single_execution_owner/owner.so':bank['lineage_pins'][k]=sha(b/'lineage'/k)
++c.write_text(json.dumps(d,indent=2)+'\n')
++m['files']={str(f.relative_to(b)):sha(f) for f in sorted(b.rglob('*')) if f.is_file() and f!=p and '__pycache__' not in f.parts}
++p.write_text(json.dumps(m,indent=2)+'\n')
+--- /dev/null
++++ b/lineage/incremental_path_owner/test_v11.cpp
+@@ -0,0 +1,32 @@
++#include "../reciprocal/clean_geometry.hpp"
++#include <cstring>
++#include "source_month.hpp"
++#define hgaovl_event inherited_event
++#include "v11_event_clock_reference.hpp"
++#undef hgaovl_event
++#include "v11_event_clock.hpp"
++static uint64_t seen=0,emitted=0,peak=0,mismatches=0;
++void check(const Q*q,int n){
++ inherited_event::Clock ref;hgaovl_event::Clock now;
++ for(int i=0;i<n;i++){
++  bool nat=i%37==0||i%71==0;
++  int a=ref.advance(q,i,nat),b=now.advance(q,i,nat);
++  bool bad=a!=b||ref.reason!=now.reason||memcmp(ref.x.data(),now.x.data(),60*sizeof(float))||memcmp(&ref.es,&now.es,8)||memcmp(&ref.ea,&now.ea,8)||memcmp(&ref.em,&now.em,8);
++  for(int w=0;w<4;w++)bad|=ref.w[w].l!=now.w[w].l||ref.w[w].lo!=now.w[w].lo||ref.w[w].hi!=now.w[w].hi||ref.w[w].tv!=now.w[w].tv;
++  if(bad){if(mismatches++<5)cerr<<"mismatch "<<i<<" "<<a<<" "<<b<<"\n";}
++  seen++;emitted+=nat||ref.reason;
++ }
++ peak=max(peak,now.peak_live);
++ cout<<"quotes="<<n<<" active_view_peak="<<now.peak_live<<" retained_quote_copy_bytes=0 reference_vector_capacity="<<ref.q.capacity()<<" mismatches="<<mismatches<<"\n";
++}
++int main(int argc,char**argv){
++ Tape t(argv[1]);check(t.q+5015135,1200000);
++ vector<Q>stress;stress.reserve(50000);int64_t d=1788220790000LL;
++ for(int i=0;i<50000;i++){if(i==1000)d+=86400000;if(i==25000)d+=150000;int b=200000+(i%235)-(i%17);stress.push_back({d,b,b+20+i%5});d+=i%11==0?0:10;}
++ check(stress.data(),stress.size());
++ // In bound deployment the family is authorized by timestamp, not month.
++ hgsource::Catalog catalog{{1788000000000LL,8},{1788220800000LL,9}};
++ hgsource::Scope scope(catalog);check(stress.data(),stress.size());
++ cout<<"case_quotes="<<seen<<" emitted_features="<<emitted<<" max_visible="<<peak<<" mismatches="<<mismatches<<"\n";
++ return mismatches!=0;
++}
+--- /dev/null
++++ b/lineage/incremental_path_owner/v11_event_clock.hpp
+@@ -0,0 +1,31 @@
++#pragma once
++#include <deque>
++namespace hgaovl_event {
++using namespace std;
++// Only the shared received source is referenced. Month-local ordinals preserve
++// the inherited warmup and feature widths; the lower frontier is enforced.
++// The 16-quote lag is separate from the time windows, and retains no raw copy.
++struct EventView {
++ const Q* source=nullptr;int origin=-1,front=0,count=0;
++ void clear(){source=nullptr;origin=-1;front=count=0;}
++ void receive(const Q*all,int j){if(origin<0)origin=j;if(j!=origin+count)throw logic_error("V11 received frontier");source=all+origin;++count;}
++ int size()const{return count;}
++ const Q& operator[](int i)const{if(i<front||i>=count)throw logic_error("V11 read outside active event view");return source[i];}
++ void expire(int i){if(i<front||i>=count)throw logic_error("V11 event retirement frontier");front=i;}
++};
++struct Window{int64_t ms;int l=0;deque<int> lo,hi;double tv=0;Window(int64_t t):ms(t){};void add(const EventView&q,int i){if(i)tv+=abs(double(q[i].b)+q[i].a-q[i-1].b-q[i-1].a);while(l<i&&q[l].t<q[i].t-ms){tv-=abs(double(q[l+1].b)+q[l+1].a-q[l].b-q[l].a);l++;}while(!lo.empty()&&q[lo.back()].a>=q[i].a)lo.pop_back();lo.push_back(i);while(!hi.empty()&&q[hi.back()].b<=q[i].b)hi.pop_back();hi.push_back(i);while(lo.front()<l)lo.pop_front();while(hi.front()<l)hi.pop_front();}};
++void emitfeat(const EventView&q,int i,const array<Window,4>&w,double es,double ea,double em,float*out){double b=q[i].b,a=q[i].a,m=.5*(a+b),sp=a-b;for(auto&v:w){double low=q[v.lo.front()].a,high=q[v.hi.front()].b,den=1+max(0.,high-low)+sp;double old=.5*(q[v.l].a+q[v.l].b);*out++=(a-low)/den;*out++=(high-b)/den;*out++=(m-old)/(1+v.tv*.5+sp);*out++=(a-q[v.l].a)/den;*out++=(b-q[v.l].b)/den;*out++=log1p(max(0.,high-low))/8;*out++=log1p(max(0.,v.tv*.5))/10;*out++=log1p(i-v.l)/10;*out++=log1p(double(q[i].t-q[v.lo.front()].t))/12;*out++=log1p(double(q[i].t-q[v.hi.front()].t))/12;*out++=(m-old)/den;*out++=sp/den;}
++ *out++=log1p(sp)/5;*out++=(sp-es)/(1+es);*out++=log1p(max(0.,ea))/6;*out++=em/(1+ea);*out++=i?log1p(double(q[i].t-q[i-1].t))/12:0;*out++=i?(b-q[i-1].b)/(1+es+ea):0;*out++=i?(a-q[i-1].a)/(1+es+ea):0;*out++=sin(6.283185307179586*(q[i].t%86400000)/86400000.);*out++=cos(6.283185307179586*(q[i].t%86400000)/86400000.);*out++=log1p(double(q[i].t-q[w[3].l].t))/12;*out++=i>=4?(m-.5*(q[i-4].a+q[i-4].b))/(1+ea*4+sp):0;*out++=i>=16?(m-.5*(q[i-16].a+q[i-16].b))/(1+ea*16+sp):0;}
++struct Clock {
++ EventView q;uint64_t peak_live=0;array<Window,4>w{Window(2000),Window(10000),Window(30000),Window(120000)};double es=0,ea=0,em=0;int64_t last=-1000000000000LL;int month=-1,ordinal=-1;array<float,60>x{};int reason=0;
++ int advance(const Q*all,int j,bool nat){int m=aovl_source_month(all[j].t);if(m!=month){q.clear();w={Window(2000),Window(10000),Window(30000),Window(120000)};es=all[j].a-all[j].b;ea=em=0;last=-1000000000000LL;month=m;}if(ordinal>=0&&ordinal+1!=j)throw logic_error("V11 event clock frontier");ordinal=j;q.receive(all,j);int i=int(q.size())-1;
++double b=q[i].b,a=q[i].a,sp=a-b,dm=i?.5*(b+a-q[i-1].b-q[i-1].a):0;for(auto&v:w)v.add(q,i);double alpha=i?1-exp(-max(1.,double(q[i].t-q[i-1].t))/3000.):1.;es+=alpha*(sp-es);ea+=.025*(abs(dm)-ea);em+=.025*(dm-em);
++
++reason=0; // independent clocks: extreme acquisition/distribution and first recovery of executable side.
++ if(i>=16&&q[i].t-last>=10000&&q[i].t-q[w[1].l].t>=8000){double range=max(0.,double(q[w[1].hi.front()].b)-q[w[1].lo.front()].a);double d=1+range+sp;bool buy_ext=a-q[w[1].lo.front()].a<=.12*d&&dm<0;bool sell_ext=q[w[1].hi.front()].b-b<=.12*d&&dm>0;bool buy_recovery=dm>0&&a-q[w[0].lo.front()].a<.28*d&&q[i].b>q[i-1].b;bool sell_recovery=dm<0&&q[w[0].hi.front()].b-b<.28*d&&q[i].a<q[i-1].a;
++  if(buy_ext||sell_ext)reason=1;if(buy_recovery||sell_recovery)reason|=2; // not an entry-side label, model chooses one direction.
++  if(reason&&sp>1.5*es+2)reason=0;
++ }
++if(nat||reason)emitfeat(q,i,w,es,ea,em,x.data());if(reason)last=q[i].t;q.expire(min(w[3].l,max(0,i-16)));peak_live=max(peak_live,uint64_t(q.size()-q.front));return nat?0:reason;}
++};
++}
+--- /dev/null
++++ b/lineage/incremental_path_owner/v11_event_clock_reference.hpp
+@@ -0,0 +1,20 @@
++#pragma once
++#include <deque>
++namespace hgaovl_event {
++using namespace std;
++struct Window{int64_t ms;int l=0;deque<int> lo,hi;double tv=0;Window(int64_t t):ms(t){};void add(const vector<Q>&q,int i){if(i)tv+=abs(double(q[i].b)+q[i].a-q[i-1].b-q[i-1].a);while(l<i&&q[l].t<q[i].t-ms){tv-=abs(double(q[l+1].b)+q[l+1].a-q[l].b-q[l].a);l++;}while(!lo.empty()&&q[lo.back()].a>=q[i].a)lo.pop_back();lo.push_back(i);while(!hi.empty()&&q[hi.back()].b<=q[i].b)hi.pop_back();hi.push_back(i);while(lo.front()<l)lo.pop_front();while(hi.front()<l)hi.pop_front();}};
++void emitfeat(const vector<Q>&q,int i,const array<Window,4>&w,double es,double ea,double em,float*out){double b=q[i].b,a=q[i].a,m=.5*(a+b),sp=a-b;for(auto&v:w){double low=q[v.lo.front()].a,high=q[v.hi.front()].b,den=1+max(0.,high-low)+sp;double old=.5*(q[v.l].a+q[v.l].b);*out++=(a-low)/den;*out++=(high-b)/den;*out++=(m-old)/(1+v.tv*.5+sp);*out++=(a-q[v.l].a)/den;*out++=(b-q[v.l].b)/den;*out++=log1p(max(0.,high-low))/8;*out++=log1p(max(0.,v.tv*.5))/10;*out++=log1p(i-v.l)/10;*out++=log1p(double(q[i].t-q[v.lo.front()].t))/12;*out++=log1p(double(q[i].t-q[v.hi.front()].t))/12;*out++=(m-old)/den;*out++=sp/den;}
++ *out++=log1p(sp)/5;*out++=(sp-es)/(1+es);*out++=log1p(max(0.,ea))/6;*out++=em/(1+ea);*out++=i?log1p(double(q[i].t-q[i-1].t))/12:0;*out++=i?(b-q[i-1].b)/(1+es+ea):0;*out++=i?(a-q[i-1].a)/(1+es+ea):0;*out++=sin(6.283185307179586*(q[i].t%86400000)/86400000.);*out++=cos(6.283185307179586*(q[i].t%86400000)/86400000.);*out++=log1p(double(q[i].t-q[w[3].l].t))/12;*out++=i>=4?(m-.5*(q[i-4].a+q[i-4].b))/(1+ea*4+sp):0;*out++=i>=16?(m-.5*(q[i-16].a+q[i-16].b))/(1+ea*16+sp):0;}
++struct Clock {
++ vector<Q> q;array<Window,4>w{Window(2000),Window(10000),Window(30000),Window(120000)};double es=0,ea=0,em=0;int64_t last=-1000000000000LL;int month=-1,ordinal=-1;array<float,60>x{};int reason=0;
++ int advance(const Q*all,int j,bool nat){int m=aovl_source_month(all[j].t);if(m!=month){q.clear();w={Window(2000),Window(10000),Window(30000),Window(120000)};es=all[j].a-all[j].b;ea=em=0;last=-1000000000000LL;month=m;}if(ordinal>=0&&ordinal+1!=j)throw logic_error("V11 event clock frontier");ordinal=j;q.push_back(all[j]);int i=int(q.size())-1;
++double b=q[i].b,a=q[i].a,sp=a-b,dm=i?.5*(b+a-q[i-1].b-q[i-1].a):0;for(auto&v:w)v.add(q,i);double alpha=i?1-exp(-max(1.,double(q[i].t-q[i-1].t))/3000.):1.;es+=alpha*(sp-es);ea+=.025*(abs(dm)-ea);em+=.025*(dm-em);
++
++reason=0; // independent clocks: extreme acquisition/distribution and first recovery of executable side.
++ if(i>=16&&q[i].t-last>=10000&&q[i].t-q[w[1].l].t>=8000){double range=max(0.,double(q[w[1].hi.front()].b)-q[w[1].lo.front()].a);double d=1+range+sp;bool buy_ext=a-q[w[1].lo.front()].a<=.12*d&&dm<0;bool sell_ext=q[w[1].hi.front()].b-b<=.12*d&&dm>0;bool buy_recovery=dm>0&&a-q[w[0].lo.front()].a<.28*d&&q[i].b>q[i-1].b;bool sell_recovery=dm<0&&q[w[0].hi.front()].b-b<.28*d&&q[i].a<q[i-1].a;
++  if(buy_ext||sell_ext)reason=1;if(buy_recovery||sell_recovery)reason|=2; // not an entry-side label, model chooses one direction.
++  if(reason&&sp>1.5*es+2)reason=0;
++ }
++if(nat||reason)emitfeat(q,i,w,es,ea,em,x.data());if(reason)last=q[i].t;return nat?0:reason;}
++};
++}
