@@ -22,13 +22,13 @@ struct Receiver {
  }
 };
 struct R61Packet {
- void* lib;using Infer=int(*)(int,int,const float*,const float*,double*);Infer infer;int month;ofstream out;size_t count=0;
+ const bool enabled=!(getenv("TL_LEAN_REPLAY")&&string(getenv("TL_LEAN_REPLAY"))=="1");void* lib=nullptr;using Infer=int(*)(int,int,const float*,const float*,double*);Infer infer;int month;ofstream out;size_t count=0;
  R61Packet(const string&libpath,const string&bank,int m,const string&path):month(m),out(path+".r61",ios::binary){
-  lib=dlopen(libpath.c_str(),RTLD_NOW|RTLD_LOCAL);if(!lib)throw runtime_error(dlerror());
+  if(!enabled)return;lib=dlopen(libpath.c_str(),RTLD_NOW|RTLD_LOCAL);if(!lib)throw runtime_error(dlerror());
   auto load=reinterpret_cast<int(*)(const char*)>(dlsym(lib,"route_load"));infer=reinterpret_cast<Infer>(dlsym(lib,"native_r61_static"));
   if(!load||!infer||!load(bank.c_str())||m!=9)throw runtime_error("source bank availability not verified");
  }
- void publish(int i,int group,const float*dc,const float*g){if(!group)return;double frame[631];if(!infer(month,group,dc,g,frame))throw runtime_error("R61 native inference");for(double x:frame)if(!isfinite(x))throw runtime_error("R61 finite");int64_t meta[]={i,group};out.write((char*)meta,sizeof meta);out.write((char*)(frame+542),89*sizeof(double));++count;}
+ void publish(int i,int group,const float*dc,const float*g){if(!enabled||!group)return;double frame[631];if(!infer(month,group,dc,g,frame))throw runtime_error("R61 native inference");for(double x:frame)if(!isfinite(x))throw runtime_error("R61 finite");int64_t meta[]={i,group};out.write((char*)meta,sizeof meta);out.write((char*)(frame+542),89*sizeof(double));++count;}
  ~R61Packet(){if(lib)dlclose(lib);}
 };
 struct HoldFrames {
@@ -57,14 +57,14 @@ struct Prediction {
  const bool diagnostics=!(getenv("TL_LEAN_REPLAY")&&string(getenv("TL_LEAN_REPLAY"))=="1");DataPlane p;RGeometry geom;InheritedBank heritage;Additive model;SharedDirection&books;Recip&links;int parent_group=0;double pred[2]{};R61Packet&r61;
  Prediction(const Q*q,const string&projection,const string&models,const string&weights,Recip&l,R61Packet&r,SharedDirection&b):p(q),geom(q,projection),heritage(models),model(weights),books(b),links(l),r61(r){}
  bool update(Q q,int&chosen,uint64_t&hash,Pub&pub,Peer&peer){
-  geom.advance();if(!p.next(q))return false;
-  bool eligible=q.t>=1780272000000LL;auto f=p.make(&heritage,eligible);float dc[160],geo[60];array<Basis,2>x;if(diagnostics)geom.make(f.sources,f.primary,x,geom.reason,dc,geo,f.x.data()+DG-140);else geom.sensors(dc,geo);auto y=model.predict(f);double score[2];
+  geom.advance(diagnostics||r61.enabled);if(!p.next(q))return false;
+  bool eligible=q.t>=1780272000000LL;auto f=p.make(&heritage,eligible);float dc[160],geo[60];array<Basis,2>x;if(diagnostics)geom.make(f.sources,f.primary,x,geom.reason,dc,geo,f.x.data()+DG-140);else if(r61.enabled)geom.sensors(dc,geo);auto y=model.predict(f);double score[2];
   for(int s=0;s<2;s++){auto*z=y.data()+s*T;score[s]=z[0]+.7*z[1]+.6*z[2]+.5*z[3]+.9*(z[4]-.5)+.20*z[7];}
   double ld=eligible?.25*(f.legacy[5]-f.legacy[4])+.55*(f.legacy[11]-f.legacy[10])+.20*(f.legacy[17]-f.legacy[16]):0;
   int g=sourceGroup(f.sources,f.primary);double a=score[0]+books.profit(g,0),b=score[1]+.4*clip(ld,-3,3)+books.profit(g,1);chosen=better(a,b);parent_group=g;pred[0]=y[0];pred[1]=y[T];
   hash=diagnostics?1469598103934665603ULL:0;
   if(diagnostics)for(auto&s:x)for(float z:s){uint32_t v;memcpy(&v,&z,4);hash^=v;hash*=1099511628211ULL;}
-  r61.publish(geom.idx,geom.reason,dc,geo);
+  if(r61.enabled)r61.publish(geom.idx,geom.reason,dc,geo);
   for(int s=0;s<2;s++){
    auto emp=links.actual(geom.reason,s);pub.ok[ABOOK][s][1]=emp.second;pub.v[ABOOK][s][1]=emp.first;
    // Existing broad frozen bank late targets only. Early heads unavailable:
@@ -90,7 +90,15 @@ int main(int argc,char**argv){try{
  unique_ptr<ProtectionBank> pb;unique_ptr<SharedProtection> protection;unique_ptr<ReleasePolicy> release;vector<SessionWindowNative> calendar;
  if(active){pb=make_unique<ProtectionBank>(argv[14],stoi(argv[12]),argv[15],argv[16]);protection=make_unique<SharedProtection>(q,*pb,out);calendar=load_calendar(argv[17],q,n);release=make_unique<ReleasePolicy>(*pb,argv[14],(filesystem::path(argv[16]).parent_path()/("release_"+string(argv[12])+".bin")).string(),out);ReleasePolicy::current=release.get();}
  int cap=512;
- vector<float> trail_frame(32*cap);vector<uint8_t> trail_valid(2*cap);
+ // A qualified source frame may influence a live Actual or corrective
+ // position, never an earlier expired identity. Identical two-side source
+ // frame is published once; borrowed only during the current pair step.
+ struct TrailFrames{map<int,array<float,16>> rows;size_t peak=0;
+  static const float*lookup(void*p,int i){auto&s=*static_cast<TrailFrames*>(p);auto it=s.rows.find(i/2);return it==s.rows.end()?nullptr:it->second.data();}
+  void put(int i,const float*f){auto it=rows.try_emplace(i);if(!it.second)throw runtime_error("duplicate trail source frame");copy_n(f,16,it.first->second.begin());peak=max(peak,rows.size());}
+  void retire(int a,int b){for(auto it=rows.begin();it!=rows.end();){if(it->first!=a&&it->first!=b)it=rows.erase(it);else ++it;}}
+ } trail_frames;
+ array<float,16> trail_frame{};array<uint8_t,1> trail_valid{};
  auto configure=[&](Engine&e){
   if(!active)return;
   if(auto p=getenv("TL_STRESS_CAPITAL_CENTS")){double c=stod(p);if(c<=0)throw runtime_error("stress capital");e.account={c,c,c,0,0,c,1e20,1e20,0,0,0};}
@@ -111,7 +119,7 @@ int main(int argc,char**argv){try{
   if(engine.offer_n<int(engine.parent.size()))return;
   if(!paired||!observer)throw runtime_error("paired growth requires shared authority");
   int nextcap=min(n,cap*2);if(nextcap<=cap)throw runtime_error("identity capacity overflow");
-  engine.grow(nextcap);observer->grow(nextcap);trail_frame.resize(size_t(32)*nextcap);trail_valid.resize(size_t(2)*nextcap);
+  engine.grow(nextcap);observer->grow(nextcap);
   engine.rebind(engine,trail_frame.data(),trail_valid.data());observer->rebind(engine,trail_frame.data(),trail_valid.data());
   cap=nextcap;++identity_growth;
  };
@@ -122,6 +130,8 @@ int main(int argc,char**argv){try{
   auto bindtrail=engine.fn<int(*)(void*,int,const float*,const uint8_t*,int)>("hg_native_trail_bind");
   string prior=(filesystem::path(argv[14])/"trail_trajectory_prior.bin").string();
   if(!engine.fn<int(*)(const char*)>("hg_trail_load_prior")(prior.c_str())||!bindtrail(engine.handle,4,trail_frame.data(),trail_valid.data(),2*cap)||!bindtrail(observer->handle,1,trail_frame.data(),trail_valid.data(),2*cap))throw runtime_error("trail original online bind");
+  auto source_bind=engine.fn<int(*)(void*,decltype(&TrailFrames::lookup),void*)>("hg_native_trail_source_bind");
+  if(!source_bind(engine.handle,TrailFrames::lookup,&trail_frames)||!source_bind(observer->handle,TrailFrames::lookup,&trail_frames))throw runtime_error("trail active source bind");
  }
  if(active){
   auto capital=[](void* p,int j,int s,float*x)->int{auto&a=*static_cast<SharedProtection*>(p);a.bank.entry_predict(a.q,j,s,x);++a.entry_calls;return 1;};
@@ -148,7 +158,7 @@ int main(int argc,char**argv){try{
  auto memory_stat2=engine.fn<int64_t(*)(void*,int)>("hg_pair_memory_stat");
  auto report_frontier=[&](int i){
   long long pages=0,rss=0;{ifstream f("/proc/self/statm");long long total=0;if(f>>total>>pages)rss=pages*sysconf(_SC_PAGESIZE);}
-  fprintf(stderr,"EXECUTION_FRONTIER quote=%d issued=%d capacity=%d rss_bytes=%lld",i+1,engine.offer_n,cap,rss);
+  fprintf(stderr,"EXECUTION_FRONTIER quote=%d issued=%d capacity=%d rss_bytes=%lld trail_rows=%zu trail_peak=%zu",i+1,engine.offer_n,cap,rss,trail_frames.rows.size(),trail_frames.peak);
   for(auto*e:{&engine,observer.get()})if(e){
    fprintf(stderr," lane=%s",e==&engine?"actual":"corrective");
    for(int z:{0,1,4,5,6,7})fprintf(stderr," book%d=%lld",z,(long long)rolling_stat(e->handle,z));
@@ -180,7 +190,7 @@ int main(int argc,char**argv){try{
      engine.issue(i-1,src.chosen);protection->issue(i);
      if(paired){correction.pending=sink.pending;observer->offer_n=engine.offer_n;observer_protection->issue(i);}
     }
-    int ord=engine.offer_n-1;for(int sd=0;sd<2;++sd){copy_n(src.frame,16,trail_frame.data()+16*(2*ord+sd));trail_valid[2*ord+sd]=1;}
+    int ord=engine.offer_n-1;trail_frames.put(ord,src.frame);
     ++source_qualified;
    }
    read_source();
@@ -188,7 +198,7 @@ int main(int argc,char**argv){try{
   links.expire(q[i].t);sink.frontier=q[i].t;hft.advance(i,sink.active?sink.live.d+1:-1,sink.active?sink.live.side:-1,sink.active?2*sink.live.ordinal+sink.live.side:-1);if(paired){
    correction.frontier=q[i].t;correction_hft.advance(i,correction.active?correction.live.d+1:-1,correction.active?correction.live.side:-1,correction.active?2*correction.live.ordinal+correction.live.side:-1);
    if(i){if(!step(observer->handle,engine.handle,i+1,+lane,lanes,correction_hft.delivery_mask(),hft.delivery_mask()))throw runtime_error("paired quote advance");engine.frontier=observer->frontier=i+1;}
-  }else if(i)engine.advance(i+1);virt.advance(i,links,&parent);hold.advance(i,sink);
+  }else if(i)engine.advance(i+1);trail_frames.retire(sink.active?sink.live.ordinal:-1,correction.active?correction.live.ordinal:-1);virt.advance(i,links,&parent);hold.advance(i,sink);
   int side;uint64_t hash;Pub pub{};Peer peer{};
   bool broad=predictor.update(q[i],side,hash,pub,peer);
   if(broad){

@@ -62,6 +62,10 @@ with tempfile.TemporaryDirectory() as t:
  subprocess.run([sys.executable,str(D.parent/'rolling_ledger_plane/install.py'),str(R),t],check=True)
  sys.path.insert(0,t)
  import test_native_forward_entry as live
+ if os.getenv('TL_MEMORY_LANE_QC')!='1' and os.getenv('TL_COPY_SOURCE_REFERENCE')!='1':
+  sys.path.insert(0,str(D.parent/'source_receipt_owner'))
+  from current_bank import install as install_current_bank
+  install_current_bank(live)
  s=(R/'test_native_forward_entry.py').read_text()
  assert s.count('catalog=ModelCatalog.approved_archive()')==1
  s=s.replace('catalog=ModelCatalog.approved_archive()','catalog=authorized_catalog')

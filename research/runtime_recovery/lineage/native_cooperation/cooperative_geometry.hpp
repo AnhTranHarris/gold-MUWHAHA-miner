@@ -6,9 +6,9 @@ struct RGeometry{
  const Q*q;int idx=-1;source12::DC dc[2][2][4];array<source11::Window,4>w{source11::Window(2000),source11::Window(10000),source11::Window(30000),source11::Window(120000)};
  double es=0,ea=0,em=0;I last=-1000000000000LL;int reason=0;float proj[158][48]{},phase[48]{};
  explicit RGeometry(const Q*data,const string&file):q(data){ifstream f(file,ios::binary);if(!f.read((char*)proj,sizeof proj)||!f.read((char*)phase,sizeof phase))throw runtime_error("R99 projection");}
- void advance(){++idx;Q z=q[idx];auto v=span<const Q>(q,idx+1);bool gap=idx&&z.t-q[idx-1].t>2000;int hs[]={5,15,45,120};if(gap)for(auto& a:dc)for(auto&b:a)for(auto&c:b)c={};
-  for(int s=0;s<2;s++)for(int c=0;c<2;c++){double p=s?-(c?z.b:z.a):(c?z.a:z.b);for(int h=0;h<4;h++)dc[s][c][h].add(p,z.t,hs[h]);}
-  if(!idx)es=z.a-z.b;double sp=z.a-z.b,dm=idx?.5*(z.b+z.a-q[idx-1].b-q[idx-1].a):0;for(auto&x:w)x.add(v,idx);double alpha=idx?1-exp(-max(1.,double(z.t-q[idx-1].t))/3000.):1.;es+=alpha*(sp-es);ea+=.025*(abs(dm)-ea);em+=.025*(dm-em);reason=0;
+ void advance(bool basis=true){++idx;Q z=q[idx];auto v=span<const Q>(q,idx+1);bool gap=idx&&z.t-q[idx-1].t>2000;int hs[]={5,15,45,120};if(basis&&gap)for(auto& a:dc)for(auto&b:a)for(auto&c:b)c={};
+  if(basis)for(int s=0;s<2;s++)for(int c=0;c<2;c++){double p=s?-(c?z.b:z.a):(c?z.a:z.b);for(int h=0;h<4;h++)dc[s][c][h].add(p,z.t,hs[h]);}
+  if(!idx)es=z.a-z.b;double sp=z.a-z.b,dm=idx?.5*(z.b+z.a-q[idx-1].b-q[idx-1].a):0;if(basis){for(auto&x:w)x.add(v,idx);}else{w[0].add(v,idx);w[1].add(v,idx);}double alpha=idx?1-exp(-max(1.,double(z.t-q[idx-1].t))/3000.):1.;es+=alpha*(sp-es);if(basis){ea+=.025*(abs(dm)-ea);em+=.025*(dm-em);}reason=0;
   if(idx>=16&&z.t-last>=10000&&z.t-q[w[1].l].t>=8000){double d=1+max(0.,double(q[w[1].hi.front()].b)-q[w[1].lo.front()].a)+sp;if((z.a-q[w[1].lo.front()].a<=.12*d&&dm<0)||(q[w[1].hi.front()].b-z.b<=.12*d&&dm>0))reason=1;if((dm>0&&z.a-q[w[0].lo.front()].a<.28*d&&z.b>q[idx-1].b)||(dm<0&&q[w[0].hi.front()].b-z.b<.28*d&&z.a<q[idx-1].a))reason|=2;if(reason&&sp>1.5*es+2)reason=0;if(reason)last=z.t;}
  }
  // Same 140-coordinate V16 scanner, 239-coordinate Fourier/interactions, V12 DC and

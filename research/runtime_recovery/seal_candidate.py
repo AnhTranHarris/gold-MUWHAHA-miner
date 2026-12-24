@@ -71,6 +71,11 @@ m['execution_event_owner_contract']={
  'memory_plateau':'postwarmup median and slope <=64 MiB; whole-process gate failed',
  'known_remaining':['absolute-indexed source adviser/frame and downstream identity/frame arrays','broad prediction and source schedule cost','frozen family availability','economic and walk-forward qualification','MT5']}
 m['validation']={'status':m['candidate_status'],'receipt':'receipts/execution_event_owner_receipt.json','distinct_real_quotes':1200000,'matched_exact_reference_quotes':450000,'stable_artifacts_exact_matched450':29,'full_population':'pending','walk_forward':'unproven','mt5':'unqualified'}
+# Active source evidence / diagnostic separation checkpoint; failed speed or memory gates prevent promotion.
+m['checkpoint']='source_receipt_owner_20261223'
+m['candidate_status']='research_candidate_exact_matched_450k_and_lean_1200k_absolute_speed_and_plateau_unmet'
+m['source_receipt_owner_contract']={'parent_commit':'540535788730637149210e896cbb4875296e1a39','adviser':'four independent active matched source contexts, exact native current packet and current trace','reciprocal_route':'active matched source context; no retired offer row history','trailing':'one shared active qualified source frame map','research':'stream exact NPY; lean excludes H06, disconnected R61 diagnostic output, and basis fingerprint only','native_delivery':'checked against all source offers during supported normal replay','model_pins_changed':False,'remaining':['paired/source identity arrays, gap and research receipt transport','30k QPS and whole-process memory plateau','calendar-independent authorized model availability','walk-forward and MT5 qualification']}
+m['validation']={'status':m['candidate_status'],'receipt':'receipts/source_receipt_owner_receipt.json','distinct_real_quotes':1200000,'matched_full_diagnostic_quotes':450000,'exact_full_artifacts':29,'exact_lean_non_diagnostic_artifacts':26,'full_population':'pending','walk_forward':'unproven','mt5':'unqualified'}
 # Update changed execution and owner pins only; frozen model pins remain immutable.
 catalog=b/'lineage/upstream_redesign/owner_catalog.json'
 c=json.loads(catalog.read_text())

@@ -72,7 +72,7 @@ s=exact(' const auto&src=owner.packet;bool exact=owner.offered;',""" const auto&
 """)
 s=exact('  links.expire(q[i].t);','  mark(0);links.expire(q[i].t);')
 s=exact('   if(i){if(!step(observer->handle','   mark(1);if(i){if(!step(observer->handle')
-s=exact('}else if(i)engine.advance(i+1);virt.advance(i,links,&parent);hold.advance(i,sink);','}else if(i)engine.advance(i+1);mark(2);virt.advance(i,links,&parent);mark(3);hold.advance(i,sink);mark(4);')
+s=exact('}else if(i)engine.advance(i+1);trail_frames.retire(sink.active?sink.live.ordinal:-1,correction.active?correction.live.ordinal:-1);virt.advance(i,links,&parent);hold.advance(i,sink);','}else if(i)engine.advance(i+1);trail_frames.retire(sink.active?sink.live.ordinal:-1,correction.active?correction.live.ordinal:-1);mark(2);virt.advance(i,links,&parent);mark(3);hold.advance(i,sink);mark(4);')
 s=exact('  bool broad=predictor.update(q[i],side,hash,pub,peer);','  bool broad=predictor.update(q[i],side,hash,pub,peer);mark(5);')
 s=exact('  owner.completed=i;owner.steps++;owner.offered=false;', '  owner.completed=i;owner.steps++;owner.offered=false;mark(6);')
 s=s.replace('engine.export_results(out);','''engine.export_results(out);

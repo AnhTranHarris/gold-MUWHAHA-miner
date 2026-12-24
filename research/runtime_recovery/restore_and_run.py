@@ -32,7 +32,7 @@ def main():
     ap.add_argument("--chunk",type=int,default=317)
     ap.add_argument("--tag",default="restored90k")
     ap.add_argument("--verify-only",action="store_true")
-    ap.add_argument("--lean-replay",action="store_true",help="Omit solely diagnostic H06 shadow frames and broad basis checksum; retain all connected trading authorities and R61 predictions")
+    ap.add_argument("--lean-replay",action="store_true",help="Omit research-only H06 shadow scans, broad basis checksum and disconnected broad R61 receipt inference; active R61 specialists and all trading authorities remain")
     a=ap.parse_args()
     if a.finite_v18 and a.check:ap.error("--finite-v18 cannot be compared to the infinite-memory reference with --check")
     bundle=P(__file__).resolve().parent; root=a.runtime.resolve(); work=a.work.resolve()

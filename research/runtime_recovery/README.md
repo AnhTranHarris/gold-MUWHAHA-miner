@@ -1,3 +1,7 @@
+# Triple Ledger active source evidence and diagnostic separation checkpoint
+
+Read [active source ownership and QC](lineage/source_receipt_owner/README.md) and `receipts/source_receipt_owner_receipt.json` first. Active matched adviser and route rows, current source packet, sparse shared trailing provenance and streaming research outputs; lean replay removes disconnected R61 receipt inference and H06/basis diagnostics without suppressing the live source R61 authority. Parent remains rollback; absolute throughput, economic and walk-forward qualification remain open.
+
 # Triple Ledger cooperative native execution and chronological delivery checkpoint
 
 Read [execution-state ownership and QC](lineage/execution_event_owner/README.md) and `receipts/execution_event_owner_receipt.json` first. Conditional independent branch ownership, forward HFT07 witnesses, direct readiness and bounded mutable order receipts. Exact inherited behavior on the matched replay; whole-system throughput, memory plateau, walk-forward and MT5 qualification remain open.
