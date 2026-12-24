@@ -1,0 +1,103 @@
+diff --git a/README.md b/README.md
+index d60d323..901b6ae 100644
+--- a/README.md
++++ b/README.md
+@@ -119,3 +119,7 @@ See [the current engineering checkpoint](lineage/context_owner/README.md) and [v
+ 
+ ## Cooperative clock and compact policy checkpoint (2026-12-24)
+ The latest candidate redesigns the V17 shared rolling window owner, exact V19/V20 transforms and frozen policy lookup, V21 matrix transitions, legacy R1–R3 native tree layout, and V17–V21 in-place chronological record construction. Normal V19–V21 connections keep real policy/maturity state and the genuine V21 learning basis, not full explanatory archives; dedicated external training artifacts preserve complete mature feature/label transport. See `lineage/cooperative_clock_owner/README.md` and `receipts/cooperative_clock_owner_receipt.json`. No model fitting or promotion.
++
++## Cooperative paired-learning owner — December 24, 2026
++
++Read [the checkpoint and rebuild guard](lineage/paired_learning_owner/README.md) and [the measured QC receipt](receipts/paired_learning_owner_receipt.json). The source path and full specialist roles are preserved; the current research candidate shares equivalent learner and HFT07 market work and retains inherited compiler-resolved direct context. Final 900k matched replay 18,319.82 QPS, 46/46 exact; not promoted.
+diff --git a/lineage/context_owner/compile_generated.sh b/lineage/context_owner/compile_generated.sh
+index 4176309..944fa8a 100644
+--- a/lineage/context_owner/compile_generated.sh
++++ b/lineage/context_owner/compile_generated.sh
+@@ -2,4 +2,5 @@
+ set -euo pipefail
+ R="$(realpath "${1:?generated private stage}")"; O="$(realpath -m "${2:?output}")"; cd "$R"
+ P="$PWD/parent"; A="$PWD/addenda/advanced_sources/advisers"
+-g++ -O2 -ffp-contract=off -std=c++17 -shared -fPIC -Wl,-Bsymbolic -DHGAOVL_PRETRAINING_TEACHER -DHGAOVL_PRETRAINING_LIFECYCLE -I"$PWD" -I"$P/dual" -I"$P/third_ledger" -I"$P/c43/native_headers" -I"$P/cooperative_learning" -I"$P/route_connection" -I"$P/advanced_sources" -I"$A/native_passage_structural_policy_connection" -I"$A/received_lifecycle_connection_20261210" generated/engine.cpp sequence_received.cpp e07_features.o e07_geometry.o e07_tail.o indicator_range05.o -L"$PWD" -l:transition_received.so -l:v6_geometry.so -l:v6_policy.so -l:v7_geometry.so -l:v7_policy.so -l:v8_scan.so -l:v8_router.so -l:v8_experts.so -l:v9_scan.so -l:v10_scan.so -l:v11_scan.so -Wl,-rpath,'$ORIGIN' -o "$O"
++extra=(); if [[ "${3:-}" == --learning-qc ]]; then extra+=(-DTL_PAIR_LEARNING_QC); elif [[ -n "${3:-}" ]]; then exit 2; fi
++g++ "${extra[@]}" -O2 -ffp-contract=off -std=c++17 -shared -fPIC -Wl,-Bsymbolic -DHGAOVL_PRETRAINING_TEACHER -DHGAOVL_PRETRAINING_LIFECYCLE -I"$PWD" -I"$P/dual" -I"$P/third_ledger" -I"$P/c43/native_headers" -I"$P/cooperative_learning" -I"$P/route_connection" -I"$P/advanced_sources" -I"$A/native_passage_structural_policy_connection" -I"$A/received_lifecycle_connection_20261210" generated/engine.cpp sequence_received.cpp e07_features.o e07_geometry.o e07_tail.o indicator_range05.o -L"$PWD" -l:transition_received.so -l:v6_geometry.so -l:v6_policy.so -l:v7_geometry.so -l:v7_policy.so -l:v8_scan.so -l:v8_router.so -l:v8_experts.so -l:v9_scan.so -l:v10_scan.so -l:v11_scan.so -Wl,-rpath,'$ORIGIN' -o "$O"
+diff --git a/lineage/cooperative_policy_owner/rebuild_execution.py b/lineage/cooperative_policy_owner/rebuild_execution.py
+index 24299ea..df31f48 100644
+--- a/lineage/cooperative_policy_owner/rebuild_execution.py
++++ b/lineage/cooperative_policy_owner/rebuild_execution.py
+@@ -1,7 +1,7 @@
+ """Build the paired native runtime in an isolated stage, never mutate protected files."""
+ from pathlib import Path
+ import argparse, tempfile, shutil, subprocess, sys
+-p=argparse.ArgumentParser();p.add_argument('runtime',type=Path);p.add_argument('stage',type=Path);p.add_argument('--learning-qc',action='store_true');a=p.parse_args()
++p=argparse.ArgumentParser();p.add_argument('runtime',type=Path);p.add_argument('stage',type=Path);p.add_argument('--learning-qc',action='store_true');p.add_argument('--clang-library',default='/usr/lib/llvm-19/lib/libclang-19.so.1');a=p.parse_args()
+ r=a.runtime.resolve();s=a.stage.resolve();d=Path(__file__).resolve().parent.parent
+ if not r.is_dir() or s.exists() or s==r or r in s.parents or d.parent in s.parents:raise ValueError('Fresh external stage required')
+ s.mkdir(parents=True)
+@@ -15,5 +15,13 @@ with tempfile.TemporaryDirectory() as t:
+    dest=s/f.relative_to(o)
+    if dest.is_symlink():dest.unlink()
+    dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(f,dest)
+-subprocess.run([sys.executable,str(d/'native_trailing/build.py'),str(s),*(['--learning-qc'] if a.learning_qc else [])],check=True)
++# Preserve the prior validated compiler-resolved context owner on every
++# paired rebuild. Building the legacy generator directly reintroduces 83
++# global-state swaps per scope entry/exit and is forbidden.
++subprocess.run([sys.executable,str(d/'native_trailing/build.py'),str(s),'--prepare-only'],check=True)
++subprocess.run([sys.executable,str(d/'context_owner/rewrite_context.py'),str(s),'--clang-library',a.clang_library],check=True)
++subprocess.run(['bash',str(d/'context_owner/compile_generated.sh'),str(s),str(s/'engine_native_trailing.so'),*(['--learning-qc'] if a.learning_qc else [])],check=True)
++symbols=subprocess.check_output(['nm','-C',str(s/'engine_native_trailing.so')],text=True)
++if 'GlobalBank::exchange' in symbols or 'tl_context::active' not in symbols:raise RuntimeError('prior native direct context ownership was lost')
++
+ print(s/'engine_native_trailing.so')
+diff --git a/lineage/paired_learning_owner/README.md b/lineage/paired_learning_owner/README.md
+index 58a79b6..1622072 100644
+--- a/lineage/paired_learning_owner/README.md
++++ b/lineage/paired_learning_owner/README.md
+@@ -42,9 +42,38 @@ Git parent `0e77de4ba6e25b3e6b8703b3f9cca6b305c10772`.
+   distinguished from the trade ledgers. No model fitting or market-date
+   authorization change. Source data remains pinned read-only.
+ 
++## Preserve inherited direct context — mandatory build gate
++The first paired rebuild accidentally restored legacy global-state exchange.
++The final build re-applies the existing compiler-resolved native context
++transformation (518 references; 83 state slots), preserving both policies
++without exchanging whole banks. The wrapper now fails closed if the
++legacy `GlobalBank::exchange` symbol is present or direct context is absent.
++No such symbol exists in the final normal or separate QC execution artifact.
++The transitional 900k run was slower and is not the delivered binary.
++
++## Measured results
++- Matched full-development 900k replay, no instrumented witness: 16,384.49
++  to 18,319.82 QPS (+11.81%), 46/46 exact comparisons. 87308 duplicate
++  Framework publications, 899999 expirations, 715 H7 anchor builds and
++  63485 path updates avoided. R08 diagnostic rows: zero instead of the
++  inherited 5366 unconditional rows.
++- Matched instrumented 90k replay: 11,160.04 to 12,799.76 QPS (+14.69%),
++  60/60 exact; paired native stage 1.3846 to 0.9216 seconds.
++- Final direct-context QC: 91,167,168 exact member comparisons and 60/60
++  receipt comparisons, forced fork at quote 30000 with 60/60 exact,
++  814720 synthetic divergence member checks, 133488 independent H7
++  oracle cases (zero discrepancies). External research stream: 91519
++  packets, exact inherited receipt, no retained training rows or fitting.
++- Final 900k quote ring peak 1050/1200; post-warmup RSS median 381.31 to
++  389.30 MiB. The transitional 1.8M replay had peak 1162/1200, with the
++  measured RSS trend mostly file-backed; not a final-binary speed benchmark.
++- Stable chronological test is not full population or walk-forward training.
++  Inherited 900k starting 500.00 ends 7.13; no profit improvement claimed.
++  30k and 300k QPS gates remain open; no promotion or MT5 certification.
++
+ ## Rebuild
+ The full bundle and protected external original runtime/tape are required.
+-Use the pinned Python 3.12 dependency overlay from requirements-runtime.txt.
++Use the pinned Python 3.12 dependency overlay from requirements-runtime.txt, with build-only Python clang 19.1.7 and libclang 19. The latter are not runtime dependencies.
+ No writes into the original runtime.
+ 
+ ```bash
+@@ -70,6 +99,6 @@ Use the inherited test_h7 oracle extended by test_h7.cpp in this directory
+ against the generated H7 header. Full measured receipt is
+ `receipts/paired_learning_owner_receipt.json`. The counters 24–32 of
+ EXECUTION_FRONTIER are learning_built, delivered, forks, reused_expiry,
+-H7_market_builds, shared_anchors, shared_receives, retired_R08_records and
++H7_market_builds, shared_anchors, shared_receives, retained_R08_records and
+ QC member comparison counts. Logical comparisons of array members are counted
+ as one check; all contained elements are compared.
