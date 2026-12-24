@@ -1,0 +1,52 @@
+diff --git a/lineage/chronological_packet_owner/lab/README.md b/lineage/chronological_packet_owner/lab/README.md
+index 28c58c074ded7ae9cadb8f08a0456f7bb751e57d..fa43fb8f7bae09d55a5796e2c640ebb2e3c44cfc 100644
+--- a/lineage/chronological_packet_owner/lab/README.md
++++ b/lineage/chronological_packet_owner/lab/README.md
+@@ -2,3 +2,7 @@ Research-only, not compiled into the sealed operational or training owner.
+ The observed 900k replay recorded 79,016 topology and 79,016 morphology cache misses; each miss invoked an inherited lower_bound on an entire received source prefix. The separate V13 neighbor lookup searched from the model-family prefix to find a point just four seconds before the decision. No future trading labels are needed for these timestamp lookups.
+ 
+ The prototype maintains one continuously advanced time coordinate for each horizon (1h and 4s) and the immediately preceding provisional state; no raw record storage or historic rescan. Tested all 900,000 authentic quotes, plus equal-time/gap stress, against independent lower_bound for both horizons, two origins and both permitted frontiers: 7.44M exact index comparisons. The expiration loop touches each source timestamp at most once per horizon. Overlay anchors were applied successfully to a disposable copy of the generated headers. This does NOT certify full-engine equivalence yet. Build both native artifacts in a fresh stage, run exact operational and full mature teacher parity, compare 900k and 1.8M without the replay residency sweeps, and only then consider removing the offline mitigation.
++
++## Cross-owner geometry overlap
++
++A separate native comparison loaded the authenticated source V6/V7/V11 geometry libraries and evaluated the broad legacy geometry definitions on the same 1h-bounded received prefixes. On 100 spaced frontiers across the 900k authentic quote population, all 74,200 float coordinates were bit-identical (V6 18,000; V7 19,200; V11 37,000). This is a sample of geometry equivalence, not a measurement of how many source/broad opportunities coincide, and not a qualification of every source register or optimized broad subpath. It establishes a concrete next target: one source-owned geometry event packet, preserving the distinct downstream score models. Retain the fastest verified path/sampling backend instead of importing the slower one. The comparison source is `geometry_overlap.cpp`; compile with `-O2 -ffp-contract=off -std=c++20 -Ilineage/reciprocal -ldl`, then pass authentic tape, offset, count, stride, and sealed candidate native-library directory.
+diff --git a/lineage/chronological_packet_owner/lab/geometry_overlap.cpp b/lineage/chronological_packet_owner/lab/geometry_overlap.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..ba8af3a8b030502b2fcf8fa660ae13c157dd7579
+--- /dev/null
++++ b/lineage/chronological_packet_owner/lab/geometry_overlap.cpp
+@@ -0,0 +1,21 @@
++#include "clean_geometry.hpp"
++#include "inherited_geometry.hpp"
++#include <dlfcn.h>
++#include <cstring>
++#include <iomanip>
++int main(int argc,char**argv){
++ if(argc!=6)return 2;Tape tape(argv[1]);int offset=stoi(argv[2]),n=stoi(argv[3]),stride=stoi(argv[4]);string root=argv[5];const Q*q=tape.q+offset;
++ using Fn=int(*)(const Q*,int,float*);struct Lane{int id,width;Fn f;void*h;uint64_t frames=0,exact=0,fields=0,unequal=0;double maxabs=0;};
++ array<Lane,3>lanes{};int k=0;
++ for(auto spec:{tuple{6,180,"v6_geometry_view.so","aovl6_geometry_received"},tuple{7,192,"v7_geometry_view.so","aovl7_geometry_received"},tuple{11,370,"v11_scan_view.so","aovl11_event_received"}}){
++  auto [id,width,file,sym]=spec;void*h=dlopen((root+"/"+file).c_str(),RTLD_NOW|RTLD_LOCAL);if(!h){cerr<<dlerror()<<"\n";return 1;}auto f=reinterpret_cast<Fn>(dlsym(h,sym));if(!f)return 1;lanes[k++]={id,width,f,h};
++ }
++ for(int d=0;d<n;d+=stride){int first=lower_bound(q,q+d+1,q[d].t-3600000,[](const Q&a,int64_t t){return a.t<t;})-q;
++  span<const Q>v(q+first,d-first+1);for(auto&l:lanes){float a[370]{},b[370]{};int j=v.size()-1;
++   if(l.id==6)inherited_V6::feat(v,j,b);else if(l.id==7)inherited_V7::features(v,j,b);else inherited_V11::trajectory(v,j,b);
++   if(!l.f(q,d+1,a))return 3;
++   ++l.frames;bool same=true;for(int i=0;i<l.width;i++){++l.fields;if(memcmp(a+i,b+i,4)){++l.unequal;same=false;l.maxabs=max(l.maxabs,abs(double(a[i])-b[i]));}}if(same)++l.exact;
++  }
++ }
++ for(auto&l:lanes){cout<<"V"<<l.id<<" frames="<<l.frames<<" exact_frames="<<l.exact<<" fields="<<l.fields<<" mismatching_fields="<<l.unequal<<" max_abs="<<setprecision(9)<<l.maxabs<<"\n";dlclose(l.h);}
++}
+diff --git a/lineage/chronological_packet_owner/make_receipt.py b/lineage/chronological_packet_owner/make_receipt.py
+index d1b6e926ec1f3a37852ad69bf7b00ec47cdcd753..0781b1b0b386cd1c9b318787e636991025fbb00a 100644
+--- a/lineage/chronological_packet_owner/make_receipt.py
++++ b/lineage/chronological_packet_owner/make_receipt.py
+@@ -46,7 +46,7 @@ if 'final1800' in runs:
+     x=runs['final1800'];y=prior['runs']['cand1800'];fields={k:x['native'][k]==v for k,v in y['native'].items() if k not in ('execution_s','setup_s','qps','resident_qps','qps_including_setup')};fields['ledger']=x['ledger']==y['ledger']
+     long={'parent_archive_aggregate_parity':fields,'all_match':all(fields.values())};assert long['all_match']
+ out={'checkpoint':'chronological_packet_owner_20261224','parent_commit':'200a4aca40a141f3274d4e06b333ef0b4818f462','parent_archive_sha256':digest(w/'parent.zip'),
+-     'source_tape':'Coinexx real month09.bin','tape_offset':5015135,'source_plane':'full-pretraining','target_qps':300000,'intermediate_qps':30000,'trade_ledger_ttl_ms':120000,'quote_cap':1200,'normal_benchmark':550,'preserved':{'frozen_graph_sha256':digest(b/weights),'paired_native_execution_sha256':digest(b/paired),'independent_buy_sell_and_economic_authorities':True,'no_quote_skipping':True,'fit_called':False},
++     'experimental_time_index_oracle':(w/'time_index_qc.log').read_text().strip(),'experimental_geometry_overlap_oracle':(w/'geometry_overlap.log').read_text().strip(),'experimental_geometry_overlap_note':'100 spaced authentic frontiers, direct source and canonical broad geometry; not actual joint opportunity rate or full-engine integration','source_tape':'Coinexx real month09.bin','tape_offset':5015135,'source_plane':'full-pretraining','target_qps':300000,'intermediate_qps':30000,'trade_ledger_ttl_ms':120000,'quote_cap':1200,'normal_benchmark':550,'preserved':{'frozen_graph_sha256':digest(b/weights),'paired_native_execution_sha256':digest(b/paired),'independent_buy_sell_and_economic_authorities':True,'no_quote_skipping':True,'fit_called':False},
+      'runs':runs,'comparisons':checks,'training':train,'long_replay':long,'packet_oracle':(w/'packet_qc.log').read_text().strip(),'ridge_oracle':(w/'ridge_final_qc.log').read_text().strip(),
+      'prior_checkpoint_qps':prior['runs']['cand900b']['end_to_end_qps'],'promotion':False,
+      'timing_qualification':'Current worker differs in observed throughput from previous checkpoint; parent and experimental 900k replays overlapped native compilation for parts of their wall time, so their speed ratio is not a controlled performance improvement. The earlier packet+ridge metrics build preceded final bounded ridge workspace/optional instrumentation. Final 90k and 1.8M (if completed) use the final score artifact. Do not equate current absolute QPS with the previous 19,093-QPS benchmark or claim a 30k gate.',
