@@ -1,0 +1,625 @@
+diff --git a/README.md b/README.md
+index 1b2a730..d60d323 100644
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,7 @@
++# Triple Ledger source chronological path and immutable decision-basis checkpoint
++
++Read [current source owner redesign](lineage/source_path_owner/README.md) and the associated QA receipt. This is a research candidate, not a profitable, validated MT5 EA.
++
+ # Triple Ledger cooperative inference research checkpoint
+ 
+ Read [current redesign and reproducibility](lineage/ultrafast_owner/README.md) and receipts/ultrafast_cooperative_inference_receipt.json. The previous production authority separation and receipts remain intact. The full-pretraining plane is still default. 300k QPS is a target, not an achieved result.
+diff --git a/lineage/chronological_delivery/build.py b/lineage/chronological_delivery/build.py
+index 23700a6..490cf98 100644
+--- a/lineage/chronological_delivery/build.py
++++ b/lineage/chronological_delivery/build.py
+@@ -39,5 +39,7 @@ subprocess.run([sys.executable,str(l/"operational_retirement/install_source.py")
+ # the verified source after preceding patches, then build the sealed ABI.
+ subprocess.run([sys.executable,str(l/"incremental_path_owner/patch_v11.py"),str(s/"v11_event_clock.hpp"),str(s/"v11_event_clock.hpp")],check=True)
+ subprocess.run([sys.executable,str(l/"cooperative_clock_owner/install.py"),str(s)],check=True)
++subprocess.run([sys.executable,str(l/"source_path_owner/install.py"),str(s)],check=True)
++subprocess.run([sys.executable,str(l/"source_path_owner/install_basis.py"),str(s)],check=True)
+ if not a.prepare_only:subprocess.run(["bash",str(s/".build_native_retention.sh")],check=True)
+ print("Final chronological source owner:",dest)
+diff --git a/lineage/native_r5_owner/owner.cpp b/lineage/native_r5_owner/owner.cpp
+index 2308c49..0e10cf6 100644
+--- a/lineage/native_r5_owner/owner.cpp
++++ b/lineage/native_r5_owner/owner.cpp
+@@ -83,3 +83,56 @@ extern "C" int r5_cde(const float*x,const float*base,const float*p,const float*w
+     for(int i=0;i<8;i++){out[114+2*i]=float(scores[i][0]);out[115+2*i]=float(scores[i][1]);out[130+i]=scores[i][1]>scores[i][0];out[138+i]=std::max(scores[i][0],scores[i][1])>=th[i];}
+     return 1;
+ }
++
++// All three R5 authorities receive the same causal decision. Own the paired
++// feature and independent economic projections in one native transaction.
++// Configuration is immutable for this single source owner / replay process.
++#include <array>
++#include <cstdlib>
++#include <chrono>
++namespace {
++using ParentScore=int(*)(const float*,float*);
++struct R5Source {
++    std::array<int,101> ix{};
++    std::array<float,808> wa{};
++    std::array<float,1440> wb{};
++    std::array<int,2> ca{},cb{};
++    std::array<float,14400> life{};
++    std::array<float,3> cfg{};
++    std::array<double,8> th{};
++    std::array<float,383> pending{};
++    const Quote* tape=nullptr; const float* input=nullptr; int n=0,phase=0;
++    ParentScore parent=nullptr;
++    uint64_t pairs=0,cdes=0,ns_pair=0,ns_cde=0;
++    bool ready=false,profile=false;
++} source;
++using Clock=std::chrono::steady_clock;
++}
++extern "C" int r5_source_config(const int*ix,const float*wa,const float*wb,const int*ca,const int*cb,const float*life,const float*cfg,const double*th,void*parent){
++    if(source.ready||!ix||!wa||!wb||!ca||!cb||!life||!cfg||!th||!parent)return 0;
++    std::copy_n(ix,101,source.ix.begin());std::copy_n(wa,808,source.wa.begin());std::copy_n(wb,1440,source.wb.begin());
++    std::copy_n(ca,2,source.ca.begin());std::copy_n(cb,2,source.cb.begin());std::copy_n(life,14400,source.life.begin());
++    std::copy_n(cfg,3,source.cfg.begin());std::copy_n(th,8,source.th.begin());source.parent=reinterpret_cast<ParentScore>(parent);
++    source.profile=std::getenv("TL_UPSTREAM_PROFILE")!=nullptr;source.ready=true;return 1;
++}
++extern "C" int r5_source_a(const Quote*q,int n,const float*x,float*out){
++    if(!source.ready||source.phase!=0)return 0;
++    auto t=source.profile?Clock::now():Clock::time_point{};
++    if(!r5_pair(q,n,x,source.ix.data(),source.wa.data(),source.wb.data(),source.ca.data(),out,source.pending.data()))return 0;
++    source.tape=q;source.n=n;source.input=x;source.phase=1;++source.pairs;
++    if(source.profile)source.ns_pair+=std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now()-t).count();
++    return 1;
++}
++extern "C" int r5_source_b(const Quote*q,int n,const float*x,float*out){
++    if(source.phase!=1||q!=source.tape||n!=source.n||x!=source.input||!out)return 0;
++    std::copy(source.pending.begin(),source.pending.end(),out);source.phase=2;return 1;
++}
++extern "C" int r5_source_cde(const Quote*q,int n,const float*x,const float*b,float*out){
++    if(source.phase!=2||q!=source.tape||n!=source.n||x!=source.input||!b||!out)return 0;
++    auto t=source.profile?Clock::now():Clock::time_point{};
++    float p[6];if(!source.parent(x,p)||!r5_cde(x,b,p+4,source.life.data(),source.cfg.data(),source.cb.data(),source.th.data(),out))return 0;
++    ++source.cdes;source.phase=0;source.tape=nullptr;source.input=nullptr;
++    if(source.profile)source.ns_cde+=std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now()-t).count();
++    return 1;
++}
++extern "C" uint64_t r5_source_stat(int k){switch(k){case 0:return source.pairs;case 1:return source.cdes;case 2:return source.phase;case 3:return source.ns_pair;case 4:return source.ns_cde;default:return 0;}}
+diff --git a/lineage/native_r5_owner/owner.py b/lineage/native_r5_owner/owner.py
+index 81bd1de..3cb38a2 100644
+--- a/lineage/native_r5_owner/owner.py
++++ b/lineage/native_r5_owner/owner.py
+@@ -21,7 +21,7 @@ class Owner:
+         self.th=np.array([o.life_select['thresholds'][k] for k in o.names],'f8')
+         assert self.life.shape==(16,5,180)
+         self.pending=None;self.calls=0;self.life_calls=0;self.checked=0;self.max_abs=0.;self.s=0.;self.cde_s=0.
+-        self.install()
++        self.direct=False;self.install()
+     def audit(self,k,a,r,disc):
+         if not np.array_equal(a[disc],r[disc]):raise RuntimeError(f'{k} decision mismatch {a[disc]} / {r[disc]}')
+         self.max_abs=max(self.max_abs,float(np.max(np.abs(a-r))))
+@@ -29,6 +29,49 @@ class Owner:
+         self.checked+=len(a)
+     def install(self):
+         ns=self.ns;arr=ns['arr'];typ=ns['R5CB'];r5a=ns['r5a_cb'];r5b=ns['r5b_cb'];r5cde=ns['r5cde_cb'];infer=ns['infer']
++        if not self.check:
++            # This owner uses the resident, hash-authorized R1 score service,
++            # not a Python callback or duplicate model instance.
++            import resident_bridge
++            resident=resident_bridge.ACTIVE
++            if resident is None:raise RuntimeError('R5 requires the resident R1 owner')
++            fn=self.lib.r5_source_config;fn.argtypes=[P]*9;fn.restype=I
++            assert fn(ptr(self.ix),ptr(self.w[0]),ptr(self.w[1]),ptr(self.ch[0]),ptr(self.ch[1]),ptr(self.life),ptr(self.cfg),ptr(self.th),C.cast(resident.lib.bank_r1_values,P))
++            self.stat=self.lib.r5_source_stat;self.stat.argtypes=[I];self.stat.restype=C.c_uint64
++            direct_a=typ(('r5_source_a',self.lib));direct_b=typ(('r5_source_b',self.lib));direct_cde=ns['R5CDECB'](('r5_source_cde',self.lib))
++            if os.getenv('TL_R5_NATIVE_QC')=='1':
++                # Explicit offline QC only. Compare all coordinates with the
++                # exact pre-redesign Python bridge, not just trade decisions.
++                @typ
++                def qa(p,n,x,out):
++                    try:
++                        assert direct_a(p,n,x,out)
++                        a=np.empty(224,'f4');b=np.empty(383,'f4')
++                        assert self.pair(p,n,x,ptr(self.ix),ptr(self.w[0]),ptr(self.w[1]),ptr(self.ch[0]),ptr(a),ptr(b))
++                        np.testing.assert_array_equal(a,arr(out,'f4',224))
++                        self.pending=b;self.checked+=224;return 1
++                    except BaseException:ns['errors'].append(traceback.format_exc());return 0
++                @typ
++                def qb(p,n,x,out):
++                    try:
++                        assert direct_b(p,n,x,out)
++                        np.testing.assert_array_equal(self.pending,arr(out,'f4',383))
++                        self.pending=None;self.checked+=383;return 1
++                    except BaseException:ns['errors'].append(traceback.format_exc());return 0
++                @ns['R5CDECB']
++                def qc(p,n,x,b,out):
++                    try:
++                        assert direct_cde(p,n,x,b,out)
++                        parent=np.ascontiguousarray(infer(arr(x,'f4',234).reshape(1,234)[:,:128])[:,4:6],'f4')
++                        ref=np.empty(146,'f4')
++                        assert self.cde(x,b,ptr(parent),ptr(self.life),ptr(self.cfg),ptr(self.ch[1]),ptr(self.th),ptr(ref))
++                        np.testing.assert_array_equal(ref,arr(out,'f4',146))
++                        self.checked+=146;return 1
++                    except BaseException:ns['errors'].append(traceback.format_exc());return 0
++                ns.update(r5a_cb=qa,r5b_cb=qb,r5cde_cb=qc)
++            else:ns.update(r5a_cb=direct_a,r5b_cb=direct_b,r5cde_cb=direct_cde)
++            self.direct=True
++            return
+         @typ
+         def a(p,n,x,out):
+             try:
+@@ -61,5 +104,9 @@ class Owner:
+             except BaseException:ns['errors'].append(traceback.format_exc());return 0
+         ns.update(r5a_cb=a,r5b_cb=b,r5cde_cb=cde)
+     def receipt(self):
++        if self.direct:
++            self.calls,self.life_calls=self.stat(0),self.stat(1)
++            if self.stat(2)!=0 or self.calls!=self.life_calls:raise RuntimeError('unconsumed direct R5 packet')
++            self.s,self.cde_s=self.stat(3)/1e9,self.stat(4)/1e9
+         if self.pending is not None:raise RuntimeError('unconsumed R5 packet')
+-        return dict(r5_native_pairs=self.calls,r5_native_cde=self.life_calls,r5_native_s=self.s,r5_cde_s=self.cde_s,r5_reference_fields=self.checked,r5_reference_max_abs=self.max_abs)
++        return dict(r5_native_pairs=self.calls,r5_native_cde=self.life_calls,r5_native_s=self.s,r5_cde_s=self.cde_s,r5_native_direct=self.direct,r5_python_callbacks_avoided=3*self.calls if self.direct and not self.checked else 0,r5_reference_fields=self.checked,r5_reference_max_abs=self.max_abs)
+diff --git a/lineage/resident_inference/MANIFEST.sha256 b/lineage/resident_inference/MANIFEST.sha256
+index 5313285..b206c75 100644
+--- a/lineage/resident_inference/MANIFEST.sha256
++++ b/lineage/resident_inference/MANIFEST.sha256
+@@ -1,8 +1,8 @@
+-b347cb65406ee4c42c057435e819ecd4589dbfab9555b044701af120a56a1b2b  bank.cpp
++9532377d7c94272c4d5406dd8371fa9595d71d07e4a1f9ea5e0d02efcfdeea9a  bank.cpp
+ 466ad04b14f4c128c440dcf14f69944e04f7281db0bd715b5c8d5c8860e4c64f  dense.cpp
+-0655f48a3fc3b1c1747e9d232aff85f0bd1e0beb4f041be4150c661f4ea65c71  resident_bridge.py
++999c6c029cbc799f4a57dd9a49a2aa198dc2ee8889d1c4e070860d1c5e7a905e  resident_bridge.py
+ e60641a70e18825e47722ec00ec3e25c066fad9137418ca3640344157824110e  generate.py
+ b92901eb966f3fea381244f4bdef90d677f0ed17698dd9c9e0d6ce72f65b9893  build.sh
+-1ff6833d10adb856fc4a821ba69abde64737eec4b2a6143e59228e2651cc8664  run_resident.py
++e1e9482fbde9b45a133abee37c13b2ac9d8446c7d10639923ae3483e558953b9  run_resident.py
+ 883789dd8fd265fffd3d2f904d4219302054849a315fefdee55a876908b40cbc  README.md
+ c416605140eb59e62964cea18aaf5e26e49cf3874c26092f27b1533b44e445d2  grade.py
+diff --git a/lineage/resident_inference/bank.cpp b/lineage/resident_inference/bank.cpp
+index a99c58a..c184027 100644
+--- a/lineage/resident_inference/bank.cpp
++++ b/lineage/resident_inference/bank.cpp
+@@ -54,3 +54,6 @@ extern "C" int bank_r4_score(const Q*q,int n,const float*x,int abi,const int64_t
+  for(int s=0;s<2;s++)out[6+s]=r1[4+s]+rw*(out[3*s+1]+4*out[3*s]+re*out[3*s+2]);
+  ++r4_scores;return 1;
+ }
++// Exact R1 score projection over an already received 128-coordinate input.
++// Same resident tree handles and floating-point order as bank_r1/r4.
++extern "C" int bank_r1_values(const float*x,float*out){return x&&out&&values(0,x,out);}
+diff --git a/lineage/single_execution_owner/run_owner.py b/lineage/single_execution_owner/run_owner.py
+index 1c2e4b2..69c7a9f 100644
+--- a/lineage/single_execution_owner/run_owner.py
++++ b/lineage/single_execution_owner/run_owner.py
+@@ -151,9 +151,9 @@ with tempfile.TemporaryDirectory() as t:
+   s=s[:begin]+"""  assert B('hg_event_finish',[P])(h)
+   count=B('hg3_native_forward_count',[P])(h);assert count==len(port.offer_history)==observer.counts['callbacks'] and count>0
+   coverage=joint.coverage();assert coverage['complete'] and coverage['matched']==count and not ns['errors'] and not joint.error and not bank.error
+-  stats=[B('hg_source_operational_stat',[P,I],L)(h,k) for k in range(7)]
++  stats=[B('hg_source_operational_stat',[P,I],L)(h,k) for k in range(8)]
+   assert stats[0]==1 and stats[3]==0 and stats[5]==0,stats
+-  print('SOURCE_OPERATIONAL_RETIREMENT',dict(zip(('enabled','active_orders','peak_orders','receipt_bytes','fill_bytes','journal_bytes','side_offset_bytes'),stats)),flush=True)
++  print('SOURCE_OPERATIONAL_RETIREMENT',dict(zip(('enabled','active_orders','peak_orders','receipt_bytes','fill_bytes','journal_bytes','side_offset_bytes','rejected_rows_avoided'),stats)),flush=True)
+   nb=B('dl41_count',[P])(h);assert nb==B('ml_count',[P])(h)
+   fills=journal=a=b=None;out=np.empty((0,17),'i8')
+ """+s[end:]
+diff --git a/lineage/source_path_owner/README.md b/lineage/source_path_owner/README.md
+new file mode 100644
+index 0000000..e1d94f3
+--- /dev/null
++++ b/lineage/source_path_owner/README.md
+@@ -0,0 +1,14 @@
++# Source chronological path and immutable decision-basis owner — 2026-12-24
++
++Parent: cooperative-clock checkpoint `ffdfa32e6fb27ccf43a06313509854ae093f5e02`, archive SHA-256 `4ca8946adc26d91625e3a8f1a1b0cd48dca9f646129b95c1e289abf11db1936a`. No model weights or decision thresholds changed. Full-pretraining remains default. Both BUY and SELL and the independent Actual, Maximum Profit and Maximum Loss books remain connected. The source Frame and independent clock/event Probe still have distinct chronological identities and lifecycle outputs. Source R1 remains independent.
++
++- R5A/R5B/R5CDE use frozen native transactions and the existing resident R1 model service. No Python inference callback is required during regular decisions. `TL_R5_NATIVE_QC=1` enables a separate full-coordinate comparison against the preceding bridge; never use that option for throughput grading.
++- The exact inherited V5 sequence formula is extracted from hash-pinned `original_v5/sequence.cpp`, using a received quote pointer instead of temporaries. Native transition trigger and source sequence geometry share current/previous-frontier calculations; duplicate deterministic transition scores are delivered only when their decision clock, type, all 29 parent coordinates and all 105 geometry coordinates match bitwise.
++- V4/transition path geometry shares current-frontier payoff packets and a fixed 75-slot, 16-increment block-summary directory, with exact first/last/strict witness semantics. The directory stores extrema and gap aggregates, not raw history. No missing quote is extrapolated. Full maturity labels and independent R1/R3/V9–V21 evidence remain unchanged.
++- Frame/Probe immutable R2–V11 decision bases use const shared ownership when their decision identity already matched in the parent. Real and independent virtual outcomes, transition readiness, route state, side intelligence and mutable delivery agendas remain separate. Unmatched decisions allocate one fresh immutable basis.
++- Remove source-local rejected receipt rows and duplicate fill/settle receipt row materialization in operational mode; the authoritative Actual and virtual records and offer coverage remain. Legacy reference-only receipt code remains inaccessible in the normal owner.
++- The ledger has a 120,000 ms market-time TTL and 1,200 raw-quote rolling hard cap; 550 is the normal benchmark. Source market features have their own causal horizons as inherited. The V17 125-second specialist evidence deadline remains an explicit unresolved exception, distinct from the trade ledger.
++
++Rebuild using `build.sh /path/to/protected/triple_ledger_cumulative /path/to/fresh_external_stage`. Restore the pinned Python dependencies and use `restore_and_run.py` per the original bundle. For the exact geometry oracle, compile the protected `sequence_received.cpp` into a temporary reference library, then compile `qc.cpp` with the generated stage's include path and supply that reference, the protected `transition_received.so`, and the authentic September tape. Both normal and separately compiled mature-training artifacts are required. See the receipt for measured outcomes, qualification gates and limitations. No training, no live account activity, no MT5 qualification or promotion.
++
++Remaining paired execution work: share only the HFT07 forward path witness for identical fill/side/anchor and causal quote identities, with independent economic comparisons. Do not collapse the Actual and corrective execution states or skip a legitimate opportunity.
+diff --git a/lineage/source_path_owner/build.sh b/lineage/source_path_owner/build.sh
+new file mode 100755
+index 0000000..4a33cca
+--- /dev/null
++++ b/lineage/source_path_owner/build.sh
+@@ -0,0 +1,16 @@
++#!/usr/bin/env bash
++# Rebuild solely in a private stage; no protected source modifications.
++set -euo pipefail
++d="$(cd "$(dirname "$0")" && pwd)"
++b="$(cd "$d/../.." && pwd)"
++r="$(realpath "${1:?protected triple_ledger_cumulative directory}")"
++stage="$(realpath -m "${2:?fresh external stage}")"
++g++ -O3 -std=c++20 -ffp-contract=off -shared -fPIC "$b/lineage/resident_inference/bank.cpp" -ldl -o "$b/lineage/resident_inference/bank.so"
++g++ -O3 -std=c++17 -ffp-contract=off -shared -fPIC "$b/lineage/native_r5_owner/owner.cpp" -o "$b/lineage/native_r5_owner/r5_kernel.so"
++python "$b/lineage/chronological_delivery/build.py" "$stage" --runtime "$r"
++cp "$stage/engine_aovl_native_retention.so" "$b/engine_aovl_historical_independence.so"
++python "$b/lineage/mature_training/install_source.py" "$stage"
++sed -i 's/g++ -O2 -ffp-contract=off -std=c++17/g++ -O2 -ffp-contract=off -std=c++17 -DTL_MATURE_STREAM/' "$stage/.build_native_retention.sh"
++bash "$stage/.build_native_retention.sh"
++cp "$stage/engine_aovl_native_retention.so" "$b/training/engine_aovl_mature_training.so"
++python "$d/seal.py"
+diff --git a/lineage/source_path_owner/install.py b/lineage/source_path_owner/install.py
+new file mode 100644
+index 0000000..5182ab3
+--- /dev/null
++++ b/lineage/source_path_owner/install.py
+@@ -0,0 +1,46 @@
++"""Construct the native cooperative sequence/transition owner from pinned lineage."""
++from pathlib import Path
++import sys,hashlib
++s=Path(sys.argv[1]).resolve();d=Path(__file__).resolve().parent
++def replace(text,a,b):
++    if text.count(a)!=1:raise RuntimeError('source path anchor '+a[:100])
++    return text.replace(a,b)
++def write(p,text):
++    if p.is_symlink():p.unlink()
++    p.write_text(text)
++p=s/'original_v5/sequence.cpp'
++source=p.read_bytes()
++assert hashlib.sha256(source).hexdigest()==(d/'sequence_source.sha256').read_text().strip()
++code=source.decode();a=code.index('void feat(');b=code.index('\nint main(',a)
++feat=code[a:b].replace('void feat(const vector<Q>& q','template<class Q> inline void feat(const Q* q')
++feat=feat.replace('if(j!=F)','if(j!=35)')
++header=(d/'sequence_owner.hpp').read_text().replace('// PINNED_FEATURE_BODY',feat)
++write(s/'sequence_owner.hpp',header)
++write(s/'range_path.hpp',(d/'range_path.hpp').read_text())
++p=s/'aovl_native.hpp';x=p.read_text()
++x=replace(x,'#include "maturity_packet.hpp"','#include "maturity_packet.hpp"\n#include "sequence_owner.hpp"')
++x=replace(x,'uint64_t maturity_full=0,','tl_sequence::Owner source_sequence;uint64_t maturity_full=0,')
++x=replace(x,'profiling.report();','profiling.report();source_sequence.report();')
++x=replace(x,'aovl5_sequence_received(q,d+1,seq.data())','source_sequence.sequence(q,d,seq.data())')
++x=replace(x,'aovl5_transition_trigger(q,d,j,k,x.data())','source_sequence.trigger(q,d,j,k,x.data())')
++x=replace(x,'transition(v.data()+342,q[d].t,q[j].t,x.data(),k,t.score.data())','source_sequence.score(transition,d,j,q[d].t,q[j].t,v.data()+342,x.data(),k,t.score.data())')
++for name in ('a15','a30'):
++    x=replace(x,f'aovl5_transition_path(q,j+1,t.fill,t.path.{name}.data())',f'source_sequence.path(q,j,t.fill,t.path.{name}.data())')
++x=replace(x,'z=tl_chrono::scan(q,j+1,f,(const float*)nullptr,false).v4;++maturity_partial;','source_sequence.path(q,j,f,z.data());++maturity_partial;')
++x=replace(x,'auto packet=tl_chrono::scan(q,j+1,f,exec?x:nullptr,true,actual_v1);++maturity_full;','auto packet=tl_chrono::scan(q,j+1,f,exec?x:nullptr,true,actual_v1);source_sequence.publish_path(j,f,packet.v4);++maturity_full;')
++# One independent trigger evaluation while leaving the original meaning of
++# merged clock/event probes unchanged (including both flags on the same quote).
++x=replace(x,'int64_t z=q[j].t/30000;int m=q[j].b+q[j].a;if(z!=bucket){add_probe(1);bucket=z;}if(q[j].t-last_event>=15000&&(last_event<0||std::abs(m-event_mid)>=200)){add_probe(2);last_event=q[j].t;event_mid=m;}','if(evbucket!=bucket){add_probe(1);bucket=evbucket;}if(q[j].t-last_event>=15000&&(last_event<0||std::abs(evmid-event_mid)>=200)){add_probe(2);last_event=q[j].t;event_mid=evmid;}')
++write(p,x)
++p=s/'engine_aovl.cpp';x=p.read_text()
++# The source owner does not simulate rejected orders. A rejected candidate
++# remains represented by the unchanged offer identity and coverage counters.
++x=replace(x,'if(i!=route31_pick){row(i)[0]=6;continue;}','if(i!=route31_pick){if(!operational_source)row(i)[0]=6;else ++source_rejected_rows_avoided;continue;}')
++x=replace(x,'size_t source_order_peak=0;','size_t source_order_peak=0;uint64_t source_rejected_rows_avoided=0;')
++# A source projection is an already owned real trade identity. No source
++# receipt row is consumed in operational mode; the real ledgers own it.
++x=replace(x,'auto*z=row(owner_local_id);z[1]=j;z[4]=now;z[5]=x.unit_cash;diag[1]++;','if(!operational_source){auto*z=row(owner_local_id);z[1]=j;z[4]=now;z[5]=x.unit_cash;}diag[1]++;')
++x=replace(x,'auto*z=row(owner_local_id);z[0]=1;z[11]=x.side?q[j].b:q[j].a;z[12]=j-1;z[13]=1;z[16]=x.units;','if(!operational_source){auto*z=row(owner_local_id);z[0]=1;z[11]=x.side?q[j].b:q[j].a;z[12]=j-1;z[13]=1;z[16]=x.units;}')
++x=replace(x,'if(operational_source)retire_source_orders();','if(operational_source&&!source_order_rows.empty())throw std::logic_error("unexpected operational source receipt allocation");')
++x=replace(x,'case 6:return r.native_dynamic_sides.capacity()+r.native_empty_offsets.capacity()*sizeof(int);default:return -1;','case 6:return r.native_dynamic_sides.capacity()+r.native_empty_offsets.capacity()*sizeof(int);case 7:return r.source_rejected_rows_avoided;default:return -1;')
++write(p,x)
+diff --git a/lineage/source_path_owner/install_basis.py b/lineage/source_path_owner/install_basis.py
+new file mode 100644
+index 0000000..3787abe
+--- /dev/null
++++ b/lineage/source_path_owner/install_basis.py
+@@ -0,0 +1,69 @@
++"""One immutable inference basis per source decision, two separate lifecycle identities."""
++from pathlib import Path
++import re,sys
++s=Path(sys.argv[1]).resolve()
++def replace(x,a,b):
++    if x.count(a)!=1:raise RuntimeError('basis anchor '+a[:100])
++    return x.replace(a,b)
++def write(p,x):
++    if p.is_symlink():p.unlink()
++    p.write_text(x)
++p=s/'source_records.hpp';x=p.read_text()
++x=replace(x,'T& activate(size_t k){','template<class... Args> T& activate(size_t k,Args&&...args){')
++x=replace(x,'live.try_emplace(k).first->second','live.try_emplace(k,std::forward<Args>(args)...).first->second')
++write(p,x)
++p=s/'aovl_native.hpp';x=p.read_text()
++fields=[('V11','v11'),('V10','v10'),('V9','v9'),('V8','v8'),('V7','v7'),('V6','v6'),('V5Local','local'),('R2','r2'),('R3','r3'),('R4','r4'),('R5A','r5a'),('R5B','r5b'),('R5CDE','r5cde'),('V4','v4'),('V5','v5')]
++basis='struct DecisionBasis {'+''.join(f'{t} {n}{{}};' for t,n in fields)+'};\n'
++for cls in ('Frame','Probe'):
++    start=x.index('struct '+cls+' {');end=x.index('};\n',start)+2
++    z=x[start:end]
++    z=z.replace('struct '+cls+' {','struct '+cls+' {std::shared_ptr<const DecisionBasis> basis;explicit '+cls+'(std::shared_ptr<const DecisionBasis> b):basis(std::move(b)){};')
++    for t,n in fields:
++        a='x' if cls=='Probe' and n=='r2' else n
++        z=replace(z,f'{t} {a}{{}};',f'const {t}& {a}=basis->{n};')
++    x=x[:start]+(basis if cls=='Frame' else '')+z+x[end:]
++# Locate the already computed, immutable decision payload before activation.
++# R1 is still evaluated separately for the Frame, exactly as before.
++a=x.index(' template<class Students> void decision(int k,int d,');b=x.index(' void observe_probes(',a)
++z=x[a:b]
++search='const Probe* source=nullptr;for(auto it=probes.rbegin();it!=probes.rend();++it){if(it->decision<d)break;if(it->decision==d){source=&*it;break;}}'
++z=replace(z,search,'')
++z=replace(z,'auto&f=frames.activate(k);',search+'''
++ std::shared_ptr<DecisionBasis> built;
++ std::shared_ptr<const DecisionBasis> basis;
++ if(source&&r2){basis=source->basis;++basis_reused;}else{built=std::make_shared<DecisionBasis>();basis=built;++basis_issued;}
++ auto&f=frames.activate(k,std::move(basis));''')
++a1=z.index('if(source&&r2){const auto&p=*source;');b1=z.index('}else{if(r2){',a1)
++reuse=z[a1:b1]
++reuse=reuse.replace('const auto&p=*source;','')
++for _,n in fields:
++    alias='x' if n=='r2' else n
++    reuse=replace(reuse,f'f.{n}=p.{alias};','')
++# Preserve the original conditions and agenda registration, without empty
++# assignments; all independent lifecycle outputs still have separate storage.
++# Remove the duplicated local assignment's lone conditional, which must not
++# accidentally gate V6 (the original v5 block guards both independently).
++reuse=replace(reuse,'if(local)if(v6)','if(v6)')
++reuse=replace(reuse,'if(v11);','') if 'if(v11);' in reuse else reuse
++# Removing assignment statements can leave empty if clauses at the end.
++reuse=reuse.replace('if(v11)}}','}}')
++nonreuse=z[b1:]
++for _,n in fields:
++    nonreuse=re.sub(r'\bf\.'+n+r'\b','built->'+n,nonreuse)
++z=z[:a1]+reuse+nonreuse
++x=x[:a]+z+x[b:]
++# New Probe constructed with one fresh immutable basis; only the builder
++# holds a mutable handle before publication. The post-publication copy now
++# copies only the independent lifecycle record and shared pointer, not arrays.
++a=x.index('auto add_probe=[&](int kind)');b=x.index('\n  if(evbucket',a)
++z=x[a:b]
++z=replace(z,'Probe p;p.decision=j;','auto built=std::make_shared<DecisionBasis>();++basis_issued;Probe p(built);p.decision=j;')
++for _,n in fields:
++    a2='x' if n=='r2' else n
++    z=re.sub(r'\bp\.'+a2+r'\b','built->'+n,z)
++z=replace(z,'probes.push_back(p);','probes.push_back(std::move(p));')
++x=x[:a]+z+x[b:]
++x=replace(x,'size_t seen=0;int64_t received=-1;', 'uint64_t basis_reused=0,basis_issued=0;size_t seen=0;int64_t received=-1;')
++x=replace(x,'profiling.report();source_sequence.report();','profiling.report();source_sequence.report();fprintf(stderr,"SOURCE_BASIS_OWNER issued=%llu shared=%llu basis_bytes=%zu frame_lifecycle_bytes=%zu probe_lifecycle_bytes=%zu\\n",(unsigned long long)basis_issued,(unsigned long long)basis_reused,sizeof(DecisionBasis),sizeof(Frame),sizeof(Probe));')
++write(p,x)
+diff --git a/lineage/source_path_owner/qc.cpp b/lineage/source_path_owner/qc.cpp
+new file mode 100644
+index 0000000..b384a27
+--- /dev/null
++++ b/lineage/source_path_owner/qc.cpp
+@@ -0,0 +1,53 @@
++#include <iostream>
++#include <fstream>
++#include <vector>
++#include <random>
++#include <dlfcn.h>
++#include <cassert>
++#include <cstring>
++#include <sequence_owner.hpp>
++struct Q{int64_t t;int32_t b,a;};
++template<class T>T sym(void*h,const char*n){auto f=dlsym(h,n);if(!f)throw std::runtime_error(n);return reinterpret_cast<T>(f);}
++int main(int argc,char**argv){
++ if(argc!=4)return 2;
++ void*s=dlopen(argv[1],RTLD_NOW|RTLD_LOCAL),*t=dlopen(argv[2],RTLD_NOW|RTLD_LOCAL);if(!s||!t)throw std::runtime_error(dlerror());
++ auto seq=sym<int(*)(const Q*,int,float*)>(s,"aovl5_sequence_received");
++ auto trig=sym<int(*)(const Q*,int,int,int,float*)>(t,"aovl5_transition_trigger");
++ auto path=sym<int(*)(const Q*,int,int,int32_t*)>(t,"aovl5_transition_path");
++ std::ifstream in(argv[3],std::ios::binary);in.seekg(5015135LL*sizeof(Q));
++ std::vector<Q> q(100000);if(!in.read((char*)q.data(),q.size()*sizeof(Q)))return 3;
++ std::mt19937 r(12345);uint64_t features=0,targets=0,paths=0;
++ auto run=[&](const std::vector<Q>&data){
++  tl_sequence::Owner owner;
++  for(int d=0;d<int(data.size());d+=11){
++   float a[210],b[210];assert(seq(data.data(),d+1,a)&&owner.sequence(data.data(),d,b));
++   assert(!memcmp(a,b,sizeof a));features+=210;
++   // Three independent transition clocks, overlapping ranges and repeated
++   // deliveries; exercise both returned state and all triggered coordinates.
++   for(int k=0;k<3;k++)for(int n:{1,3,10,23,50}){
++    int l=std::max(0,d-n);if(l==d)continue;
++    float a[105],b[105];int x=trig(data.data(),l,d,k,a),y=owner.trigger(data.data(),l,d,k,b);
++    assert(x==y);++targets;
++    if(x==1){assert(!memcmp(a,b,sizeof a));features+=105;assert(owner.trigger(data.data(),l,d,k,b)==1&&!memcmp(a,b,sizeof a));}
++   }
++   for(int lag:{1,20,70,200}){
++    int f=std::max(0,d-lag);int32_t a[12],b[12];
++    assert(path(data.data(),d+1,f,a)&&owner.path(data.data(),d,f,b));assert(!memcmp(a,b,sizeof a));paths+=12;
++    assert(owner.path(data.data(),d,f,b)&&!memcmp(a,b,sizeof a));
++   }
++  }
++  owner.report();
++ };
++ run(q);
++ std::vector<Q> synthetic(15000);synthetic[0]={1789967276548,300000,300003};
++ for(size_t j=1;j<synthetic.size();++j){auto z=synthetic[j-1];z.t+=(j%437==0?30001:j%15==0?0:r()%250);z.b+=int(r()%21)-10;z.a=z.b+int(r()%10);synthetic[j]=z;}
++ run(synthetic);
++ std::vector<Q> burst(4000);burst[0]={100000,300000,300002};
++ for(size_t j=1;j<burst.size();++j){auto z=burst[j-1];z.t+=(j%500==0?15000:j%5==0?0:1);z.b+=int(r()%9)-4;z.a=z.b+int(r()%5);burst[j]=z;}
++ tl_range_path::Owner stress;
++ for(int j=1;j<int(burst.size());j+=7)for(int lag:{1,32,550,1200,1600,3000}){
++   int f=std::max(0,j-lag);int32_t a[12];assert(path(burst.data(),j+1,f,a));
++   auto b=stress.path(burst.data(),j,f);assert(!memcmp(a,b.data(),sizeof a));paths+=12;
++ }
++ std::cout<<"PASS sequence and transition fields "<<features<<", trigger states "<<targets<<", path fields "<<paths<<"\n";
++}
+diff --git a/lineage/source_path_owner/range_path.hpp b/lineage/source_path_owner/range_path.hpp
+new file mode 100644
+index 0000000..e623463
+--- /dev/null
++++ b/lineage/source_path_owner/range_path.hpp
+@@ -0,0 +1,61 @@
++#pragma once
++#include <array>
++#include <algorithm>
++#include <cstdint>
++#include <climits>
++#include <stdexcept>
++// Exact V4/transition payoff geometry. Each complete aligned block is
++// summarized once; only edges are examined again. Blocks store three integer
++// sufficient statistics, *never* a historical quote or trade. The directory
++// is fixed and recycled by absolute ordinal; no full-prefix construction.
++namespace tl_range_path {
++struct Summary {
++    int bid=INT_MIN,ask=INT_MAX;int64_t gap=0;
++    void merge(const Summary&b){bid=std::max(bid,b.bid);ask=std::min(ask,b.ask);gap=std::max(gap,b.gap);}
++};
++struct Owner {
++    static constexpr int span=16,slots=75;
++    struct Slot {int block=-1;Summary value{};};
++    std::array<Slot,slots> directory{};
++    uint64_t raw_visits=0,equivalent_visits=0,block_builds=0,block_hits=0,requests=0;
++    template<class Q> Summary one(const Q*q,int i){++raw_visits;return {q[i].b,q[i].a,q[i].t-q[i-1].t};}
++    template<class Q> Summary range(const Q*q,int l,int r){
++        Summary out;if(l>=r)return out;
++        while(l<r&&l%span)out.merge(one(q,l++));
++        while(l+span<=r){
++            int id=l/span;auto&z=directory[id%slots];
++            if(z.block!=id){Summary v;for(int i=l;i<l+span;i++)v.merge(one(q,i));z={id,v};++block_builds;}
++            else ++block_hits;
++            out.merge(z.value);l+=span;
++        }
++        while(l<r)out.merge(one(q,l++));
++        return out;
++    }
++    template<class Q> std::array<int32_t,12> path(const Q*q,int j,int f){
++        if(!q||f<0||f>j)throw std::logic_error("range path frontier");
++        ++requests;const auto t=q[f].t;
++        const auto le=[](int64_t ms,const Q&z){return ms<z.t;};
++        const auto lt=[](const Q&z,int64_t ms){return z.t<ms;};
++        int end=std::upper_bound(q+f+1,q+j+1,t+30000,le)-q;
++        int lo15=std::lower_bound(q+f+1,q+end,t+15000,lt)-q;
++        int hi15=std::upper_bound(q+lo15,q+end,t+15000,le)-q;
++        auto early=range(q,f+1,lo15),equal=range(q,lo15,hi15),late=range(q,hi15,end);
++        Summary p15=early;p15.merge(equal);Summary pLate=equal;pLate.merge(late);Summary full=p15;full.merge(late);
++        equivalent_visits+=end-f-1;
++        std::array<int32_t,12> out;out.fill(-100000);out[10]=out[11]=0;
++        auto peaks=[&](const Summary&a,int buy,int sell){
++            if(a.bid!=INT_MIN)out[buy]=std::max(-100000,a.bid-q[f].a-2);
++            if(a.ask!=INT_MAX)out[sell]=std::max(-100000,q[f].b-a.ask-2);
++        };
++        peaks(p15,0,5);peaks(full,1,6);peaks(pLate,2,7);
++        auto mark=[&](int k,int a,int b){if(k>f){out[a]=q[k].b-q[f].a-2;out[b]=q[f].b-q[k].a-2;}};
++        mark(hi15-1,3,8);mark(end-1,4,9);
++        // Strict coverage includes the first received witness beyond each
++        // horizon, even if a gap occurs exactly there. No future read.
++        if(hi15<end)out[10]=hi15>f+1&&std::max(p15.gap,q[hi15].t-q[hi15-1].t)<=2000;
++        else if(end<=j)out[10]=end>f+1&&std::max(full.gap,q[end].t-q[end-1].t)<=2000&&q[end].t>t+15000;
++        if(end<=j)out[11]=end>f+1&&std::max(full.gap,q[end].t-q[end-1].t)<=2000;
++        return out;
++    }
++};
++}
+diff --git a/lineage/source_path_owner/seal.py b/lineage/source_path_owner/seal.py
+new file mode 100644
+index 0000000..a8e3603
+--- /dev/null
++++ b/lineage/source_path_owner/seal.py
+@@ -0,0 +1,24 @@
++from pathlib import Path
++import hashlib,json
++b=Path(__file__).resolve().parents[2];p=b/'manifest.json';m=json.loads(p.read_text())
++def sha(x):
++ with x.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
++# Refresh only changed build artifact pins. The original runtime, source tape
++# and frozen fitted banks remain independently pinned by the parent.
++c=b/'lineage/upstream_redesign/owner_catalog.json';d=json.loads(c.read_text())
++for bank in d['bundles']:
++ for k in list(bank['lineage_pins']):
++  if k in ('single_execution_owner/owner.so','native_source_graph/source_graph.so'):bank['lineage_pins'][k]=sha(b/'lineage'/k)
++c.write_text(json.dumps(d,indent=2)+'\n')
++g=b/'lineage/native_source_graph/MANIFEST.sha256'
++g.write_text(''.join(sha(g.parent/line.split(maxsplit=1)[1])+'  '+line.split(maxsplit=1)[1]+'\n' for line in g.read_text().splitlines()))
++g=b/'lineage/resident_inference/MANIFEST.sha256'
++g.write_text(''.join(sha(g.parent/line.split(maxsplit=1)[1])+'  '+line.split(maxsplit=1)[1]+'\n' for line in g.read_text().splitlines()))
++m['checkpoint']='source_path_owner_20261224'
++r=b/'receipts/source_path_owner_receipt.json'
++m['candidate_status']='source_path_qc_pending' if not r.exists() else 'research_candidate_unpromoted'
++m['validation']={'status':m['candidate_status'],'promotion':False,'walk_forward':'unproven','mt5':'unqualified','full_population':'pending'}
++if r.exists():m['validation']['receipt']=str(r.relative_to(b))
++m['source_path_contract']={'parent_commit':'ffdfa32e6fb27ccf43a06313509854ae093f5e02','parent_archive_sha256':'4ca8946adc26d91625e3a8f1a1b0cd48dca9f646129b95c1e289abf11db1936a','target_qps':300000,'intermediate_qps':30000,'trade_ledger_ttl_ms':120000,'quote_cap':1200,'normal_benchmark':550,'model_weights_changed':False,'training_performed':False,'default_source_plane':'full-pretraining','no_promotion':True}
++m['files']={str(f.relative_to(b)):sha(f) for f in sorted(b.rglob('*')) if f.is_file() and f!=p and '__pycache__' not in f.parts}
++p.write_text(json.dumps(m,indent=2)+'\n')
+diff --git a/lineage/source_path_owner/sequence_owner.hpp b/lineage/source_path_owner/sequence_owner.hpp
+new file mode 100644
+index 0000000..da9fb73
+--- /dev/null
++++ b/lineage/source_path_owner/sequence_owner.hpp
+@@ -0,0 +1,85 @@
++#pragma once
++#include <array>
++#include <algorithm>
++#include <cmath>
++#include <cstdint>
++#include <cstring>
++#include <cstdio>
++#include <stdexcept>
++#include "maturity_packet.hpp"
++#include "range_path.hpp"
++namespace tl_sequence {
++using namespace std;
++inline int sgn(int a){return (a>0)-(a<0);}
++// The exact authenticated original feature implementation is inserted by the
++// isolated build. The only change is access through the received quote pointer.
++// PINNED_FEATURE_BODY
++class Owner {
++    // Cache only the current and previous decision frontiers. A bounded cache
++    // miss computes the exact original formula; no opportunity is dropped.
++    struct Geometry{int left=-1;array<float,35>x{};};
++    struct Clock{int at=-1,used=0;array<Geometry,32> rows{};};
++    array<Clock,2> clocks{};
++    struct Path{int fill=-1;array<int32_t,12>x{};};
++    tl_range_path::Owner ranges;array<Path,32> paths{};int path_clock=-1,path_used=0;
++    struct Score{int decision=-1,kind=-1;array<double,29> parent{};array<float,105> geometry{};array<double,163> output{};};
++    array<Score,16> scores{};int score_clock=-1,score_used=0;
++    uint64_t feature_calls=0,feature_hits=0,feature_visits=0,avoided_visits=0,sequence_calls=0,transition_calls=0,transition_triggers=0,copy_bytes_avoided=0,path_calls=0,path_hits=0,path_scans=0,path_reuses_from_full=0,score_calls=0,score_hits=0;
++    template<class Q> void feature(const Q*q,int j,int l,float*out){
++        if(l<0||j<l)throw logic_error("source sequence range");
++        auto&c=clocks[j%2];if(c.at!=j){c.at=j;c.used=0;}
++        ++feature_calls;
++        for(int k=0;k<c.used;k++)if(c.rows[k].left==l){copy(c.rows[k].x.begin(),c.rows[k].x.end(),out);++feature_hits;avoided_visits+=j-l;return;}
++        feat(q,j,l,out);feature_visits+=j-l;
++        if(c.used<int(c.rows.size())){auto&r=c.rows[c.used++];r.left=l;copy_n(out,35,r.x.begin());}
++    }
++    void begin_path(int j){if(path_clock!=j){path_clock=j;path_used=0;}}
++public:
++    template<class Q> int sequence(const Q*q,int d,float*out){
++        ++sequence_calls;copy_bytes_avoided+=uint64_t(d-max(0,d-512)+1)*sizeof(Q);
++        for(int k=0;k<4;k++)feature(q,d,max(0,d-(8<<(2*k))),out+35*k);
++        for(int k=4;k<6;k++){
++            int64_t ts=q[d].t-(k==4?5000:30000);
++            int l=lower_bound(q+max(0,d-512),q+d+1,ts,[](const Q&a,int64_t b){return a.t<b;})-q;
++            feature(q,d,l,out+35*k);
++        }return 1;
++    }
++    template<class Q> int trigger(const Q*q,int d,int j,int kind,float*out){
++        ++transition_calls;
++        if(!q||!out||d<0||j<=d||kind<0||kind>2)return -2;
++        int64_t t=q[d].t;int spread=q[d].a-q[d].b,lim=kind==0?1000:kind==1?3000:5000;auto dt=q[j].t-t;
++        if(dt>lim+2000||q[j].t-q[j-1].t>2000)return -1;
++        bool fire=kind<2?dt>=lim:dt<=lim&&(abs(q[j].b+q[j].a-q[d].b-q[d].a)>=max(10,spread)||4*(q[j].a-q[j].b)<=3*spread);
++        if(fire){
++            ++transition_triggers;copy_bytes_avoided+=uint64_t(j-min(d,max(0,j-128))+1)*sizeof(Q);
++            feature(q,j,d,out);feature(q,j,max(0,j-32),out+35);feature(q,j,max(0,j-128),out+70);return 1;
++        }return kind==2&&dt>lim?-1:0;
++    }
++    template<class Fn> int score(Fn fn,int d,int j,int64_t dt,int64_t tt,const double*r,const float*x,int kind,double*out){
++        ++score_calls;if(score_clock!=j){score_clock=j;score_used=0;}
++        for(int k=0;k<score_used;k++){
++            auto&z=scores[k];
++            if(z.decision==d&&z.kind==kind&&!memcmp(z.parent.data(),r,29*sizeof(double))&&!memcmp(z.geometry.data(),x,105*sizeof(float))){
++                copy(z.output.begin(),z.output.end(),out);++score_hits;return 1;
++            }
++        }
++        if(!fn(r,dt,tt,x,kind,out))return 0;
++        if(score_used<int(scores.size())){auto&z=scores[score_used++];z.decision=d;z.kind=kind;copy_n(r,29,z.parent.begin());copy_n(x,105,z.geometry.begin());copy_n(out,163,z.output.begin());}
++        return 1;
++    }
++    void publish_path(int j,int f,const array<int32_t,12>&x){
++        begin_path(j);
++        for(int k=0;k<path_used;k++)if(paths[k].fill==f){
++            if(paths[k].x!=x)throw logic_error("cooperative full/partial path mismatch");return;
++        }
++        if(path_used<int(paths.size())){paths[path_used++]={f,x};++path_reuses_from_full;}
++    }
++    template<class Q> int path(const Q*q,int j,int f,int32_t*out){
++        ++path_calls;begin_path(j);
++        for(int k=0;k<path_used;k++)if(paths[k].fill==f){copy(paths[k].x.begin(),paths[k].x.end(),out);++path_hits;return 1;}
++        auto x=ranges.path(q,j,f);++path_scans;
++        if(path_used<int(paths.size()))paths[path_used++]={f,x};copy(x.begin(),x.end(),out);return 1;
++    }
++    void report()const{fprintf(stderr,"SOURCE_SEQUENCE_OWNER sequences=%llu transition_checks=%llu transition_triggers=%llu feature_calls=%llu feature_hits=%llu feature_visits=%llu avoided_visits=%llu avoided_quote_copy_bytes=%llu path_calls=%llu path_hits=%llu path_scans=%llu path_maturity_seeds=%llu score_calls=%llu score_hits=%llu fixed_bytes=%zu\n",(unsigned long long)sequence_calls,(unsigned long long)transition_calls,(unsigned long long)transition_triggers,(unsigned long long)feature_calls,(unsigned long long)feature_hits,(unsigned long long)feature_visits,(unsigned long long)avoided_visits,(unsigned long long)copy_bytes_avoided,(unsigned long long)path_calls,(unsigned long long)path_hits,(unsigned long long)path_scans,(unsigned long long)path_reuses_from_full,(unsigned long long)score_calls,(unsigned long long)score_hits,sizeof(*this));fprintf(stderr,"SOURCE_RANGE_OWNER requests=%llu raw_visits=%llu equivalent_visits=%llu blocks_built=%llu blocks_reused=%llu fixed_bytes=%zu\n",(unsigned long long)ranges.requests,(unsigned long long)ranges.raw_visits,(unsigned long long)ranges.equivalent_visits,(unsigned long long)ranges.block_builds,(unsigned long long)ranges.block_hits,sizeof(ranges));}
++};
++}
+diff --git a/lineage/source_path_owner/sequence_source.sha256 b/lineage/source_path_owner/sequence_source.sha256
+new file mode 100644
+index 0000000..615a8fc
+--- /dev/null
++++ b/lineage/source_path_owner/sequence_source.sha256
+@@ -0,0 +1 @@
++85ddd0adc563a5629c6d115da256df432bc3dfb063913a3d00bc0f7ea3a7ebfd
