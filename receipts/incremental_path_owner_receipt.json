@@ -1,0 +1,623 @@
+{
+  "checkpoint": "incremental_path_owner_20261224",
+  "parent_commit": "e57dd2afd4311a1e5b8d53fa9f7ecb132231f03f",
+  "parent_bundle_sha256": "b809aead29dcde703a61f0b8c21bb00b3cd90b58b6e54df280a9ce2beb13c1ad",
+  "audit_sha256": "57a2ab9d398e4b2e4926c8a5a4cdd2fd0d451ab2436714286c2dcc1ff0edbcf3",
+  "contract": {
+    "ledger_ttl_ms": 120000,
+    "ledger_quote_cap": 1200,
+    "informational_benchmark": 550,
+    "source_mapping_count": 1,
+    "R03_changed": false,
+    "models_changed": false,
+    "source_market_horizon_ms": 3600000,
+    "raw_v11_quote_copy_bytes": 0,
+    "original_model_family_epoch_preserved": true
+  },
+  "component_v11": "quotes=1200000 active_view_peak=1050 retained_quote_copy_bytes=0 reference_vector_capacity=2097152 mismatches=0\nquotes=50000 active_view_peak=13202 retained_quote_copy_bytes=0 reference_vector_capacity=65536 mismatches=0\nquotes=50000 active_view_peak=13202 retained_quote_copy_bytes=0 reference_vector_capacity=65536 mismatches=0\ncase_quotes=1300000 emitted_features=79827 max_visible=13202 mismatches=0",
+  "component_path": "cases=14155 raw_steps=449970 cached_blocks=615324 builds=448217 fixed_bytes=876448 bit_mismatches=0 value_mismatches=0 maxdiff=0",
+  "matched_90k": {
+    "reference": {
+      "metrics": {
+        "quotes": 90000,
+        "candidates": 8883,
+        "issued": 8952,
+        "setup_s": 0.500304,
+        "execution_s": 19.7897,
+        "qps": 4547.81,
+        "resident_qps": 4547.81,
+        "qps_including_setup": 4435.67,
+        "entries": 1008,
+        "settled": 1007,
+        "end_balance_cents": 36151,
+        "maturity": [
+          1007,
+          6568,
+          6568
+        ],
+        "r61_packets": 0,
+        "h7_native_events": 3890,
+        "h9_native_events": 78,
+        "h9_authority_requests": 1,
+        "h7_menu_actions": 112229,
+        "h9_menu_actions": 20,
+        "research_h06_and_basis_hash": false,
+        "h06_side_frames": 0,
+        "h06_actual_frames": 0,
+        "h06_censored": 0,
+        "expired_evidence": 14107,
+        "rolling_peak": 129,
+        "virtual_censored": 2305,
+        "virtual_pending": 10,
+        "edge_deliveries": [
+          [
+            0,
+            43048,
+            43048
+          ],
+          [
+            2006,
+            0,
+            52544
+          ],
+          [
+            2006,
+            52544,
+            0
+          ]
+        ],
+        "edge_available": [
+          [
+            0,
+            8411,
+            8411
+          ],
+          [
+            6480,
+            0,
+            8431
+          ],
+          [
+            6480,
+            8431,
+            0
+          ]
+        ]
+      },
+      "ledger": {
+        "quote_limit": 1200,
+        "normal_benchmark": 550,
+        "peak": 723,
+        "resident": 436,
+        "time_retired": 89564,
+        "count_retired": 0,
+        "censored_outside_window": 0
+      }
+    },
+    "candidate": {
+      "metrics": {
+        "quotes": 90000,
+        "candidates": 8883,
+        "issued": 8952,
+        "setup_s": 0.400612,
+        "execution_s": 18.1795,
+        "qps": 4950.63,
+        "resident_qps": 4950.63,
+        "qps_including_setup": 4843.89,
+        "entries": 1008,
+        "settled": 1007,
+        "end_balance_cents": 36151,
+        "maturity": [
+          1007,
+          6568,
+          6568
+        ],
+        "r61_packets": 0,
+        "h7_native_events": 3890,
+        "h9_native_events": 78,
+        "h9_authority_requests": 1,
+        "h7_menu_actions": 112229,
+        "h9_menu_actions": 20,
+        "research_h06_and_basis_hash": false,
+        "h06_side_frames": 0,
+        "h06_actual_frames": 0,
+        "h06_censored": 0,
+        "expired_evidence": 14107,
+        "rolling_peak": 129,
+        "virtual_censored": 2305,
+        "virtual_pending": 10,
+        "edge_deliveries": [
+          [
+            0,
+            43048,
+            43048
+          ],
+          [
+            2006,
+            0,
+            52544
+          ],
+          [
+            2006,
+            52544,
+            0
+          ]
+        ],
+        "edge_available": [
+          [
+            0,
+            8411,
+            8411
+          ],
+          [
+            6480,
+            0,
+            8431
+          ],
+          [
+            6480,
+            8431,
+            0
+          ]
+        ]
+      },
+      "ledger": {
+        "quote_limit": 1200,
+        "normal_benchmark": 550,
+        "peak": 723,
+        "resident": 436,
+        "time_retired": 89564,
+        "count_retired": 0,
+        "censored_outside_window": 0
+      }
+    },
+    "parity": {
+      "checks": {
+        ".account": true,
+        ".corrective.account": true,
+        ".corrective.hft.witness": true,
+        ".corrective.lifecycle.witness": true,
+        ".corrective.orders.witness": true,
+        ".corrective.plerci.witness": true,
+        ".corrective.release.witness": true,
+        ".corrective.trail.witness": true,
+        ".h06.witness": true,
+        ".hft.witness": true,
+        ".hftshare.json": true,
+        ".ledger_window.json": true,
+        ".lifecycle.witness": true,
+        ".market.json": true,
+        ".orders.witness": true,
+        ".paired.json": true,
+        ".peer.witness": true,
+        ".plerci.witness": true,
+        ".pred.witness": true,
+        ".protection.json": true,
+        ".r61.witness": true,
+        ".release.witness": true,
+        ".rolling.json": true,
+        ".source_qc.npy.witness": true,
+        ".trail.witness": true,
+        "summary.quotes": true,
+        "summary.candidates": true,
+        "summary.issued": true,
+        "summary.entries": true,
+        "summary.settled": true,
+        "summary.end_balance_cents": true,
+        "summary.maturity": true,
+        "summary.expired_evidence": true,
+        "summary.virtual_censored": true,
+        "summary.edge_deliveries": true,
+        "summary.edge_available": true
+      },
+      "matched": 36,
+      "expected": 36,
+      "pass_all": true,
+      "reference_qps": 4547.81,
+      "candidate_qps": 4950.63
+    },
+    "reference_path": {
+      "decisions": 8883,
+      "raw_increments": 1029265,
+      "block_builds": 5621,
+      "cached_block_deliveries": 501368,
+      "fixed_bytes": 34072,
+      "V15_shared_windows": 20686,
+      "V16_shared_windows": 65101,
+      "owner_phase_ns": {
+        "source_offer": 5436154,
+        "hft_market": 151490246,
+        "paired_native_execution": 2526095274,
+        "virtual_evidence": 67092024,
+        "research_hold_journal": 5124645,
+        "broad_prediction": 2463565437,
+        "publication_and_snapshot": 29040109
+      }
+    },
+    "candidate_path": {
+      "decisions": 8883,
+      "raw_increments": 89970,
+      "block_builds": 89618,
+      "cached_block_deliveries": 400872,
+      "fixed_bytes": 876448,
+      "V15_shared_windows": 20686,
+      "V16_shared_windows": 65101,
+      "dyadic_deliveries": 401224,
+      "owner_phase_ns": {
+        "source_offer": 4934307,
+        "hft_market": 125141168,
+        "paired_native_execution": 2322519906,
+        "virtual_evidence": 59415830,
+        "research_hold_journal": 5990206,
+        "broad_prediction": 2505683677,
+        "publication_and_snapshot": 29911542
+      },
+      "shared_mapping": {
+        "mappings": 1,
+        "replay_pages_released_bytes": 798720,
+        "release_calls": 1
+      }
+    }
+  },
+  "sustained_1200k": {
+    "candidate": {
+      "metrics": {
+        "quotes": 1200000,
+        "candidates": 115328,
+        "issued": 116108,
+        "setup_s": 0.398283,
+        "execution_s": 203.392,
+        "qps": 5899.93,
+        "resident_qps": 5899.93,
+        "qps_including_setup": 5888.4,
+        "entries": 2683,
+        "settled": 2683,
+        "end_balance_cents": 713,
+        "maturity": [
+          2683,
+          97891,
+          97891
+        ],
+        "r61_packets": 0,
+        "h7_native_events": 10403,
+        "h9_native_events": 265,
+        "h9_authority_requests": 3,
+        "h7_menu_actions": 302258,
+        "h9_menu_actions": 502,
+        "research_h06_and_basis_hash": false,
+        "h06_side_frames": 0,
+        "h06_actual_frames": 0,
+        "h06_censored": 0,
+        "expired_evidence": 198343,
+        "rolling_peak": 142,
+        "virtual_censored": 17419,
+        "virtual_pending": 18,
+        "edge_deliveries": [
+          [
+            0,
+            141344,
+            141344
+          ],
+          [
+            5344,
+            0,
+            783128
+          ],
+          [
+            5344,
+            783128,
+            0
+          ]
+        ],
+        "edge_available": [
+          [
+            0,
+            25366,
+            25366
+          ],
+          [
+            17977,
+            0,
+            110100
+          ],
+          [
+            17977,
+            110100,
+            0
+          ]
+        ]
+      },
+      "ledger": {
+        "quote_limit": 1200,
+        "normal_benchmark": 550,
+        "peak": 1050,
+        "resident": 844,
+        "time_retired": 1199156,
+        "count_retired": 0,
+        "censored_outside_window": 14
+      }
+    },
+    "prior_summary_match": {
+      "quotes": true,
+      "candidates": true,
+      "issued": true,
+      "entries": true,
+      "settled": true,
+      "end_balance_cents": true,
+      "maturity": true,
+      "r61_packets": true,
+      "h7_native_events": true,
+      "h9_native_events": true,
+      "h9_authority_requests": true,
+      "h7_menu_actions": true,
+      "h9_menu_actions": true,
+      "research_h06_and_basis_hash": true,
+      "h06_side_frames": true,
+      "h06_actual_frames": true,
+      "h06_censored": true,
+      "expired_evidence": true,
+      "rolling_peak": true,
+      "virtual_censored": true,
+      "virtual_pending": true,
+      "edge_deliveries": true,
+      "edge_available": true,
+      "ledger_window": true
+    },
+    "prior_qps": 6337.33,
+    "candidate_path": {
+      "decisions": 115328,
+      "raw_increments": 1199927,
+      "block_builds": 1195403,
+      "cached_block_deliveries": 5221319,
+      "fixed_bytes": 876448,
+      "V15_shared_windows": 297489,
+      "V16_shared_windows": 874129,
+      "dyadic_deliveries": 5225843,
+      "owner_phase_ns": {
+        "source_offer": 98473296,
+        "hft_market": 776379686,
+        "paired_native_execution": 16051790834,
+        "virtual_evidence": 884475011,
+        "research_hold_journal": 79653397,
+        "broad_prediction": 32095693841,
+        "publication_and_snapshot": 343621015
+      },
+      "shared_mapping": {
+        "mappings": 1,
+        "replay_pages_released_bytes": 18587648,
+        "release_calls": 18
+      }
+    },
+    "previous_path_raw_increments": 13421283,
+    "peak_RSS_mib": 405.015625,
+    "prior_peak_RSS_mib": 471.66796875,
+    "memory_samples": [
+      {
+        "frontier": 50000,
+        "rss_mib": 384.66015625,
+        "anonymous_mib": 269.2578125,
+        "tape_rss_mib": 0.875,
+        "tape_mappings": 1
+      },
+      {
+        "frontier": 250000,
+        "rss_mib": 393.53125,
+        "anonymous_mib": 276.01171875,
+        "tape_rss_mib": 3.05859375,
+        "tape_mappings": 1
+      },
+      {
+        "frontier": 450000,
+        "rss_mib": 397.41015625,
+        "anonymous_mib": 276.57421875,
+        "tape_rss_mib": 6.37109375,
+        "tape_mappings": 1
+      },
+      {
+        "frontier": 550000,
+        "rss_mib": 399.34765625,
+        "anonymous_mib": 277.2421875,
+        "tape_rss_mib": 7.65625,
+        "tape_mappings": 1
+      },
+      {
+        "frontier": 1000000,
+        "rss_mib": 402.609375,
+        "anonymous_mib": 277.55078125,
+        "tape_rss_mib": 14.15625,
+        "tape_mappings": 1
+      },
+      {
+        "frontier": 1150000,
+        "rss_mib": 404.046875,
+        "anonymous_mib": 277.55078125,
+        "tape_rss_mib": 16.2734375,
+        "tape_mappings": 1
+      }
+    ],
+    "prior_memory_samples": [
+      {
+        "frontier": 50000,
+        "rss_mib": 386.33203125,
+        "heap_mib": 179.8046875,
+        "anon_mapping_mib": 78.625,
+        "total_anon_mib": 269.36328125,
+        "tape_rss_mib": 2.0390625,
+        "tape_pss_mib": 1.0625
+      },
+      {
+        "frontier": 250000,
+        "rss_mib": 401.9140625,
+        "heap_mib": 189.54296875,
+        "anon_mapping_mib": 78.71875,
+        "total_anon_mib": 279.1953125,
+        "tape_rss_mib": 7.7890625,
+        "tape_pss_mib": 3.9375
+      },
+      {
+        "frontier": 450000,
+        "rss_mib": 415.32421875,
+        "heap_mib": 196.56640625,
+        "anon_mapping_mib": 78.72265625,
+        "total_anon_mib": 286.22265625,
+        "tape_rss_mib": 14.1640625,
+        "tape_pss_mib": 7.125
+      },
+      {
+        "frontier": 550000,
+        "rss_mib": 427.64453125,
+        "heap_mib": 206.01171875,
+        "anon_mapping_mib": 78.72265625,
+        "total_anon_mib": 295.66796875,
+        "tape_rss_mib": 17.0390625,
+        "tape_pss_mib": 8.5625
+      },
+      {
+        "frontier": 1000000,
+        "rss_mib": 446.98046875,
+        "heap_mib": 212.91796875,
+        "anon_mapping_mib": 78.72265625,
+        "total_anon_mib": 302.57421875,
+        "tape_rss_mib": 30.9140625,
+        "tape_pss_mib": 15.5
+      },
+      {
+        "frontier": 1050000,
+        "rss_mib": 465.828125,
+        "heap_mib": 213.5390625,
+        "anon_mapping_mib": 95.07421875,
+        "total_anon_mib": 319.546875,
+        "tape_rss_mib": 32.8515625,
+        "tape_pss_mib": 16.5
+      },
+      {
+        "frontier": 1150000,
+        "rss_mib": 470.47265625,
+        "heap_mib": 213.5390625,
+        "anon_mapping_mib": 96.59375,
+        "total_anon_mib": 321.06640625,
+        "tape_rss_mib": 35.9140625,
+        "tape_pss_mib": 18.0
+      }
+    ],
+    "full_wall_s": 214.05457342499994,
+    "plateau": {
+      "quotes": 1200000,
+      "first_postwarmup_median_mib": 394.400390625,
+      "last_median_mib": 404.41796875,
+      "increase_mib": 10.017578125,
+      "slope_mib_per_million_quotes": 12.52197265625,
+      "allowed_mib": 64.0,
+      "rss_plateau_pass": true,
+      "peak_paired_order_rows": 44,
+      "peak_paired_context_rows": 100,
+      "peak_paired_H7_witnesses": 3,
+      "peak_paired_ledger_rows": 11
+    }
+  },
+  "overload_100qps": {
+    "synthetic_clock": true,
+    "run": {
+      "metrics": {
+        "quotes": 24000,
+        "candidates": 185,
+        "issued": 188,
+        "setup_s": 0.84344,
+        "execution_s": 3.09522,
+        "qps": 7753.89,
+        "resident_qps": 7753.89,
+        "qps_including_setup": 6093.44,
+        "entries": 12,
+        "settled": 11,
+        "end_balance_cents": 51286,
+        "maturity": [
+          11,
+          0,
+          0
+        ],
+        "r61_packets": 0,
+        "h7_native_events": 549,
+        "h9_native_events": 171,
+        "h9_authority_requests": 2,
+        "h7_menu_actions": 383,
+        "h9_menu_actions": 991,
+        "research_h06_and_basis_hash": false,
+        "h06_side_frames": 0,
+        "h06_actual_frames": 0,
+        "h06_censored": 0,
+        "expired_evidence": 6,
+        "rolling_peak": 6,
+        "virtual_censored": 175,
+        "virtual_pending": 10,
+        "edge_deliveries": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            20,
+            0,
+            0
+          ],
+          [
+            20,
+            0,
+            0
+          ]
+        ],
+        "edge_available": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            122,
+            0,
+            0
+          ],
+          [
+            122,
+            0,
+            0
+          ]
+        ]
+      },
+      "ledger": {
+        "quote_limit": 1200,
+        "normal_benchmark": 550,
+        "peak": 1200,
+        "resident": 1200,
+        "time_retired": 0,
+        "count_retired": 22800,
+        "censored_outside_window": 175
+      }
+    },
+    "path": {
+      "decisions": 185,
+      "raw_increments": 23283,
+      "block_builds": 23093,
+      "cached_block_deliveries": 7804,
+      "fixed_bytes": 876448,
+      "V15_shared_windows": 555,
+      "V16_shared_windows": 1480,
+      "dyadic_deliveries": 7994,
+      "shared_mapping": {
+        "mappings": 1,
+        "replay_pages_released_bytes": 0,
+        "release_calls": 0
+      }
+    }
+  },
+  "limitations": [
+    "No 30k QPS or economic/walk-forward/MT5 promotion; 1.2M ending balance 713 cents, identical to failed prior outcome.",
+    "Matched 90k measured on same host sequentially, one trial per candidate, instrumented; prior 1.2M from previous audit/environment is not controlled speed comparison.",
+    "Fixed path cache 876448 B vs former 34072 B; still fixed, independent of replay duration.",
+    "Mapping advisory releases 18,587,648 bytes cumulatively; old file-backed pages can refault; tape RSS still increases. No claim all historical reads eliminated.",
+    "Other authorized source-market state and finite adaptive summaries use separate 1h contract, not the ledger cap. V11 retains no copy, references bounded age/16-quote lag; stress active view >1200 is market source, not ledger data.",
+    "V11 original source-family reset deliberately preserved; in authorized deployment family index may stay fixed across months. No arbitrary reset or new training.",
+    "Remaining per-quote specialist callbacks, raw V6/V7/V11 broad feature and model costs, rank and summary joins require measured follow-up."
+  ],
+  "promotion": false
+}
