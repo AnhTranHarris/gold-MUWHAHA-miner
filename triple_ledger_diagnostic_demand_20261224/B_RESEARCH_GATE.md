@@ -1,0 +1,5 @@
+# Diagnostic-demand B experiment — NOT a promoted checkpoint
+
+Parent: `200a4aca40a141f3274d4e06b333ef0b4818f462`, original 19,092.69 QPS checkpoint. Full archive `TL_DIAGNOSTIC_DEMAND_B_RESEARCH_UNPROMOTED_20261224_FULL.zip`, 27,163,732 bytes, SHA-256 `9e399af7638b7176a7dde16d1980cabb0d58290cfdb6a2ab9f401b6139cc8734`, MD5 `2438f60e4d53529fc1c31aaec0beeef5`; Drive metadata verified. Receipt `receipts/diagnostic_demand_owner_receipt.json` in archive.
+
+90k: 60/60 exact witnesses; 900k: 57/57 operational checks, 14,516.91 -> 16,331.51 QPS; 1.8M: 57/57 operational checks, 19,685.33 -> 19,145.68 QPS (-2.74%). The 91,519 causal training packets exactly match the parent. V16/V17/V19-V21 terminal teacher work removed from operational replay; all real policy calls, V20 passage adaptation and V21 actual-settlement targets preserved. No new model fitting. Historical 16 MiB frontier RSS growth gate failed (17.93 MiB). Retain original high-QPS parent as recommended baseline until a revised alternative passes sustained speed QC. Do not deploy this research experiment live.
