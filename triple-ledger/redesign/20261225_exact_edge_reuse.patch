@@ -1,0 +1,154 @@
+--- /dev/null
++++ b/lineage/edge_reuse_owner/README.md
+@@ -0,0 +1,4 @@
++# Exact shared feature-edge reuse (isolated alternate)
++Restore the 24,553-QPS research parent; retain only the sequence aggregate and path range reuse from the rejected cooperative hot-path experiment. All allocator, graph, finite context and geometric owners remain parent-identical. Forward market-time expiry, BUY/SELL specialist authority, model weights and all trading limits remain unchanged.
++This branch is unpromoted until two sustained matched runs beat the historical and same-host parent speed and its own training artifacts are rebuilt and independently compared.
++The first pass rebuilds the standard source owner only. Do not use the inherited training artifact as validation of this alternate. Build with the training option for both variants before attempting promotion.
+--- /dev/null
++++ b/lineage/edge_reuse_owner/build.sh
+@@ -0,0 +1,15 @@
++#!/usr/bin/env bash
++set -euo pipefail
++here="$(cd "$(dirname "$0")" && pwd)";lineage="$(dirname "$here")";bundle="$(dirname "$lineage")"
++runtime="$(realpath "${1:?protected runtime}")";stage="${2:?fresh stage}"
++test ! -e "$stage"
++python "$lineage/chronological_delivery/build.py" "$stage" --runtime "$runtime"
++cp "$stage/engine_aovl_native_retention.so" "$bundle/candidate/engine_aovl_historical_independence.so"
++python "$here/seal.py"
++if [[ "${3:-}" = training ]]; then
++ python "$lineage/mature_training/install_source.py" "$stage"
++ sed -i 's/g++ -O2 -ffp-contract=off -std=c++17/g++ -O2 -ffp-contract=off -std=c++17 -DTL_MATURE_STREAM/g' "$stage/.build_native_retention.sh"
++ bash "$stage/.build_native_retention.sh"
++ cp "$stage/engine_aovl_native_retention.so" "$bundle/training/engine_aovl_mature_training.so"
++ python "$here/seal.py"
++fi
+--- /dev/null
++++ b/lineage/edge_reuse_owner/seal.py
+@@ -0,0 +1,15 @@
++from pathlib import Path
++import hashlib,json,runpy
++b=Path(__file__).resolve().parents[2]
++runpy.run_path(str(b/'lineage/native_reuse_owner/seal.py'))
++def sha(p):
++ with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
++p=b/'manifest.json';m=json.loads(p.read_text());m['checkpoint']='exact_edge_reuse_20261225'
++rp=b/'receipts/exact_edge_reuse_receipt.json';r=json.loads(rp.read_text()) if rp.exists() else {}
++valid=bool(r.get('artifact_hashes')) and all(sha(b/k)==v for k,v in r['artifact_hashes'].items())
++status=r['status'] if valid else 'research_unpromoted_pending_qc'
++m['candidate_status']=status
++m['validation']={'status':status,'promotion':False,'engineering_baseline':status=='research_accepted_speed_behavior_memory_training','walk_forward':'unproven','mt5':'unqualified','full_population':'pending','receipt':str(rp.relative_to(b)) if valid else None,'gates':r.get('gates',{}) if valid else {}}
++m['edge_reuse_contract']={'parent_commit':'98763d637b80f92cfe94fef60086f46cf258b565','parent_archive_sha256':'3bb8d8cb5f8c79199ff5898292fba9f015f8ae5fb043cab1a1aeab148efe9c47','protected_commit':'30b8354ee9a53bb385b023925f5d789052146e22','quote_cap':1200,'trade_ledger_ttl_ms':120000,'target_qps':300000,'weights_changed':False,'fit_called':False,'default_source_plane':'full-pretraining','excluded':'cooperative_hotpath allocation pool, geometry ring, finite context directory and graph changes'}
++m['files']={str(f.relative_to(b)):sha(f) for f in sorted(b.rglob('*')) if f.is_file() and f!=p and '__pycache__' not in f.parts and not f.name.endswith('.orig')}
++p.write_text(json.dumps(m,indent=2)+'\n')
+--- a/lineage/sequence_aggregate_owner/sequence_aggregate.hpp
++++ b/lineage/sequence_aggregate_owner/sequence_aggregate.hpp
+@@ -106,14 +106,38 @@
+     static constexpr int count(int level){return (80>>level)+2;}
+     static constexpr int offset(int level){int k=0;for(int i=0;i<level;i++)k+=count(i);return k;}
+     struct Slot{int id=-1;Summary s{};};
+-    std::array<Slot,169> directory{}; // sum(82,42,22,12,7,4)
++    std::array<Slot,169> directory{};
++    struct Edge{int block=-1,at=-1;Summary s{};};
++    std::array<Edge,82> tails{};Edge head{};uint64_t edge_reuses=0;
++ // sum(82,42,22,12,7,4)
+     Slot& slot(int i){return directory[i];}
+     template<class Q> Summary raw(const Q*q,int l,int r){raw_visits+=r-l;return Summary::scan(q,l,r);}
++    template<class Q> Summary prefix(const Q*q,int l,int r){
++        int id=l/base;
++        if(head.block==id&&head.at<=r){
++            ++edge_reuses;
++            if(head.at<r){head.s.append(raw(q,head.at,r));head.at=r;}
++            return head.s;
++        }
++        auto z=raw(q,l,r);
++        // A one-quote backwards request never rewinds the shared frontier.
++        if(head.block!=id||r>head.at)head={id,r,z};
++        return z;
++    }
++    template<class Q> Summary suffix(const Q*q,int l,int r){
++        int id=l/base;auto&e=tails[id%tails.size()];
++        if(e.block==id&&l<=e.at){
++            ++edge_reuses;
++            if(l<e.at){auto z=raw(q,l,e.at);z.append(e.s);e.s=z;e.at=l;}
++            return e.s;
++        }
++        auto z=raw(q,l,r);e={id,l,z};return z;
++    }
+     template<class Q> const Summary& get(const Q*q,int level,int id){
+         auto&z=slot(offset(level)+id%count(level));
+         if(z.id==id){++block_hits;return z.s;}
+         ++block_builds;
+-        if(!level)z.s=raw(q,id*base,(id+1)*base);
++        if(!level)z.s=prefix(q,id*base,(id+1)*base);
+         else{z.s=get(q,level-1,2*id);z.s.append(get(q,level-1,2*id+1));}
+         z.id=id;return z.s;
+     }
+@@ -124,18 +148,18 @@
+         // A short window is cheaper to compute directly than to aggregate.
+         if(d-l<32){++direct;raw_visits+=d-l;ref(q,d,l,out);return;}
+         Summary z;int a=l,end=std::min(d,((a+base-1)/base)*base);
+-        if(a<end){z=raw(q,a,end);a=end;}
++        if(a<end){z=end%base==0?suffix(q,a,end):raw(q,a,end);a=end;}
+         while(a+base<=d&&z.safe()){
+             int level=0;
+             while(level+1<levels&&a%(base<<(level+1))==0&&a+(base<<(level+1))<=d)++level;
+             z.append(get(q,level,a/(base<<level)));a+=base<<level;
+         }
+-        if(a<d&&z.safe())z.append(raw(q,a,d));
++        if(a<d&&z.safe())z.append(prefix(q,a,d));
+         if(!z.safe()){
+             ++fallbacks;raw_visits+=d-l;ref(q,d,l,out);return;
+         }
+         z.emit(q,l,d,out);
+     }
+-    void report()const{std::fprintf(stderr,"SOURCE_SEQUENCE_AGGREGATE queries=%llu direct=%llu raw_visits=%llu equivalent_visits=%llu block_builds=%llu block_hits=%llu numeric_fallbacks=%llu fixed_bytes=%zu\n",(unsigned long long)queries,(unsigned long long)direct,(unsigned long long)raw_visits,(unsigned long long)equivalent_visits,(unsigned long long)block_builds,(unsigned long long)block_hits,(unsigned long long)fallbacks,sizeof(*this));}
++    void report()const{std::fprintf(stderr,"SOURCE_SEQUENCE_AGGREGATE queries=%llu direct=%llu raw_visits=%llu equivalent_visits=%llu block_builds=%llu block_hits=%llu numeric_fallbacks=%llu edge_reuses=%llu fixed_bytes=%zu\n",(unsigned long long)queries,(unsigned long long)direct,(unsigned long long)raw_visits,(unsigned long long)equivalent_visits,(unsigned long long)block_builds,(unsigned long long)block_hits,(unsigned long long)fallbacks,(unsigned long long)edge_reuses,sizeof(*this));}
+ };
+ }
+--- a/lineage/source_path_owner/range_path.hpp
++++ b/lineage/source_path_owner/range_path.hpp
+@@ -19,7 +19,7 @@
+     // received block is built once in forward chronological order. A current
+     // partial block extends only to the requested received frontier.
+     struct Slot {int block=-1,done=0;bool sealed=false;
+-        std::array<Summary,span> prefix{},suffix{};
++        std::array<Summary,span> prefix{},suffix{},leaf{};
+     };
+     std::array<Slot,slots> directory{};
+     uint64_t raw_visits=0,equivalent_visits=0,block_builds=0,block_hits=0,requests=0,edge_hits=0;
+@@ -28,16 +28,16 @@
+         auto&z=directory[id%slots];const int first=std::max(1,id*span),end=(id+1)*span;
+         if(z.block!=id){z.block=id;z.done=0;z.sealed=false;++block_builds;}else ++block_hits;
+         const int limit=end<=frontier?end:want;
+-        if(!z.sealed&&limit==end){
+-            // One pass computes both boundary directions, without retaining
+-            // any raw quote leaves. Use already received input exclusively.
+-            std::array<Summary,span> leaf;
+-            for(int k=first;k<end;++k){int a=k-id*span;leaf[a]=one(q,k);z.prefix[a]=leaf[a];if(k>first)z.prefix[a].merge(z.prefix[a-1]);}
+-            for(int k=end-1;k>=first;--k){int a=k-id*span;z.suffix[a]=leaf[a];if(k+1<end)z.suffix[a].merge(z.suffix[a+1]);}
+-            z.done=end-id*span;z.sealed=true;
+-        }else if(!z.sealed){
+-            for(int k=std::max(first,id*span+z.done);k<limit;++k){int a=k-id*span;z.prefix[a]=one(q,k);if(k>first)z.prefix[a].merge(z.prefix[a-1]);}
++        if(!z.sealed){
++            for(int k=std::max(first,id*span+z.done);k<limit;++k){
++                int a=k-id*span;z.leaf[a]=one(q,k);z.prefix[a]=z.leaf[a];
++                if(k>first)z.prefix[a].merge(z.prefix[a-1]);
++            }
+             z.done=std::max(z.done,limit-id*span);
++            if(limit==end){
++                for(int k=end-1;k>=first;--k){int a=k-id*span;z.suffix[a]=z.leaf[a];if(k+1<end)z.suffix[a].merge(z.suffix[a+1]);}
++                z.sealed=true;
++            }
+         }
+         return z;
+     }
+@@ -48,7 +48,7 @@
+         if(left==right){
+             if(l==std::max(1,left*span)){auto&z=block(q,left,frontier,r);++edge_hits;return z.prefix[r-1-left*span];}
+             if(r==(left+1)*span){auto&z=block(q,left,frontier,r);++edge_hits;return z.suffix[l-left*span];}
+-            while(l<r)out.merge(one(q,l++));return out;
++            auto&z=block(q,left,frontier,r);while(l<r)out.merge(z.leaf[l++-left*span]);return out;
+         }
+         if(l%span){auto&z=block(q,left,frontier,(left+1)*span);out.merge(z.suffix[l-left*span]);l=(left+1)*span;++edge_hits;}
+         while(l+span<=r){auto&z=block(q,l/span,frontier,l+span);out.merge(z.prefix[span-1]);l+=span;}
