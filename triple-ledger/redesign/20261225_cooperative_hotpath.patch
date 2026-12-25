@@ -1,0 +1,571 @@
+--- a/lineage/chronological_delivery/build.py
++++ b/lineage/chronological_delivery/build.py
+@@ -48,5 +48,6 @@
+ subprocess.run([sys.executable,str(l/"demand_execution_owner/install.py"),str(s)],check=True)
+ subprocess.run([sys.executable,str(l/"sequence_aggregate_owner/install.py"),str(s)],check=True)
+ subprocess.run([sys.executable,str(l/"native_reuse_owner/install_source.py"),str(s)],check=True)
++subprocess.run([sys.executable,str(l/"cooperative_hotpath/install_source.py"),str(s)],check=True)
+ if not a.prepare_only:subprocess.run(["bash",str(s/".build_native_retention.sh")],check=True)
+ print("Final chronological source owner:",dest)
+--- /dev/null
++++ b/lineage/cooperative_hotpath/README.md
+@@ -0,0 +1,10 @@
++# Cooperative hot-path owner research candidate
++Parent: native reuse candidate, receipt commit 98763d637b80f92cfe94fef60086f46cf258b565. Protected parent: 30b8354ee9a53bb385b023925f5d789052146e22. Neither is modified.
++
++- Exact sequence aggregate prefix/suffix reuse and range-path extrema reuse: preserve operation ordering and retain numeric fallbacks; bounded fixed arrays, not retained raw history.
++- Geometry ring storage, active chronological identity reuse, event-local union scratch; no changes to signals, model weights, or authority order. Ring capacity follows simultaneous high water (not replay count); value insertion must not alias storage across growth.
++- Finite context directory: 263 legal keys, stable pages, exact TimeCell arithmetic and cutoff, recycle expired cells. Context retention remains an inherited one-hour compact statistical horizon.
++- Pooled current graph/branch identities; no new trade-history archive. Existing 120-second / 1200-quote ledger ownership is unchanged.
++- Paired native execution is unchanged. This pass does not claim to unify every remaining scheduler or eliminate all pretraining evidence retention.
++- Call-site tracing is an external isolated research diagnostic, never enabled in ordinary replay. Allocation counts cover main replay-thread malloc/calloc/realloc scope.
++- Build in a copy of the bundle using build.sh and the pinned inherited runtime. See receipts for actual acceptance outcomes. No live deployment or walk-forward certification.
+--- /dev/null
++++ b/lineage/cooperative_hotpath/build.sh
+@@ -0,0 +1,20 @@
++#!/usr/bin/env bash
++set -euo pipefail
++here="$(cd "$(dirname "$0")" && pwd)"
++lineage="$(dirname "$here")"
++bundle="$(dirname "$lineage")"
++runtime="$(realpath "${1:?protected runtime}")"
++stage="${2:?fresh source stage}"
++test ! -e "$stage"
++# Rebuild only changed owners. The inherited paired execution owner is pinned.
++g++ -O3 -std=c++17 -ffp-contract=off -shared -fPIC "$lineage/event_policy_plane/geometry.cpp" -o "$lineage/event_policy_plane/geometry.so"
++g++ -O3 -std=c++17 -ffp-contract=off -fPIC -shared "$lineage/finite_policy_owner/routes.cpp" -o "$bundle/candidate/finite_routes.so"
++(cd "$lineage/native_source_graph"; g++ -O3 -ffp-contract=off -std=c++17 -shared -fPIC graph.cpp v18_memory_bounded.cpp v18_finite.cpp -o source_graph.so)
++bash "$lineage/native_late_source/build.sh"
++python "$lineage/chronological_delivery/build.py" "$stage" --runtime "$runtime"
++cp "$stage/engine_aovl_native_retention.so" "$bundle/candidate/engine_aovl_historical_independence.so"
++python "$lineage/mature_training/install_source.py" "$stage"
++sed -i 's/g++ -O2 -ffp-contract=off -std=c++17/g++ -O2 -ffp-contract=off -std=c++17 -DTL_MATURE_STREAM/g' "$stage/.build_native_retention.sh"
++bash "$stage/.build_native_retention.sh"
++cp "$stage/engine_aovl_native_retention.so" "$bundle/training/engine_aovl_mature_training.so"
++python "$here/seal.py"
+--- /dev/null
++++ b/lineage/cooperative_hotpath/callsite_trace.cpp
+@@ -0,0 +1,42 @@
++// Audit-only sampled allocation stack owner. Never linked to production.
++#include <cstdlib>
++#include <cstdio>
++#include <cstdint>
++#include <execinfo.h>
++#include <dlfcn.h>
++#include <cstring>
++extern "C" void* __libc_malloc(size_t);
++extern "C" void* __libc_calloc(size_t,size_t);
++extern "C" void* __libc_realloc(void*,size_t);
++extern "C" void __libc_free(void*);
++static thread_local bool active=false;
++static thread_local uint64_t requests=0,bytes=0,frees=0;
++struct Record {void* pc[7];uint64_t count,bytes;};
++static constexpr size_t N=16384;
++static Record records[N]{};
++static uint64_t dropped=0;
++static void __attribute__((noinline)) visit(size_t n){
++ if(!active)return;
++ ++requests;bytes+=n;
++ // Deterministic approximately uniform samples of allocations. Mix the
++ // count to avoid phase-locking to periodic per-tick allocation patterns.
++ uint64_t z=requests*0x9e3779b97f4a7c15ULL;z^=z>>29;
++ if((z&63)!=0)return;
++ active=false;void* bt[12]{};int k=backtrace(bt,12);
++ void* pcs[7]{};for(int i=0;i<7&&i+2<k;i++)pcs[i]=bt[i+2];
++ size_t h=0;for(auto p:pcs)h=(h*0x9e3779b97f4a7c15ULL)^(reinterpret_cast<uintptr_t>(p)>>3);
++ for(size_t i=0;i<N;i++){auto&r=records[(h+i)&(N-1)];if(!r.count||!memcmp(r.pc,pcs,sizeof pcs)){if(!r.count)memcpy(r.pc,pcs,sizeof pcs);++r.count;r.bytes+=n;active=true;return;}}
++ ++dropped;active=true;
++}
++extern "C" void tl_audit_begin(){active=true;}
++extern "C" void tl_audit_end(){active=false;}
++extern "C" void tl_audit_report(){
++ active=false;std::fprintf(stderr,"ALLOCATION_AUDIT requests=%llu bytes=%llu frees=%llu dropped=%llu\n",(unsigned long long)requests,(unsigned long long)bytes,(unsigned long long)frees,(unsigned long long)dropped);
++ for(auto&r:records)if(r.count){fprintf(stderr,"ALLOC_STACK %llu %llu",(unsigned long long)r.count,(unsigned long long)r.bytes);
++ for(auto p:r.pc)if(p){Dl_info d{};if(dladdr(p,&d))fprintf(stderr," | %s+%zx:%s",d.dli_fname,(size_t)((uintptr_t)p-(uintptr_t)d.dli_fbase),d.dli_sname?d.dli_sname:"?");}
++ fputc('\n',stderr);}
++}
++extern "C" void* malloc(size_t n){visit(n);return __libc_malloc(n);}
++extern "C" void* calloc(size_t a,size_t b){visit(a*b);return __libc_calloc(a,b);}
++extern "C" void* realloc(void*p,size_t n){visit(n);return __libc_realloc(p,n);}
++extern "C" void free(void*p){if(active&&p)++frees;__libc_free(p);}
+--- /dev/null
++++ b/lineage/cooperative_hotpath/context_cells.hpp
+@@ -0,0 +1,24 @@
++#pragma once
++#include <array>
++#include <cstdint>
++#include <memory>
++#include <stdexcept>
++namespace tl_hot {
++// A fixed key space of 263 legitimate market contexts. Direct key->slot
++// directory replaces hash nodes; allocate stable pages only at concurrent
++// high water. Reuse empty cells and their finite-bin capacity. Preview
++// rollback pointers stay stable through growth. Never drop a key.
++template<class Cell,size_t Keys=263,size_t Page=8>class ContextCells{
++ static constexpr uint16_t absent=UINT16_MAX;
++ std::array<uint16_t,Keys> directory{};
++ std::array<uint16_t,Keys> free_{};
++ std::array<std::unique_ptr<Cell[]>,(Keys+Page-1)/Page> pages{};
++ uint16_t used=0,available=0;
++ Cell&slot(uint16_t k){return pages[k/Page][k%Page];}
++public:
++ ContextCells(){directory.fill(absent);}
++ ContextCells(ContextCells&&)=default;ContextCells&operator=(ContextCells&&)=default;
++ Cell& operator[](size_t k){if(k>=Keys)throw std::logic_error("context key");auto&s=directory[k];if(s==absent){if(available)s=free_[--available];else{if(used>=Keys)throw std::logic_error("context slots");s=used++;if(!pages[s/Page])pages[s/Page]=std::make_unique<Cell[]>(Page);} }return slot(s);}
++ template<class F>void retire(F f){for(auto&s:directory)if(s!=absent){auto&c=slot(s);f(c);if(!c.resident()){if(c.preview_depth)throw std::logic_error("context preview retirement");c.v.fill(0);c.bins.clear();c.first=0;c.last=-1;free_[available++]=s;s=absent;}}}
++};
++}
+--- /dev/null
++++ b/lineage/cooperative_hotpath/install_source.py
+@@ -0,0 +1,50 @@
++"""Install hot shared owners after the final inherited source overlay."""
++from pathlib import Path
++import sys,shutil,re
++s=Path(sys.argv[1]).resolve(); d=Path(__file__).resolve().parent
++def edit(name,fn):
++ p=s/name;x=p.read_text();y=fn(x)
++ if y==x:raise RuntimeError(f'no anchor {name}')
++ if p.is_symlink():p.unlink()
++ p.write_text(y)
++def one(x,a,b):
++ if x.count(a)!=1:raise RuntimeError(f'anchor {a[:90]} count {x.count(a)}')
++ return x.replace(a,b)
++def inc(x):return one(x,'#pragma once','#pragma once\n#include "tl_hot_ring.hpp"\n#include "tl_reuse.hpp"')
++for a,b in [(d/'ring.hpp','tl_hot_ring.hpp'),(d.parent/'native_reuse_owner/reuse.hpp','tl_reuse.hpp')]:
++ p=s/b
++ if p.is_symlink():p.unlink()
++ shutil.copy2(a,p)
++def main(x):
++ # Native source packet scratch is event-local; no concurrent callbacks
++ # on this chronological connection. Clear contents but reuse allocation.
++ x=inc(x) if '#pragma once' in x else '#include "tl_hot_ring.hpp"\n'+x
++ x=x.replace('std::set<size_t>','tl_hot::FlatSet<size_t>').replace('std::map<size_t,SourceLabel>','tl_reuse::Map<size_t,SourceLabel>').replace('std::deque<V5Teacher>','tl_reuse::Deque<V5Teacher>')
++ a='void event_union_packet(const Q*q,int d,const Probe*now,const Event*event,V11Union&out){int month=aovl_source_month(q[d].t),m=month%12+1;std::vector<V6Row>nr;std::vector<float>ns,es;std::vector<EventRow>er;'
++ b='struct UnionScratch{std::vector<V6Row>nr;std::vector<float>ns,es;std::vector<EventRow>er;} union_scratch;\n void event_union_packet(const Q*q,int d,const Probe*now,const Event*event,V11Union&out){int month=aovl_source_month(q[d].t),m=month%12+1;auto&[nr,ns,es,er]=union_scratch;nr.clear();ns.clear();es.clear();er.clear();'
++ return one(x,a,b)
++edit('aovl_native.hpp',main)
++def v17(x):
++ x=inc(x);x=one(x,'map<int,Record> rows;set<int> pending;','tl_reuse::Map<int,Record> rows;tl_hot::FlatSet<int> pending;')
++ return x
++edit('v17_received.hpp',v17)
++def extrema(x):
++ x=inc(x);x=one(x,'array<deque<Extreme>,4> extremes;','array<tl_hot::Ring<Extreme>,4> extremes;')
++ a='const auto&e=extremes[k];auto it=lower_bound(e.begin(),e.end(),l,[](const Extreme&a,int b){return a.index<b;});\n  if(it==e.end())throw logic_error("V17 shared extreme frontier");\n  return *it;'
++ b='const auto&e=extremes[k];size_t a=0,b=e.size();while(a<b){size_t m=a+(b-a)/2;if(e[m].index<l)a=m+1;else b=m;}if(a==e.size())throw logic_error("V17 shared extreme frontier");return e[a];'
++ return one(x,a,b)
++edit('v17_regime_received.hpp',extrema)
++edit('v13_received.hpp',lambda x:one(inc(x),'deque<int> lo,hi;','tl_hot::Ring<int> lo,hi;'))
++def native15(x):
++ x=inc(x)
++ x=one(x,'std::array<std::unordered_map<int,Branch15>,2> pending;','std::array<tl_reuse::HashMap<int,Branch15>,2> pending;')
++ return x.replace('std::deque<int64_t>','tl_hot::Ring<int64_t>').replace('std::deque<Offer>','tl_hot::Ring<Offer>')
++edit('native_v1415.hpp',native15)
++for v in (19,20,21):
++ def late(x):
++  x=inc(x)
++  if v==19:return x.replace('set<int>pending','tl_hot::FlatSet<int>pending').replace('array<set<int>,POLICIES>','array<tl_hot::FlatSet<int>,POLICIES>')
++  if v==20:return one(x,'map<int,uint64_t>selected','tl_reuse::Map<int,uint64_t>selected')
++  return one(x,'map<int,int>record_by_prior,record_by_origin;','tl_reuse::Map<int,int>record_by_prior,record_by_origin;').replace('array<set<int>,POLICIES>','array<tl_hot::FlatSet<int>,POLICIES>')
++ edit(f'v{v}_received.hpp',late)
++print('Recycled current union scratch, V6–V21 active identities, V17 extremes and V15 branch state')
+--- /dev/null
++++ b/lineage/cooperative_hotpath/ring.hpp
+@@ -0,0 +1,48 @@
++#pragma once
++#include <vector>
++#include <cstdint>
++#include <stdexcept>
++#include <type_traits>
++#include <utility>
++#include <algorithm>
++namespace tl_hot {
++// Contiguous, power-of-two rolling state. Only the active time window is
++// logically stored; capacity is reused and grows only to simultaneous high water.
++// Specialize for trivial state, not objects with ownership or external pointers.
++template<class T>class Ring{
++ static_assert(std::is_trivially_copyable<T>::value,"rolling ring requires value state");
++ std::vector<T> data_;size_t head_=0,n_=0;
++ size_t at(size_t i)const noexcept{return (head_+i)&(data_.size()-1);}
++ void grow(){size_t c=data_.empty()?16:data_.size()*2;if(c<=data_.size())throw std::length_error("rolling state capacity");std::vector<T> fresh(c);for(size_t i=0;i<n_;++i)fresh[i]=(*this)[i];data_.swap(fresh);head_=0;}
++public:
++ Ring()=default; Ring(const Ring&)=default;Ring& operator=(const Ring&)=default;
++ Ring(Ring&&o)noexcept:data_(std::move(o.data_)),head_(o.head_),n_(o.n_){o.head_=o.n_=0;}
++ Ring&operator=(Ring&&o)noexcept{if(this!=&o){data_=std::move(o.data_);head_=o.head_;n_=o.n_;o.head_=o.n_=0;}return *this;}
++ size_t size()const noexcept{return n_;}size_t capacity()const noexcept{return data_.size();}bool empty()const noexcept{return n_==0;}
++ T&operator[](size_t i)noexcept{return data_[at(i)];}const T&operator[](size_t i)const noexcept{return data_[at(i)];}
++ T&front()noexcept{return (*this)[0];}const T&front()const noexcept{return (*this)[0];}
++ T&back()noexcept{return (*this)[n_-1];}const T&back()const noexcept{return (*this)[n_-1];}
++ void push_back(const T&v){if(n_==data_.size())grow();(*this)[n_++]=v;}
++ template<class... A>void emplace_back(A&&...a){T v{std::forward<A>(a)...};push_back(v);}
++ void pop_front(){if(!n_)throw std::logic_error("ring pop front");head_=(head_+1)&(data_.size()-1);--n_;}
++ void pop_back(){if(!n_)throw std::logic_error("ring pop back");--n_;}
++ void clear()noexcept{head_=n_=0;}
++ struct iterator{Ring* r;size_t i;T& operator*()const{return (*r)[i];}iterator&operator++(){++i;return *this;}bool operator!=(const iterator&b)const{return i!=b.i;}};
++ iterator begin(){return {this,0};}iterator end(){return {this,n_};}
++};
++// Sorted small identity set. Used only for current live scheduling identities,
++// never a trade history. Retains capacity while entries are erased.
++template<class T>class FlatSet{
++ std::vector<T> v;
++public:
++ using iterator=typename std::vector<T>::iterator;
++ size_t size()const{return v.size();}bool empty()const{return v.empty();}
++ iterator begin(){return v.begin();}iterator end(){return v.end();}
++ auto begin()const{return v.begin();}auto end()const{return v.end();}
++ void clear(){v.clear();}
++ size_t count(T a)const{auto i=std::lower_bound(v.begin(),v.end(),a);return i!=v.end()&&*i==a;}
++ std::pair<iterator,bool> insert(T a){auto i=std::lower_bound(v.begin(),v.end(),a);if(i!=v.end()&&*i==a)return {i,false};return {v.insert(i,a),true};}
++ iterator erase(iterator i){return v.erase(i);}
++ size_t erase(T a){auto i=std::lower_bound(v.begin(),v.end(),a);if(i==v.end()||*i!=a)return 0;v.erase(i);return 1;}
++};
++}
+--- /dev/null
++++ b/lineage/cooperative_hotpath/seal.py
+@@ -0,0 +1,19 @@
++from pathlib import Path
++import hashlib,json,runpy
++b=Path(__file__).resolve().parents[2]
++runpy.run_path(str(b/'lineage/native_reuse_owner/seal.py'))
++def sha(p):
++ with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
++gm=b/'lineage/event_policy_plane/MANIFEST.sha256'
++gm.write_text('\n'.join(f'{sha(gm.parent/l.split(None,1)[1])}  {l.split(None,1)[1]}' if l.split(None,1)[1] in ('geometry.cpp','geometry.so') else l for l in gm.read_text().splitlines())+'\n')
++p=b/'manifest.json';m=json.loads(p.read_text())
++m['checkpoint']='cooperative_hotpath_20261225'
++rp=b/'receipts/cooperative_hotpath_receipt.json'
++r=json.loads(rp.read_text()) if rp.exists() else {}
++valid=bool(r.get('artifact_hashes')) and all(sha(b/k)==v for k,v in r['artifact_hashes'].items())
++status=r['status'] if valid else 'research_unpromoted_pending_qc'
++m['candidate_status']=status
++m['validation']={'status':status,'promotion':False,'engineering_baseline':status=='research_accepted_speed_behavior_memory_training','walk_forward':'unproven','mt5':'unqualified','full_population':'pending','receipt':str(rp.relative_to(b)) if valid else None,'gates':r.get('gates',{}) if valid else {}}
++m['cooperative_hotpath_contract']={'parent_commit':'98763d637b80f92cfe94fef60086f46cf258b565','parent_archive_sha256':'3bb8d8cb5f8c79199ff5898292fba9f015f8ae5fb043cab1a1aeab148efe9c47','protected_commit':'30b8354ee9a53bb385b023925f5d789052146e22','quote_cap':1200,'trade_ledger_ttl_ms':120000,'target_qps':300000,'weights_changed':False,'fit_called':False,'default_source_plane':'full-pretraining'}
++m['files']={str(f.relative_to(b)):sha(f) for f in sorted(b.rglob('*')) if f.is_file() and f!=p and '__pycache__' not in f.parts and not f.name.endswith('.orig')}
++p.write_text(json.dumps(m,indent=2)+'\n')
+--- /dev/null
++++ b/lineage/cooperative_hotpath/test_hot_owners.cpp
+@@ -0,0 +1,44 @@
++#include "ring.hpp"
++#include "context_cells.hpp"
++#include "../finite_policy_owner/time_cells.hpp"
++#include <deque>
++#include <set>
++#include <unordered_map>
++#include <random>
++#include <cassert>
++#include <iostream>
++using C=tl_finite_policy::TimeCell<10>;
++int main(){
++ std::mt19937 rng(91357);
++ tl_hot::Ring<int> ring;std::deque<int> oracle;
++ tl_hot::FlatSet<int> set;std::set<int> ordered;
++ for(int i=0;i<100000;++i){
++   unsigned op=rng()%7;
++   if(oracle.empty()||op<3){ring.push_back(i);oracle.push_back(i);}
++   else if(op==3){ring.pop_front();oracle.pop_front();}
++   else if(op==4){ring.pop_back();oracle.pop_back();}
++   else if(op==5){assert(ring.front()==oracle.front()&&ring.back()==oracle.back());}
++   else if(i%49==0){ring.clear();oracle.clear();}
++   assert(ring.size()==oracle.size());
++   for(size_t j=0;j<oracle.size();++j)assert(ring[j]==oracle[j]);
++   int k=rng()%263;
++   if(i%3)assert(set.insert(k).second==ordered.insert(k).second);
++   else assert(set.erase(k)==ordered.erase(k));
++   assert(std::equal(set.begin(),set.end(),ordered.begin(),ordered.end()));
++ }
++ tl_hot::ContextCells<C> ctx;std::unordered_map<int,C> ref;
++ for(int i=0;i<50000;++i){
++  int k=(i/3000*29+rng()%17)%263;int64_t t=int64_t(i)*1000;
++  auto& a=ctx[k];auto& b=ref[k];
++  std::array<double,10> v{};for(auto&x:v)x=double(rng()%100)/13;
++  if(i%5==0){auto p=a.checkpoint(),q=b.checkpoint();a.add(t,t,900000,v);b.add(t,t,900000,v);assert(a.v==b.v);a.rollback(p);b.rollback(q);}
++  a.add(t,t,900000,v);b.add(t,t,900000,v);
++  assert(a.v==b.v&&a.resident()==b.resident());
++  if(i%200==0){
++   ctx.retire([&](C&c){c.age(t,900000);});
++   for(auto j=ref.begin();j!=ref.end();){j->second.age(t,900000);if(!j->second.resident())j=ref.erase(j);else ++j;}
++   for(auto&[key,c]:ref){auto& got=ctx[key];assert(got.v==c.v&&got.resident()==c.resident());}
++  }
++ }
++ std::cout<<"PASS 100000 ring/set transitions, 50000 finite context updates with preview and expiry\n";
++}
+--- a/lineage/event_policy_plane/geometry.cpp
++++ b/lineage/event_policy_plane/geometry.cpp
+@@ -11,6 +11,7 @@
+ #include <limits>
+ #include <stdexcept>
+ #include "../structural_owner/extrema.hpp"
++#include "../cooperative_hotpath/ring.hpp"
+ using namespace std;
+ struct Q{int64_t t;int32_t b,a;};
+ constexpr int W=12,F=16,K=10,L=4,N=228;
+@@ -38,7 +39,7 @@
+ };
+ struct LongClock {
+  static constexpr int64_t bucket_ms=5000;
+- deque<Summary> book;
++ tl_hot::Ring<Summary> book;
+  deque<pair<int,int>> lo[2],hi[2];
+  Summary active{}; bool have=false; int id=0; uint64_t peak=0,retired=0,cut=0;
+  void seal(){
+@@ -76,8 +77,8 @@
+  double peak[2]={-1e30,-1e30},persist[2]{},last[2]{};int64_t first[2]={-1,-1};
+ };
+ struct Engine{
+- deque<Row> tape;array<Window,W> windows;tl_structural::Extrema<int,false,W> bl,al;tl_structural::Extrema<int,true,W> bh,ah;array<DC,L> dc{};deque<int> pending;deque<Evidence> evidence;array<double,11> sums{};
+- LongClock longclock;deque<ClockProbe> live;bool shared=false;
++ tl_hot::Ring<Row> tape;array<Window,W> windows;tl_structural::Extrema<int,false,W> bl,al;tl_structural::Extrema<int,true,W> bh,ah;array<DC,L> dc{};tl_hot::Ring<int> pending;tl_hot::Ring<Evidence> evidence;array<double,11> sums{};
++ LongClock longclock;tl_hot::Ring<ClockProbe> live;bool shared=false;
+  int mask=0,eventMid=0;int64_t broad_bucket=-1,lastEvent=INT64_MIN/2;
+  uint64_t advances=0,broad_reads=0,shared_hits=0,probe_updates=0;
+  int done=0,b0=0,a0=0;int64_t bucket=-1;bool cap=false;uint64_t hits=0,updates=0,labels=0,peak=0,old_queries=0;
+--- a/lineage/finite_adaptation/v13_finite.cpp
++++ b/lineage/finite_adaptation/v13_finite.cpp
+@@ -4,12 +4,13 @@
+ #include <deque>
+ #include <memory>
+ #include <unordered_map>
++#include "../native_reuse_owner/reuse.hpp"
+ #include <unordered_set>
+ struct Row {int64_t dt,t;int f,mask,valid=0;int y[2]{};float win[2]{},cash[2]{};int selected=-1;bool due=false,taught=false;};
+ using Bank=tlfinite::Book<24,5>;
+ struct Adaptive {
+     Bank bank;
+-    std::unordered_map<int,Row> rows;
++    tl_reuse::HashMap<int,Row> rows;
+     std::deque<int> pending,late_ready;
+     size_t late_received=0;
+     Adaptive(){rows.reserve(128);}
+--- a/lineage/finite_policy_owner/routes.cpp
++++ b/lineage/finite_policy_owner/routes.cpp
+@@ -1,6 +1,7 @@
+ // Cooperative persistent V9/V10/V11 policy owner. No sliding-prefix replay.
+ // Frozen scores, thresholds and independent reservation authorities preserved.
+ #include "time_cells.hpp"
++#include "../cooperative_hotpath/context_cells.hpp"
+ #include "../cooperative_inference_owner/rolling_route.hpp"
+ #include <algorithm>
+ #include <array>
+@@ -30,7 +31,7 @@
+ struct Pending{int f,s;int64_t t;double prob[2]{},pr[3]{};};
+ struct State{
+  array<int64_t,3> slots{-1,-1,-1};
+- array<unordered_map<int,Cell>,4> book;
++ array<tl_hot::ContextCells<Cell>,4> book;
+  vector<Pending> pending;size_t cursor=0;
+  tl_route_roll::Clock prior;
+  void compact(){prior.compact();if(cursor==pending.size()){pending.clear();cursor=0;}else if(cursor>=32){pending.erase(pending.begin(),pending.begin()+cursor);cursor=0;}}
+@@ -111,7 +112,7 @@
+  void check(int m,int n,const Row*r){if(month!=m){for(auto&md:states)for(auto&s:md)s=State{};for(auto&z:trends)z=Trend{};month=m;lastf=-1;lastdt=prune=-1;}if(lastf>=r[n-1].f)throw runtime_error("committed route frontier reversal");}
+  int start(int stable,const Row*r)const{return int(upper_bound(r,r+stable,lastf,[](int f,const Row&a){return f<a.f;})-r);}
+  void finish(int stable,const Row*r,int ver){if(stable&&r[stable-1].f>lastf){lastf=r[stable-1].f;lastdt=r[stable-1].dt;}
+-  if(lastdt>=0&&lastdt>=prune){prune=lastdt+60000;for(auto&md:states)for(auto&s:md)for(int h=0;h<4;h++){auto&book=s.book[h];for(auto i=book.begin();i!=book.end();){double tau=ver==9?(h?7200000.:1800000.):(ver==11?(h<2?1800000.:7200000.):(h?7200000.:1800000.))/log(2.);i->second.age(lastdt,tau);if(!i->second.resident())i=book.erase(i);else ++i;}}}
++  if(lastdt>=0&&lastdt>=prune){prune=lastdt+60000;for(auto&md:states)for(auto&s:md)for(int h=0;h<4;h++){auto&book=s.book[h];double tau=ver==9?(h?7200000.:1800000.):(ver==11?(h<2?1800000.:7200000.):(h?7200000.:1800000.))/log(2.);book.retire([&](Cell&c){c.age(lastdt,tau);});}}
+  }
+ };
+ static thread_local Family<9> f9;static thread_local Family<15> f10;static thread_local Family<4> f11;
+--- a/lineage/native_late_source/owner.cpp
++++ b/lineage/native_late_source/owner.cpp
+@@ -10,6 +10,7 @@
+ #include <deque>
+ #include <map>
+ #include <unordered_map>
++#include "../native_reuse_owner/reuse.hpp"
+ #include <limits>
+ #include <stdexcept>
+ #include <cstdio>
+@@ -42,7 +43,7 @@
+ int family=-1;
+ void authorize(int m){if(m<1||m>9||!bound)throw std::logic_error("model family");if(family<0)family=m;else if(family!=m)throw std::logic_error("family transition not authorized");}
+ struct Ticket12{L dt,t;int g,d,teacher=-1;int side[2]={-1,-1};F p[2][2]{};I y[3]{};int owed=0;};
+-std::unordered_map<int,Ticket12> tickets;
++tl_reuse::HashMap<int,Ticket12> tickets;
+ struct R62{void*book=nullptr;std::deque<int> pending,late;L last=-1;};
+ R62 r62[2];int last12=-1;const double* publication=nullptr;L pub_meta[4]={-1,-1,-1,-1};
+ void consume(R62&b,int m,int id,L dt){auto it=tickets.find(id);if(it==tickets.end())throw std::logic_error("R62 missing ticket");auto&r=it->second;
+@@ -69,7 +70,7 @@
+ }
+ F quality(const F*x){return .58f*clip(x[0])+.20f*clip(x[1])+.22f*(.5f+.5f*std::tanh(x[2]));}
+ struct Ticket13{L dt,t;int pop,mask;bool taught=false;};
+-std::unordered_map<int,Ticket13> pending13;void* b13=nullptr;int last13=-1;
++tl_reuse::HashMap<int,Ticket13> pending13;void* b13=nullptr;int last13=-1;
+ void target13(const I*y,int s,double*z){int v=y[1+s],u=y[2-s];z[0]=v>0;z[1]=v>20;z[2]=F(std::asinh(v/100.));z[3]=F((v>0)-(u>0));z[4]=F(std::tanh((double(v)-u)/100.));}
+ }
+ extern "C" int late_put(int id,int k,const void*p,int n){if(bound||!p||n<1||k<0||k>1||bank.count(id))return 0;bank.emplace(id,Param{p,size_t(n),k});return 1;}
+@@ -148,11 +149,11 @@
+  std::array<int64_t,4> a{},b{};int fst=-1,pst=-1,chosen=-1;
+ };
+ struct Anchor{L dt;ModeBranch m[2];size_t owed=0;bool label=false;};
+-std::map<int,Anchor> anchors;
++tl_reuse::Map<int,Anchor> anchors;
+ std::vector<int> active;
+ struct Delta{int anchor;int8_t fs[2]{},side[2]{},yes[2]{-1,-1},no[2]{-1,-1};};
+ static_assert(sizeof(Delta)<=16);
+-std::unordered_map<int,std::vector<Delta>> deltas;
++tl_reuse::HashMap<int,std::vector<Delta>> deltas;
+ std::array<L,96> slots16;
+ std::array<L,6> fixed16,pc16;
+ struct Current16{L meta[4];F x[790];I raw[2],mask[2],out[32];int8_t p[2];L pre[12];F branch[28];} current16{};
+--- a/lineage/native_reuse_owner/reuse.hpp
++++ b/lineage/native_reuse_owner/reuse.hpp
+@@ -2,6 +2,7 @@
+ #include <memory>
+ #include <memory_resource>
+ #include <map>
++#include <unordered_map>
+ #include <set>
+ #include <deque>
+ #include <cstddef>
+@@ -35,4 +36,5 @@
+ template<class K,class T,class C=std::less<K>>using Map=std::map<K,T,C,A<std::pair<const K,T>>>;
+ template<class K,class C=std::less<K>>using Set=std::set<K,C,A<K>>;
+ template<class T>using Deque=std::deque<T,A<T>>;
++template<class K,class T,class H=std::hash<K>,class E=std::equal_to<K>>using HashMap=std::unordered_map<K,T,H,E,A<std::pair<const K,T>>>;
+ }
+--- a/lineage/native_source_graph/graph.cpp
++++ b/lineage/native_source_graph/graph.cpp
+@@ -15,6 +15,7 @@
+ #include <stdexcept>
+ #include <string>
+ #include <unordered_map>
++#include "../native_reuse_owner/reuse.hpp"
+ #include <vector>
+ #include <deque>
+ #include <queue>
+@@ -40,7 +41,7 @@
+ static string no(int n){return to_string(n);}
+ template<class T>void read(ifstream&f,T*p,size_t count){if(!f.read((char*)p,count*sizeof(T)))throw runtime_error("bank truncated");}
+ struct Origin19{array<float,72>x;float gate[2][2][2][2];int64_t time;float sin_time,cos_time;};
+-static unordered_map<int,Origin19> origin19;static unordered_map<int,array<int,2>> state20;static unordered_map<int,array<bool,2>> state21;
++static tl_reuse::HashMap<int,Origin19> origin19;static tl_reuse::HashMap<int,array<int,2>> state20;static tl_reuse::HashMap<int,array<bool,2>> state21;
+ extern "C" int source_graph_load(const char*path){try{
+  ifstream in(path,ios::binary);char magic[8];read(in,magic,8);if(memcmp(magic,"TLGRAPH1",8))throw runtime_error("bank magic");uint32_t n;read(in,&n,1);if(n>20000)throw runtime_error("bank count");bank.clear();bank.reserve(n);
+  for(unsigned k=0;k<n;k++){uint32_t h[3];read(in,h,3);if(!h[0]||h[0]>128||h[1]>2||h[2]>2000000)throw runtime_error("tensor shape");string key(h[0],' ');read(in,key.data(),h[0]);Tensor t;switch(h[1]){case 0:t.f.resize(h[2]);read(in,t.f.data(),h[2]);break;case 1:t.d.resize(h[2]);read(in,t.d.data(),h[2]);break;case 2:t.i.resize(h[2]);read(in,t.i.data(),h[2]);break;}if(!bank.emplace(key,move(t)).second)throw runtime_error("duplicate tensor");}
+@@ -310,7 +311,7 @@
+ struct Branch17{Slots17 lane[2];array<int64_t,4> sum{};int state=-1,chosen=-1;};
+ struct Link17{size_t origin;int8_t md,side0,side1;};
+ struct Row17{int64_t dt,t;Branch17 branch[2];vector<Link17> links;bool mature=false;};
+-static deque<Row17> rows17;static size_t first17=0,peak17=0;static uint64_t retired17=0;static unordered_map<int,size_t> ids17;static Slots17 slots17[2][17],branch17[2];static int month17=0;
++static deque<Row17> rows17;static size_t first17=0,peak17=0;static uint64_t retired17=0;static tl_reuse::HashMap<int,size_t> ids17;static Slots17 slots17[2][17],branch17[2];static int month17=0;
+ using Wake17=pair<int64_t,size_t>;
+ static priority_queue<Wake17,vector<Wake17>,greater<Wake17>> wake17[2];
+ static vector<size_t> active17[2],ready17[2];
+@@ -386,7 +387,7 @@
+ static bool finite18=false;static void* finite_coh18[2]{},*finite_probe18=nullptr;
+ extern "C" int graph_v18_finite_enable(int enable){if(probe18h||finite_probe18)return 0;finite18=enable!=0;return 1;}
+ extern "C" uint64_t graph_v18_finite_stat(int kind,int k){return kind==2?v18_finite_probe_stat(finite_probe18,k):kind>=0&&kind<2?v18_finite_cohort_stat(finite_coh18[kind],k):0;}
+-static Slots17 sl18[2][6];static int month18=0;static unordered_map<int,array<int,3>> ids18;
++static Slots17 sl18[2][6];static int month18=0;static tl_reuse::HashMap<int,array<int,3>> ids18;
+ struct Net18{
+  const Vec *mu=nullptr,*sd=nullptr,*w[3]{},*b[3]{},*normw=nullptr,*normb=nullptr;
+  void bind(const string&k){mu=&F(k+"mu");sd=&F(k+"sd");for(int j=0;j<3;j++){string a=k+"core."+no(j==0?0:j==1?3:5)+".";w[j]=&F(a+"weight");b[j]=&F(a+"bias");}normw=&F(k+"core.1.weight");normb=&F(k+"core.1.bias");}
+--- a/lineage/sequence_aggregate_owner/sequence_aggregate.hpp
++++ b/lineage/sequence_aggregate_owner/sequence_aggregate.hpp
+@@ -106,14 +106,38 @@
+     static constexpr int count(int level){return (80>>level)+2;}
+     static constexpr int offset(int level){int k=0;for(int i=0;i<level;i++)k+=count(i);return k;}
+     struct Slot{int id=-1;Summary s{};};
+-    std::array<Slot,169> directory{}; // sum(82,42,22,12,7,4)
++    std::array<Slot,169> directory{};
++    struct Edge{int block=-1,at=-1;Summary s{};};
++    std::array<Edge,82> tails{};Edge head{};uint64_t edge_reuses=0;
++ // sum(82,42,22,12,7,4)
+     Slot& slot(int i){return directory[i];}
+     template<class Q> Summary raw(const Q*q,int l,int r){raw_visits+=r-l;return Summary::scan(q,l,r);}
++    template<class Q> Summary prefix(const Q*q,int l,int r){
++        int id=l/base;
++        if(head.block==id&&head.at<=r){
++            ++edge_reuses;
++            if(head.at<r){head.s.append(raw(q,head.at,r));head.at=r;}
++            return head.s;
++        }
++        auto z=raw(q,l,r);
++        // A one-quote backwards request never rewinds the shared frontier.
++        if(head.block!=id||r>head.at)head={id,r,z};
++        return z;
++    }
++    template<class Q> Summary suffix(const Q*q,int l,int r){
++        int id=l/base;auto&e=tails[id%tails.size()];
++        if(e.block==id&&l<=e.at){
++            ++edge_reuses;
++            if(l<e.at){auto z=raw(q,l,e.at);z.append(e.s);e.s=z;e.at=l;}
++            return e.s;
++        }
++        auto z=raw(q,l,r);e={id,l,z};return z;
++    }
+     template<class Q> const Summary& get(const Q*q,int level,int id){
+         auto&z=slot(offset(level)+id%count(level));
+         if(z.id==id){++block_hits;return z.s;}
+         ++block_builds;
+-        if(!level)z.s=raw(q,id*base,(id+1)*base);
++        if(!level)z.s=prefix(q,id*base,(id+1)*base);
+         else{z.s=get(q,level-1,2*id);z.s.append(get(q,level-1,2*id+1));}
+         z.id=id;return z.s;
+     }
+@@ -124,18 +148,18 @@
+         // A short window is cheaper to compute directly than to aggregate.
+         if(d-l<32){++direct;raw_visits+=d-l;ref(q,d,l,out);return;}
+         Summary z;int a=l,end=std::min(d,((a+base-1)/base)*base);
+-        if(a<end){z=raw(q,a,end);a=end;}
++        if(a<end){z=end%base==0?suffix(q,a,end):raw(q,a,end);a=end;}
+         while(a+base<=d&&z.safe()){
+             int level=0;
+             while(level+1<levels&&a%(base<<(level+1))==0&&a+(base<<(level+1))<=d)++level;
+             z.append(get(q,level,a/(base<<level)));a+=base<<level;
+         }
+-        if(a<d&&z.safe())z.append(raw(q,a,d));
++        if(a<d&&z.safe())z.append(prefix(q,a,d));
+         if(!z.safe()){
+             ++fallbacks;raw_visits+=d-l;ref(q,d,l,out);return;
+         }
+         z.emit(q,l,d,out);
+     }
+-    void report()const{std::fprintf(stderr,"SOURCE_SEQUENCE_AGGREGATE queries=%llu direct=%llu raw_visits=%llu equivalent_visits=%llu block_builds=%llu block_hits=%llu numeric_fallbacks=%llu fixed_bytes=%zu\n",(unsigned long long)queries,(unsigned long long)direct,(unsigned long long)raw_visits,(unsigned long long)equivalent_visits,(unsigned long long)block_builds,(unsigned long long)block_hits,(unsigned long long)fallbacks,sizeof(*this));}
++    void report()const{std::fprintf(stderr,"SOURCE_SEQUENCE_AGGREGATE queries=%llu direct=%llu raw_visits=%llu equivalent_visits=%llu block_builds=%llu block_hits=%llu numeric_fallbacks=%llu edge_reuses=%llu fixed_bytes=%zu\n",(unsigned long long)queries,(unsigned long long)direct,(unsigned long long)raw_visits,(unsigned long long)equivalent_visits,(unsigned long long)block_builds,(unsigned long long)block_hits,(unsigned long long)fallbacks,(unsigned long long)edge_reuses,sizeof(*this));}
+ };
+ }
+--- a/lineage/source_path_owner/range_path.hpp
++++ b/lineage/source_path_owner/range_path.hpp
+@@ -19,7 +19,7 @@
+     // received block is built once in forward chronological order. A current
+     // partial block extends only to the requested received frontier.
+     struct Slot {int block=-1,done=0;bool sealed=false;
+-        std::array<Summary,span> prefix{},suffix{};
++        std::array<Summary,span> prefix{},suffix{},leaf{};
+     };
+     std::array<Slot,slots> directory{};
+     uint64_t raw_visits=0,equivalent_visits=0,block_builds=0,block_hits=0,requests=0,edge_hits=0;
+@@ -28,16 +28,16 @@
+         auto&z=directory[id%slots];const int first=std::max(1,id*span),end=(id+1)*span;
+         if(z.block!=id){z.block=id;z.done=0;z.sealed=false;++block_builds;}else ++block_hits;
+         const int limit=end<=frontier?end:want;
+-        if(!z.sealed&&limit==end){
+-            // One pass computes both boundary directions, without retaining
+-            // any raw quote leaves. Use already received input exclusively.
+-            std::array<Summary,span> leaf;
+-            for(int k=first;k<end;++k){int a=k-id*span;leaf[a]=one(q,k);z.prefix[a]=leaf[a];if(k>first)z.prefix[a].merge(z.prefix[a-1]);}
+-            for(int k=end-1;k>=first;--k){int a=k-id*span;z.suffix[a]=leaf[a];if(k+1<end)z.suffix[a].merge(z.suffix[a+1]);}
+-            z.done=end-id*span;z.sealed=true;
+-        }else if(!z.sealed){
+-            for(int k=std::max(first,id*span+z.done);k<limit;++k){int a=k-id*span;z.prefix[a]=one(q,k);if(k>first)z.prefix[a].merge(z.prefix[a-1]);}
++        if(!z.sealed){
++            for(int k=std::max(first,id*span+z.done);k<limit;++k){
++                int a=k-id*span;z.leaf[a]=one(q,k);z.prefix[a]=z.leaf[a];
++                if(k>first)z.prefix[a].merge(z.prefix[a-1]);
++            }
+             z.done=std::max(z.done,limit-id*span);
++            if(limit==end){
++                for(int k=end-1;k>=first;--k){int a=k-id*span;z.suffix[a]=z.leaf[a];if(k+1<end)z.suffix[a].merge(z.suffix[a+1]);}
++                z.sealed=true;
++            }
+         }
+         return z;
+     }
+@@ -48,7 +48,7 @@
+         if(left==right){
+             if(l==std::max(1,left*span)){auto&z=block(q,left,frontier,r);++edge_hits;return z.prefix[r-1-left*span];}
+             if(r==(left+1)*span){auto&z=block(q,left,frontier,r);++edge_hits;return z.suffix[l-left*span];}
+-            while(l<r)out.merge(one(q,l++));return out;
++            auto&z=block(q,left,frontier,r);while(l<r)out.merge(z.leaf[l++-left*span]);return out;
+         }
+         if(l%span){auto&z=block(q,left,frontier,(left+1)*span);out.merge(z.suffix[l-left*span]);l=(left+1)*span;++edge_hits;}
+         while(l+span<=r){auto&z=block(q,l/span,frontier,l+span);out.merge(z.prefix[span-1]);l+=span;}
