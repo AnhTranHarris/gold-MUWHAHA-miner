@@ -1,0 +1,303 @@
+--- a/generated/engine.cpp
++++ b/generated/engine.cpp
+@@ -492,7 +492,7 @@
+  int side_at(int id)const{return pair_schedule?id%2:side[id];}
+  int parent_at(int id)const{return pair_schedule?pair_schedule->chosen:cap31_old[id];}
+ 
+- struct CanonicalBookView{int j=-2;int64_t t=-1;hg41::View dual{},loss{};uint64_t built=0,reused=0;};
++ struct CanonicalBookView{int j=-2;int64_t t=-1;hg41::View dual{},loss{};uint64_t built=0,reused=0;int direction_j=-2;int64_t direction_t=-1;hg41::Ledger::DirectionView direction{};uint64_t direction_built=0,direction_reused=0;};
+  CanonicalBookView book_view;CanonicalBookView*equivalent_view=nullptr;
+  bool book_equivalent=true;
+  uint64_t book_splits=0,book_rejoins=0;
+@@ -503,6 +503,15 @@
+   if(dl41.last<0){if(j!=0)throw std::logic_error("book bootstrap frontier");v.dual={};v.loss={};}
+   else{if(dl41.last!=j||loss_book.last!=j)throw std::logic_error("book view frontier");v.dual=dl41.view(j,t);v.loss=loss_book.view(j,t);}
+   v.j=j;v.t=t;++v.built;return v;
++ }
++
++ const hg41::Ledger::DirectionView&direction_for(int j,int64_t t){
++  auto&v=equivalent_view?*equivalent_view:book_view;
++  if(v.direction_j==j&&v.direction_t==t){++v.direction_reused;return v.direction;}
++  if(v.j==j&&v.t==t){const auto*x=v.dual.data()+10*20;v.direction={x[0],x[1],x[2],x[3],x[11],x[12]};++v.direction_reused;}
++  else if(dl41.last<0){if(j!=0)throw std::logic_error("direction bootstrap frontier");v.direction={};++v.direction_built;}
++  else{if(dl41.last!=j||loss_book.last!=j)throw std::logic_error("direction view frontier");v.direction=dl41.direction_view(j,t);++v.direction_built;}
++  v.direction_j=j;v.direction_t=t;return v.direction;
+  }
+ 
+  const uint8_t* native_trail_valid=nullptr; int native_trail_rows=0;uint64_t native_drained=0,native_trail_digest=14695981039346656037ULL;
+@@ -735,11 +744,13 @@
+   if(cursor<N&&fill_at(cursor)==j){
+    const int k=cursor/2; if(cursor%2||N!=2*(N/2)||fill_at(cursor+1)!=j||side_at(cursor)!=0||side_at(cursor+1)!=1||j<1)std::abort();
+    const int64_t dt=q[j-1].t;
++   const bool local_direction_only=order_receipts.enabled()&&current_packet_only&&pair_schedule&&!owner_views;
+    if(sense42->sensor.enabled){if(sense42->sensor.ordinal!=j-1)throw std::logic_error("sensing frontier");sense42->packet(sense42_features.data()+180LL*packet_slot(k),sense42_clocks.data()+80LL*packet_slot(k));}
+    if(owner_views){
+      if(!owner_views(owner_context,j-1,dt,dl41_views.data()+packet_slot(k)*hg41::View{}.size(),loss_views.data()+packet_slot(k)*hg41::View{}.size()))throw std::logic_error("authoritative book view");
+    }else{
+-     if(order_receipts.enabled()){
++     if(local_direction_only){/* materialize only at the consuming authority */}
++     else if(order_receipts.enabled()){
+      const auto&v=view_for(j-1,dt);std::copy(v.dual.begin(),v.dual.end(),dl41_views.begin());std::copy(v.loss.begin(),v.loss.end(),loss_views.begin());
+      }else{
+      if(dl41.enabled&&dl41.last>=0){auto v=dl41.view(j-1,dt);std::copy(v.begin(),v.end(),dl41_views.begin()+packet_slot(k)*v.size());}
+@@ -756,9 +767,11 @@
+      state=eqfree==3?6:(eqfree-1)*3+(remain<5000?0:remain<15000?1:2);}
+    int chosen=native_forward_schedule?native_direction:parent_at(k);if(cap31_mode){chosen=-1;double best=0;if(state>=0)for(int s=0;s<2;s++){double v=cap31_scores[(7*k+state)*2+s]-cap31_th[s];if(v>best){best=v;chosen=s;}}}
+    // Experimental plumbing probe: same admission, only direction changes on unanimous two-book contrast.
+-   if(dl41.enabled){int original=chosen,advice=-1;auto*v=dl41_views.data()+packet_slot(k)*hg41::View{}.size()+10*20;
++   if(dl41.enabled){int original=chosen,advice=-1;const auto*v=dl41_views.data()+packet_slot(k)*hg41::View{}.size()+10*20;
++    const auto&dview=local_direction_only?direction_for(j-1,dt):hg41::Ledger::DirectionView{};
++    const int64_t c0=local_direction_only?dview[0]:v[0],c1=local_direction_only?dview[1]:v[1],s0=local_direction_only?dview[2]:v[2],s1=local_direction_only?dview[3]:v[3],w0=local_direction_only?dview[4]:v[11],w1=local_direction_only?dview[5]:v[12];
+     // Compare per-unit actual signed cash, requiring observations for both sides. Virtual uses unique positive winners.
+-    if(v[0]>0&&v[1]>0){long double a=(long double)v[2]/v[0]-(long double)v[3]/v[1];int64_t b=v[11]-v[12];if(a>0&&b>0)advice=0;else if(a<0&&b<0)advice=1;}
++    if(c0>0&&c1>0){long double a=(long double)s0/c0-(long double)s1/c1;int64_t b=w0-w1;if(a>0&&b>0)advice=0;else if(a<0&&b<0)advice=1;}
+     if(dl41_mode&&chosen>=0&&advice>=0&&!cap31_cond)chosen=advice;
+     auto*d=dl41_authority.data()+3LL*packet_slot(k);d[0]=original;d[1]=advice;d[2]=chosen;
+    }
+@@ -767,7 +780,7 @@
+      ++learning_delivered;
+ #ifdef TL_PAIR_LEARNING_QC
+      std::array<float,84> peer_top{};hg43::feature(sense42->sensor.clocks.q,int(sense42->sensor.clocks.q.size())-1,peer_top.data());
+-     reciprocal.learn_reference(k,j-1,dt,sense42_features.data()+180LL*packet_slot(k),peer_top.data(),sense42->sensor.clocks.view(),dl41,loss_book);
++     reciprocal.learn_reference(k,j-1,dt,sense42_features.data()+180LL*packet_slot(k),peer_top.data(),sense42->clocks,dl41,loss_book);
+      // Corrective already advanced this received quote; the actual's
+      // prefill learner used the previous frontier. Align ONLY expiration
+      // of the reference to the current received timestamp for comparison.
+@@ -775,10 +788,10 @@
+      learning_qc_fields+=learning().check_learning(reciprocal);
+ #endif
+    }else if(learning().enabled()){
+-     ++learning_built;std::array<float,84> peer_top{}; hg43::feature(sense42->sensor.clocks.q,int(sense42->sensor.clocks.q.size())-1,peer_top.data());
++     ++learning_built;std::array<float,84> peer_top{}; if(pair_schedule&&order_receipts.enabled())hg43::feature_cooperative(sense42->sensor.clocks.q,int(sense42->sensor.clocks.q.size())-1,peer_top.data());else hg43::feature(sense42->sensor.clocks.q,int(sense42->sensor.clocks.q.size())-1,peer_top.data());
+      range05.publish(q,k,j-1);
+      learning().publish_aovl(k,j-1,q);
+-     learning().learn(k,j-1,dt,sense42_features.data()+180LL*packet_slot(k),peer_top.data(),sense42->sensor.clocks.view(),dl41,loss_book);
++     learning().learn(k,j-1,dt,sense42_features.data()+180LL*packet_slot(k),peer_top.data(),sense42->clocks,dl41,loss_book);
+      if(advanced.enabled())advanced.publish(k,j-1,dt,dl41,loss_book);
+      if(routes.enabled()){hgroute3::Frame frame;if(route_source){if(route_source(k,j,j-1,dt,state,&frame)!=1)throw std::logic_error("original route source unavailable");}else frame=route_frames[k];routes.learn(k,j-1,dt,sense42_features.data()+180LL*packet_slot(k),peer_top.data(),frame,dl41,loss_book);if(advanced.enabled())advanced.bind_learning(k,learning(),routes);}
+    }
+@@ -851,7 +864,7 @@
+ #ifdef TL_PAIR_LEARNING_QC
+  reciprocal.expire_context(now);
+ #endif
+- }else learning().expire_context(now);range05.receive(q,j);range05full.receive(q,j);if(range05full.enabled())learning().publish_range05(range05full.size(),range05full.matured());if(advanced.enabled())advanced.receive(j,now,q[j].b,q[j].a);if(sense42->sensor.enabled&&!pair_defer_sense)sense42->receive(j,q[j]);dl41.quote(j,now,q[j].b,q[j].a);loss_book.quote(j,now,q[j].b,q[j].a);rt.clock(j,now);if(tl_context::get<48>(hgtrail::mode))trail.mature(j);bool gap=j>0&&now-q[j-1].t>GAP;hft_journal.advance(j);if(hft_journal.enabled&&hold.enabled()&&j>0){
++ }else learning().expire_context(now);range05.receive(q,j);range05full.receive(q,j);if(range05full.enabled())learning().publish_range05(range05full.size(),range05full.matured());if(advanced.enabled())advanced.receive(j,now,q[j].b,q[j].a);if(sense42->sensor.enabled&&!pair_defer_sense)sense42->receive(j,q[j]);if(order_receipts.enabled()&&pair_schedule)loss_book.quote_cooperative(dl41,j,now,q[j].b,q[j].a);else{dl41.quote(j,now,q[j].b,q[j].a);loss_book.quote(j,now,q[j].b,q[j].a);}rt.clock(j,now);if(tl_context::get<48>(hgtrail::mode))trail.mature(j);bool gap=j>0&&now-q[j-1].t>GAP;hft_journal.advance(j);if(hft_journal.enabled&&hold.enabled()&&j>0){
+     auto h7id=[&](const H7Pending&a){if(a.id<0||a.id>=N||(!pair_schedule&&f[a.id]!=a.f)||side_at(a.id)!=a.s||(pair_schedule&&(!hold.paths.count(a.id)||hold.paths.at(a.id)->f!=a.f||hold.paths.at(a.id)->s!=a.s)))throw std::logic_error("H7 direct identity");return a.id;};
+     for(auto&a:hold.pa)hft_journal.add(0,h7id(a),a.f,a.s,a.anchor,a.action,a.mark,int(q[a.anchor].t-q[a.f].t),a.trend,a.net,a.net,j,a.closed,double(a.action>0&&a.reached&&a.net>=t7(a.action)));
+     if(hold.due(q[j-1].t))for(auto&a:hold.pc)if(q[j-1].t-q[a.f].t>=MAXAGE){int val=0,ac=hold.witness(q,j-1,a,val);if(ac)hft_journal.add(1,h7id(a),a.f,a.s,a.anchor,ac,a.mark,int(q[a.anchor].t-q[a.f].t),a.trend,a.net,val,j,q[j-1].t,1.);}
+@@ -1480,6 +1493,10 @@
+   }
+   if(a.cursor<a.N&&a.fill_at(a.cursor)==j){a.dl41.detach_prior_paths();a.loss_book.detach_prior_paths();}
+   lane(ctx,0);o.advance(limit);lane(ctx,1);a.advance(limit);
++  if(limit==a.n)fprintf(stderr,"PAIRED_SENSOR_OWNER packets=%llu edge_visits=%llu\n",(unsigned long long)a.sense42->sensor.fast.packets,(unsigned long long)a.sense42->sensor.fast.edge_visits);
++  if(limit==a.n)fprintf(stderr,"PAIRED_DOMAIN_OWNER votes_built=%llu votes_reused=%llu full_views=%llu quote_pairs=%llu path_pairs=%llu delivered_pairs=%llu independent_paths=%llu\n",
++  (unsigned long long)(a.book_view.direction_built+o.book_view.direction_built),(unsigned long long)(a.book_view.direction_reused+o.book_view.direction_reused),(unsigned long long)(a.book_view.built+o.book_view.built),
++  (unsigned long long)(a.loss_book.paired_quotes+o.loss_book.paired_quotes),(unsigned long long)(a.loss_book.paired_paths+o.loss_book.paired_paths),(unsigned long long)(a.loss_book.paired_peer+o.loss_book.paired_peer),(unsigned long long)(a.loss_book.independent_paths+o.loss_book.independent_paths));
+   if(limit==a.n)fprintf(stderr,"VIRTUAL_SLOT_OWNER arena_peak=%zu arena_slabs=%llu arena_recycles=%llu\n",hg41::virtual_arena.peak,(unsigned long long)hg41::virtual_arena.allocations,(unsigned long long)hg41::virtual_arena.recycles);
+   if(limit==a.n)fprintf(stderr,"VIRTUAL_SHARED_OWNER profit_shared=%llu profit_joins=%llu profit_detaches=%llu loss_shared=%llu loss_joins=%llu loss_detaches=%llu virtual_bytes=%zu\n",
+    (unsigned long long)a.joint_profit.shared_steps,(unsigned long long)a.joint_profit.joins,(unsigned long long)a.joint_profit.prior_detaches,
+--- a/parent/dual/dual_ledger.hpp
++++ b/parent/dual/dual_ledger.hpp
+@@ -123,7 +123,7 @@
+   while(resident()&&tl_rolling::expired(t,actual[first_index()].ms,last,actual[first_index()].fill)){
+    const size_t i=first_index();const auto&a=actual[i];
+    if(a.settle<0){if(report.retaining())awaiting_settlement.emplace(a.id,i);else live_late_settlement.emplace(a.id,a);}
+-   report.append({a,perfect[i]});by_id.erase(a.id);actual.pop_front();perfect.pop_front();
++   if(report.retaining())report.append({a,perfect[i]});else report.retire();by_id.erase(a.id);actual.pop_front();perfect.pop_front();
+   }
+   while(!pending.empty()&&pending.front()<first_index())pending.pop_front();
+  }
+@@ -163,6 +163,22 @@
+   auto it=awaiting_settlement.find(id);if(it==awaiting_settlement.end())throw std::logic_error("unknown expired settlement");
+   auto z=report.read(it->second);settle_row(z.a);report.patch(it->second,z);awaiting_settlement.erase(it);
+  }
++ // Demand-only direction projection. Exact subset [0,1,2,3,11,12]
++ // of the inherited 120-second window, with the same causal boundary.
++ using DirectionView=std::array<int64_t,6>;
++ DirectionView direction_view(int64_t decision,int64_t now)const{
++  DirectionView out{};if(!enabled)return out;
++  if(decision>last||now>last_ms)throw std::logic_error("future direction view");
++  for(size_t i=actual.size();i>actual.first_index();){--i;const auto&a=actual[i];const auto&v=perfect[i];
++   const int64_t age=now-a.ms,ordage=decision-a.fill;
++   if(age>tl_rolling::ttl||ordage>=tl_rolling::quote_limit)break;
++   if(ordage<=0||age<0)continue;
++   if(a.settle>=0&&a.settle<decision){out[a.side]++;out[2+a.side]+=a.unit_cash;}
++   if(v.mature>=0&&v.mature<decision&&v.covered&&v.peak[0]!=v.peak[1]){
++    int best=v.peak[1]>v.peak[0];if(v.peak[best]>0)++out[4+best];
++   }
++  }return out;
++ }
+  // At decision d, only witnesses with ordinal strictly less than d are visible.
+  // Per window: actual count, unit cash, positive count, total cash (each B/S);
+  // virtual covered count, B/S peak sums, B/S unique positive winner count and peak sums;
+--- a/parent/third_ledger/max_loss_ledger.hpp
++++ b/parent/third_ledger/max_loss_ledger.hpp
+@@ -46,6 +46,76 @@
+    if(p[0]==p[1]||std::max(p[0],p[1])<=0)return -1;
+    return p[1]>p[0];
+  }
++ // One per-lane market transition owner for the Profit and Loss domains.
++ // The two books keep independent extrema, coverage, persistence, visibility,
++ // severity coordinates, actual settlement records and peer-delivery receipts.
++ uint64_t paired_quotes=0,paired_paths=0,paired_peer=0,independent_paths=0;
++ static bool same_anchor(const hg41::Virtual&x,const hg41::Virtual&y){
++  return x.id==y.id&&x.fill==y.fill&&x.ms==y.ms&&x.units==y.units&&x.bid==y.bid&&x.ask==y.ask;
++ }
++ static void step_path(hg41::Virtual&v,int j,int64_t t,bool gap,int64_t age,const std::array<int64_t,2>&mark){
++  if(gap)v.gap=1;
++  const bool early=age<=15000;
++  if(!early&&v.early_mature<0){v.early_mature=j;v.early_covered=!v.gap&&v.early_exit[0]>=0&&v.early_exit[1]>=0;}
++  if(age>30000){v.mature=j;v.mature_ms=t;v.covered=!v.gap&&v.exit[0]>=0&&v.exit[1]>=0;v.strict_covered=!v.gap&&v.strict_exit[0]>=0&&v.strict_exit[1]>=0;return;}
++  const bool strict=!v.gap&&j>=v.fill+2;
++  for(int s=0;s<2;++s){
++   if(mark[s]>v.peak[s]){v.peak[s]=mark[s];v.exit[s]=j;}
++   if(strict){
++    if(mark[s]>v.strict_peak[s]){v.strict_peak[s]=mark[s];v.strict_exit[s]=j;}
++    if(early&&mark[s]>v.early_peak[s]){v.early_peak[s]=mark[s];v.early_exit[s]=j;}
++    if(mark[s]>0&&v.first_positive[s]<0)v.first_positive[s]=j;
++    if(early){v.persistence[0][s].observe(int32_t(age),int32_t(mark[s]));v.executable[0][s].observe(j,t,int32_t(mark[s]),v.persistence[0][s].first[1]>=0);}
++    v.persistence[1][s].observe(int32_t(age),int32_t(mark[s]));v.executable[1][s].observe(j,t,int32_t(mark[s]),v.persistence[1][s].first[1]>=0);
++   }
++  }
++ }
++ void quote_cooperative(hg41::Ledger&profit,int j,int64_t t,int64_t b,int64_t a){
++  auto&loss=static_cast<hg41::Ledger&>(*this);
++  if(!profit.enabled||!loss.enabled||profit.last!=loss.last||profit.last_ms!=loss.last_ms){
++   profit.quote(j,t,b,a);quote(j,t,b,a);return;
++  }
++  if(j<=last||t<last_ms)throw std::logic_error("nonmonotone cooperative ledger quote");
++  const bool gap=last>=0&&t-last_ms>2000;
++  profit.last=loss.last=j;profit.last_ms=loss.last_ms=t;++profit.quote_count;++loss.quote_count;
++  profit.perfect.frontier(j);loss.perfect.frontier(j);++paired_quotes;
++  auto pi=profit.pending.begin(),li=loss.pending.begin();
++  // Ordered merge, not an assumption of identical books. An unmatched
++  // path is evaluated by its own authority on the same received tick.
++  auto single=[&](hg41::Ledger&book,std::deque<size_t>::iterator&it,bool severity){
++   const size_t i=*it;
++   if(!book.take_transition(i,j)){
++    auto&v=book.perfect[i];const int64_t age=t-v.ms;
++    std::array<int64_t,2> mark={b-v.ask-2,v.bid-a-2};if(severity){mark[0]=-mark[0];mark[1]=-mark[1];}
++    step_path(v,j,t,gap,age,mark);book.publish_transition(i,t);++independent_paths;
++   }
++   if(book.perfect[i].mature==j)it=book.pending.erase(it);else ++it;
++  };
++  while(pi!=profit.pending.end()||li!=loss.pending.end()){
++   if(li==loss.pending.end()){single(profit,pi,false);continue;}
++   if(pi==profit.pending.end()){single(loss,li,true);continue;}
++   const size_t x=*pi,y=*li;
++   // Cross-lane delivery may already have advanced a cell; only immutable
++   // anchors may be inspected before this consumer has received the tick.
++   const auto&pv=profit.perfect.cell(x)->v;const auto&lv=loss.perfect.cell(y)->v;
++   if(!same_anchor(pv,lv)){
++    if(pv.id<=lv.id)single(profit,pi,false);else single(loss,li,true);
++    continue;
++   }
++   const bool pr=profit.take_transition(x,j),lr=loss.take_transition(y,j);
++   if(pr&&lr)++paired_peer;
++   else {
++    const auto&z=profit.perfect.cell(x)->v;const int64_t age=t-z.ms;
++    const std::array<int64_t,2> signed_cash={b-z.ask-2,z.bid-a-2};
++    if(!pr){step_path(profit.perfect[x],j,t,gap,age,signed_cash);profit.publish_transition(x,t);}
++    if(!lr){step_path(loss.perfect[y],j,t,gap,age,{-signed_cash[0],-signed_cash[1]});loss.publish_transition(y,t);}
++    ++paired_paths;
++   }
++   if(profit.perfect[x].mature==j)pi=profit.pending.erase(pi);else ++pi;
++   if(loss.perfect[y].mature==j)li=loss.pending.erase(li);else ++li;
++  }
++  profit.expire(t);loss.expire(t);
++ }
+  void quote(int j,int64_t t,int64_t b,int64_t a){
+   if(!enabled)return;
+   if(j<=last||t<last_ms)throw std::logic_error("nonmonotone ledger quote");
+--- a/parent/dual/rolling_storage.hpp
++++ b/parent/dual/rolling_storage.hpp
+@@ -68,6 +68,7 @@
+  ~Audit(){if(fp)std::fclose(fp);}
+  size_t size()const{return count;}
+  bool retaining()const{return keep;}
++ void retire(){if(keep)throw std::logic_error("cannot omit retained audit");++count;}
+  void append(const T&v){if(!keep){++count;return;}ensure();if(::fseeko(fp,0,SEEK_END)||std::fwrite(&v,sizeof(T),1,fp)!=1)throw std::runtime_error("ledger report write");++count;}
+  T read(size_t i)const{seek(i);T v{};if(std::fread(&v,sizeof(T),1,fp)!=1)throw std::runtime_error("ledger report read");return v;}
+  void patch(size_t i,const T&v){seek(i);if(std::fwrite(&v,sizeof(T),1,fp)!=1)throw std::runtime_error("ledger report patch");}
+--- a/parent/dual/sensing.hpp
++++ b/parent/dual/sensing.hpp
+@@ -16,10 +16,34 @@
+  for(int i=l;i<=d;i++){auto z=q[i];bl=min(bl,z.b);bh=max(bh,z.b);al=min(al,z.a);ah=max(ah,z.a);if(i==l)continue;int db=z.b-q[i-1].b,da=z.a-q[i-1].a;bv+=abs(db);av+=abs(da);if(db){lastb=i;nb++;}if(da){lasta=i;na++;}if(db>0){upb+=db;bu++;if(da<=0)bu_a++;}if(da<0){dna-=da;ad++;if(db>=0)ad_b++;}bought+=max(0,z.b-cur.a);sold+=max(0,cur.b-z.a);}
+  add((cur.a-al)/den);add((ah-cur.a)/den);add((cur.b-bl)/den);add((bh-cur.b)/den);add((cur.b-q[l].b)/den);add((cur.a-q[l].a)/den);add(upb/(1+bv));add(dna/(1+av));add(bu_a/(1+bu));add(ad_b/(1+ad));add(log1p(double(cur.t-q[lastb].t)));add(log1p(double(cur.t-q[lasta].t)));add((nb-na)/double(1+nb+na));add(log1p(double(d-l)));add(bought/(den*(d-l+1)));add(sold/(den*(d-l+1)));add((bh-cur.a)/den);add((cur.b-al)/den);
+ }if(j!=F)throw runtime_error("count");}
++ // Six time horizons share one exact demand-driven reverse extension.
++ // No six lower_bounds, no six path rescans, no copied quote vector.
++ // All accumulated contributions in the inherited loop are integral;
++ // the same window-specific normalization and log functions are retained.
++ template<class Tape>void feat_cooperative(const Tape&q,int d,float*out,uint64_t*visits=nullptr){
++  int j=0;auto add=[&](double v){out[j++]=float(v);};const auto cur=q[d];double den=1.+max(0,cur.a-cur.b);
++  for(int k=0;k<12;k++){int i=max(0,d-k),p=max(0,i-1);auto a=q[i],b=q[p];add((a.b-b.b)/den);add((a.a-b.a)/den);add(log1p(double(a.t-b.t)));add((a.a-a.b)/den);add((a.b-cur.b)/den);add((a.a-cur.a)/den);}
++  int l=d,bl=cur.b,bh=cur.b,al=cur.a,ah=cur.a,lastb=-1,lasta=-1,nb=0,na=0;
++  double bv=0,av=0,upb=0,dna=0,bu=0,ad=0,bu_a=0,ad_b=0,bought=0,sold=0;
++  for(int w:{50,100,250,500,1000,2000}){
++   while(l>0&&q[l-1].t>=cur.t-w){auto z=q[l],p=q[l-1];
++    bl=min(bl,p.b);bh=max(bh,p.b);al=min(al,p.a);ah=max(ah,p.a);
++    int db=z.b-p.b,da=z.a-p.a;bv+=abs(db);av+=abs(da);
++    if(db){if(lastb<0)lastb=l;++nb;}if(da){if(lasta<0)lasta=l;++na;}
++    if(db>0){upb+=db;++bu;if(da<=0)++bu_a;}
++    if(da<0){dna-=da;++ad;if(db>=0)++ad_b;}
++    bought+=max(0,z.b-cur.a);sold+=max(0,cur.b-z.a);--l;if(visits)++*visits;
++   }
++   add((cur.a-al)/den);add((ah-cur.a)/den);add((cur.b-bl)/den);add((bh-cur.b)/den);add((cur.b-q[l].b)/den);add((cur.a-q[l].a)/den);
++   add(upb/(1+bv));add(dna/(1+av));add(bu_a/(1+bu));add(ad_b/(1+ad));add(log1p(double(cur.t-q[lastb<0?l:lastb].t)));add(log1p(double(cur.t-q[lasta<0?l:lasta].t)));
++   add((nb-na)/double(1+nb+na));add(log1p(double(d-l)));add(bought/(den*(d-l+1)));add(sold/(den*(d-l+1)));add((bh-cur.a)/den);add((cur.b-al)/den);
++  }
++  if(j!=F)throw runtime_error("cooperative feature count");
++ }
+ struct FastEntry {
+     std::deque<Q> history;
+     int64_t ordinal=-1; size_t high_water=0;
+-    std::vector<Q> scratch;
++    uint64_t edge_visits=0,packets=0;
+     void receive(Q q) {
+         if (!history.empty() && q.t < history.back().t) throw std::runtime_error("unordered quote");
+         ++ordinal; history.push_back(q);
+@@ -29,8 +53,7 @@
+     }
+     void features(float* out) {
+         if(history.empty()) throw std::runtime_error("no received quote");
+-        scratch.assign(history.begin(),history.end());
+-        feat(scratch,int(scratch.size())-1,out);
++        ++packets;feat_cooperative(history,int(history.size())-1,out,&edge_visits);
+     }
+ };
+ constexpr array<int64_t,12> W={50,100,250,500,1000,2000,5000,15000,30000,45000,180000,420000};
+--- a/parent/dual/topology.hpp
++++ b/parent/dual/topology.hpp
+@@ -1,4 +1,31 @@
+ #pragma once
+ namespace hg43 { using namespace std;
+ template<class T> void feature(const T&q,int d,float*o){for(int s=0;s<2;s++)for(int h:{32,128,512}){int l=max(0,d-h);double p[17],c[17];int ord[17];for(int k=0;k<=16;k++){ord[k]=l+(d-l)*k/16;auto &z=q[ord[k]];p[k]=s?-z.b:z.a;c[k]=s?-z.a:z.b;}int im=min_element(p,p+17)-p,ic=min_element(c,c+17)-c;double hi=*max_element(p,p+17),lo=p[im],den=1+hi-lo+q[d].a-q[d].b;double fall=0,rise=0,area=0,anti=0,post=0,pre=0,retest=0,failed=0,sp=0;int sign=0;for(int k=1;k<=16;k++){double a=p[k]-p[k-1],b=c[k]-c[k-1];fall+=max(0.,-a);rise+=max(0.,a);area+=(p[k-1]-p[0])*b-(c[k-1]-c[0])*a;anti+=a*b<0; if(k<=im)pre+=abs(a);else post+=abs(a);if(k>im&&p[k]<=lo+.15*(hi-lo))retest++;if(k>im&&a<0&&sign>0)failed++;if(a)sign=a>0?1:-1;sp+=p[k]-c[k];} *o++=(p[16]-lo)/den;*o++=(c[16]-c[ic])/den;*o++=(p[0]-lo)/den;*o++=(16-im)/16.;*o++=(im-ic)/16.;*o++=(rise-fall)/(1+rise+fall);*o++=(p[16]-lo)/(1+post);*o++=(p[0]-lo)/(1+pre);*o++=retest/16.;*o++=failed/16.;*o++=area/(den*den);*o++=anti/16.;*o++=((p[16]-c[16])-sp/16)/den;*o++=log1p(double(q[d].t-q[l].t))/12.;}}
++ // Native topology packet: common quote lattice, signed area, opposing
++ // movement and spread are prepared once per horizon. BUY and SELL retain
++ // their own extrema, recoverability, rise/fall, retest and failure heads.
++ template<class T>void feature_cooperative(const T&q,int d,float*out){
++  int hidx=0;
++  for(int h:{32,128,512}){
++   const int l=max(0,d-h);double ask[17],bid[17];
++   for(int k=0;k<=16;k++){const auto&z=q[l+(d-l)*k/16];ask[k]=z.a;bid[k]=z.b;}
++   double area=0,anti=0,sp=0;
++   for(int k=1;k<=16;++k){const double a=ask[k]-ask[k-1],b=bid[k]-bid[k-1];area+=(ask[k-1]-ask[0])*b-(bid[k-1]-bid[0])*a;anti+=a*b<0;sp+=ask[k]-bid[k];}
++   const double time=log1p(double(q[d].t-q[l].t))/12.;
++   for(int s=0;s<2;++s){
++    double p[17],c[17];for(int k=0;k<=16;k++){p[k]=s?-bid[k]:ask[k];c[k]=s?-ask[k]:bid[k];}
++    const int im=min_element(p,p+17)-p,ic=min_element(c,c+17)-c;
++    const double hi=*max_element(p,p+17),lo=p[im],den=1+hi-lo+q[d].a-q[d].b;
++    double fall=0,rise=0,post=0,pre=0,retest=0,failed=0;int sign=0;
++    for(int k=1;k<=16;k++){double a=p[k]-p[k-1];fall+=max(0.,-a);rise+=max(0.,a);
++     if(k<=im)pre+=abs(a);else post+=abs(a);if(k>im&&p[k]<=lo+.15*(hi-lo))retest++;if(k>im&&a<0&&sign>0)failed++;if(a)sign=a>0?1:-1;}
++    auto*o=out+s*42+hidx*14;
++    *o++=(p[16]-lo)/den;*o++=(c[16]-c[ic])/den;*o++=(p[0]-lo)/den;*o++=(16-im)/16.;*o++=(im-ic)/16.;
++    *o++=(rise-fall)/(1+rise+fall);*o++=(p[16]-lo)/(1+post);*o++=(p[0]-lo)/(1+pre);*o++=retest/16.;*o++=failed/16.;
++    *o++=(s&&area!=0?-area:area)/(den*den);*o++=anti/16.;*o++=((p[16]-c[16])-sp/16)/den;*o++=time;
++   }
++   ++hidx;
++  }
++ }
++
+ }
