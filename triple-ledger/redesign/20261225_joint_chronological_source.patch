@@ -1,0 +1,476 @@
+--- a/lineage/chronological_delivery/build.py
++++ b/lineage/chronological_delivery/build.py
+@@ -48,5 +48,6 @@
+ subprocess.run([sys.executable,str(l/"demand_execution_owner/install.py"),str(s)],check=True)
+ subprocess.run([sys.executable,str(l/"sequence_aggregate_owner/install.py"),str(s)],check=True)
+ subprocess.run([sys.executable,str(l/"native_reuse_owner/install_source.py"),str(s)],check=True)
++subprocess.run([sys.executable,str(l/"joint_chronological_owner/install.py"),str(s)],check=True)
+ if not a.prepare_only:subprocess.run(["bash",str(s/".build_native_retention.sh")],check=True)
+ print("Final chronological source owner:",dest)
+--- a/lineage/cooperative_policy_owner/rebuild_execution.py
++++ b/lineage/cooperative_policy_owner/rebuild_execution.py
+@@ -22,6 +22,7 @@
+ subprocess.run([sys.executable,str(d/'context_owner/rewrite_context.py'),str(s),'--clang-library',a.clang_library],check=True)
+ subprocess.run([sys.executable,str(d/'cooperative_route_owner/install_execution.py'),str(s/'generated/engine.cpp')],check=True)
+ subprocess.run([sys.executable,str(d/'bounded_event_owner/install_slot_virtual.py'),str(s)],check=True)
++subprocess.run([sys.executable,str(d/'joint_chronological_owner/install_pair.py'),str(s/'generated/engine.cpp')],check=True)
+ subprocess.run(['bash',str(d/'context_owner/compile_generated.sh'),str(s),str(s/'engine_native_trailing.so'),*(['--learning-qc'] if a.learning_qc else [])],check=True)
+ symbols=subprocess.check_output(['nm','-C',str(s/'engine_native_trailing.so')],text=True)
+ if 'GlobalBank::exchange' in symbols or 'tl_context::active' not in symbols:raise RuntimeError('prior native direct context ownership was lost')
+--- /dev/null
++++ b/lineage/joint_chronological_owner/broad_vector.hpp
+@@ -0,0 +1,36 @@
++#pragma once
++#include <cmath>
++#include <limits>
++#include <stdexcept>
++#include <cstddef>
++#include <immintrin.h>
++namespace tl_joint {
++inline float transform_coordinate(float x){if(!std::isfinite(x))throw std::runtime_error("nonfinite source coordinate");return x/(1+std::abs(x));}
++#if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__))
++__attribute__((target("avx"))) inline void transform_avx(float*p,size_t n){
++ size_t i=0;const __m256 sign=_mm256_set1_ps(-0.0f),one=_mm256_set1_ps(1.f),mx=_mm256_set1_ps(std::numeric_limits<float>::max());
++ for(;i+8<=n;i+=8){__m256 x=_mm256_loadu_ps(p+i),a=_mm256_andnot_ps(sign,x);
++  if(_mm256_movemask_ps(_mm256_cmp_ps(a,mx,_CMP_LE_OQ))!=255)throw std::runtime_error("nonfinite source coordinate");
++  _mm256_storeu_ps(p+i,_mm256_div_ps(x,_mm256_add_ps(one,a)));
++ }
++ for(;i<n;++i)p[i]=transform_coordinate(p[i]);
++}
++__attribute__((target("avx512f"))) inline void transform_wide(float*p,size_t n){
++ size_t i=0;const __m512 one=_mm512_set1_ps(1.f),mx=_mm512_set1_ps(std::numeric_limits<float>::max());
++ const __m512i abs_mask=_mm512_set1_epi32(0x7fffffff);
++ for(;i+16<=n;i+=16){__m512 x=_mm512_loadu_ps(p+i);
++  __m512 a=_mm512_castsi512_ps(_mm512_and_si512(_mm512_castps_si512(x),abs_mask));
++  if(_mm512_cmp_ps_mask(a,mx,_CMP_LE_OQ)!=0xffff)throw std::runtime_error("nonfinite source coordinate");
++  _mm512_storeu_ps(p+i,_mm512_div_ps(x,_mm512_add_ps(one,a)));
++ }
++ for(;i<n;++i)p[i]=transform_coordinate(p[i]);
++}
++#endif
++inline void transform_packet(float*p,size_t n){
++#if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__))
++ static const bool wide=__builtin_cpu_supports("avx512f"),avx=__builtin_cpu_supports("avx");
++ if(wide){transform_wide(p,n);return;}if(avx){transform_avx(p,n);return;}
++#endif
++ for(size_t i=0;i<n;++i)p[i]=transform_coordinate(p[i]);
++}
++}
+--- /dev/null
++++ b/lineage/joint_chronological_owner/install.py
+@@ -0,0 +1,48 @@
++"""Install the shared wake/delivery owner only after all inherited source overlays."""
++from pathlib import Path
++import sys,shutil,re
++d=Path(__file__).resolve().parent;s=Path(sys.argv[1]).resolve()
++p=s/'aovl_native.hpp';x=p.read_text()
++def one(a,b):
++ global x
++ if x.count(a)!=1:raise RuntimeError(f'expected one anchor {a[:100]!r}, found {x.count(a)}')
++ x=x.replace(a,b)
++one('#include "chronological_agenda.hpp"','#include "chronological_agenda.hpp"\n#include "joint_agenda.hpp"')
++one('tl_chrono::Agenda v8_frames,v8_probes;tl_chrono::Agenda frame_path_agenda,event_agenda;',
++    'tl_joint::Directory wake_owner;tl_joint::Agenda v8_frames{tl_joint::StressFrames},v8_probes{tl_joint::StressProbes};tl_joint::Agenda frame_path_agenda{tl_joint::FramePath},event_agenda{tl_joint::EventPath};')
++one('tl_chrono::Agenda transition_frames,transition_probes;',
++    'tl_joint::Agenda transition_frames{tl_joint::TransitionFrames},transition_probes{tl_joint::TransitionProbes};')
++one('};go(transition_frames,frames);go(transition_probes,probes);',
++    '};if(chronological_check||transition_frames.armed())go(transition_frames,frames);if(chronological_check||transition_probes.armed())go(transition_probes,probes);')
++one('}};go(v8_frames,frames);go(v8_probes,probes);}',
++    '}};if(chronological_check||v8_frames.armed())go(v8_frames,frames);if(chronological_check||v8_probes.armed())go(v8_probes,probes);}')
++one('const auto&due=event_agenda.ready(q[j].t);',
++    'if(chronological_check||event_agenda.armed()){const auto&due=event_agenda.ready(q[j].t);')
++# Close the gate just before leaving the V11 maturity phase (not the V11 source clock).
++a=x.index('if(chronological_check||event_agenda.armed())')
++b=x.index('int reason=v11_clock.advance',a)
++z=x[a:b]
++# Last } is phase scope. Insert another closing brace before that scope ends.
++k=z.rfind('}')
++if k<0:raise RuntimeError('V11 maturity phase end')
++x=x[:a]+z[:k]+'}'+z[k:]+x[b:]
++one('void observe_probes(const Q*q,int j){evidence.begin(j,q[j].t);',
++    'void observe_probes(const Q*q,int j){const bool gap=j>0&&q[j].t-q[j-1].t>2000;wake_owner.begin(q[j].t,gap);evidence.begin(j,q[j].t);')
++one('{auto timing=profiling.time(19);advance_transitions(q,j);}',
++    'if(chronological_check||wake_owner.armed_group(3u)){auto timing=profiling.time(19);advance_transitions(q,j);}')
++one('if(v8){auto timing=profiling.time(20);advance_v8_stress(q,j);}',
++    'if(v8&&(chronological_check||wake_owner.armed_group(12u))){auto timing=profiling.time(20);advance_v8_stress(q,j);}')
++one('for(size_t id:frame_path_agenda.ready(q[j].t))',
++    'if(chronological_check||frame_path_agenda.armed())for(size_t id:frame_path_agenda.ready(q[j].t))')
++# Pass the directory explicitly. Connection/ReplayState cloning owns an
++# independent value-copy of both directory and lane indices, never a pointer
++# into another runtime instance.
++names=r'(?:v8_frames|v8_probes|frame_path_agenda|event_agenda|transition_frames|transition_probes|agenda)'
++x=re.sub(r'\b('+names+r')\.(ready|schedule|expect|erase)\(',r'\1.\2(wake_owner,',x)
++x=re.sub(r'\b('+names+r')\.(clear|armed)\(\)',r'\1.\2(wake_owner)',x)
++if p.is_symlink():p.unlink()
++p.write_text(x)
++out=s/'joint_agenda.hpp'
++if out.is_symlink():out.unlink()
++shutil.copy2(d/'joint_agenda.hpp',out)
++print('One shared chronological wake owner and six indexed identity deliveries installed')
+--- /dev/null
++++ b/lineage/joint_chronological_owner/install_pair.py
+@@ -0,0 +1,37 @@
++"""Avoid cloning live virtual cells when the Actual prior-view has no raw readers."""
++from pathlib import Path
++import sys
++p=Path(sys.argv[1]);s=p.read_text()
++old='if(a.cursor<a.N&&a.fill_at(a.cursor)==j){a.dl41.detach_prior_paths();a.loss_book.detach_prior_paths();}'
++new='''if(a.cursor<a.N&&a.fill_at(a.cursor)==j){
++   // With an equivalent book and shared reciprocal learner, the only
++   // authorized prior-book read by Actual is the canonical packet. Cache
++   // it before the corrective lane moves. The VirtualBook frontier guard
++   // remains active: an unexpected direct prior-path read fails closed.
++   // Any independently configured raw-book specialist keeps its prior
++   // snapshot path. No authority is disabled to qualify for this branch.
++   bool packet_only=a.book_equivalent&&a.shared_learning&&a.order_receipts.enabled()&&
++    !a.owner_views&&!a.native_forward_schedule&&!a.joint_entry_consumer&&
++    !a.sp43.advice&&!a.loss_specialist.advice&&!a.learning().aovl().enabled()&&
++    !a.routes.enabled()&&!a.advanced.enabled()&&!a.range05.enabled()&&!a.range05full.enabled()&&
++    !a.h06r4r_observe;
++#ifdef TL_PAIR_LEARNING_QC
++   packet_only=false;
++#endif
++   if(packet_only){
++    a.view_for(j-1,a.q[j-1].t);
++    if(joint_pair_audit)++a.prior_packet_only;
++   }else{a.dl41.detach_prior_paths();a.loss_book.detach_prior_paths();}
++  }'''
++assert s.count(old)==1
++s=s.replace(old,new)
++anchor='uint64_t book_splits=0,book_rejoins=0;'
++assert s.count(anchor)==1
++s=s.replace(anchor,anchor+'uint64_t prior_packet_only=0;')
++anchor='int j=a.next;\n  if((omask|amask)&~3)'
++assert s.count(anchor)==1
++s=s.replace(anchor,'int j=a.next;\n  static const bool joint_pair_audit=std::getenv("TL_AGENDA_AUDIT")!=nullptr;\n  if((omask|amask)&~3)')
++anchor='if(limit==a.n)fprintf(stderr,"VIRTUAL_SLOT_OWNER'
++assert s.count(anchor)==1
++s=s.replace(anchor,'if(joint_pair_audit&&limit==a.n)fprintf(stderr,"JOINT_PAIR_PRIOR_PACKET offers=%llu\\n",(unsigned long long)a.prior_packet_only);\n  '+anchor)
++p.write_text(s)
+--- /dev/null
++++ b/lineage/joint_chronological_owner/joint_agenda.hpp
+@@ -0,0 +1,126 @@
++#pragma once
++#include <algorithm>
++#include <array>
++#include <cstdint>
++#include <cstdio>
++#include <cstdlib>
++#include <limits>
++#include <stdexcept>
++#include <vector>
++namespace tl_joint {
++constexpr int64_t never=std::numeric_limits<int64_t>::max();
++enum:unsigned {Next=1,Movement=2,Gap=4};
++enum Lane:unsigned {TransitionFrames,TransitionProbes,StressFrames,StressProbes,FramePath,EventPath,Count};
++constexpr unsigned bit(unsigned k){return 1u<<k;}
++// Exactly six source-owned lane frontiers. Deadline comparisons occur at a
++// single causal quote boundary. Publishing a changed lane can wake a later
++// phase of that same quote, but cannot advance it before its inherited phase.
++class Directory {
++ std::array<int64_t,Count> deadlines{};
++ int64_t earliest=never,now=0;
++ unsigned next=0,movement=0,gaps=0,active=0;
++ bool begun=false,gap=false;
++ static void set(unsigned& m,unsigned b,bool yes){if(yes)m|=b;else m&=~b;}
++public:
++ bool audit=std::getenv("TL_AGENDA_AUDIT")!=nullptr;
++ uint64_t quotes=0,deadline_checks=0,empty_ticks=0,publications=0;
++ Directory(){deadlines.fill(never);}
++ bool armed(unsigned k)const noexcept{return (active&bit(k))!=0;}
++ bool armed_group(unsigned mask)const noexcept{return (active&mask)!=0;}
++ void begin(int64_t t,bool g){
++  if(begun&&t<now)throw std::logic_error("joint agenda market-time reversal");
++  now=t;gap=g;begun=true;
++  active=next|movement|(g?gaps:0);
++  if(earliest<=t){for(unsigned k=0;k<Count;++k)if(deadlines[k]<=t)active|=bit(k);if(audit)deadline_checks+=Count;}
++  if(audit){++quotes;if(!active)++empty_ticks;}
++ }
++ void publish(unsigned k,int64_t deadline,unsigned flags){
++  // No gap triggers are authorized in the four non-transition lanes.
++  if(k>=Count||((flags&Gap)&&k>TransitionProbes))throw std::logic_error("joint agenda lane contract");
++  unsigned b=bit(k);int64_t previous=deadlines[k];deadlines[k]=deadline;
++  if(deadline<earliest)earliest=deadline;
++  else if(previous==earliest&&deadline>previous)earliest=*std::min_element(deadlines.begin(),deadlines.end());
++  set(next,b,flags&Next);set(movement,b,flags&Movement);set(gaps,b,flags&Gap);
++  if(begun)set(active,b,deadline<=now||((next|movement|(gap?gaps:0))&b));
++  if(audit)++publications;
++ }
++ ~Directory(){if(audit)std::fprintf(stderr,"JOINT_WAKE_OWNER quotes=%llu empty_ticks=%llu deadline_lane_checks=%llu publications=%llu\n",(unsigned long long)quotes,(unsigned long long)empty_ticks,(unsigned long long)deadline_checks,(unsigned long long)publications);}
++};
++class Agenda {
++ struct Slot{size_t id;int64_t deadline;unsigned flags;};
++ struct Deadline{int64_t time;size_t id;bool operator<(const Deadline&o)const{return time<o.time||(time==o.time&&id<o.id);} };
++ unsigned lane;bool audit=std::getenv("TL_AGENDA_AUDIT")!=nullptr;
++ std::vector<Slot> slots;
++ std::vector<Deadline> calendar;
++ std::vector<size_t> next,movement,gaps,due;
++ int64_t published_time=never;unsigned published_flags=0;
++ uint64_t calls=0,wakes=0,index_visits=0,peak=0,deadline_deliveries=0,flag_deliveries=0;
++ auto lower(size_t id){return std::lower_bound(slots.begin(),slots.end(),id,[](const Slot&s,size_t k){return s.id<k;});}
++ static void update(std::vector<size_t>&v,size_t id,bool add){
++  auto i=std::lower_bound(v.begin(),v.end(),id);
++  if(add){if(i!=v.end()&&*i==id)throw std::logic_error("duplicate agenda flag");v.insert(i,id);}
++  else {if(i==v.end()||*i!=id)throw std::logic_error("missing agenda flag");v.erase(i);}
++ }
++ void change_flags(size_t id,unsigned old,unsigned flags){
++  unsigned changed=old^flags;
++  if(changed&Next)update(next,id,flags&Next);
++  if(changed&Movement)update(movement,id,flags&Movement);
++  if(changed&Gap)update(gaps,id,flags&Gap);
++ }
++ void change_deadline(size_t id,int64_t old,int64_t time){
++  if(old==time)return;
++  if(old!=never){Deadline key{old,id};auto i=std::lower_bound(calendar.begin(),calendar.end(),key);if(i==calendar.end()||i->time!=old||i->id!=id)throw std::logic_error("missing agenda deadline");calendar.erase(i);}
++  if(time!=never){Deadline key{time,id};calendar.insert(std::lower_bound(calendar.begin(),calendar.end(),key),key);}
++ }
++ void publish(Directory&dir){
++  int64_t t=calendar.empty()?never:calendar.front().time;
++  unsigned f=(next.empty()?0:Next)|(movement.empty()?0:Movement)|(gaps.empty()?0:Gap);
++  if(t!=published_time||f!=published_flags){published_time=t;published_flags=f;dir.publish(lane,t,f);}
++ }
++public:
++ explicit Agenda(unsigned k):lane(k){slots.reserve(32);calendar.reserve(32);due.reserve(32);next.reserve(8);movement.reserve(8);gaps.reserve(8);}
++ size_t size()const{return slots.size();}
++ bool armed(const Directory&dir)const{return dir.armed(lane);}
++ void erase(Directory&dir,size_t id){
++  auto i=lower(id);if(i==slots.end()||i->id!=id)return;
++  change_flags(id,i->flags,0);change_deadline(id,i->deadline,never);slots.erase(i);publish(dir);
++ }
++ void clear(Directory&dir){slots.clear();calendar.clear();next.clear();movement.clear();gaps.clear();publish(dir);}
++ void schedule(Directory&dir,size_t id,int64_t time,bool n=false,bool m=false,bool g=false){
++  unsigned f=(n?Next:0)|(m?Movement:0)|(g?Gap:0);
++  if(time==never&&!f){erase(dir,id);return;}
++  auto i=lower(id);bool exists=i!=slots.end()&&i->id==id;
++  if(exists){change_flags(id,i->flags,f);change_deadline(id,i->deadline,time);*i={id,time,f};}
++  else{change_flags(id,0,f);change_deadline(id,never,time);slots.insert(i,{id,time,f});if(dir.audit)peak=std::max<uint64_t>(peak,slots.size());}
++  publish(dir);
++ }
++ void expect(Directory&dir,size_t id){schedule(dir,id,never,true);}
++ // Only authorized, ready identities are delivered. Deadline prefix and
++ // trigger indices replace visiting all resident rows. Sorted identity order
++ // is preserved exactly, including overlapping deadline/flag triggers.
++ const std::vector<size_t>&ready(Directory&dir,int64_t t,bool gap=false){
++  if(dir.audit)++calls;
++  due.clear();
++  auto e=std::upper_bound(calendar.begin(),calendar.end(),t,[](int64_t a,const Deadline&b){return a<b.time;});
++  size_t expired=size_t(e-calendar.begin());
++  for(auto i=calendar.begin();i!=e;++i)due.push_back(i->id);
++  due.insert(due.end(),next.begin(),next.end());
++  due.insert(due.end(),movement.begin(),movement.end());
++  if(gap)due.insert(due.end(),gaps.begin(),gaps.end());
++  if(dir.audit){index_visits+=due.size();deadline_deliveries+=expired;flag_deliveries+=due.size()-expired;}
++  if(due.size()>1){std::sort(due.begin(),due.end());due.erase(std::unique(due.begin(),due.end()),due.end());}
++  for(auto id:due){
++   auto i=lower(id);if(i==slots.end()||i->id!=id)throw std::logic_error("joint agenda missing identity");
++   if(i->deadline<=t)i->deadline=never;
++   i->flags&=~Next;
++  }
++  calendar.erase(calendar.begin(),e);next.clear();publish(dir);
++  if(dir.audit)wakes+=due.size();
++  return due;
++ }
++ template<class Needs>void verify(Needs needs)const{
++  for(const auto&s:slots)if(needs(s.id)&&!std::binary_search(due.begin(),due.end(),s.id))throw std::logic_error("joint agenda omitted authorized identity");
++ }
++ void report(const char*name)const{if(audit)std::fprintf(stderr,"JOINT_AGENDA %s calls=%llu wakes=%llu index_visits=%llu deadline_deliveries=%llu flag_deliveries=%llu peak=%llu pending=%zu\n",name,(unsigned long long)calls,(unsigned long long)wakes,(unsigned long long)index_visits,(unsigned long long)deadline_deliveries,(unsigned long long)flag_deliveries,(unsigned long long)peak,slots.size());}
++};
++}
+--- /dev/null
++++ b/lineage/joint_chronological_owner/seal.py
+@@ -0,0 +1,15 @@
++from pathlib import Path
++import hashlib,json,runpy
++b=Path(__file__).resolve().parents[2]
++runpy.run_path(str(b/'lineage/native_reuse_owner/seal.py'))
++def sha(p):
++ with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
++p=b/'manifest.json';m=json.loads(p.read_text())
++m['checkpoint']='joint_chronological_delivery_20261225'
++rp=b/'receipts/joint_chronological_delivery_receipt.json';r=json.loads(rp.read_text()) if rp.exists() else {}
++valid=bool(r.get('artifact_hashes')) and all(sha(b/k)==v for k,v in r['artifact_hashes'].items())
++status=r['status'] if valid else 'research_unpromoted_pending_qc';m['candidate_status']=status
++m['validation']={'status':status,'promotion':False,'engineering_baseline':status=='research_accepted_speed_behavior_memory_training','walk_forward':'unproven','mt5':'unqualified','full_population':'pending','receipt':str(rp.relative_to(b)) if valid else None,'gates':r.get('gates',{}) if valid else {}}
++m['joint_chronological_contract']={'parent_commit':'c903789e63060e76dfd6b2c6c2aafa6945c714c7','parent_archive_sha256':'024b6c7545e560a25844650af417035b18bd3ddf4d99499037ee054d47a56ab3','protected_commit':'30b8354ee9a53bb385b023925f5d789052146e22','quote_cap':1200,'trade_ledger_ttl_ms':120000,'target_qps':300000,'weights_changed':False,'fit_called':False,'default_source_plane':'full-pretraining'}
++m['files']={str(f.relative_to(b)):sha(f) for f in sorted(b.rglob('*')) if f.is_file() and f!=p and '__pycache__' not in f.parts and not f.name.endswith('.orig')}
++p.write_text(json.dumps(m,indent=2)+'\n')
+--- /dev/null
++++ b/lineage/joint_chronological_owner/test_broad_vector.cpp
+@@ -0,0 +1,33 @@
++#include "../ultrafast_owner/head.hpp"
++#include "broad_vector.hpp"
++#include <array>
++#include <random>
++#include <cstring>
++#include <chrono>
++#include <iostream>
++int main(){
++ std::mt19937 rng(77629);std::vector<float> a(325*16),b(a.size()),x(324);
++ auto gen=[&](){return float(int(rng()%200001)-100000)/891.0f;};
++ for(auto&p:a)p=gen();for(auto&p:b)p=gen();
++ ultrafast::CooperativeHead<16> h,k;h.bind(a,324);k.bind(b,324);
++ uint64_t exact=0;double check=0;
++ for(int j=0;j<5000;++j){
++  for(auto&v:x)v=gen();
++  auto old1=h.portable(x.data(),324),old2=k.portable(x.data(),324);
++  auto out=h.paired<16>(k,x.data(),324),act=h.paired<12>(k,x.data(),324);
++  if(memcmp(old1.data(),out.first.data(),sizeof(old1))||memcmp(old2.data(),out.second.data(),sizeof(old2)))throw std::runtime_error("paired full output mismatch");
++  for(int i:{0,1,2,3,4,7,8,9,10,11,12,15}){if(memcmp(&old1[i],&act.first[i],8)||memcmp(&old2[i],&act.second[i],8))throw std::runtime_error("paired active output mismatch");}
++  check+=act.first[0]+act.second[0];exact+=56;
++ }
++ std::vector<float> raw(1714),ref(raw.size()),fast(raw.size());
++ for(int j=0;j<1200;++j){
++  for(auto&f:raw){uint32_t bits=rng();bits=(bits&0x7f800000)==0x7f800000?bits&0xff7fffff:bits;memcpy(&f,&bits,4);}
++  for(size_t i=0;i<raw.size();++i)ref[i]=tl_joint::transform_coordinate(raw[i]);
++  fast=raw;tl_joint::transform_packet(fast.data(),fast.size());
++  if(memcmp(ref.data(),fast.data(),ref.size()*4))throw std::runtime_error("transform mismatch");exact+=raw.size();
++ }
++ bool bad=false;raw[17]=std::numeric_limits<float>::infinity();
++ try{tl_joint::transform_packet(raw.data(),raw.size());}catch(const std::runtime_error&){bad=true;}
++ if(!bad)throw std::runtime_error("nonfinite guard");
++ std::cout<<"PASS "<<exact<<" bit-exact coordinates, independently accumulated full/active paired heads, finite guard, checksum "<<check<<"\n";
++}
+--- /dev/null
++++ b/lineage/joint_chronological_owner/test_joint.cpp
+@@ -0,0 +1,47 @@
++#include "../chronological_delivery/chronological_agenda.hpp"
++#include "joint_agenda.hpp"
++#include <array>
++#include <memory>
++#include <random>
++#include <stdexcept>
++#include <iostream>
++int main(){
++ std::array<tl_chrono::Agenda,tl_joint::Count> old{};
++ tl_joint::Directory d;std::array<std::unique_ptr<tl_joint::Agenda>,tl_joint::Count> a;
++ for(unsigned k=0;k<a.size();++k)a[k]=std::make_unique<tl_joint::Agenda>(k);
++ std::mt19937 rng(893571);
++ uint64_t matched=0,skipped=0,high=0,mutations=0;int64_t t=0;
++ auto schedule=[&](unsigned k,size_t id,int64_t now){
++  int64_t time=rng()%4==0?tl_joint::never:now+int(rng()%1200)-100;
++  bool n=rng()%5==0,m=rng()%8==0,g=k<2&&rng()%4==0;
++  old[k].schedule(id,time,n,m,g);a[k]->schedule(d,id,time,n,m,g);++mutations;
++ };
++ for(int j=0;j<250000;++j){
++  int64_t dt=j%97==0?100000: j%7==0?0:1+rng()%500;
++  t+=dt;bool gap=dt>2000;
++  if(j%5000==0){for(unsigned k=0;k<a.size();++k)for(size_t i=0;i<260;++i)schedule(k,i,t);}
++  for(unsigned k=0;k<a.size();++k){
++   if(rng()%3==0)schedule(k,rng()%300,t);
++   if(rng()%33==0){auto id=rng()%300;old[k].erase(id);a[k]->erase(d,id);}
++   if(rng()%7000==0){old[k].clear();a[k]->clear(d);}
++  }
++  d.begin(t,gap);
++  for(unsigned k=0;k<a.size();++k){
++   const auto& expected=old[k].ready(t,k<2&&gap);
++   std::vector<size_t> got;
++   if(a[k]->armed(d))got=a[k]->ready(d,t,k<2&&gap);else ++skipped;
++   if(expected!=got)throw std::logic_error("delivery mismatch at tick "+std::to_string(j)+" lane "+std::to_string(k));
++   matched+=got.size();
++   for(size_t id:got){
++    if(rng()%4==0)schedule(k,id,t);
++    else{old[k].erase(id);a[k]->erase(d,id);}
++   }
++   // Exercise a newly scheduled identity in a later phase at this timestamp.
++   if(rng()%4==0)schedule((k+1)%a.size(),rng()%300,t);
++   if(old[k].size()!=a[k]->size())throw std::logic_error("resident identity mismatch");
++   high=std::max<uint64_t>(high,old[k].size());
++  }
++ }
++ std::cout<<"PASS 250000 mixed quotes 1500000 lane frontiers, "<<matched<<" ordered ready identities, "<<skipped<<" empty lane dispatches eliminated, peak "<<high<<", "<<mutations<<" schedule mutations\n";
++ if(high<=64)throw std::logic_error("high-water fixture did not exercise dynamic overflow");
++}
+--- a/lineage/reciprocal/directional.cpp
++++ b/lineage/reciprocal/directional.cpp
+@@ -2,6 +2,7 @@
+ #include "inherited_geometry.hpp"
+ #include "../ultrafast_owner/time_directory.hpp"
+ #include "../ultrafast_owner/head.hpp"
++#include "../joint_chronological_owner/broad_vector.hpp"
+ #include "cooperative_path.hpp"
+ #include "rolling_broad_path.hpp"
+ #include "inherited_r123.hpp"
+@@ -102,13 +103,14 @@
+  // label heads per side remain in the full research method and all frozen
+  // weights remain loaded; no independent actual/profit/loss policy is removed.
+  array<double,Y> predict_active(Frame&f)const{
+-  for(auto&v:f.x)v=transform(v);array<double,Y>y{};int off=0;
++  tl_joint::transform_packet(f.x.data(),f.x.size());array<double,Y>y{};int off=0;
+   constexpr int K[]={0,1,2,3,4,7,8,9,10,11,12,15};
+-  for(int k=0;k<G;k++){auto z=group[k].active(f.x.data()+off);off+=widths[k];for(int j:K)y[j]+=(calibrated?double(weights[k][j%T]):.08)*z[j];}
+-  auto z=special[sourceGroup(f.sources,f.primary)-1].active(f.x.data()+228);for(int j:K)y[j]+=.20*z[j];for(int side=0;side<2;side++)for(int k:{1,2,3,4})y[side*T+k]=clip(y[side*T+k],0,1);return y;
++  auto pair=group[1].kernel.paired<12>(special[sourceGroup(f.sources,f.primary)-1].kernel,f.x.data()+228,widths[1]);
++  for(int k=0;k<G;k++){auto z=k==1?pair.first:group[k].active(f.x.data()+off);off+=widths[k];for(int j:K)y[j]+=(calibrated?double(weights[k][j%T]):.08)*z[j];}
++  auto&z=pair.second;for(int j:K)y[j]+=.20*z[j];for(int side=0;side<2;side++)for(int k:{1,2,3,4})y[side*T+k]=clip(y[side*T+k],0,1);return y;
+  }
+- array<double,Y> predict(Frame&f)const{for(auto&v:f.x)v=transform(v);array<double,Y>y{};int off=0;for(int k=0;k<G;k++){auto z=group[k].eval(f.x.data()+off);off+=widths[k];for(int j=0;j<Y;j++)y[j]+=(calibrated?double(weights[k][j%T]):.08)*z[j];}
+- auto z=special[sourceGroup(f.sources,f.primary)-1].eval(f.x.data()+228);for(int j=0;j<Y;j++)y[j]+=.20*z[j];for(int s=0;s<2;s++)for(int k:{1,2,3,4,6})y[s*T+k]=clip(y[s*T+k],0,1);return y;}
++ array<double,Y> predict(Frame&f)const{tl_joint::transform_packet(f.x.data(),f.x.size());array<double,Y>y{};int off=0;auto pair=group[1].kernel.paired<Y>(special[sourceGroup(f.sources,f.primary)-1].kernel,f.x.data()+228,widths[1]);for(int k=0;k<G;k++){auto z=k==1?pair.first:group[k].eval(f.x.data()+off);off+=widths[k];for(int j=0;j<Y;j++)y[j]+=(calibrated?double(weights[k][j%T]):.08)*z[j];}
++ auto&z=pair.second;for(int j=0;j<Y;j++)y[j]+=.20*z[j];for(int s=0;s<2;s++)for(int k:{1,2,3,4,6})y[s*T+k]=clip(y[s*T+k],0,1);return y;}
+ };
+ // Two virtual ledger channels, strictly matured, independently updated.
+ // Actual realized settlement is intentionally not manufactured during directional training.
+--- a/lineage/ultrafast_owner/head.hpp
++++ b/lineage/ultrafast_owner/head.hpp
+@@ -1,5 +1,6 @@
+ #pragma once
+ #include <immintrin.h>
++#include <utility>
+ // Feature-major layout: one feature delivered to all 16 outputs.
+ // Same floating-point operations and per-output addition order as Head::eval.
+ // No FMA, no reassociation, no quantization.
+@@ -23,7 +24,7 @@
+  }
+  std::array<double,Y> portable(const float*x,int width)const{return portable_k<Y>(x,width);}
+  #if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__))
+- template<int K=Y> __attribute__((target("avx2"))) std::array<double,Y> avx(const float*x,int width)const{
++ template<int K=Y> __attribute__((target("avx"))) std::array<double,Y> avx(const float*x,int width)const{
+   const float*w=feature_major.data();__m256d a=_mm256_cvtps_pd(_mm_loadu_ps(w)),b=_mm256_cvtps_pd(_mm_loadu_ps(w+4)),c=_mm256_cvtps_pd(_mm_loadu_ps(w+8)),d=_mm256_setzero_pd();if constexpr(K==Y)d=_mm256_cvtps_pd(_mm_loadu_ps(w+12));
+   for(int j=0;j<width;j++){w+=Y;__m256d v=_mm256_set1_pd(double(x[j]));a=_mm256_add_pd(a,_mm256_mul_pd(_mm256_cvtps_pd(_mm_loadu_ps(w)),v));b=_mm256_add_pd(b,_mm256_mul_pd(_mm256_cvtps_pd(_mm_loadu_ps(w+4)),v));c=_mm256_add_pd(c,_mm256_mul_pd(_mm256_cvtps_pd(_mm_loadu_ps(w+8)),v));if constexpr(K==Y)d=_mm256_add_pd(d,_mm256_mul_pd(_mm256_cvtps_pd(_mm_loadu_ps(w+12)),v));}
+   std::array<double,K> r;_mm256_storeu_pd(r.data(),a);_mm256_storeu_pd(r.data()+4,b);_mm256_storeu_pd(r.data()+8,c);if constexpr(K==Y)_mm256_storeu_pd(r.data()+12,d);return restore<K>(r.data());
+@@ -40,10 +41,44 @@
+   }
+   std::array<double,K>r;_mm512_storeu_pd(r.data(),a);_mm256_storeu_pd(r.data()+8,b);if constexpr(K==Y)_mm256_storeu_pd(r.data()+12,c);return restore<K>(r.data());
+  }
++
++ // Two separately authorized heads, one feature stream. The original
++ // per-head multiply and accumulation order is unchanged, including bias.
++ template<int K=Y> __attribute__((target("avx"))) std::pair<std::array<double,Y>,std::array<double,Y>> paired_avx(const CooperativeHead&other,const float*x,int width)const{
++  const float*w=feature_major.data(),*z=other.feature_major.data();
++  __m256d a[K/4],b[K/4];
++  for(int k=0;k<K/4;k++){a[k]=_mm256_cvtps_pd(_mm_loadu_ps(w+4*k));b[k]=_mm256_cvtps_pd(_mm_loadu_ps(z+4*k));}
++  for(int j=0;j<width;j++){w+=Y;z+=Y;__m256d v=_mm256_set1_pd(double(x[j]));
++   for(int k=0;k<K/4;k++){a[k]=_mm256_add_pd(a[k],_mm256_mul_pd(_mm256_cvtps_pd(_mm_loadu_ps(w+4*k)),v));b[k]=_mm256_add_pd(b[k],_mm256_mul_pd(_mm256_cvtps_pd(_mm_loadu_ps(z+4*k)),v));}
++  }
++  std::array<double,K>ra,rb;for(int k=0;k<K/4;k++){_mm256_storeu_pd(ra.data()+4*k,a[k]);_mm256_storeu_pd(rb.data()+4*k,b[k]);}
++  return {restore<K>(ra.data()),restore<K>(rb.data())};
++ }
++ template<int K=Y> __attribute__((target("avx512f,avx2"))) std::pair<std::array<double,Y>,std::array<double,Y>> paired_wide(const CooperativeHead&other,const float*x,int width)const{
++  const float*w=feature_major.data(),*z=other.feature_major.data();
++  __m512d a=_mm512_cvtps_pd(_mm256_loadu_ps(w)),b=_mm512_cvtps_pd(_mm256_loadu_ps(z));
++  __m256d c=_mm256_cvtps_pd(_mm_loadu_ps(w+8)),d=_mm256_cvtps_pd(_mm_loadu_ps(z+8)),e=_mm256_setzero_pd(),f=_mm256_setzero_pd();
++  if constexpr(K==Y){e=_mm256_cvtps_pd(_mm_loadu_ps(w+12));f=_mm256_cvtps_pd(_mm_loadu_ps(z+12));}
++  for(int j=0;j<width;j++){w+=Y;z+=Y;double v=double(x[j]);__m512d vv=_mm512_set1_pd(v);__m256d u=_mm256_set1_pd(v);
++   a=_mm512_add_pd(a,_mm512_mul_pd(_mm512_cvtps_pd(_mm256_loadu_ps(w)),vv));b=_mm512_add_pd(b,_mm512_mul_pd(_mm512_cvtps_pd(_mm256_loadu_ps(z)),vv));
++   c=_mm256_add_pd(c,_mm256_mul_pd(_mm256_cvtps_pd(_mm_loadu_ps(w+8)),u));d=_mm256_add_pd(d,_mm256_mul_pd(_mm256_cvtps_pd(_mm_loadu_ps(z+8)),u));
++   if constexpr(K==Y){e=_mm256_add_pd(e,_mm256_mul_pd(_mm256_cvtps_pd(_mm_loadu_ps(w+12)),u));f=_mm256_add_pd(f,_mm256_mul_pd(_mm256_cvtps_pd(_mm_loadu_ps(z+12)),u));}
++  }
++  std::array<double,K>ra,rb;_mm512_storeu_pd(ra.data(),a);_mm512_storeu_pd(rb.data(),b);_mm256_storeu_pd(ra.data()+8,c);_mm256_storeu_pd(rb.data()+8,d);
++  if constexpr(K==Y){_mm256_storeu_pd(ra.data()+12,e);_mm256_storeu_pd(rb.data()+12,f);}
++  return {restore<K>(ra.data()),restore<K>(rb.data())};
++ }
+  #endif
++ template<int K=Y>std::pair<std::array<double,Y>,std::array<double,Y>> paired(const CooperativeHead&other,const float*x,int width)const{
++ #if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__))
++  static const bool avx=__builtin_cpu_supports("avx"),wide=__builtin_cpu_supports("avx512f")&&__builtin_cpu_supports("avx2");
++  if(wide)return paired_wide<K>(other,x,width);if(avx)return paired_avx<K>(other,x,width);
++ #endif
++  return {portable_k<K>(x,width),other.template portable_k<K>(x,width)};
++ }
+  template<int K=Y> std::array<double,Y> eval_k(const float*x,int width)const{
+  #if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__))
+-  static const bool simd=__builtin_cpu_supports("avx2");static const bool simd_wide=__builtin_cpu_supports("avx512f");if(simd_wide)return wide<K>(x,width);if(simd)return avx<K>(x,width);
++  static const bool simd=__builtin_cpu_supports("avx");static const bool simd_wide=__builtin_cpu_supports("avx512f")&&__builtin_cpu_supports("avx2");if(simd_wide)return wide<K>(x,width);if(simd)return avx<K>(x,width);
+  #endif
+   return portable_k<K>(x,width);
+  }
