@@ -1,0 +1,313 @@
+--- a/lineage/chronological_delivery/build.py
++++ b/lineage/chronological_delivery/build.py
+@@ -45,5 +45,6 @@
+ subprocess.run([sys.executable,str(l/"diagnostic_demand_owner/install_source.py"),str(s)],check=True)
+ subprocess.run([sys.executable,str(l/"diagnostic_demand_owner/install_late_labels.py"),str(s)],check=True)
+ subprocess.run([sys.executable,str(l/"diagnostic_demand_owner/install_event_arena.py"),str(s)],check=True)
++subprocess.run([sys.executable,str(l/"demand_execution_owner/install.py"),str(s)],check=True)
+ if not a.prepare_only:subprocess.run(["bash",str(s/".build_native_retention.sh")],check=True)
+ print("Final chronological source owner:",dest)
+--- a/lineage/single_execution_owner/build_owner.py
++++ b/lineage/single_execution_owner/build_owner.py
+@@ -49,6 +49,7 @@
+   if(retired_page>mapping_start){if(madvise((void*)mapping_start,retired_page-mapping_start,MADV_DONTNEED)!=0)throw runtime_error("retired mapping release");++retire_calls;}
+  }
+  int awaiting=-1,completed=-1,count=0;OwnerEvent events[2]{};OwnerSnapshot snapshot{};
++ using SnapshotFn=int(*)(void*,OwnerSnapshot*);SnapshotFn snapshot_fn=nullptr;uint64_t snapshot_refreshes=0,snapshot_demands=0,snapshot_oracle_checks=0;OwnerSnapshot eager_oracle{};
+  uint64_t projected=0,broad_only=0,steps=0,views=0,native_ns=0;uint64_t phase[7]{};OwnerViews view_fn=nullptr;void*view_handle=nullptr;
+ };''')
+ s=s.replace('bool publish_actual=true;', 'bool publish_actual=true;Owner* owner=nullptr;')
+@@ -61,7 +62,7 @@
+ s=s[:a]+''' uint64_t source_rows=0,source_selected=0,source_overlap=0,source_qualified=0;
+  double wait_s=0;
+  auto snapshot=engine.fn<int(*)(void*,OwnerSnapshot*)>("hg_owner_live_snapshot");
+- owner.view_fn=engine.fn<OwnerViews>("hg_owner_book_views");owner.view_handle=engine.handle;
++ owner.snapshot_fn=snapshot;owner.view_fn=engine.fn<OwnerViews>("hg_owner_book_views");owner.view_handle=engine.handle;
+  for(int base=0;base<n;base+=batch){for(int i=base;i<min(n,base+batch);i++){
+   owner.awaiting=i;owner.ready=true;co_await std::suspend_always{};
+   const auto&src=owner.packet;bool exact=owner.offered;
+@@ -73,7 +74,10 @@
+ # snapshot after all policies are executed, before yielding the next quote.
+ a=s.index('\n }\n if(paired&&!drain',s.index(anchor))
+ s=s[:a]+'''
+-  if(!snapshot(engine.handle,&owner.snapshot))throw runtime_error("owner snapshot");
++  // Settlement owns balance; source offers demand complete marked state.
++  if(i==0||owner.count){if(!snapshot(engine.handle,&owner.snapshot))throw runtime_error("owner snapshot");++owner.snapshot_refreshes;}
++  static const bool snapshot_oracle=getenv("TL_SNAPSHOT_ORACLE")!=nullptr;
++  if(snapshot_oracle){if(!snapshot(engine.handle,&owner.eager_oracle)||owner.eager_oracle.bal!=owner.snapshot.bal)throw runtime_error("balance oracle");++owner.snapshot_oracle_checks;}
+   owner.completed=i;owner.steps++;owner.offered=false;
+ '''+s[a:]
+ a=s.index(' while(input&&src.d==-2');b=s.index(' engine.finish();',a)
+@@ -113,14 +117,17 @@
+  if(o.task.h.done()||o.awaiting!=j||o.offered!=(source_ordinal>=0))return -1;
+  o.count=0;static const bool time_steps=getenv("TL_OWNER_PHASE_PROFILE")||getenv("TL_OWNER_STEP_PROFILE");if(time_steps){auto start=chrono::steady_clock::now();o.task.h.resume();o.native_ns+=chrono::duration_cast<chrono::nanoseconds>(chrono::steady_clock::now()-start).count();}else o.task.h.resume();if(o.completed!=j|| (o.task.h.done()&&o.task.h.promise().result!=0))return -1;
+  for(int k=0;k<o.count;k++){out[k]=o.events[k];if(out[k].kind==1){if(source_ordinal>=0)++o.projected;else ++o.broad_only;}}
+- *snapshot=o.snapshot;o.discard_replay_pages(j);return o.count;
++ snapshot->bal=o.snapshot.bal;o.discard_replay_pages(j);return o.count;
+ }
+-extern "C" int owner_views(void*p,int j,int64_t t,int64_t*dual,int64_t*loss){
++extern "C" int owner_views(void*p,int j,int64_t t,int64_t*dual,int64_t*loss,OwnerSnapshot*current){
+  if(!p)return 0;auto&o=*static_cast<Owner*>(p);
+- if(o.task.h.done()||o.completed!=j||!o.view_fn)return 0;
++ if(o.task.h.done()||o.completed!=j||!o.view_fn||!o.snapshot_fn||!current)return 0;
++ if(!o.snapshot_fn(o.view_handle,current)||current->bal!=o.snapshot.bal)return 0;
++ if(o.snapshot_oracle_checks&&memcmp(current,&o.eager_oracle,sizeof(OwnerSnapshot)))return 0;
++ ++o.snapshot_demands;
+  if(!o.view_fn(o.view_handle,j,t,dual,loss))return 0;++o.views;return 1;
+ }
+-extern "C" int64_t owner_stat(void*p,int k){auto&o=*static_cast<Owner*>(p);switch(k){case 0:return o.steps;case 1:return o.projected;case 2:return o.broad_only;case 3:return o.task.h.done()?o.task.h.promise().result:-1;case 4:return o.views;case 5:return o.native_ns;case 13:return o.retired_bytes;case 14:return o.retire_calls;default:return k>=6&&k<13?o.phase[k-6]:-1;}}
++extern "C" int64_t owner_stat(void*p,int k){auto&o=*static_cast<Owner*>(p);switch(k){case 0:return o.steps;case 1:return o.projected;case 2:return o.broad_only;case 3:return o.task.h.done()?o.task.h.promise().result:-1;case 4:return o.views;case 5:return o.native_ns;case 13:return o.retired_bytes;case 14:return o.retire_calls;case 15:return o.snapshot_refreshes;case 16:return o.snapshot_demands;case 17:return o.snapshot_oracle_checks;default:return k>=6&&k<13?o.phase[k-6]:-1;}}
+ extern "C" void owner_free(void*p){delete static_cast<Owner*>(p);}
+ '''
+ import sys
+--- a/lineage/single_execution_owner/owner_abi.hpp
++++ b/lineage/single_execution_owner/owner_abi.hpp
+@@ -9,3 +9,5 @@
+ using OwnerStep=int(*)(void*,int,int,OwnerEvent*,OwnerSnapshot*);
+ 
+ using OwnerViews=int(*)(void*,int,int64_t,int64_t*,int64_t*);
++
++using OwnerSourceViews=int(*)(void*,int,int64_t,int64_t*,int64_t*,OwnerSnapshot*);
+--- a/lineage/single_execution_owner/run_owner.py
++++ b/lineage/single_execution_owner/run_owner.py
+@@ -58,6 +58,7 @@
+   values=dict(zip(keys,[G.rolling_shared_stat(i) for i in range(len(keys))]))
+   assert values['received_advances']==n,values
+   (Path(str(self.out)+'.market.json')).write_text(json.dumps(values,indent=2)+'\n')
++  print("ACCOUNT_PUBLICATION",dict(settlement_refresh=self.lib.owner_stat(self.h,15),offer_demands=self.lib.owner_stat(self.h,16),oracle_quotes=self.lib.owner_stat(self.h,17)),flush=True)
+   print("SINGLE_SOURCE_MAPPING",dict(mappings=1,replay_pages_released_bytes=self.lib.owner_stat(self.h,13),release_calls=self.lib.owner_stat(self.h,14)),flush=True)
+   self.finished=True
+  def close(self):
+--- a/lineage/tl_native_source_routes/source_packet.cpp
++++ b/lineage/tl_native_source_routes/source_packet.cpp
+@@ -15,6 +15,13 @@
+ template<int N,int M> static array<F,M> dot(const F*x,const Mat<N,M>&w) {
+   array<double,M> a{};for(int i=0;i<N;i++)for(int j=0;j<M;j++)a[j]+=double(x[i])*w[i][j];
+   array<F,M> b{};for(int j=0;j<M;j++)b[j]=F(a[j]);return b;
++}
++template<int N,int M,int PREFIX> static array<double,M> dot_prefix(const F*x,const Mat<N,M>&w){
++ array<double,M>a{};for(int i=0;i<PREFIX;i++)for(int j=0;j<M;j++)a[j]+=double(x[i])*w[i][j];return a;
++}
++template<int N,int M,int PREFIX> static array<F,M> dot_tail(const F*x,const Mat<N,M>&w,array<double,M>a){
++ for(int i=PREFIX;i<N;i++)for(int j=0;j<M;j++)a[j]+=double(x[i])*w[i][j];
++ array<F,M>b{};for(int j=0;j<M;j++)b[j]=F(a[j]);return b;
+ }
+ static F cp(F x,F a=0,F b=1){return clamp(x,a,b);}
+ struct R61Side{Mat<161,5> probe,local[4];Mat<161,3> actual;Mat<161,1> virt;};
+@@ -44,11 +51,11 @@
+  for(int s=0;s<2;s++){auto&h=b.a[mode][s];pr[s]=dot<161,5>(z[s],h.probe);loc[s]=dot<161,5>(z[s],h.local[g]);for(int j=0;j<5;j++)loc[s][j]=.45f*pr[s][j]+.55f*loc[s][j];ac[s]=dot<161,3>(z[s],h.actual);v[s]=cp(dot<161,1>(z[s],h.virt)[0]);copy(pr[s].begin(),pr[s].end(),q+14*s);copy(loc[s].begin(),loc[s].end(),q+14*s+5);copy(ac[s].begin(),ac[s].end(),q+14*s+10);q[14*s+13]=v[s];}
+  F glob=qual(pr[1])-qual(pr[0]),local=qual(loc[1])-qual(loc[0]);q[28]=glob;q[29]=local;q[30]=.55f*local+.45f*(.6f*(loc[1][3]-loc[0][3])/2+.4f*(loc[1][4]-loc[0][4])/2);q[31]=.70f*local+.20f*(qual(ac[1])-qual(ac[0]))+.10f*(v[1]-v[0]);q[32]=cp(pr[0][0]);q[33]=cp(pr[1][0]);}
+  array<F,8> p[2];F e[2];for(int s=0;s<2;s++){p[s]=dot<161,8>(z[s],b.path[s].p);e[s]=dot<161,1>(z[s],b.path[s].e)[0];copy(p[s].begin(),p[s].end(),out+610+s*9);out[618+s*9]=e[s];}F a=pscore(p[1])-pscore(p[0]),c=e[1]-e[0];out[628]=a;out[629]=c;out[630]=.65f*a+.35f*c;return 1;}
+-static void basis99(const F*x,const int32_t*mask,int s,F*z){F u[140];for(int j=0;j<140;j++)u[j]=tanh(x[j]/(j<4?3.f:2.f));z[0]=1;copy_n(u,140,z+1);int i=141;
++static void basis99(const F*u,const array<double,48>&prefix,const int32_t*mask,int s,F*z){z[0]=1;copy_n(u,140,z+1);int i=141;
+  // Legacy frozen bank requires original signed-int8 encoding. True mask is
+  // never modified or used as a replacement for this historical model domain.
+  for(int a:{s,1-s}){int k=mask[a]&255;if(k>=128)k-=256;for(int j=0;j<9;j++)z[i++]=(k>>j)&1;}
+- auto h=dot<158,48>(z+1,bank.projection);for(int j=0;j<48;j++)z[i++]=cos(h[j]+bank.phase[j]);F sg=s?-1:1;
++ auto h=dot_tail<158,48,140>(z+1,bank.projection,prefix);for(int j=0;j<48;j++)z[i++]=cos(h[j]+bank.phase[j]);F sg=s?-1:1;
+  for(int part=0;part<4;part++)for(int k=0;k<8;k++){int j=4+17*k;z[i++]=part==0?u[j+s]*u[j+4+s]*sg:part==1?u[j+8]*u[j+9]*sg:part==2?u[j+11]*u[j+13]:u[j+s]*u[j+12]*sg;}}
+ static void statefeat(const F*b,int st,F*z){copy_n(b,239,z);fill(z+239,z+318,0);z[239+st]=1;int n=st==6?2:st/3;int cols[]={1,2,5,6,8,9,10,12,15,17,22,23,26,27,30,38,40,45,54,72,89,104,121,138};for(int j=0;j<24;j++)z[246+24*n+j]=b[cols[j]];}
+ static F quality99(const array<F,4>&v,F rt){return v[0]+4*(v[1]-rt*v[2])-.15f*v[3];}
+@@ -62,12 +69,14 @@
+  for(int s=0;s<2;s++){copy_n(z[s],239,out+140+239*s);if(m>1)for(int st=0;st<7;st++)statefeat(z[s],st,f[s][st]);}
+  fill(out+618,out+790,0.);if(m==1)return false;auto&b=bank.m[m];
+  for(int mode=0;mode<2;mode++){F rt=mode?.805011f:.8413f;double*q=out+618+86*mode;for(int s=0;s<2;s++){auto&h=b.h[mode][s];auto c=dot<239,2>(z[s],h.corr);q[s]=c[0]+3*c[1];auto ac=dot<239,2>(z[s],h.actual),ap=dot<239,2>(z[s],h.pactual);F vi=cp(dot<239,1>(z[s],h.virt)[0]),vp=cp(dot<239,1>(z[s],h.pvirt)[0]);
+- for(int st=0;st<7;st++){int i=2*st+s;if(p[mode]<0){auto g=dot<318,4>(f[s][st],h.direct);F quality=quality99(g,rt);q[2+i]=quality;double tree=0;for(auto&t:b.trees[mode][s]){tree+=t.eval(f[s][st],uncertain);if(guard&&uncertain)return true;}q[16+i]=F(tree);q[30+i]=quality+.30f*(cp(ac[1])-rt)+.12f*cp(ac[0],-2,8)+.25f*(vi-.5f);q[44+i]=g[0]+.3f*(g[1]-rt*g[2])-.1f*g[3];}
+- auto g=dot<318,4>(f[s][st],h.pdirect);q[58+i]=quality99(g,rt)+.25f*(cp(ap[1])-rt)+.10f*cp(ap[0],-2,8)+.20f*(vp-.5f);q[72+i]=g[0]+.25f*(g[1]-rt*g[2])-.15f*g[3];}}}
++ array<double,4>direct_prefix{};if(p[mode]<0)direct_prefix=dot_prefix<318,4,239>(z[s],h.direct);
++ const auto pdirect_prefix=dot_prefix<318,4,239>(z[s],h.pdirect);
++ for(int st=0;st<7;st++){int i=2*st+s;if(p[mode]<0){auto g=dot_tail<318,4,239>(f[s][st],h.direct,direct_prefix);F quality=quality99(g,rt);q[2+i]=quality;double tree=0;for(auto&t:b.trees[mode][s]){tree+=t.eval(f[s][st],uncertain);if(guard&&uncertain)return true;}q[16+i]=F(tree);q[30+i]=quality+.30f*(cp(ac[1])-rt)+.12f*cp(ac[0],-2,8)+.25f*(vi-.5f);q[44+i]=g[0]+.3f*(g[1]-rt*g[2])-.1f*g[3];}
++ auto g=dot_tail<318,4,239>(f[s][st],h.pdirect,pdirect_prefix);q[58+i]=quality99(g,rt)+.25f*(cp(ap[1])-rt)+.10f*cp(ap[0],-2,8)+.20f*(vp-.5f);q[72+i]=g[0]+.25f*(g[1]-rt*g[2])-.15f*g[3];}}}
+  return false;}
+ extern "C" int native_r99_static(int m,const F*x,const int32_t*mask,const int32_t*p,double*out){
+  if(!loaded||m<1||m>9||mask[0]<0||mask[1]<0||mask[0]>511||mask[1]>511||!(mask[0]|mask[1])||p[0]<-1||p[0]>1||p[1]<-1||p[1]>1)return 0;
+- ++packet_calls;F z[2][239];copy_n(x,140,out);for(int s=0;s<2;s++)basis99(x,mask,s,z[s]);
++ ++packet_calls;F z[2][239];copy_n(x,140,out);F u[140];for(int j=0;j<140;j++)u[j]=tanh(x[j]/(j<4?3.f:2.f));const auto prefix=dot_prefix<158,48,140>(u,bank.projection);for(int s=0;s<2;s++)basis99(u,prefix,mask,s,z[s]);
+  if(r99_heads(m,z,p,out,true)){
+  // Only the original nonlinear coordinates need exact host rounding at
+  // discontinuous tree splits. Keep every learned head and tree native.
+@@ -103,7 +112,7 @@
+  for(int isloss=0;isloss<=eligible;isloss++){
+  array<F,5> pr[2],loc[2];array<F,3> ap[2];F vp[2];
+  for(int s=0;s<2;s++){const F*b=b99+s*239;const F*c=b61+s*161;auto& h=bank.m[m].h[1][s];auto& a=isloss?loss.a[s]:bank.m[m].a[1][s];auto& lh=loss.h[s];
+- auto ac=dot<239,2>(b,isloss?lh.actual:h.pactual);F vi=cp(dot<239,1>(b,isloss?lh.virt:h.pvirt)[0]);F d[28],score[7];for(int st=0;st<7;st++){auto z=dot<318,4>(f[s][st],isloss?lh.direct:h.pdirect);copy(z.begin(),z.end(),d+4*st);score[st]=quality99(z,.805011f)+.25f*(cp(ac[1])-.805011f)+.10f*cp(ac[0],-2,8)+.20f*(vi-.5f);}
++ auto ac=dot<239,2>(b,isloss?lh.actual:h.pactual);F vi=cp(dot<239,1>(b,isloss?lh.virt:h.pvirt)[0]);F d[28],score[7];const auto&w=isloss?lh.direct:h.pdirect;const auto prefix=dot_prefix<318,4,239>(b,w);for(int st=0;st<7;st++){auto z=dot_tail<318,4,239>(f[s][st],w,prefix);copy(z.begin(),z.end(),d+4*st);score[st]=quality99(z,.805011f)+.25f*(cp(ac[1])-.805011f)+.10f*cp(ac[0],-2,8)+.20f*(vi-.5f);}
+  if(available){pr[s]=dot<161,5>(c,a.probe);loc[s]=dot<161,5>(c,a.local[group]);for(int j=0;j<5;j++)loc[s][j]=.45f*pr[s][j]+.55f*loc[s][j];ap[s]=dot<161,3>(c,a.actual);vp[s]=cp(dot<161,1>(c,a.virt)[0]);}
+  for(int book=isloss?2:0;book<=(isloss?2:1);book++){F*q=out+(2*book+s)*56;uint8_t*v=valid+(2*book+s)*56;
+  auto put=[&](int i,const F*x,int n){copy_n(x,n,q+i);fill(v+i,v+i+n,1);};
+--- /dev/null
++++ b/lineage/demand_execution_owner/README.md
+@@ -0,0 +1,16 @@
++# Demand execution and ordered-projection owner
++
++Parent: protected structural shared-query checkpoint at 21,309.453212 end-to-end QPS (historical 1.8M replay). The inherited runtime and all frozen banks are unchanged.
++
++## Structural implementation
++
++- V16/R99: direction-independent 140-coordinate nonlinear basis and ordered projection prefix are calculated once. Each directional suffix remains separate. Within each frozen head, all seven account-state hypotheses share an exact 239-term binary64 prefix; each then receives its original 79 terms in original order and rounds only at the original binary32 boundary. Tree paths, boundary uncertainty guard, all 32 route clocks, independent economic heads, and loss adviser coefficients are unchanged. Native adviser evaluation also shares its seven-state prefix. No bank weights are combined or retrained.
++- V20: preserve all 40 independent policy priorities, admission slots, direction-specific offers, and tie order. A single chronological origin map stores a 40-bit membership word instead of 40 replicated sets. The batch admission owner finds eligible rows once, evaluates every policy with available capacity, and commits each policy independently. Existing 120-second origin expiry and reset semantics are unchanged. Hazard sufficient statistics are still advanced at every incoming quote; post-update normalized features and log-surprise are materialized only when a specialist frame requests them. No event sampling or skipped relevant opportunity.
++- Execution/account boundary: actual execution remains the sole economic owner. Source receives balance continuously, refreshes it from the actual owner on execution events, and obtains full marked equity, margin, open and pending counts, and remaining time at the prior received quote when an offer is considered. No cached mark is used to authorize an offer. The optional witness oracle compares the old full eager snapshot at every quote. Local non-executing source equity diagnostic extrema are idempotent when its balance is unchanged.
++- Audit and training remain external/demand gated. No fit or calendar-specific new rule. No new raw archive or replay-length allocation. Full pretraining plane stays enabled; the source's bounded ledger and R03 authorities are untouched.
++
++## Reproduction
++
++Run `build.sh /path/to/protected/triple_ledger_cumulative /fresh/stage` with pinned runtime dependencies, then `restore_and_run.py` against the same authenticated tape. The isolated native packet test takes paths of the parent and rebuilt `tl_native_source_routes` directories; set `TL_INHERITED_RUNTIME`. Witness runs can set `TL_SNAPSHOT_ORACLE=1`; leave it unset in performance runs.
++
++Independent testing is not live profitability training or MT5 qualification. The receipt distinguishes matched-control throughput, historical high and the speed target. Do not promote a failed candidate.
+--- /dev/null
++++ b/lineage/demand_execution_owner/build.sh
+@@ -0,0 +1,18 @@
++#!/usr/bin/env bash
++set -euo pipefail
++here="$(cd "$(dirname "$0")" && pwd)"
++lineage="$(dirname "$here")"
++bundle="$(dirname "$lineage")"
++runtime="$(realpath "${1:?protected inherited runtime}")"
++stage="${2:?fresh isolated stage}"
++test ! -e "$stage"
++g++ -O3 -std=c++17 -ffp-contract=off -fPIC -shared -I"$runtime" "$lineage/tl_native_source_routes/source_packet.cpp" -o "$lineage/tl_native_source_routes/source_packet.so"
++python "$lineage/single_execution_owner/build_owner.py"
++python "$lineage/chronological_delivery/build.py" "$stage" --runtime "$runtime"
++cp "$stage/engine_aovl_native_retention.so" "$bundle/candidate/engine_aovl_historical_independence.so"
++python "$lineage/mature_training/install_source.py" "$stage"
++sed -i 's/g++ -O2 -ffp-contract=off -std=c++17/g++ -O2 -DTL_MATURE_STREAM -ffp-contract=off -std=c++17/g' "$stage/.build_native_retention.sh"
++bash "$stage/.build_native_retention.sh"
++cp "$stage/engine_aovl_native_retention.so" "$bundle/training/engine_aovl_mature_training.so"
++python "$lineage/single_execution_owner/build_owner.py" --training-only
++python "$here/seal.py"
+--- /dev/null
++++ b/lineage/demand_execution_owner/install.py
+@@ -0,0 +1,47 @@
++"""Install checked demand-based account publication and V20 admission owner."""
++from pathlib import Path
++import sys
++s=Path(sys.argv[1])
++def edit(name, changes):
++ p=s/name
++ t=p.read_text()
++ for a,b in changes:
++  if t.count(a)!=1:raise RuntimeError((name,a,t.count(a)))
++  t=t.replace(a,b)
++ if p.is_symlink():p.unlink()
++ p.write_text(t)
++a=s/'owner_abi.hpp'
++if 'OwnerSourceViews' not in a.read_text():
++ if a.is_symlink():
++  t=a.read_text();a.unlink();a.write_text(t)
++ with a.open('a') as f:f.write('\nusing OwnerSourceViews=int(*)(void*,int,int64_t,int64_t*,int64_t*,OwnerSnapshot*);\n')
++edit('engine_aovl.cpp',[
++ ('OwnerViews owner_views=nullptr','OwnerSourceViews owner_views=nullptr'),
++ ('OwnerStep step,OwnerViews views,void*ctx','OwnerStep step,OwnerSourceViews views,void*ctx'),
++ ('loss_views.data()+packet_slot(k)*hg41::View{}.size()))throw std::logic_error("authoritative book view");','loss_views.data()+packet_slot(k)*hg41::View{}.size(),&owner_snapshot))throw std::logic_error("authoritative book view");\n     if(owner_snapshot.bal!=st.bal)throw std::logic_error("authoritative balance continuity");'),
++ ('auto mark_equity=[&](int j){double eq=st.bal,margin=0;','bool source_mark_seen=false;double source_mark_balance=0.;\n auto mark_equity=[&](int j){if(operational_source){if(!open.empty())throw std::logic_error("source owns no positions");if(source_mark_seen&&source_mark_balance==st.bal)return std::pair<double,double>(st.bal,0.);source_mark_seen=true;source_mark_balance=st.bal;}double eq=st.bal,margin=0;')
++])
++edit('v20_received.hpp',[
++ ('#include "passage_owner.hpp"','#include "passage_owner.hpp"\n#include <map>'),
++ ('double surprise=0;','double surprise_probability=1.;bool surprise_valid=false;'),
++ ('streak.clear();surprise=0;','streak.clear();surprise_probability=1.;surprise_valid=false;'),
++ ('dt=dynamics.get(1,100);vol=dynamics.get(2,1);int b=', 'dt=dynamics.get(1,100);int b='),
++ ('surprise=-log((u.m.get(k)+1)/(u.m.get(9)+9));','surprise_probability=(u.m.get(k)+1)/(u.m.get(9)+9);surprise_valid=true;'),
++ ('sp=dynamics.get(0,1);dt=dynamics.get(1,100);vol=dynamics.get(2,1);if(b)', 'if(b)'),
++ ('auxiliary.add(q.t,.03,v);for(int j=0;j<5;j++)aux[j]=auxiliary.get(j);','auxiliary.add(q.t,.03,v);'),
++ ('array<Flow,3>&flow){global.emit','array<Flow,3>&flow){if(started){sp=dynamics.get(0,1);vol=dynamics.get(2,1);for(int i=0;i<5;i++)aux[i]=auxiliary.get(i);}const double surprise=surprise_valid?-log(surprise_probability):0.;global.emit'),
++ ('array<set<int>,POLICIES>selected;','// One chronological origin identity; 40 independent admission authorities.\n static_assert(POLICIES<=64);map<int,uint64_t>selected;'),
++ ('for(auto&s:selected)s.clear();','selected.clear();'),
++ ('if(first<rows.size())for(int v=0;v<POLICIES;v++){auto&s=slots[v];auto it=min_element(s.begin(),s.end());if(*it>=q[j-1].t)continue;int best=-1;float val=-numeric_limits<float>::infinity();for(size_t i=first;i<rows.size();i++){auto&r=rows[i];if(r.eligible&&r.offer[v]>=0&&!selected[v].count(r.origin)&&r.priority[v]>val){best=i;val=r.priority[v];}}if(best<0)continue;auto&r=rows[best];r.admit[v]=r.offer[v];selected[v].insert(r.origin);*it=q[j].t+30000;}','''if(first<rows.size()){
++  array<int,POLICIES>best,slot;best.fill(-1);array<float,POLICIES>val;val.fill(-numeric_limits<float>::infinity());
++  uint64_t free_mask=0;
++  for(int v=0;v<POLICIES;v++){auto&s=slots[v];auto it=min_element(s.begin(),s.end());if(*it<q[j-1].t){free_mask|=uint64_t(1)<<v;slot[v]=int(it-s.begin());}}
++  if(free_mask)for(size_t i=first;i<rows.size();i++){auto&r=rows[i];if(!r.eligible)continue;
++   const auto it=selected.find(r.origin);uint64_t active=free_mask&~(it==selected.end()?uint64_t(0):it->second);
++   while(active){int v=__builtin_ctzll(active);active&=active-1;if(r.offer[v]>=0&&r.priority[v]>val[v]){best[v]=int(i);val[v]=r.priority[v];}}
++  }
++  for(int v=0;v<POLICIES;v++)if(best[v]>=0){auto&r=rows[best[v]];r.admit[v]=r.offer[v];selected[r.origin]|=uint64_t(1)<<v;slots[v][slot[v]]=q[j].t+30000;}
++ }'''),
++ ('for(auto&s:selected)while(!s.empty()&&stable-q[*s.begin()].t>120000)s.erase(s.begin());','while(!selected.empty()&&stable-q[selected.begin()->first].t>120000)selected.erase(selected.begin());'),
++ ('for(const auto&s:selected)ids+=s.size();','for(const auto&entry:selected)ids+=__builtin_popcountll(entry.second);'),
++])
+--- /dev/null
++++ b/lineage/demand_execution_owner/seal.py
+@@ -0,0 +1,26 @@
++from pathlib import Path
++import hashlib,json
++b=Path(__file__).resolve().parents[2]
++def sha(p):
++ with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
++p=b/'manifest.json';m=json.loads(p.read_text());m['checkpoint']='demand_execution_projection_owner_20261224'
++receipt=b/'receipts/demand_execution_projection_receipt.json'
++status='research_unpromoted_pending_qc';gates={}
++if receipt.is_file():
++ r=json.loads(receipt.read_text())
++ if r.get('artifact_hashes') and r['artifact_hashes']=={k:sha(b/k) for k in r['artifact_hashes']}:
++  status=r['status'];gates=r['gates']
++m['candidate_status']=status
++m['validation']={'status':status,'promotion':False,'engineering_baseline':status=='research_accepted_speed_behavior_memory_training','walk_forward':'unproven','mt5':'unqualified','full_population':'pending','receipt':str(receipt.relative_to(b)) if receipt.is_file() else None,'gates':gates}
++m['demand_execution_contract']={'parent_commit':'935ac7e3c7bab2be0248b40bf28d125f361d133c','parent_archive_sha256':'9c6829d9a4f4ee2087abff84c486dbbdb6fc99b525b16987cc16fcc7fff8a22b','target_qps':300000,'intermediate_qps':30000,'trade_ledger_ttl_ms':120000,'quote_cap':1200,'normal_benchmark':550,'weights_changed':False,'fit_called':False,'default_source_plane':'full-pretraining','no_live_promotion':True}
++q=b/'lineage/tl_native_source_routes/MANIFEST.json';v=json.loads(q.read_text())
++v['sha256']['source_packet.cpp']=sha(q.parent/'source_packet.cpp')
++v['sha256']['source_packet.so']=sha(q.parent/'source_packet.so')
++q.write_text(json.dumps(v,indent=2)+'\n')
++cat=b/'lineage/upstream_redesign/owner_catalog.json';c=json.loads(cat.read_text())
++for bank in c['bundles']:
++ for k in bank['lineage_pins']:
++  if k in ('single_execution_owner/owner.so','tl_native_source_routes/source_packet.so'):bank['lineage_pins'][k]=sha(b/'lineage'/k)
++cat.write_text(json.dumps(c,indent=2)+'\n')
++m['files']={str(f.relative_to(b)):sha(f) for f in sorted(b.rglob('*')) if f.is_file() and f!=p and '__pycache__' not in f.parts}
++p.write_text(json.dumps(m,indent=2)+'\n')
+--- /dev/null
++++ b/lineage/demand_execution_owner/test_prefix.py
+@@ -0,0 +1,54 @@
++"""Bit-exact old/new native inference, all frozen families plus mask stress."""
++import ctypes as C,json,os,sys,time
++from pathlib import Path
++import numpy as np
++root=Path(os.environ["TL_INHERITED_RUNTIME"])
++old,new=map(Path,sys.argv[1:3])
++sys.path.insert(0,str(root))
++sys.path.insert(0,str(new))
++from bridge import Packet
++from v16_stream_exact import StreamingV16
++ptr=lambda a:C.c_void_p(a.ctypes.data)
++ref=StreamingV16()
++# Loading only the existing frozen weights; do not rebuild or fit.
++def load(path):
++ p=Packet.__new__(Packet);p.lib=C.CDLL(str(path/'source_packet.so'))
++ l=p.lib;I=C.c_int;P=C.c_void_p
++ l.route_load.argtypes=[C.c_char_p];l.route_load.restype=I
++ l.adviser_loss_load.argtypes=[C.c_char_p];l.adviser_loss_load.restype=I
++ l.native_r99_static.argtypes=[I,P,P,P,P];l.native_r99_static.restype=I
++ l.native_r99_fallback.argtypes=[P];l.native_r99_fallback.restype=None
++ l.native_r99_fallbacks.restype=C.c_uint64
++ l.native_advisers.argtypes=[I,I,I,I,P,P,P,P];l.native_advisers.restype=I
++ assert l.route_load(os.fsencode(path/'compiled_bank.bin'))
++ assert l.adviser_loss_load(os.fsencode(path/'compiled_loss.bin'))
++ p.register_reference(ref)
++ return p
++a,b=map(load,(old.resolve(),new.resolve()))
++v=np.load(root/'v16_fixture_capture.npz');r=np.load(root/'v12_fixture_capture.npz')
++xs=np.asarray(v['x'],'f4');masks=np.asarray(v['mask'],'i4');ps=np.asarray(v['p'],'i4')
++rng=np.random.default_rng(123)
++N=len(xs);data=[(x,m,p) for x,m,p in zip(xs,masks,ps)]
++for k in range(2048):
++ data.append((xs[k%N],np.array([rng.integers(1,512),rng.integers(1,512)],'i4'),np.array([rng.integers(-1,2),rng.integers(-1,2)],'i4')))
++n=advisers=0;errors=[];elapsed=[0.,0.]
++for m in range(1,10):
++ for k,(x,mask,p) in enumerate(data):
++  x,mask,p=map(np.ascontiguousarray,(x,mask,p))
++  out=[np.empty(790,'f8'),np.empty(790,'f8')]
++  for i,lib in enumerate((a.lib,b.lib)):
++   t=time.perf_counter();assert lib.native_r99_static(m,ptr(x),ptr(mask),ptr(p),ptr(out[i]));elapsed[i]+=time.perf_counter()-t
++  if out[0].tobytes()!=out[1].tobytes():raise AssertionError((m,k,np.max(abs(out[0]-out[1]))))
++  n+=1
++  if m>1:
++   basis=np.ascontiguousarray(out[0][140:618],'f4')
++   # Real R61 basis input coordinates; both authorities receive identical values.
++   other=np.resize(np.asarray(r['features'][k%len(r['features'])],'f4'),322)
++   scores=[np.empty(336,'f4'),np.empty(336,'f4')];valid=[np.empty(336,'u1'),np.empty(336,'u1')]
++   for i,lib in enumerate((a.lib,b.lib)):
++    assert lib.native_advisers(m,k%4,k%2,(k//2)%2,ptr(basis),ptr(other),ptr(scores[i]),ptr(valid[i]))
++   assert scores[0].tobytes()==scores[1].tobytes() and valid[0].tobytes()==valid[1].tobytes(),(m,k)
++   advisers+=1
++ print('family',m,'exact',n,'advisers',advisers,flush=True)
++assert a.lib.native_r99_fallbacks()==b.lib.native_r99_fallbacks()
++print(json.dumps(dict(r99_packets_exact=n,adviser_packets_exact=advisers,original_boundary_fallbacks=a.lib.native_r99_fallbacks(),parent_kernel_seconds=elapsed[0],candidate_kernel_seconds=elapsed[1])),flush=True)
