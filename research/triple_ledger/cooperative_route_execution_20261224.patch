@@ -1,0 +1,525 @@
+--- a/lineage/tl_native_source_routes/source_packet.cpp
++++ b/lineage/tl_native_source_routes/source_packet.cpp
+@@ -11,6 +11,7 @@
+ #include <iostream>
+ using namespace std;
+ using F=float;using L=int64_t;
++#include "../cooperative_route_owner/route_state.hpp"
+ template<int N,int M> using Mat=array<array<F,M>,N>;
+ template<int N,int M> static array<F,M> dot(const F*x,const Mat<N,M>&w) {
+   array<double,M> a{};for(int i=0;i<N;i++)for(int j=0;j<M;j++)a[j]+=double(x[i])*w[i][j];
+@@ -28,7 +29,7 @@
+ struct Path{Mat<161,8> p;Mat<161,1> e;};
+ struct Head99{Mat<239,2> corr;Mat<318,4> direct;Mat<239,2> actual;Mat<239,1> virt;Mat<318,4> pdirect;Mat<239,2> pactual;Mat<239,1> pvirt;};
+ struct Split{int feature,left,right;double threshold;};
+-struct Tree{vector<Split> splits;vector<double> leaf;double eval(const F*x,bool&uncertain)const{int k=splits.empty()?-1:0;while(k>=0){auto&s=splits[k];if(abs(double(x[s.feature])-s.threshold)<=5e-6)uncertain=true;k=x[s.feature]<=s.threshold?s.left:s.right;}return leaf[-k-1];}};
++struct Tree{vector<Split> splits;vector<double> leaf;};
+ struct Month{R61Side a[2][2];Path path[2];Head99 h[2][2];vector<Tree> trees[2][2];};
+ struct Bank{Mat<158,48> projection;array<F,48> phase;Month m[10];};
+ static Bank bank;static bool loaded=false;
+@@ -38,7 +39,7 @@
+  ifstream f(path,ios::binary);uint32_t magic;read(f,magic);if(magic!=0x53524333) return 0;
+  read(f,bank.projection);read(f,bank.phase);
+  for(int m=2;m<=9;m++){auto&b=bank.m[m];for(auto&mode:b.a)for(auto&s:mode)read(f,s);for(auto&s:b.path)read(f,s);
+- for(int mode=0;mode<2;mode++)for(int side=0;side<2;side++){read(f,b.h[mode][side]);uint32_t n;read(f,n);if(n>10000){cerr<<"bad tree count "<<m<<" "<<mode<<" "<<side<<" "<<n<<" "<<f.tellg()<<"\n";return 0;};auto&trees=b.trees[mode][side];trees.clear();trees.resize(n);for(auto&t:trees){uint32_t ns;read(f,ns);if(ns>10000){cerr<<"bad split "<<ns<<" "<<f.tellg()<<"\n";return 0;};t.splits.resize(ns);t.leaf.resize(ns+1);for(auto&s:t.splits){read(f,s.feature);read(f,s.left);read(f,s.right);read(f,s.threshold);if(s.feature<0||s.feature>=318||s.left>=int(ns)||s.right>=int(ns)||s.left<-int(ns+1)||s.right<-int(ns+1)){cerr<<"bad split ref "<<m<<" "<<mode<<" "<<side<<" "<<ns<<" "<<s.feature<<" "<<s.left<<" "<<s.right<<" "<<f.tellg()<<"\n";return 0;};}read(f,t.leaf.data(),t.leaf.size()*sizeof(double));}}}
++ for(int mode=0;mode<2;mode++)for(int side=0;side<2;side++){read(f,b.h[mode][side]);if(!route_state::finite(b.h[mode][side].direct)||!route_state::finite(b.h[mode][side].pdirect))return 0;uint32_t n;read(f,n);if(n>10000){cerr<<"bad tree count "<<m<<" "<<mode<<" "<<side<<" "<<n<<" "<<f.tellg()<<"\n";return 0;};auto&trees=b.trees[mode][side];trees.clear();trees.resize(n);for(auto&t:trees){uint32_t ns;read(f,ns);if(ns>10000){cerr<<"bad split "<<ns<<" "<<f.tellg()<<"\n";return 0;};t.splits.resize(ns);t.leaf.resize(ns+1);for(auto&s:t.splits){read(f,s.feature);read(f,s.left);read(f,s.right);read(f,s.threshold);if(s.feature<0||s.feature>=318||s.left>=int(ns)||s.right>=int(ns)||s.left<-int(ns+1)||s.right<-int(ns+1)){cerr<<"bad split ref "<<m<<" "<<mode<<" "<<side<<" "<<ns<<" "<<s.feature<<" "<<s.left<<" "<<s.right<<" "<<f.tellg()<<"\n";return 0;};}read(f,t.leaf.data(),t.leaf.size()*sizeof(double));}}}
+  if(f.peek()!=EOF){cerr<<"trailing "<<f.tellg()<<"\n";return 0;};loaded=true;return 1;
+  }catch(const exception&e){cerr<<e.what()<<"\n";loaded=false;return 0;}}
+ static void basis61(const F*dc,const F*x,int g,int s,F*z){F w[60];copy_n(x,60,w);if(s){for(int h=0;h<4;h++){int j=h*12;swap(w[j],w[j+1]);F a=w[j+3];w[j+3]=-w[j+4];w[j+4]=-a;swap(w[j+8],w[j+9]);w[j+2]*=-1;w[j+10]*=-1;}for(int j:{51,53,54,58,59})w[j]*=-1;swap(w[53],w[54]);}
+@@ -57,7 +58,6 @@
+  for(int a:{s,1-s}){int k=mask[a]&255;if(k>=128)k-=256;for(int j=0;j<9;j++)z[i++]=(k>>j)&1;}
+  auto h=dot_tail<158,48,140>(z+1,bank.projection,prefix);for(int j=0;j<48;j++)z[i++]=cos(h[j]+bank.phase[j]);F sg=s?-1:1;
+  for(int part=0;part<4;part++)for(int k=0;k<8;k++){int j=4+17*k;z[i++]=part==0?u[j+s]*u[j+4+s]*sg:part==1?u[j+8]*u[j+9]*sg:part==2?u[j+11]*u[j+13]:u[j+s]*u[j+12]*sg;}}
+-static void statefeat(const F*b,int st,F*z){copy_n(b,239,z);fill(z+239,z+318,0);z[239+st]=1;int n=st==6?2:st/3;int cols[]={1,2,5,6,8,9,10,12,15,17,22,23,26,27,30,38,40,45,54,72,89,104,121,138};for(int j=0;j<24;j++)z[246+24*n+j]=b[cols[j]];}
+ static F quality99(const array<F,4>&v,F rt){return v[0]+4*(v[1]-rt*v[2])-.15f*v[3];}
+ using BasisFallback=int(*)(const F*,const int32_t*,F*);
+ static BasisFallback original99=nullptr;static uint64_t packet_calls=0,packet_fallbacks=0;
+@@ -65,14 +65,17 @@
+ extern "C" uint64_t native_r99_calls(){return packet_calls;}
+ extern "C" uint64_t native_r99_fallbacks(){return packet_fallbacks;}
+ static bool r99_heads(int m,const F z[2][239],const int32_t*p,double*out,bool guard){
+- F f[2][7][318];bool uncertain=false;
+- for(int s=0;s<2;s++){copy_n(z[s],239,out+140+239*s);if(m>1)for(int st=0;st<7;st++)statefeat(z[s],st,f[s][st]);}
++ for(int s=0;s<2;s++)copy_n(z[s],239,out+140+239*s);
+  fill(out+618,out+790,0.);if(m==1)return false;auto&b=bank.m[m];
+  for(int mode=0;mode<2;mode++){F rt=mode?.805011f:.8413f;double*q=out+618+86*mode;for(int s=0;s<2;s++){auto&h=b.h[mode][s];auto c=dot<239,2>(z[s],h.corr);q[s]=c[0]+3*c[1];auto ac=dot<239,2>(z[s],h.actual),ap=dot<239,2>(z[s],h.pactual);F vi=cp(dot<239,1>(z[s],h.virt)[0]),vp=cp(dot<239,1>(z[s],h.pvirt)[0]);
+- array<double,4>direct_prefix{};if(p[mode]<0)direct_prefix=dot_prefix<318,4,239>(z[s],h.direct);
+- const auto pdirect_prefix=dot_prefix<318,4,239>(z[s],h.pdirect);
+- for(int st=0;st<7;st++){int i=2*st+s;if(p[mode]<0){auto g=dot_tail<318,4,239>(f[s][st],h.direct,direct_prefix);F quality=quality99(g,rt);q[2+i]=quality;double tree=0;for(auto&t:b.trees[mode][s]){tree+=t.eval(f[s][st],uncertain);if(guard&&uncertain)return true;}q[16+i]=F(tree);q[30+i]=quality+.30f*(cp(ac[1])-rt)+.12f*cp(ac[0],-2,8)+.25f*(vi-.5f);q[44+i]=g[0]+.3f*(g[1]-rt*g[2])-.1f*g[3];}
+- auto g=dot_tail<318,4,239>(f[s][st],h.pdirect,pdirect_prefix);q[58+i]=quality99(g,rt)+.25f*(cp(ap[1])-rt)+.10f*cp(ap[0],-2,8)+.20f*(vp-.5f);q[72+i]=g[0]+.25f*(g[1]-rt*g[2])-.15f*g[3];}}}
++ std::array<std::array<F,4>,7>direct{};double tree[7]{};
++ if(p[mode]<0){
++  direct=route_state::project(z[s],h.direct,dot_prefix<318,4,239>(z[s],h.direct));
++  for(auto&t:b.trees[mode][s])if(!route_state::accumulate(t,z[s],tree,127,t.splits.empty()?-1:0,guard))return true;
++ }
++ const auto pdirect=route_state::project(z[s],h.pdirect,dot_prefix<318,4,239>(z[s],h.pdirect));
++ for(int st=0;st<7;st++){int i=2*st+s;if(p[mode]<0){auto g=direct[st];F quality=quality99(g,rt);q[2+i]=quality;q[16+i]=F(tree[st]);q[30+i]=quality+.30f*(cp(ac[1])-rt)+.12f*cp(ac[0],-2,8)+.25f*(vi-.5f);q[44+i]=g[0]+.3f*(g[1]-rt*g[2])-.1f*g[3];}
++ auto g=pdirect[st];q[58+i]=quality99(g,rt)+.25f*(cp(ap[1])-rt)+.10f*cp(ap[0],-2,8)+.20f*(vp-.5f);q[72+i]=g[0]+.25f*(g[1]-rt*g[2])-.15f*g[3];}}}
+  return false;}
+ extern "C" int native_r99_static(int m,const F*x,const int32_t*mask,const int32_t*p,double*out){
+  if(!loaded||m<1||m>9||mask[0]<0||mask[1]<0||mask[0]>511||mask[1]>511||!(mask[0]|mask[1])||p[0]<-1||p[0]>1||p[1]<-1||p[1]>1)return 0;
+@@ -104,15 +107,14 @@
+ struct Adviser99{Mat<318,4> direct;Mat<239,2> actual;Mat<239,1> virt;};
+ struct AdviserLoss{Adviser99 h[2];R61Side a[2];};
+ static AdviserLoss loss;static bool loss_loaded=false;
+-extern "C" int adviser_loss_load(const char*path){loss_loaded=false;try{ifstream f(path,ios::binary);read(f,loss);if(f.peek()!=EOF)return 0;loss_loaded=true;return 1;}catch(...){return 0;}}
++extern "C" int adviser_loss_load(const char*path){loss_loaded=false;try{ifstream f(path,ios::binary);read(f,loss);if(f.peek()!=EOF)return 0;for(auto&h:loss.h)if(!route_state::finite(h.direct))return 0;loss_loaded=true;return 1;}catch(...){return 0;}}
+ extern "C" int native_advisers(int m,int group,int available,int eligible,const F*b99,const F*b61,F*out,uint8_t*valid){
+  if(!loaded||m<2||m>9||(available&&(group<0||group>3))||(eligible&&!loss_loaded))return 0;
+  fill(out,out+3*2*56,0.f);fill(valid,valid+3*2*56,0);
+- F f[2][7][318];for(int s=0;s<2;s++)for(int st=0;st<7;st++)statefeat(b99+s*239,st,f[s][st]);
+  for(int isloss=0;isloss<=eligible;isloss++){
+  array<F,5> pr[2],loc[2];array<F,3> ap[2];F vp[2];
+  for(int s=0;s<2;s++){const F*b=b99+s*239;const F*c=b61+s*161;auto& h=bank.m[m].h[1][s];auto& a=isloss?loss.a[s]:bank.m[m].a[1][s];auto& lh=loss.h[s];
+- auto ac=dot<239,2>(b,isloss?lh.actual:h.pactual);F vi=cp(dot<239,1>(b,isloss?lh.virt:h.pvirt)[0]);F d[28],score[7];const auto&w=isloss?lh.direct:h.pdirect;const auto prefix=dot_prefix<318,4,239>(b,w);for(int st=0;st<7;st++){auto z=dot_tail<318,4,239>(f[s][st],w,prefix);copy(z.begin(),z.end(),d+4*st);score[st]=quality99(z,.805011f)+.25f*(cp(ac[1])-.805011f)+.10f*cp(ac[0],-2,8)+.20f*(vi-.5f);}
++ auto ac=dot<239,2>(b,isloss?lh.actual:h.pactual);F vi=cp(dot<239,1>(b,isloss?lh.virt:h.pvirt)[0]);F d[28],score[7];const auto&w=isloss?lh.direct:h.pdirect;const auto projections=route_state::project(b,w,dot_prefix<318,4,239>(b,w));for(int st=0;st<7;st++){auto z=projections[st];copy(z.begin(),z.end(),d+4*st);score[st]=quality99(z,.805011f)+.25f*(cp(ac[1])-.805011f)+.10f*cp(ac[0],-2,8)+.20f*(vi-.5f);}
+  if(available){pr[s]=dot<161,5>(c,a.probe);loc[s]=dot<161,5>(c,a.local[group]);for(int j=0;j<5;j++)loc[s][j]=.45f*pr[s][j]+.55f*loc[s][j];ap[s]=dot<161,3>(c,a.actual);vp[s]=cp(dot<161,1>(c,a.virt)[0]);}
+  for(int book=isloss?2:0;book<=(isloss?2:1);book++){F*q=out+(2*book+s)*56;uint8_t*v=valid+(2*book+s)*56;
+  auto put=[&](int i,const F*x,int n){copy_n(x,n,q+i);fill(v+i,v+i+n,1);};
+--- a/lineage/reciprocal/rolling_broad_path.hpp
++++ b/lineage/reciprocal/rolling_broad_path.hpp
+@@ -63,26 +63,31 @@
+   }
+  }
+ };
+-// One circular dyadic path owner. Every used market increment is evaluated at
+-// most once while inside the 1,024-increment horizon. Complete nodes are
+-// composed from received children; sorted bid/ask ranks remain exact and
+-// separate (current thresholds must never be cached as a model result).
+-// All slots and rank storage are fixed; no historical tape/vector is copied.
++// Cache aligned blocks, not individual increments. Each block is materialized
++// only when a decision consumes it; short unaligned edges are calculated once.
++// Rank checks are unnecessary beyond the largest V9 occupancy window (512).
++#ifndef TL_BROAD_BLOCK_LOG2
++#define TL_BROAD_BLOCK_LOG2 2
++#endif
+ struct Owner{TransitionOwner transition;
+- static constexpr int Levels=11,N=1024;
++ static constexpr int Base=TL_BROAD_BLOCK_LOG2,Block=1<<Base,Levels=11-Base,N=1024,Leaves=N/Block;
+  struct Node{int64_t start=-1;Path path;};
+- array<Node,2*N-1> nodes{};
++ array<Node,2*Leaves-1> nodes{};
+  array<int32_t,Levels*N> bid{},ask{};
+  uint64_t raw=0,builds=0,hits=0,queries=0,deliveries=0;
+  static int slot(int64_t l,int k){return int((l>>k)&((N>>k)-1));}
+- static int index(int64_t l,int k){return 2*N-(2*N>>k)+slot(l,k);}
+- static int rankindex(int64_t l,int k){return k*N+(slot(l,k)<<k);}
++ static int index(int64_t l,int k){return 2*Leaves-(2*Leaves>>(k-Base))+slot(l,k);}
++ static int rankindex(int64_t l,int k){return (k-Base)*N+(slot(l,k)<<k);}
+  const Path& node(const Q*data,int64_t l,int k){
+   auto&z=nodes[index(l,k)];if(z.start==l){++hits;return z.path;}
+   int at=rankindex(l,k),len=1<<k;
+-  if(k==0){
+-   auto y=data[l+1];z.path=Path::one(data[l],y,l,y);z.path.b.occ=z.path.a.occ=0;
+-   bid[at]=y.b;ask[at]=y.a;++raw;
++  if(k==Base){
++   auto y=data[l+1];z.path=Path::one(data[l],y,l,y);
++   bid[at]=y.b;ask[at]=y.a;
++   for(int j=1;j<Block;++j){auto x=data[l+j],next=data[l+j+1];z.path.append(x,next,l+j,next);bid[at+j]=next.b;ask[at+j]=next.a;}
++   z.path.b.occ=z.path.a.occ=0;
++   if constexpr(Block>1){sort(bid.begin()+at,bid.begin()+at+Block);sort(ask.begin()+at,ask.begin()+at+Block);}
++   raw+=Block;
+   }else{
+    int h=len/2;const Path&x=node(data,l,k-1);const Path&y=node(data,l+h,k-1);
+    z.path=Path::join(x,y);
+@@ -93,14 +98,19 @@
+   }
+   z.start=l;return z.path;
+  }
+- Path segment(const Q*data,int64_t l,int64_t end,Q cur){
++ Path segment(const Q*data,int64_t l,int64_t end,Q cur,bool rank){
+   Path z;
+   while(l<end){
++   if((l&(Block-1))||end-l<Block){
++    const auto stop=min(end,(l+Block)&~int64_t(Block-1));Path p;
++    for(;l<stop;++l){p.append(data[l],data[l+1],l,cur);++raw;}
++    z=Path::join(z,p);++deliveries;continue;
++   }
+    int k=63-__builtin_clzll((unsigned long long)(end-l));
+-   if(l)k=min(k,__builtin_ctzll((unsigned long long)l));
+-   int len=1<<k,at=rankindex(l,k);Path p=node(data,l,k);
+-   p.b.occ=(bid.begin()+at+len)-lower_bound(bid.begin()+at,bid.begin()+at+len,cur.b);
+-   p.a.occ=upper_bound(ask.begin()+at,ask.begin()+at+len,cur.a)-(ask.begin()+at);
++   if(l)k=min(k,__builtin_ctzll((unsigned long long)l));int len=1<<k,at=rankindex(l,k);
++   Path p=node(data,l,k);
++   if(rank){p.b.occ=(bid.begin()+at+len)-lower_bound(bid.begin()+at,bid.begin()+at+len,cur.b);
++   p.a.occ=upper_bound(ask.begin()+at,ask.begin()+at+len,cur.a)-(ask.begin()+at);}
+    z=Path::join(z,p);l+=len;++deliveries;
+   }
+   return z;
+@@ -125,7 +135,7 @@
+  void features(const Q*data,int64_t base,int64_t i,float*v8,float*v9,float*v10,float*v11trans){
+   ++queries;transition.features(data,base,i,v11trans);Q cur=data[i];Path p;int64_t end=i;
+   for(int n:{8,16,32,64,128,256,512,1024}){
+-   auto l=max(base,i-n);p=Path::join(segment(data,l,end,cur),p);end=l;
++   auto l=max(base,i-n);p=Path::join(segment(data,l,end,cur,n<=512),p);end=l;
+    if(!p.n){p.b.lo=p.b.hi=cur.b;p.a.lo=p.a.hi=cur.a;p.b.ilo=p.b.ihi=p.a.ilo=p.a.ihi=i;p.lo=p.hi=mid(cur);}
+    if(n==8||n==32||n==128||n==512)emit89(p,cur,data[l],i,l,v8,v9);else emit10(p,cur,data[l],i,l,v10);
+ 
+--- a/lineage/native_source_graph/graph.cpp
++++ b/lineage/native_source_graph/graph.cpp
+@@ -115,15 +115,15 @@
+ static Prepared19 prepared19[10];
+ extern "C" int graph19(int m,int origin,int d,int k,int64_t dt,int64_t decision,int64_t t,int pop,int eligible,const int32_t*p,const float*x,double*out,int32_t*pol,float*pri){try{
+  ++calls[0];if(m<1||m>9)throw runtime_error("19 family");auto&prepared=prepared19[m];prepared.bind(m);if(k==0){Origin19 a{};a.time=dt;double ang=double(dt)/86400000.*2.*acos(-1.);a.sin_time=sin(ang);a.cos_time=cos(ang);copy_n(x,72,a.x.data());fill_n(&a.gate[0][0][0][0],16,NaN);if(!origin19.emplace(origin,a).second)throw runtime_error("19 origin");}
+- auto&a=origin19.at(origin);auto&gate=a.gate;
++ auto&a=origin19.at(origin);auto&gate=a.gate;const bool any=p[0]>=0||p[1]>=0;
+  float raw[78],b[122],heads[24],sc[6][2],pair[216],pb[294],ph[16],ps[2][2];
+  copy_n(x,72,raw);for(int j=0;j<4;j++)raw[72+j]=j==pop;if(a.time!=dt)throw runtime_error("19 anchor time");raw[76]=a.sin_time;raw[77]=a.cos_time;
+  fill_n(b,122,NaN);fill_n(heads,24,NaN);fill_n(&sc[0][0],12,NaN);fill_n(pair,216,NaN);fill_n(pb,294,NaN);fill_n(ph,16,NaN);fill_n(&ps[0][0],4,NaN);
+- if(k){copy_n(a.x.data(),72,pair);copy_n(x,72,pair+72);for(int j=0;j<72;j++)pair[144+j]=x[j]-a.x[j];}
+- if(m>=2){auto&stage=prepared.stage[k];stage.b.eval(raw,b);stage.heads.eval(b,heads);++packed_head_evals;
++ if(k&&(out||any)){copy_n(a.x.data(),72,pair);copy_n(x,72,pair+72);for(int j=0;j<72;j++)pair[144+j]=x[j]-a.x[j];}
++ if(m>=2&&(out||k<2||any)){auto&stage=prepared.stage[k];stage.b.eval(raw,b);stage.heads.eval(b,heads);++packed_head_evals;
+   for(int s=0;s<2;s++){float*g=heads+12*s;
+    sc[0][s]=g[0]+.12f*g[1];sc[1][s]=.5f*g[4]+.3f*g[5]+.2f*(g[6]+g[7]);sc[2][s]=.65f*g[2]+.25f*g[3]+.1f*g[11];sc[3][s]=.55f*g[0]+.20f*g[3]+.15f*g[10]+.10f*g[8];sc[4][s]=g[1]+3.f*g[0];sc[5][s]=g[0];}
+-  if(k){stage.p.eval(pair,pb,true);stage.pair.eval(pb,ph);++packed_head_evals;for(int s=0;s<2;s++){float*g=ph+8*s;ps[0][s]=g[0]+.18f*g[1];ps[1][s]=g[6]+.12f*g[7];}}
++  if(k&&(out||any)){stage.p.eval(pair,pb,true);stage.pair.eval(pb,ph);++packed_head_evals;for(int s=0;s<2;s++){float*g=ph+8*s;ps[0][s]=g[0]+.18f*g[1];ps[1][s]=g[6]+.12f*g[7];}}
+  }
+  if(!k&&m>=3)for(int md=0;md<2;md++)if(p[md]>=0)for(int j=0;j<2;j++){auto&g=prepared.gate[md][j];float v[122];g.b[0].eval(raw,v);if(g.shared){g.pack.eval(v,&gate[md][j][0][0]);++shared_basis_reuses;++packed_head_evals;}else{dot(v,122,*g.w[0],2,gate[md][j][0]);g.b[1].eval(raw,v);dot(v,122,*g.w[1],2,gate[md][j][1]);}}
+  fill_n(pol,48,-1);fill_n(pri,48,1.f);
+@@ -166,13 +166,13 @@
+  float raw[156],head[3][2][5],sc[3][2]{},full[2]{},gate[2][2],praw[188],ph[3][2][5],ps[3][2],pd[2][2][2],ds[2][2];
+  copy_n(x,72,raw);copy_n(reg,84,raw+72);
+  fill_n(&head[0][0][0],30,NaN);fill_n(&gate[0][0],4,NaN);fill_n(praw,188,NaN);fill_n(&ph[0][0][0],30,NaN);fill_n(&ps[0][0],6,NaN);fill_n(&pd[0][0][0],8,NaN);fill_n(&ds[0][0],4,NaN);
+- if(m>=2)for(int c=0;c<3;c++){prepared.stage[k][c].eval(raw+(c==1?36:0),head[c][0],head[c][1]);for(int s=0;s<2;s++){auto*g=head[c][s];sc[c][s]=g[0]+.15f*g[1]+.25f*g[2]+.2f*g[4];if(c==2)full[s]=g[1]+3.f*g[0];}}
+- bool any=p[0]>=0||p[1]>=0;
+- if(k<2&&any)for(int md=0;md<2;md++){if(m>=3)prepared.gate[md][k].eval(raw,gate[md]);else fill_n(gate[md],2,0);}
++ const bool any=p[0]>=0||p[1]>=0;
++ if(m>=2&&(out||!k||any))for(int c=(out||!k?0:2);c<3;c++){prepared.stage[k][c].eval(raw+(c==1?36:0),head[c][0],head[c][1]);for(int s=0;s<2;s++){auto*g=head[c][s];sc[c][s]=g[0]+.15f*g[1]+.25f*g[2]+.2f*g[4];if(c==2)full[s]=g[1]+3.f*g[0];}}
++ if(k<2&&any)for(int md=0;md<2;md++)if(out||(p[md]>=0&&(!k||st[md]==1))){if(m>=3)prepared.gate[md][k].eval(raw,gate[md]);else fill_n(gate[md],2,0);}
+  if(!k){copy_n(px,104,praw);copy_n(reg,84,praw+104);
+   if(any){fill_n(&ps[0][0],6,0);fill_n(&ds[0][0],4,0);
+    if(m>=2){for(int c=0;c<3;c++){prepared.score[c].eval(praw+(c==1?72:0),ph[c][0],ph[c][1]);for(int s=0;s<2;s++){float*g=ph[c][s];ps[c][s]=g[0]+.15f*g[1]+.25f*g[2]+.2f*g[4];}}
+-    for(int md=0;md<2;md++){prepared.direct[md].eval(praw,pd[md][0],pd[md][1]);for(int s=0;s<2;s++){float*g=pd[md][s];ds[md][s]=g[0]+.3f*g[1];}}
++    for(int md=0;md<2;md++)if(out||p[md]>=0){prepared.direct[md].eval(praw,pd[md][0],pd[md][1]);for(int s=0;s<2;s++){float*g=pd[md][s];ds[md][s]=g[0]+.3f*g[1];}}
+    }
+   }
+  }
+--- /dev/null
++++ b/lineage/cooperative_route_owner/README.md
+@@ -0,0 +1,75 @@
++# Cooperative V16 route, bounded broad path and paired execution owner
++
++This research candidate descends from the accepted 23,844.550547 QPS
++checkpoint (Git 30b8354ee9a53bb385b023925f5d789052146e22, archive SHA-256
++a7efc15a1961f92dc34e2c00e43d7c17aa4921003471fc1085ab0afbb3615da8).
++It keeps the full specialist plane, immutable bank weights, separate Actual,
++Max Profit and Max Loss evidence, separate corrective execution authority,
++chronological event ordering, R03 governor and 120,000-ms/1,200-quote ledger
++limits. No fitting, calendar selection, opportunity filtering or live promotion.
++
++## Seven-state inference
++The original 318-coordinate dense vector is 239 common coordinates, a
++seven-coordinate one-hot selector, and three 24-coordinate groups of which
++only one is active. Instead of materializing fourteen dense vectors and
++performing the original zero products, the owner computes each shared
++24-coordinate product once per group and adds it to all authorized state
++accumulators in original coordinate order. Every route retains its own
++one-hot coefficient, state score, directional and economic authority. The
++original conditional tree heads traverse common prefixes once: each
++state-sensitive split partitions the seven-state mask into its active and
++zero-coordinate sets. Each actual traversal threshold and guard is unchanged.
++Every state accumulates leaf values in original tree order, so the nonlinear
++rounding fallback remains exact. Nonfinite frozen projection weights fail
++closed on load. The resident input bank is unchanged.
++
++## V8–V10 broad path
++The geometric owner is a fixed dyadic directory with four-increment leaves
++rather than one-increment leaves. Complete blocks retain exact merged path
++moments and bid/ask ranks. Short unaligned edges are calculated directly; each
++edge covers at most three increments before the aligned blocks. No raw
++history or replay-length-sized state is stored. Only intervals contributing
++to the V9 occupancy coordinates perform rank searches; the 512-to-1024
++extension is V10-only. The 270,240-byte owner replaces 876,448 bytes.
++More short edge arithmetic is deliberately traded for fewer large node
++constructions and a smaller working set. This is not a claim that all raw
++increment visits fall; the before/after counters are retained outside the
++runtime in the QC receipt.
++
++## Demand-authorized V19/V20 inference
++Operational V20 delayed evidence still reaches every eligible policy, and all
++stage-2 economic/directional authority is retained when a parent is active.
++The two origin-only heads are not evaluated on delayed stages, because no
++delayed policy reads them. Delayed no-parent V20 stages have no consumer for
++the remaining stage score. V19 retains its stage-1 unparented rescue and all
++parented stages, but does not compute unused pair geometry for unparented
++stages or stage-2 unparented heads. Gate and direct heads are evaluated only
++if the corresponding mode can use them. A full feature-output request
++(offline training or QC) retains all original computations and packet bytes.
++All source event counts, stage clocks, admission slots and adaptive passage
++evidence remain unchanged; no opportunity is filtered.
++
++## Paired native expiry and account transitions
++The earliest retained front in each group determines its next market-clock
++expiry deadline. Evidence insertion invalidates only the relevant group's
++deadline; identical chronological expiration is performed at the original
++frontier. Empty/unchanged groups do not poll every book each quote. An
++unchanged flat account has an idempotent marked equity/margin and extrema;
++only a new balance or an open position requires a new mark. Trusted pair
++transition pointers are attached during identity binding, rather than
++rewritten on every quote. Legacy non-identity pairing retains its original
++bind. The separate actual/corrective policy, loss evidence, lifecycle and
++learning-fork paths are not merged.
++
++## Reproduction
++After installing the exact runtime dependencies, use
++`python lineage/cooperative_route_owner/build.py /protected/runtime /fresh/private/build`.
++It generates the direct-context native pair in a private symlink/copy overlay,
++runs the exact source transformation, rebuilds the route and both broad
++artifacts, and reseals the authorized catalog and manifest. The protected
++runtime and parent bundle are never modified. Clang Python 19.1.7 is required
++for the isolated code generator, not trading runtime. Use the existing
++`restore_and_run.py` for operational and external training-stream validation.
++The receipt defines whether this candidate may supersede the parent;
++an unpromoted candidate is not the accepted checkpoint. Profitability,
++walk-forward survivability and MT5 qualification require independent tests.
+--- /dev/null
++++ b/lineage/cooperative_route_owner/bench_path.cpp
+@@ -0,0 +1,19 @@
++#include "clean_geometry.hpp"
++#include "rolling_broad_path.hpp"
++#include <cstring>
++#include <random>
++static uint64_t path_digest=14695981039346656037ULL;
++void run(const Q*q,int count,bool tape){
++ rolling_broad::Owner owner;
++ auto t=chrono::steady_clock::now();uint64_t queries=0;
++ for(int i=0;i<count;++i){
++  // Exercise irregular authorized suffixes and all 1024 horizons.
++  if(i>2048&&i%11!=0&&i%37!=0)continue;
++  int base=i<2000?0:max(0,i-(i%17==0?193:1024+i%500));
++  float f[246]{};owner.features(q,base,i,f,f+72,f+136,f+196);
++  for(auto v:f){uint32_t x;memcpy(&x,&v,4);path_digest=(path_digest^x)*1099511628211ULL;}
++  ++queries;
++ }
++ printf("cases=%llu digest=%llu bytes=%zu raw=%llu builds=%llu hits=%llu deliveries=%llu seconds=%.6f\n",(unsigned long long)queries,(unsigned long long)path_digest,sizeof(owner),(unsigned long long)owner.raw,(unsigned long long)owner.builds,(unsigned long long)owner.hits,(unsigned long long)owner.deliveries,chrono::duration<double>(chrono::steady_clock::now()-t).count());
++}
++int main(int argc,char**argv){Tape t(argv[1]);run(t.q+5015135,450000,true);vector<Q>q(60000);mt19937 r(7);q[0]={1789967276548,300000,300003};for(int i=1;i<int(q.size());i++){auto x=q[i-1];x.t+=i%2000==0?130000:i%501==0?2345:i%17==0?0:r()%250;x.b+=int(r()%21)-10;x.a=x.b+r()%10;q[i]=x;}run(q.data(),q.size(),false);}
+--- /dev/null
++++ b/lineage/cooperative_route_owner/build.py
+@@ -0,0 +1,26 @@
++"""Build only modified native owners; the protected runtime is read-only."""
++from pathlib import Path
++import argparse,shutil,subprocess,sys
++P=Path
++p=argparse.ArgumentParser();p.add_argument('runtime',type=P);p.add_argument('work',type=P);p.add_argument('--clang-library',default='/usr/lib/llvm-19/lib/libclang-19.so.1');a=p.parse_args()
++b=P(__file__).resolve().parents[2];l=b/'lineage';r=a.runtime.resolve();w=a.work.resolve()
++if not r.is_dir() or w.exists() or r==w or r in w.parents or b==w or b in w.parents:raise RuntimeError('fresh isolated build work required')
++w.mkdir();pair=w/'pair';pair.mkdir();over=w/'overlay'
++def run(*args):subprocess.run([str(x) for x in args],check=True)
++run('cp','-as',str(r)+'/.',pair)
++run(sys.executable,l/'single_execution_owner/install_owner.py',r,over)
++run(sys.executable,l/'whole_engine_bounded/install_pair_memory.py',over)
++for f in over.rglob('*'):
++ if f.is_file():
++  q=pair/f.relative_to(over);q.parent.mkdir(parents=True,exist_ok=True)
++  if q.is_symlink():q.unlink()
++  shutil.copy2(f,q)
++run(sys.executable,l/'native_trailing/build.py',pair,'--prepare-only')
++run(sys.executable,l/'context_owner/rewrite_context.py',pair,'--clang-library',a.clang_library)
++run(sys.executable,l/'cooperative_route_owner/install_execution.py',pair/'generated/engine.cpp')
++run('bash',l/'context_owner/compile_generated.sh',pair,b/'execution/engine_native_trailing_owner.so')
++run('g++','-O3','-std=c++17','-fPIC','-shared','-ffp-contract=off','-I'+str(r),l/'tl_native_source_routes/source_packet.cpp','-o',l/'tl_native_source_routes/source_packet.so')
++run('g++','-O3','-ffp-contract=off','-std=c++17','-shared','-fPIC',l/'native_source_graph/graph.cpp',l/'native_source_graph/v18_memory_bounded.cpp',l/'native_source_graph/v18_finite.cpp','-o',l/'native_source_graph/source_graph.so')
++run(sys.executable,l/'single_execution_owner/build_owner.py')
++run(sys.executable,l/'single_execution_owner/build_owner.py','--training-only')
++run(sys.executable,l/'cooperative_route_owner/seal.py')
+--- /dev/null
++++ b/lineage/cooperative_route_owner/install_execution.py
+@@ -0,0 +1,51 @@
++"""Optimize native paired owner after its isolated direct-context generation."""
++from pathlib import Path
++import sys
++p=Path(sys.argv[1]);s=p.read_text()
++def replace(a,b):
++ global s
++ assert s.count(a)==1,(a,s.count(a))
++ s=s.replace(a,b)
++replace('struct ReplayState {','''struct ReplayState {
++ // Market-clock expiry scheduled by the oldest resident record. A producer
++ // invalidates the deadline at delivery; no historical copy or periodic reset.
++ int64_t hft_books_due=INT64_MIN,protection_books_due=INT64_MIN;
++ bool flat_mark_valid=false;double flat_mark_balance=0.;
++ template<class Books>static void retire_books(Books&books,int64_t now,int64_t&due){
++  for(auto&b:books){
++   while(!b.empty()&&now-b.front().t>120000)b.pop_front();
++   if(!b.empty())due=std::min(due,b.front().t+120001);
++  }
++ }
++''')
++replace('st=*state_in;','st=*state_in;flat_mark_valid=false;hft_books_due=protection_books_due=INT64_MIN;')
++replace('auto mark_equity=[&](int j){double eq=st.bal,margin=0;', '''auto mark_equity=[&](int j){
++  if(open.empty()&&flat_mark_valid&&flat_mark_balance==st.bal)return std::pair<double,double>(st.bal,0.);
++  flat_mark_valid=open.empty();flat_mark_balance=st.bal;
++  double eq=st.bal,margin=0;''')
++replace('if(hft_source){auto now=q[j].t;for(auto*bs:{&hold.actual,&hold.correct})for(auto&b:*bs)while(!b.empty()&&now-b.front().t>120000)b.pop_front();for(auto*bs:{&actual,&correct})for(auto&b:*bs)while(!b.empty()&&now-b.front().t>120000)b.pop_front();}', '''if(hft_source&&q[j].t>=hft_books_due){
++   const auto now=q[j].t;hft_books_due=INT64_MAX;
++   retire_books(hold.actual,now,hft_books_due);retire_books(hold.correct,now,hft_books_due);
++   retire_books(actual,now,hft_books_due);retire_books(correct,now,hft_books_due);
++  }''')
++replace('}hold.observe(q,j);','''}
++  if(!hold.pa.empty()||(!hold.pc.empty()&&j>0&&hold.due(q[j-1].t)))hft_books_due=INT64_MIN;
++  hold.observe(q,j);''')
++replace('for(auto&r:pend_ca)ca[r.side].push_back(r);','if(!pend_ca.empty()||!pend_cc.empty())protection_books_due=INT64_MIN;for(auto&r:pend_ca)ca[r.side].push_back(r);')
++replace('for(auto &r:pend_actual)actual[r.first].push_back(r.second);','if(!pend_actual.empty()||!pend_correct.empty())hft_books_due=INT64_MIN;for(auto &r:pend_actual)actual[r.first].push_back(r.second);')
++replace('for(auto &r:pa)prot_actual[r.first].push_back(r.second);','if(!pa.empty()||!pc.empty())protection_books_due=INT64_MIN;for(auto &r:pa)prot_actual[r.first].push_back(r.second);')
++# Direct context rewriting may change identifiers elsewhere, but these are
++# member-owned books and are not global slots.
++replace('''if(protection_source){
++    for(auto*bs:{&ca,&cc})for(auto&b:*bs)while(!b.empty()&&now-b.front().t>120000)b.pop_front();
++    for(auto*bs:{&prot_actual,&prot_correct})for(auto&b:*bs)while(!b.empty()&&now-b.front().t>120000)b.pop_front();
++  }''','''if(protection_source&&now>=protection_books_due){
++    protection_books_due=INT64_MAX;
++    retire_books(ca,now,protection_books_due);retire_books(cc,now,protection_books_due);
++    retire_books(prot_actual,now,protection_books_due);retire_books(prot_correct,now,protection_books_due);
++  }''')
++binding='''o.dl41.bind_pair_transition(&a.joint_profit,false);a.dl41.bind_pair_transition(&a.joint_profit,true);
++  o.loss_book.bind_pair_transition(&a.joint_loss,false);a.loss_book.bind_pair_transition(&a.joint_loss,true);'''
++replace(binding,'if(o.pair_schedule!=&a.pair_owned_schedule||a.pair_schedule!=&a.pair_owned_schedule){'+binding+'}')
++replace('a.hold.market_peer=&o.hold;', 'a.hold.market_peer=&o.hold;\n  '+binding)
++p.write_text(s)
+--- /dev/null
++++ b/lineage/cooperative_route_owner/route_state.hpp
+@@ -0,0 +1,65 @@
++#pragma once
++// The seven independent route states share an immutable 239-coordinate basis.
++// No dense sparse suffix, repeated feature copy, or repeated common tree path.
++// Preserve the original per-head, per-tree and per-coordinate addition order.
++namespace route_state {
++constexpr int cols[24]={1,2,5,6,8,9,10,12,15,17,22,23,26,27,30,38,40,45,54,72,89,104,121,138};
++constexpr unsigned group_mask[3]={7,56,64};
++template<class W> bool finite(const W&w){
++ for(const auto&row:w)for(auto v:row)if(!std::isfinite(v))return false;
++ return true;
++}
++template<class W> std::array<std::array<float,4>,7> project(const float*b,const W&w,const std::array<double,4>&prefix){
++ std::array<std::array<double,4>,7>a;
++ for(int st=0;st<7;++st)for(int j=0;j<4;++j){
++  // The original accumulation starts at +0; skipped finite zero products
++  // cannot change a nonzero result, and exact cancellation yields +0.
++  a[st][j]=prefix[j]+double(w[239+st][j]);
++ }
++ for(int g=0;g<3;++g){
++  for(int k=0;k<24;++k){
++   const double v=b[cols[k]];
++   for(int j=0;j<4;++j){
++    const double product=v*w[246+24*g+k][j];
++    a[3*g][j]+=product;
++    if(g<2){a[3*g+1][j]+=product;a[3*g+2][j]+=product;}
++   }
++  }
++ }
++ std::array<std::array<float,4>,7>r{};
++ for(int st=0;st<7;++st)for(int j=0;j<4;++j)r[st][j]=float(a[st][j]);
++ return r;
++}
++template<class Tree> bool accumulate(const Tree&t,const float*b,double*out,unsigned mask,int node,bool guard){
++ while(node>=0){
++  const auto&s=t.splits[node];
++  if(s.feature<239){
++   const double v=b[s.feature];
++   if(guard&&std::abs(v-s.threshold)<=5e-6)return false;
++   node=v<=s.threshold?s.left:s.right;continue;
++  }
++  // A state-specific split takes at most TWO different values: one group
++  // of routes has its original active coordinate; all other routes have 0.
++  const int f=s.feature-239;
++  const unsigned active=mask&(f<7?(1u<<f):group_mask[(f-7)/24]);
++  const unsigned zero=mask^active;unsigned left=0;
++  if(active){
++   double v=f<7?1.:b[cols[(f-7)%24]];
++   if(guard&&std::abs(v-s.threshold)<=5e-6)return false;
++   if(v<=s.threshold)left|=active;
++  }
++  if(zero){
++   if(guard&&std::abs(s.threshold)<=5e-6)return false;
++   if(0.<=s.threshold)left|=zero;
++  }
++  const unsigned right=mask^left;
++  if(left&&right){
++   if(!accumulate(t,b,out,left,s.left,guard))return false;
++   mask=right;node=s.right;
++  }else node=left?s.left:s.right;
++ }
++ const double v=t.leaf[-node-1];
++ while(mask){const int st=__builtin_ctz(mask);out[st]+=v;mask&=mask-1;}
++ return true;
++}
++}
+--- /dev/null
++++ b/lineage/cooperative_route_owner/seal.py
+@@ -0,0 +1,34 @@
++from pathlib import Path
++import hashlib,json
++b=Path(__file__).resolve().parents[2]
++def sha(p):
++ with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
++p=b/'manifest.json';m=json.loads(p.read_text());m['checkpoint']='cooperative_route_execution_owner_20261224'
++receipt=b/'receipts/cooperative_route_execution_receipt.json'
++status='research_unpromoted_pending_qc';gates={}
++if receipt.is_file():
++ r=json.loads(receipt.read_text())
++ if r.get('artifact_hashes') and r['artifact_hashes']=={k:sha(b/k) for k in r['artifact_hashes']}:
++  status=r['status'];gates=r['gates']
++m['candidate_status']=status
++m['validation']={'status':status,'promotion':False,'engineering_baseline':status=='research_accepted_speed_behavior_memory_training','walk_forward':'unproven','mt5':'unqualified','full_population':'pending','receipt':str(receipt.relative_to(b)) if receipt.is_file() else None,'gates':gates}
++m['cooperative_route_contract']={'parent_commit':'30b8354ee9a53bb385b023925f5d789052146e22','parent_archive_sha256':'a7efc15a1961f92dc34e2c00e43d7c17aa4921003471fc1085ab0afbb3615da8','target_qps':300000,'intermediate_qps':30000,'trade_ledger_ttl_ms':120000,'quote_cap':1200,'normal_benchmark':550,'weights_changed':False,'fit_called':False,'default_source_plane':'full-pretraining','no_live_promotion':True}
++q=b/'lineage/tl_native_source_routes/MANIFEST.json';v=json.loads(q.read_text())
++v['sha256']['source_packet.cpp']=sha(q.parent/'source_packet.cpp')
++v['sha256']['source_packet.so']=sha(q.parent/'source_packet.so')
++q.write_text(json.dumps(v,indent=2)+'\n')
++cat=b/'lineage/upstream_redesign/owner_catalog.json';c=json.loads(cat.read_text())
++for bank in c['bundles']:
++ if 'engine_native_trailing_owner.so' in bank['runtime_pins']:bank['runtime_pins']['engine_native_trailing_owner.so']=sha(b/'execution/engine_native_trailing_owner.so')
++ for k in bank['lineage_pins']:
++  if k in ('single_execution_owner/owner.so','tl_native_source_routes/source_packet.so'):bank['lineage_pins'][k]=sha(b/'lineage'/k)
++cat.write_text(json.dumps(c,indent=2)+'\n')
++gm=b/'lineage/native_source_graph/MANIFEST.sha256'
++lines=[]
++for line in gm.read_text().splitlines():
++ k=line.split(None,1)[1]
++ if k in ('graph.cpp','source_graph.so'):line=f'{sha(gm.parent/k)}  {k}'
++ lines.append(line)
++gm.write_text('\n'.join(lines)+'\n')
++m['files']={str(f.relative_to(b)):sha(f) for f in sorted(b.rglob('*')) if f.is_file() and f!=p and '__pycache__' not in f.parts}
++p.write_text(json.dumps(m,indent=2)+'\n')
+--- /dev/null
++++ b/lineage/cooperative_route_owner/test_graph_demand.py
+@@ -0,0 +1,36 @@
++"""Native V19/V20 exact policies and independent full training packet oracle."""
++import ctypes as C, itertools,json,sys,time
++from pathlib import Path
++import numpy as np
++P=C.c_void_p;I=C.c_int;L=C.c_int64
++a,b=[Path(x).resolve()/'lineage/native_source_graph' for x in sys.argv[1:3]]
++libs=[C.CDLL(str(p/'source_graph.so')) for p in (a,b)]
++for l,p in zip(libs,(a,b)):
++ l.source_graph_load.argtypes=[C.c_char_p];l.source_graph_load.restype=I
++ assert l.source_graph_load(str(p/'source_graph.bin').encode())
++ for name,extra in [('graph19',1),('graph20',3)]:
++  f=getattr(l,name);f.argtypes=[I,I,I,I,L,L,L,I,I]+[P]*(4+extra);f.restype=I
++ptr=lambda a:a.ctypes.data
++receipt={}
++for full in (True,False):
++ rng=np.random.default_rng(59457)
++ def rf(n):return rng.normal(0,.8,n).astype('f4')
++ fields=packets=0;seconds=[0.,0.]
++ for m in range(1,10):
++  for i in range(180):
++   origin=m*10000+i;dt=1788300000000+i*1000;pop=i%4;pa=np.array(list(itertools.product((-1,0,1),repeat=2))[i%9],'i4')
++   px=rf(104);x=rf(72);reg=rf(84)
++   for k in range(3):
++    x[-8:]=rf(8);reg[-14:]=rf(14)
++    for name,width,npol,extra in [('graph19',854,48,[x]),('graph20',696,40,[x,reg,px])]:
++     hashes=[]
++     for z,l in enumerate(libs):
++      p=np.empty(npol,'i4');pri=np.empty(npol,'f4');out=np.empty(width,'f8') if full else None
++      start=time.perf_counter()
++      assert getattr(l,name)(m,origin,origin+k,k,dt,dt+k*(75 if i%2 else 420),dt+k*420,pop,i%2,ptr(pa),*[ptr(a) for a in extra],ptr(out) if full else None,ptr(p),ptr(pri))
++      seconds[z]+=time.perf_counter()-start
++      hashes.append((p.tobytes(),pri.tobytes(),out.tobytes() if full else None))
++     assert hashes[0]==hashes[1],(name,m,i,k,full)
++     fields+=2*npol+(width if full else 0);packets+=1
++ receipt['full_training' if full else 'operational']={'packets':packets,'exact_fields':fields,'parent_seconds':seconds[0],'candidate_seconds':seconds[1]}
++print(json.dumps(receipt),flush=True)
