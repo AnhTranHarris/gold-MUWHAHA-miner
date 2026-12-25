@@ -1,0 +1,467 @@
+--- /dev/null
++++ b/lineage/broad_demand_owner/test_forest.cpp
+@@ -0,0 +1,30 @@
++#include "clean_geometry.hpp"
++#include "inherited_r123.hpp"
++#include <random>
++#include <cstring>
++#include <chrono>
++uint64_t digest=14695981039346656037ULL;
++void hash_bytes(const void*p,size_t n){auto*b=(const unsigned char*)p;while(n--){digest^=*b++;digest*=1099511628211ULL;}}
++int main(int argc,char**argv){if(argc!=3)return 2;Tape tape(argv[1]);R123Geometry g;vector<array<float,228>>x;std::mt19937 rng(17);for(int i=0;i<90000;i++){g.advance(tape.q[5015135+i]);if(i%7==0)x.push_back(g.feature());}auto real=x.size();
++ for(int j=0;j<3000;j++){auto a=x[j%real];for(int k=0;k<228;k+=17)a[k]=j%3==0?numeric_limits<float>::quiet_NaN():j%3==1?numeric_limits<float>::infinity():-numeric_limits<float>::infinity();x.push_back(a);}
++ // Exact identity of every individual model output, including boundary cases
++ // at every original split and the two adjacent representable floats.
++ InheritedBank b(argv[2]);size_t tested=0;
++ #ifdef PACKED_CANDIDATE
++ size_t cb=0,wb=0;for(auto&a:b.m)for(auto&v:a)for(auto&h:v){cb+=h.compact.size()*sizeof(LegacyBooster::Packed);wb+=h.nodes.size()*sizeof(LegacyBooster::Node);}
++ cout<<"compact_node_bytes="<<cb<<" wide_node_bytes="<<wb<<"\n";
++ #endif
++ uint64_t boundary=0;
++ for(int group=0;group<3;group++)for(int side=0;side<2;side++)for(int kind=0;kind<2;kind++){
++  string path=string(argv[2])+(group<2?"/r"+to_string(group+1)+"_"+to_string(side)+(kind?"_peak.txt":"_prob.txt"):"/r3_"+to_string(side)+"_"+to_string(kind)+"_execution.txt");
++  ifstream in(path);string line;vector<int> features;vector<double> thresholds;
++  while(getline(in,line)){if(line.rfind("split_feature=",0)==0){auto z=LegacyBooster::vals<int>(line.substr(14));features.insert(features.end(),z.begin(),z.end());}if(line.rfind("threshold=",0)==0){auto z=LegacyBooster::vals<double>(line.substr(10));thresholds.insert(thresholds.end(),z.begin(),z.end());}}
++  if(features.size()!=thresholds.size())return 5;
++  for(size_t node=0;node<features.size();node++){array<float,228> a{};float t=float(thresholds[node]);for(float probe:{t,nextafter(t,-numeric_limits<float>::infinity()),nextafter(t,numeric_limits<float>::infinity()),numeric_limits<float>::quiet_NaN(),numeric_limits<float>::infinity(),-numeric_limits<float>::infinity()}){a[features[node]]=probe;int v=b.m[group][side][kind].advance(node,a.data());hash_bytes(&v,sizeof v);++boundary;}}
++ }
++ cout<<"BOUNDARY checks="<<boundary<<" digest="<<digest<<"\n";
++ auto start=chrono::steady_clock::now();
++ for(int k=0;k<3;k++)for(auto&a:x){auto y=b.predict(a.data());hash_bytes(y.data(),sizeof y);++tested;}
++ double sec=chrono::duration<double>(chrono::steady_clock::now()-start).count();
++ cout<<"FOREST queries="<<tested<<" digest="<<digest<<" seconds="<<sec<<"\n";
++}
+--- /dev/null
++++ b/lineage/broad_demand_owner/test_market.cpp
+@@ -0,0 +1,12 @@
++#include "clean_geometry.hpp"
++#include <random>
++#include <cstring>
++#include <chrono>
++uint64_t digest=14695981039346656037ULL;
++void hash_bytes(const void*p,size_t n){auto*b=(const unsigned char*)p;while(n--){digest^=*b++;digest*=1099511628211ULL;}}
++void run(const Q*q,int n){
++ Market m;uint64_t decisions=0,fields=0;auto t=std::chrono::steady_clock::now();
++ for(int i=0;i<n;i++){m.advance(q[i]);hash_bytes(&m.events,sizeof m.events);if(m.events||i%19==0){array<SamplePath16,8>samples;auto f=m.features(&samples);hash_bytes(f.data(),sizeof f);for(auto&v:samples){hash_bytes(&v.start,sizeof v.start);hash_bytes(&v.end,sizeof v.end);hash_bytes(v.value.data(),sizeof v.value);hash_bytes(v.bid.data(),sizeof v.bid);hash_bytes(v.ask.data(),sizeof v.ask);}++decisions;fields+=f.size();}}
++ std::printf("MARKET quotes=%d decisions=%llu fields=%llu digest=%llu seconds=%.6f\n",n,(unsigned long long)decisions,(unsigned long long)fields,(unsigned long long)digest,std::chrono::duration<double>(std::chrono::steady_clock::now()-t).count());
++}
++int main(int argc,char**argv){if(argc!=2)return 2;Tape t(argv[1]);run(t.q+5015135,450000);std::vector<Q>z(60000);std::mt19937 r(7);z[0]={1789967276548,300000,300003};for(int i=1;i<int(z.size());i++){auto q=z[i-1];q.t+=i%2000==0?130000:i%501==0?2345:i%17==0?0:r()%250;q.b+=int(r()%21)-10;q.a=q.b+r()%10;z[i]=q;}run(z.data(),z.size());}
+--- a/lineage/chronological_delivery/build.py
++++ b/lineage/chronological_delivery/build.py
+@@ -46,5 +46,6 @@
+ subprocess.run([sys.executable,str(l/"diagnostic_demand_owner/install_late_labels.py"),str(s)],check=True)
+ subprocess.run([sys.executable,str(l/"diagnostic_demand_owner/install_event_arena.py"),str(s)],check=True)
+ subprocess.run([sys.executable,str(l/"demand_execution_owner/install.py"),str(s)],check=True)
++subprocess.run([sys.executable,str(l/"sequence_aggregate_owner/install.py"),str(s)],check=True)
+ if not a.prepare_only:subprocess.run(["bash",str(s/".build_native_retention.sh")],check=True)
+ print("Final chronological source owner:",dest)
+--- a/lineage/reciprocal/clean_geometry.hpp
++++ b/lineage/reciprocal/clean_geometry.hpp
+@@ -31,9 +31,9 @@
+ double pnl(int s,Q f,Q q){return .01*(s?f.b-q.a:q.b-f.a)-COST;}
+ struct Pt{Q q;double tv,rv;};
+ struct Window{
+- I span;int count;I l=0;int lo=0,hi=0;
++ I span;int count;I l=0,observed=-1;int lo=0,hi=0;
+  Window(I ms=0,int n=0):span(ms),count(n){}
+- void clear(I i){l=i;lo=hi=0;}
++ void clear(I i){l=i;observed=-1;lo=hi=0;}
+ };
+ struct Leg{double top=0,low=0,conf=0,scale=1,depth=0;I start=0,ext=0;int stage=0;bool init=false;
+  int update(double p,double c,double h,I t,bool gap){if(gap||!init){top=low=p;conf=c;scale=h;stage=0;init=true;start=ext=t;depth=0;return 0;}if(!stage){top=max(top,p);if(top-p>=h){stage=1;scale=h;low=p;conf=c;start=ext=t;depth=top-low;}return 0;}if(t-start>TTL){stage=0;top=p;return 0;}if(p<low){low=p;conf=c;ext=t;depth=max(depth,top-low);stage=1;}double rec=(p-low)/scale,rc=(c-conf)/scale;int sig=0;if(stage==1&&rec>=.22&&rc>=.12){stage=2;sig=1;}if(stage==2&&rec>=.55&&rc>=.32){stage=3;sig|=2;}if(rec>=1.35){stage=0;top=p;}return sig;}
+@@ -59,16 +59,24 @@
+  I start=0,last11=-TTL,last13[2]={-TTL,-TTL},last14[2]={-TTL,-TTL},lastmove=-TTL,lastperiod=-TTL;int since=0,events=0;
+  const Pt& at(I j)const{return ring[size_t(j-base)];}
+  double lo(int k)const{return w[k].lo;} double hi(int k)const{return w[k].hi;}
++ void left(int k,Q q){auto&z=w[k];z.l=std::max(z.l,base);while(z.l<i&&(at(z.l).q.t<q.t-z.span||(z.count&&z.l<i-z.count)))++z.l;}
++ // Only event-authority windows are materialized at the quote frontier.
++ // All other windows receive their identical chronological state on demand.
++ void touch(int k,Q q){auto&z=w[k];if(z.observed==i)return;left(k,q);
++  // A dormant cursor may refer to a recycled dominance-chain index after
++  // several back pops. Re-seek its exact ordinal rather than trust that index.
++  if(z.observed==i-1){z.lo=lows.read(k,z.l);z.hi=highs.read(k,z.l);}
++  else{auto find=[&](auto&e){auto it=std::lower_bound(e.q.begin(),e.q.end(),z.l,[](const auto&n,I left){return n.ordinal<left;});if(it==e.q.end())throw runtime_error("demand extrema frontier");e.cursor[k]=e.begin+size_t(it-e.q.begin());return it->price;};z.lo=find(lows);z.hi=find(highs);}
++  z.observed=i;}
+  void advance(Q q){
+   ++i;bool first=i==0;I dt=first?0:q.t-prev.t;if(!first&&dt<0)throw runtime_error("nonmonotonic tape");if(q.a<q.b)throw runtime_error("crossed quote");bool gap=first||dt>2000;bool reset=first||dt>TTL;
+   if(reset){ring.clear();lows.clear();highs.clear();base=i;tv=rv=0;for(auto&z:w)z.clear(i);start=q.t;es=spr=q.a-q.b;em=ea=0;fill_n(eb,3,0);fill_n(eask,3,0);fill_n(v,3,0);fill_n(b14,3,0);fill_n(a14,3,0);fill_n(v14,3,0);fill_n(arm,2,0);fill_n(rec,2,0);fill_n(flow,2,0);fill_n(slow,4,0);fill_n(slowvol,4,0);}
+   double db=reset?0:q.b-prev.b,da=reset?0:q.a-prev.a,dm=.5*(db+da),sp=q.a-q.b;
+   tv+=abs(dm);rv+=dm*dm;ring.push_back({q,tv,rv});
+   lows.append(i,q.a);highs.append(i,q.b);
+-  for(auto&z:w)while(z.l<i&&(at(z.l).q.t<q.t-z.span||(z.count&&z.l<i-z.count)))++z.l;
+-  lows.retire(w[7].l);highs.retire(w[7].l);
+-  for(size_t k=0;k<w.size();k++){auto&z=w[k];z.lo=lows.read(k,z.l);z.hi=highs.read(k,z.l);}
++  left(7,q);lows.retire(w[7].l);highs.retire(w[7].l);
+   while(base<w[7].l){ring.pop_front();++base;}
++  touch(9,q);
+   // Rational time decay avoids repeated exp calls; original source EMA coefficients retained by family.
+   double alpha=double(max<I>(1,dt))/(3000.+max<I>(1,dt));es+=alpha*(sp-es);ea+=.025*(abs(dm)-ea);em+=.025*(dm-em);spr+=.02*(sp-spr);
+   constexpr double al[]={.25,.0625,.015625},al14[]={.2,.04,.008};
+@@ -76,19 +84,19 @@
+   // Long-horizon market statistics, not stored trade or quote histories.
+   constexpr double tau[]={180000,900000,3600000,14400000};for(int k=0;k<4;k++){double a=double(max<I>(1,dt))/(tau[k]+max<I>(1,dt));slow[k]=(1-a)*slow[k]+(gap?0:dm);slowvol[k]=(1-a)*slowvol[k]+(gap?0:abs(dm));}
+   events=0;since=gap?0:since+1;
+-  if(since>=16&&q.t-last11>=10000&&q.t-at(w[4].l).q.t>=8000&&sp<=1.5*es+2){
++  if(since>=16&&q.t-last11>=10000){touch(4,q);if(q.t-at(w[4].l).q.t>=8000&&sp<=1.5*es+2){touch(2,q);
+    double d=1+max(0.,hi(4)-lo(4))+sp;
+    if((q.a-lo(4)<=.12*d&&dm<0)||(hi(4)-q.b<=.12*d&&dm>0))events|=1;
+    if((dm>0&&q.a-lo(2)<.28*d&&db>0)||(dm<0&&hi(2)-q.b<.28*d&&da<0))events|=2;
+    if(events)last11=q.t;
+-  }
++  }}
+   double d=1+spr+4*v[1],r[]={ (q.a-lo(9))/d,(hi(9)-q.b)/d},fl[]={ (eb[0]-.6*eb[1]+.4*eask[0])/d,(-eask[0]+.6*eask[1]-.4*eb[0])/d};
+   for(int s=0;s<2;s++){
+     double adverse=s?eask[1]:-eb[1],confirm=s?-da:db,acquire=s?db:-da;
+     if(gap)arm[s]=0;if(adverse>.13*d&&r[s]<.8)arm[s]=1;
+     bool reversal=arm[s]&&r[s]>.35&&rec[s]<=.35&&confirm>0;
+     bool catchup=fl[s]>.12&&flow[s]<=.12&&confirm>0&&acquire>=0&&sp<=spr;
+-    bool breakout=fl[s]>.10&&confirm>0&&(s?q.a<lo(8)+d*.4:q.b>hi(8)-d*.4)&&r[s]>1.2&&flow[s]<=.10;
++    bool breakout=false;if(fl[s]>.10&&confirm>0){touch(8,q);breakout=(s?q.a<lo(8)+d*.4:q.b>hi(8)-d*.4)&&r[s]>1.2&&flow[s]<=.10;}
+     if(reversal)arm[s]=0;
+     if(i-base>=512&&q.t-at(w[9].l).q.t<=30000&&q.t-last13[s]>=12000&&!gap&&sp<=1.6*spr+3){int z=(reversal?1:0)|(catchup?2:0)|(breakout?4:0);if(z){events|=z<<(2+3*s);last13[s]=q.t;}}
+     rec[s]=r[s];flow[s]=fl[s];int z=0;
+@@ -96,11 +104,11 @@
+     if(z&&since>=32&&q.t-last14[s]>=6000&&sp<2*spr+4){events|=z<<(8+6*s);last14[s]=q.t;}
+   }
+   // Parent-style periodic / short movement source; date-independent, unified once per quote.
+-  if(since>=16&&q.t-start>=30000){if(q.t-lastperiod>=30000){events|=1<<20;lastperiod=q.t;}if(q.t-lastmove>=6000&&abs(mid(q)-mid(at(w[5].l).q))>=100&&sp<=2*es+4){events|=1<<21;lastmove=q.t;}}
++  if(since>=16&&q.t-start>=30000){if(q.t-lastperiod>=30000){events|=1<<20;lastperiod=q.t;}if(q.t-lastmove>=6000){left(5,q);if(abs(mid(q)-mid(at(w[5].l).q))>=100&&sp<=2*es+4){events|=1<<21;lastmove=q.t;}}}
+   if(gap||q.t-start<30000)events=0;prev=q;
+  }
+- array<float,F> features(array<SamplePath16,8>*shared=nullptr)const{
+-  array<float,F>x{};int p=0;auto put=[&](double z){if(p>=F)throw runtime_error("feature capacity");x[p++]=float(clip(z));};Q q=prev;double sp=q.a-q.b;put(1);
++ array<float,F> features(array<SamplePath16,8>*shared=nullptr){
++  for(int k=0;k<12;k++)touch(k,prev);array<float,F>x{};int p=0;auto put=[&](double z){if(p>=F)throw runtime_error("feature capacity");x[p++]=float(clip(z));};Q q=prev;double sp=q.a-q.b;put(1);
+   for(int k=0;k<12;k++){const auto&z=w[k];double l=lo(k),h=hi(k),range=max(0.,h-l),d=1+range+sp;const auto&o=at(z.l);
+    put((q.a-l)/d);put((h-q.b)/d);put((mid(q)-mid(o.q))/(1+tv-o.tv+sp));put((mid(q)-mid(o.q))/(1+sqrt(max(0.,rv-o.rv))+sp));put(log1p(range)/7);put(log1p(max(0.,tv-o.tv))/8);
+   }
+--- a/lineage/reciprocal/inherited_r123.hpp
++++ b/lineage/reciprocal/inherited_r123.hpp
+@@ -54,8 +54,13 @@
+ // routing, precision, leaf values, and independent directional scores survive.
+ struct LegacyBooster{
+  struct Node{double th;int feat,left,right;};
++ // Float32 source coordinates have a discrete domain. Floor each double split
++ // to the greatest representable float <= the original threshold, never
++ // approximate a split. 8-byte packed node carries two signed 12-bit child
++ // references and an 8-bit feature. Oversized/unsupported banks keep wide form.
++ struct Packed{float th;uint32_t route;};static_assert(sizeof(Packed)==8);
+  struct TreeInput{vector<int>feat,left,right;vector<double>th,leaf;};
+- vector<Node>nodes;vector<double>leaves;vector<int>roots;bool logistic=false;
++ vector<Node>nodes;vector<Packed>compact;vector<double>leaves;vector<int>roots;bool logistic=false;
+  template<class T> static vector<T> vals(string s){istringstream in(s);vector<T>x;T v;while(in>>v)x.push_back(v);return x;}
+  LegacyBooster()=default;explicit LegacyBooster(const string&p){
+   ifstream in(p);if(!in)throw runtime_error("missing "+p);string l;TreeInput cur;bool active=false;
+@@ -68,20 +73,27 @@
+    leaves.insert(leaves.end(),cur.leaf.begin(),cur.leaf.end());cur={};
+   };
+   while(getline(in,l)){if(l=="end of trees"){flush();active=false;break;}if(l.rfind("objective=binary",0)==0)logistic=true;if(l.rfind("Tree=",0)==0){flush();active=true;continue;}if(!active)continue;auto k=l.find('=');if(k==string::npos)continue;string key=l.substr(0,k),v=l.substr(k+1);if(key=="split_feature")cur.feat=vals<int>(v);else if(key=="left_child")cur.left=vals<int>(v);else if(key=="right_child")cur.right=vals<int>(v);else if(key=="threshold")cur.th=vals<double>(v);else if(key=="leaf_value")cur.leaf=vals<double>(v);else if(key=="decision_type")for(int x:vals<int>(v))if(x!=2)throw runtime_error("unsupported decision type");}if(active)flush();if(roots.empty())throw runtime_error("no trees");
++  bool packable=true;for(const auto&v:nodes)if(v.feat<0||v.feat>255||v.left< -2048||v.left>2047||v.right< -2048||v.right>2047||!isfinite(v.th)){packable=false;break;}
++  if(packable&&!nodes.empty()){compact.reserve(nodes.size());for(const auto&v:nodes){float th=float(v.th);if(double(th)>v.th)th=nextafter(th,-numeric_limits<float>::infinity());compact.push_back({th,(uint32_t(v.feat)<<24)|((uint32_t(v.right)&4095)<<12)|(uint32_t(v.left)&4095)});}vector<Node>().swap(nodes);}
+  }
+- int advance(int j,const float*x)const{const auto&r=nodes[j];double v=x[r.feat];return (isnan(v)||v<=r.th)?r.left:r.right;}
+- double predict(const float*x)const{
++ template<bool packed> inline int step(int j,const float*x)const{
++  if constexpr(packed){const auto&r=compact[j];uint32_t a=r.route;uint32_t child=(!(x[a>>24]>r.th)?a:a>>12)&4095;return int(child^2048)-2048;}
++  else{const auto&r=nodes[j];double v=x[r.feat];return (isnan(v)||v<=r.th)?r.left:r.right;}
++ }
++ int advance(int j,const float*x)const{return compact.empty()?step<false>(j,x):step<true>(j,x);}
++ template<bool packed> double predict_form(const float*x)const{
+   double s=0;size_t i=0;
+   // Four independent tree traversals expose memory-level parallelism. Add
+   // every tree in its original order; never reassociate the model sum.
+   for(;i+4<=roots.size();i+=4){
+    int a=roots[i],b=roots[i+1],c=roots[i+2],d=roots[i+3];
+-   while(a>=0||b>=0||c>=0||d>=0){if(a>=0)a=advance(a,x);if(b>=0)b=advance(b,x);if(c>=0)c=advance(c,x);if(d>=0)d=advance(d,x);}
++   while(a>=0||b>=0||c>=0||d>=0){if(a>=0)a=step<packed>(a,x);if(b>=0)b=step<packed>(b,x);if(c>=0)c=step<packed>(c,x);if(d>=0)d=step<packed>(d,x);}
+    s+=leaves[-a-1];s+=leaves[-b-1];s+=leaves[-c-1];s+=leaves[-d-1];
+   }
+-  for(;i<roots.size();++i){int j=roots[i];while(j>=0)j=advance(j,x);s+=leaves[-j-1];}
++  for(;i<roots.size();++i){int j=roots[i];while(j>=0)j=step<packed>(j,x);s+=leaves[-j-1];}
+   return logistic?1/(1+exp(-s)):s;
+  }
++ double predict(const float*x)const{return compact.empty()?predict_form<false>(x):predict_form<true>(x);}
+ };
+ struct InheritedBank{
+  LegacyBooster m[3][2][2];explicit InheritedBank(const string&root){for(int s=0;s<2;s++){for(int g=0;g<2;g++){string p=root+"/r"+to_string(g+1)+"_"+to_string(s)+"_";m[g][s][0]=LegacyBooster(p+"prob.txt");m[g][s][1]=LegacyBooster(p+"peak.txt");}for(int a=0;a<2;a++)m[2][s][a]=LegacyBooster(root+"/r3_"+to_string(s)+"_"+to_string(a)+"_execution.txt");}}
+--- /dev/null
++++ b/lineage/sequence_aggregate_owner/README.md
+@@ -0,0 +1,17 @@
++# Exact chronological sequence aggregate and broad demand owner
++
++Parent: accepted demand-execution projection owner, 22,416.881497567763 QPS, archive SHA-256 `73fd1c4471be66f293ffbbe2b50459f4c830feb5d92a9b096ec543603f7c692e`, Git parent `d1d2a5a845012e8ce2e250ca5a0dd54c5686b296`. Inherited runtime, source/recipient weights, independent authorities and full pretraining plane are unchanged.
++
++## Source sequence
++The original V5 sequence and transition geometry computes 35 distinct features over multiple count and time horizons. The implementation keeps the exact original feature method as a precision reference and uses one chronological aggregate owner for long windows. It stores local path moments, bid/ask lead-lag, variance, signed mass, spread, chronology extrema, transitions and run information in a fixed 169-slot aligned block directory, with no raw quotes or trade rows stored. The first/last increment correction preserves cross-boundary serial and lead-lag terms. Moment translation derives the original local area and third-order signature, rather than changing the feature. Earliest extrema ties, zero-sign run behavior, exact previous-state transition counts and half-window displacement are preserved. Within total absolute coordinate variation 32,768, integer products and translated moments are strictly below the original binary64 exact integer bound. Outside that domain, the original reference formula is used, without an arbitrary truncation, sampling or opportunity loss.
++
++The 16–512 increment blocks are built only on authorized demand and recycled by absolute ordinal. Small windows are cheaper to compute directly. The 39,264-byte new owner is fixed, not a per-quote history. Both 35-coordinate outputs and 105/210-coordinate existing packet boundaries remain unchanged.
++
++## Broad prediction
++- The 12 existing Market windows share one dominance chain. Event gates request only their required windows; the others are updated exactly when a source frame is requested. A dormant dominance-chain cursor is re-sought by chronological ordinal if it has not been read during the previous received quote; a recycled index must never be trusted. Market-time expiry remains continuous. Width, count/time horizons, trigger conditions, full packet values and 16-point path samples retain parent semantics.
++- R1–R3 frozen forests now use 8-byte packed numeric nodes where each original double threshold is converted to the greatest representable float32 <= the threshold, which is mathematically exact for the actual float32 feature domain. The unsigned route word stores a feature and two signed child offsets. NaN and infinities retain original routing; leaf scores, per-tree sum order, logistic transform and all independent heads are unchanged. A model not satisfying the compact representation retains its wide representation. All authenticated 10,420 nodes of the 12 model families pack, without keeping duplicate wide arrays.
++
++Paired execution has not been merged: already-shared market, profit/loss, learning and HFT interfaces remain intact, while Actual and Corrective retain independent economic responsibilities. No training/fitting, no live trading instruction, no calendar changes. The 120-second/1,200-quote trading ledger and R03 governor remain unchanged. Full-population and live/MT5 qualification remain open. Benchmark claims require the exact sealed artifact and recorded gates.
++
++## Reproduce
++`bash build.sh /path/to/protected/triple_ledger_cumulative /fresh/stage`. The isolated sequence oracle builds with the generated stage header (use an unmodified parent's generated `sequence_owner.hpp` for the exact reference) and this directory. Compile market and forest oracles separately with each checkpoint's `reciprocal` include directory; pass the same authentic tape and frozen broad models. The main restoration script checks native linkage, frozen banks and all original pins before execution.
+--- /dev/null
++++ b/lineage/sequence_aggregate_owner/build.sh
+@@ -0,0 +1,17 @@
++#!/usr/bin/env bash
++set -euo pipefail
++here="$(cd "$(dirname "$0")" && pwd)"
++lineage="$(dirname "$here")"
++bundle="$(dirname "$lineage")"
++runtime="$(realpath "${1:?protected inherited runtime}")"
++stage="${2:?fresh isolated stage}"
++test ! -e "$stage"
++python "$lineage/single_execution_owner/build_owner.py"
++python "$lineage/chronological_delivery/build.py" "$stage" --runtime "$runtime"
++cp "$stage/engine_aovl_native_retention.so" "$bundle/candidate/engine_aovl_historical_independence.so"
++python "$lineage/mature_training/install_source.py" "$stage"
++sed -i 's/g++ -O2 -ffp-contract=off -std=c++17/g++ -O2 -ffp-contract=off -std=c++17 -DTL_MATURE_STREAM/g' "$stage/.build_native_retention.sh"
++bash "$stage/.build_native_retention.sh"
++cp "$stage/engine_aovl_native_retention.so" "$bundle/training/engine_aovl_mature_training.so"
++python "$lineage/single_execution_owner/build_owner.py" --training-only
++python "$here/seal.py"
+--- /dev/null
++++ b/lineage/sequence_aggregate_owner/install.py
+@@ -0,0 +1,18 @@
++"""Overlay exact bounded sequence aggregate on the generated source owner."""
++import sys
++from pathlib import Path
++s=Path(sys.argv[1]);d=Path(__file__).resolve().parent
++p=s/'sequence_owner.hpp';x=p.read_text()
++def replace(a,b):
++ global x
++ if x.count(a)!=1:raise RuntimeError((a,x.count(a)))
++ x=x.replace(a,b)
++replace('#include "range_path.hpp"','#include "range_path.hpp"\n#include "sequence_aggregate.hpp"')
++replace('array<Clock,2> clocks{};','array<Clock,2> clocks{};tl_seq_aggregate::Owner aggregate;')
++replace('feat(q,j,l,out);feature_visits+=j-l;','{auto before=aggregate.raw_visits;aggregate.feature(q,j,l,out,feat<Q>);feature_visits+=aggregate.raw_visits-before;}')
++replace('void report()const{fprintf(stderr,"SOURCE_SEQUENCE_OWNER','void report()const{aggregate.report();fprintf(stderr,"SOURCE_SEQUENCE_OWNER')
++if p.is_symlink():p.unlink()
++p.write_text(x)
++p=s/'sequence_aggregate.hpp'
++if p.is_symlink():p.unlink()
++p.write_bytes((d/p.name).read_bytes())
+--- /dev/null
++++ b/lineage/sequence_aggregate_owner/seal.py
+@@ -0,0 +1,26 @@
++from pathlib import Path
++import hashlib,json
++b=Path(__file__).resolve().parents[2]
++def sha(p):
++ with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
++p=b/'manifest.json';m=json.loads(p.read_text());m['checkpoint']='sequence_aggregate_broad_demand_owner_20261224'
++receipt=b/'receipts/sequence_aggregate_broad_demand_receipt.json'
++status='research_unpromoted_pending_qc';gates={}
++if receipt.is_file():
++ r=json.loads(receipt.read_text())
++ if r.get('artifact_hashes') and r['artifact_hashes']=={k:sha(b/k) for k in r['artifact_hashes']}:
++  status=r['status'];gates=r['gates']
++m['candidate_status']=status
++m['validation']={'status':status,'promotion':False,'engineering_baseline':status=='research_accepted_speed_behavior_memory_training','walk_forward':'unproven','mt5':'unqualified','full_population':'pending','receipt':str(receipt.relative_to(b)) if receipt.is_file() else None,'gates':gates}
++m['sequence_aggregate_contract']={'parent_commit':'d1d2a5a845012e8ce2e250ca5a0dd54c5686b296','parent_archive_sha256':'73fd1c4471be66f293ffbbe2b50459f4c830feb5d92a9b096ec543603f7c692e','target_qps':300000,'intermediate_qps':30000,'trade_ledger_ttl_ms':120000,'quote_cap':1200,'normal_benchmark':550,'weights_changed':False,'fit_called':False,'default_source_plane':'full-pretraining','no_live_promotion':True}
++q=b/'lineage/tl_native_source_routes/MANIFEST.json';v=json.loads(q.read_text())
++v['sha256']['source_packet.cpp']=sha(q.parent/'source_packet.cpp')
++v['sha256']['source_packet.so']=sha(q.parent/'source_packet.so')
++q.write_text(json.dumps(v,indent=2)+'\n')
++cat=b/'lineage/upstream_redesign/owner_catalog.json';c=json.loads(cat.read_text())
++for bank in c['bundles']:
++ for k in bank['lineage_pins']:
++  if k in ('single_execution_owner/owner.so','tl_native_source_routes/source_packet.so'):bank['lineage_pins'][k]=sha(b/'lineage'/k)
++cat.write_text(json.dumps(c,indent=2)+'\n')
++m['files']={str(f.relative_to(b)):sha(f) for f in sorted(b.rglob('*')) if f.is_file() and f!=p and '__pycache__' not in f.parts}
++p.write_text(json.dumps(m,indent=2)+'\n')
+--- /dev/null
++++ b/lineage/sequence_aggregate_owner/sequence_aggregate.hpp
+@@ -0,0 +1,141 @@
++#pragma once
++#include <algorithm>
++#include <array>
++#include <cmath>
++#include <cstdint>
++#include <cstdio>
++#include <limits>
++
++// Exact integer sufficient statistics for the authenticated 35-coordinate V5
++// sequence. No quote/price archive, no predictive approximation. Blocks
++// contain increments only, and are constructed on first authorized demand.
++namespace tl_seq_aggregate {
++using I=int64_t;
++inline int sign(I x){return (x>0)-(x<0);}
++struct Summary {
++    // Bound the absolute variation before performing any translated moment.
++    // With V <= 32768, all original moment terms and translations are integral
++    // and strictly below 2^53, including the original double accumulation.
++    static constexpr I safe_variation=32768;
++    I variation=0,p=0,sp=0,rv=0,ab=0,area=0,third=0,lead=0,serial=0,mass=0,spreadmass=0;
++    int n=0,hi=0,lo=0,ih=0,il=0,balance_b=0,balance_a=0,balance_sp=0,flat=0,turnup=0,turndn=0,maxup=0,maxdn=0;
++    int firstb=0,firsta=0,lastb=0,lasta=0,firsts=0,lasts=0;
++    int first_run=0,last_run=0,prefix=0,suffix=0,nonzero=0;
++    std::array<int,9> trans{};
++    bool safe()const{return variation<=safe_variation;}
++    template<class Q> static Summary scan(const Q*q,int l,int r){
++        Summary z;z.ih=z.il=l;z.n=r-l;
++        int run=0,prev=0,pdb=0,pda=0;
++        I lastm=0;
++        for(int i=l+1;i<=r;i++){
++            I db=I(q[i].b)-q[i-1].b,da=I(q[i].a)-q[i-1].a,m=db+da,ds=da-db;
++            z.variation+=std::abs(m)+std::abs(ds);
++            if(!z.safe()){z.variation=safe_variation+1;return z;}
++            int s=sign(m);I dt=std::min<I>(2000,q[i].t-q[i-1].t);
++            if(i==l+1){z.firstb=int(db);z.firsta=int(da);z.firsts=s;}
++            z.area+=z.p*ds-z.sp*m;
++            z.third+=z.p*z.p*ds-2*z.p*z.sp*m;
++            z.lead+=I(pdb)*da-I(pda)*db;z.serial+=lastm*m;
++            pdb=int(db);pda=int(da);lastm=m;
++            z.p+=m;z.sp+=ds;z.rv+=m*m;z.ab+=std::abs(m);z.mass+=I(s)*dt;
++            z.spreadmass+=ds*dt;z.balance_b+=sign(db);z.balance_a+=sign(da);z.balance_sp+=sign(ds);
++            z.flat+=s==0;
++            if(z.p>z.hi){z.hi=int(z.p);z.ih=i;}if(z.p<z.lo){z.lo=int(z.p);z.il=i;}
++            if(s){
++                z.turnup+=prev<0&&s>0;z.turndn+=prev>0&&s<0;
++                if(!z.nonzero)z.first_run=s;
++                if(z.nonzero==z.prefix&&z.first_run==s)++z.prefix;
++                ++z.nonzero;run=sign(run)==s?run+s:s;
++                z.maxup=std::max(z.maxup,run);z.maxdn=std::max(z.maxdn,-run);
++                z.last_run=s;z.suffix=std::abs(run);
++            }
++            ++z.trans[(prev+1)*3+s+1];prev=s;
++        }
++        z.lastb=pdb;z.lasta=pda;z.lasts=prev;
++        return z;
++    }
++    void append(const Summary& b){
++        if(!b.n)return;
++        if(!n){*this=b;return;}
++        if(!safe()||!b.safe()||variation+b.variation>safe_variation){variation=safe_variation+1;n+=b.n;return;}
++        // Translate B's local path moments to A's endpoint before adding.
++        third+=b.third+2*p*b.area-sp*(b.p*b.p-b.rv)+p*p*b.sp-2*p*sp*b.p;
++        area+=b.area+p*b.sp-sp*b.p;
++        lead+=b.lead+I(lastb)*b.firsta-I(lasta)*b.firstb;
++        serial+=b.serial+(I(lastb)+lasta)*(I(b.firstb)+b.firsta);
++        if(p+b.hi>hi){hi=int(p+b.hi);ih=b.ih;}if(p+b.lo<lo){lo=int(p+b.lo);il=b.il;}
++        turnup+=b.turnup+(lasts<0&&b.firsts>0);turndn+=b.turndn+(lasts>0&&b.firsts<0);
++        for(int k=0;k<9;k++)trans[k]+=b.trans[k];
++        --trans[3+b.firsts+1];++trans[(lasts+1)*3+b.firsts+1];
++        maxup=std::max(maxup,b.maxup);maxdn=std::max(maxdn,b.maxdn);
++        if(nonzero&&b.nonzero&&last_run==b.first_run){
++            int run=suffix+b.prefix;
++            if(last_run>0)maxup=std::max(maxup,run);else maxdn=std::max(maxdn,run);
++        }
++        if(!nonzero){first_run=b.first_run;prefix=b.prefix;}
++        else if(nonzero==prefix&&first_run==b.first_run)prefix+=b.prefix;
++        if(b.nonzero){
++            suffix=(b.nonzero==b.suffix&&last_run==b.last_run)?suffix+b.suffix:b.suffix;
++            last_run=b.last_run;
++        }
++        nonzero+=b.nonzero;
++        lastb=b.lastb;lasta=b.lasta;lasts=b.lasts;n+=b.n;
++        variation+=b.variation;p+=b.p;sp+=b.sp;rv+=b.rv;ab+=b.ab;mass+=b.mass;spreadmass+=b.spreadmass;
++        balance_b+=b.balance_b;balance_a+=b.balance_a;balance_sp+=b.balance_sp;flat+=b.flat;
++    }
++    template<class Q> void emit(const Q*q,int l,int d,float*out)const{
++        const double P=p,SP=sp,RV=rv,AB=ab;
++        const double den=1+std::sqrt(RV)+q[d].a-q[d].b,span=std::max(1.,double(q[d].t-q[l].t));
++        int len=std::max(1,d-l);double early=0;
++        if(l<d){int mid=l+std::max(1,(d-l)/2);early=double(I(q[mid].b)+q[mid].a-q[l].b-q[l].a);}
++        int j=0;auto add=[&](double x){out[j++]=float(std::isfinite(x)?x:0);};
++        add(P/den);add(SP/den);add(P/(AB+1));add((P-lo)/(1+hi-lo));add((hi-P)/(1+hi-lo));
++        add((q[d].t-q[il].t)/span);add((q[d].t-q[ih].t)/span);add((ih-il)/double(len));add((P-2*early)/den);
++        add(double(area)/(den*den));add(double(third)/(den*den*den));add(double(lead)/(1+RV));add(double(serial)/(1+RV));
++        add(std::log1p(RV));add(std::log1p(span));add(std::log1p(len));add(double(mass)/span);add(double(spreadmass)/(span*den));
++        add(balance_b/double(len));add(balance_a/double(len));add(balance_sp/double(len));add(flat/double(len));
++        add(maxup/double(len));add(maxdn/double(len));add(turnup/double(len));add(turndn/double(len));
++        for(int k=0;k<3;k++)for(int v=0;v<3;v++)add(double(trans[k*3+v])/(1+trans[k*3]+trans[k*3+1]+trans[k*3+2]));
++    }
++};
++class Owner {
++    // Aligned blocks of 16..512 increments. 1200-quote nominal resident
++    // horizon; cache misses outside this window are still evaluated exactly,
++    // never retaining more aggregate slots or deleting an opportunity.
++    static constexpr int base=16,levels=6;
++    static constexpr int count(int level){return (80>>level)+2;}
++    static constexpr int offset(int level){int k=0;for(int i=0;i<level;i++)k+=count(i);return k;}
++    struct Slot{int id=-1;Summary s{};};
++    std::array<Slot,169> directory{}; // sum(82,42,22,12,7,4)
++    Slot& slot(int i){return directory[i];}
++    template<class Q> Summary raw(const Q*q,int l,int r){raw_visits+=r-l;return Summary::scan(q,l,r);}
++    template<class Q> const Summary& get(const Q*q,int level,int id){
++        auto&z=slot(offset(level)+id%count(level));
++        if(z.id==id){++block_hits;return z.s;}
++        ++block_builds;
++        if(!level)z.s=raw(q,id*base,(id+1)*base);
++        else{z.s=get(q,level-1,2*id);z.s.append(get(q,level-1,2*id+1));}
++        z.id=id;return z.s;
++    }
++public:
++    uint64_t raw_visits=0,equivalent_visits=0,block_builds=0,block_hits=0,queries=0,direct=0,fallbacks=0;
++    template<class Q,class Ref> void feature(const Q*q,int d,int l,float*out,Ref ref){
++        ++queries;equivalent_visits+=d-l;
++        // A short window is cheaper to compute directly than to aggregate.
++        if(d-l<32){++direct;raw_visits+=d-l;ref(q,d,l,out);return;}
++        Summary z;int a=l,end=std::min(d,((a+base-1)/base)*base);
++        if(a<end){z=raw(q,a,end);a=end;}
++        while(a+base<=d&&z.safe()){
++            int level=0;
++            while(level+1<levels&&a%(base<<(level+1))==0&&a+(base<<(level+1))<=d)++level;
++            z.append(get(q,level,a/(base<<level)));a+=base<<level;
++        }
++        if(a<d&&z.safe())z.append(raw(q,a,d));
++        if(!z.safe()){
++            ++fallbacks;raw_visits+=d-l;ref(q,d,l,out);return;
++        }
++        z.emit(q,l,d,out);
++    }
++    void report()const{std::fprintf(stderr,"SOURCE_SEQUENCE_AGGREGATE queries=%llu direct=%llu raw_visits=%llu equivalent_visits=%llu block_builds=%llu block_hits=%llu numeric_fallbacks=%llu fixed_bytes=%zu\n",(unsigned long long)queries,(unsigned long long)direct,(unsigned long long)raw_visits,(unsigned long long)equivalent_visits,(unsigned long long)block_builds,(unsigned long long)block_hits,(unsigned long long)fallbacks,sizeof(*this));}
++};
++}
+--- /dev/null
++++ b/lineage/sequence_aggregate_owner/test.cpp
+@@ -0,0 +1,44 @@
++#include <algorithm>
++#include <cmath>
++#include <cstdint>
++#include <cstring>
++#include <cstdio>
++#include <fstream>
++#include <vector>
++#include <random>
++#include <chrono>
++#include <cassert>
++#include "sequence_owner.hpp"
++#include "sequence_aggregate.hpp"
++struct Q{int64_t t;int32_t b,a;};
++struct Range{int d,l;};
++using Clock=std::chrono::steady_clock;
++int main(int argc,char**argv){
++ if(argc!=2)return 2;
++ std::ifstream in(argv[1],std::ios::binary);in.seekg(5015135LL*sizeof(Q));
++ std::vector<Q> q(450000);if(!in.read((char*)q.data(),q.size()*sizeof(Q)))return 3;
++ std::mt19937 rng(12345);
++ auto run=[&](const std::vector<Q>&q,bool bench){
++  std::vector<Range> r;
++  for(int d=0;d<int(q.size());++d){
++   if(d%49==0){for(int k:{8,32,128,512})r.push_back({d,std::max(0,d-k)});
++    for(int ms:{5000,30000}){int l=int(std::lower_bound(q.data()+std::max(0,d-512),q.data()+d+1,q[d].t-ms,[](Q a,int64_t t){return a.t<t;})-q.data());r.push_back({d,l});}}
++   if(d%13==0){for(int k:{int(rng()%50)+1,32,128})r.push_back({d,std::max(0,d-k)});}
++   if(!bench&&d%11==0)for(int k:{0,1,15,16,31,32,33,63,64,65,127,128,129,511,512,513,1200,1600})r.push_back({d,std::max(0,d-k)});
++  }
++  std::vector<std::array<float,35>> ref(r.size());tl_seq_aggregate::Owner own;
++  const auto t0=Clock::now();
++  for(size_t i=0;i<r.size();i++)tl_sequence::feat(q.data(),r[i].d,r[i].l,ref[i].data());
++  const auto t1=Clock::now();
++  for(size_t i=0;i<r.size();i++){float got[35];own.feature(q.data(),r[i].d,r[i].l,got,tl_sequence::feat<Q>);if(memcmp(got,ref[i].data(),sizeof got)){
++    for(int j=0;j<35;j++)if(memcmp(got+j,&ref[i][j],4))std::fprintf(stderr,"mismatch query=%zu d=%d l=%d feature=%d old=%a new=%a\n",i,r[i].d,r[i].l,j,ref[i][j],got[j]);return false;}}
++  const auto t2=Clock::now();own.report();
++  auto sec=[](auto a,auto b){return std::chrono::duration<double>(b-a).count();};
++  std::printf("EXACT queries=%zu fields=%zu old_s=%.6f new_s=%.6f speedup=%.4f\n",r.size(),r.size()*35,sec(t0,t1),sec(t1,t2),sec(t0,t1)/sec(t1,t2));return true;
++ };
++ if(!run(q,true))return 4;
++ std::vector<Q> synth(15000);synth[0]={100000,300000,300003};
++ for(size_t i=1;i<synth.size();i++){Q a=synth[i-1];a.t+=i%437==0?30001:i%15==0?0:rng()%250;a.b+=i%467==0?60000: i%313==0?-60000:int(rng()%21)-10;a.a=a.b+int(rng()%10);synth[i]=a;}
++ if(!run(synth,false))return 5;
++ std::puts("PASS exact chronological aggregates");
++}
