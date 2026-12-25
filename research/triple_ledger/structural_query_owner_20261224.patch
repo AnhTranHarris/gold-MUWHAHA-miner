@@ -1,0 +1,768 @@
+diff --git a/lineage/event_policy_plane/geometry.cpp b/lineage/event_policy_plane/geometry.cpp
+index 5d037c9..632fcd4 100644
+--- a/lineage/event_policy_plane/geometry.cpp
++++ b/lineage/event_policy_plane/geometry.cpp
+@@ -10,6 +10,7 @@
+ #include <cstring>
+ #include <limits>
+ #include <stdexcept>
++#include "../structural_owner/extrema.hpp"
+ using namespace std;
+ struct Q{int64_t t;int32_t b,a;};
+ constexpr int W=12,F=16,K=10,L=4,N=228;
+@@ -25,10 +26,7 @@ static Label label(const Q*q,int n,int f){
+  return r;
+ }
+ extern "C" int rolling_label(const Q*q,int n,int f,float*out,int32_t*meta){if(!q||!out||!meta||f<0||f>=n)return 0;auto r=label(q,n,f);copy_n(&r.y[0][0],24,out);meta[0]=r.complete;meta[1]=r.gap;return 1;}
+-struct Window{int left=0;deque<pair<int,int>> lo[2],hi[2];
+- void feed(int i,Q q){int v[]={q.b,q.a};for(int s=0;s<2;s++){auto&l=lo[s];auto&h=hi[s];while(!l.empty()&&l.back().second>=v[s])l.pop_back();while(!h.empty()&&h.back().second<=v[s])h.pop_back();l.emplace_back(i,v[s]);h.emplace_back(i,v[s]);}}
+- void expire(int l){left=l;for(int s=0;s<2;s++){while(lo[s].front().first<l)lo[s].pop_front();while(hi[s].front().first<l)hi[s].pop_front();}}
+-};
++struct Window{int left=0;int extrema[4]{};};
+ struct Evidence{int64_t t;array<double,11> x{};};
+ // A 5-second summary is not a recoverable quote trajectory. Only the first
+ // endpoint, prefix sums, and four bid/ask extrema survive the one-hour tape.
+@@ -78,7 +76,7 @@ struct ClockProbe{
+  double peak[2]={-1e30,-1e30},persist[2]{},last[2]{};int64_t first[2]={-1,-1};
+ };
+ struct Engine{
+- deque<Row> tape;array<Window,W> windows;array<DC,L> dc{};deque<int> pending;deque<Evidence> evidence;array<double,11> sums{};
++ deque<Row> tape;array<Window,W> windows;tl_structural::Extrema<int,false,W> bl,al;tl_structural::Extrema<int,true,W> bh,ah;array<DC,L> dc{};deque<int> pending;deque<Evidence> evidence;array<double,11> sums{};
+  LongClock longclock;deque<ClockProbe> live;bool shared=false;
+  int mask=0,eventMid=0;int64_t broad_bucket=-1,lastEvent=INT64_MIN/2;
+  uint64_t advances=0,broad_reads=0,shared_hits=0,probe_updates=0;
+@@ -91,7 +89,7 @@ struct Engine{
+  Snapshot recent[3];uint64_t delayed=0;
+  void capture(int d,int64_t age){
+   auto&v=recent[d%3];v.d=d;v.z=tape.back();v.age=age;v.directional=dc;v.mature=sums;
+-  for(int k=0;k<W-1;k++){auto&w=windows[k];v.left[k]=at(w.left);v.extrema[k][0]=w.lo[0].front().second;v.extrema[k][1]=w.hi[0].front().second;v.extrema[k][2]=w.lo[1].front().second;v.extrema[k][3]=w.hi[1].front().second;}
++  for(int k=0;k<W-1;k++){auto&w=windows[k];v.left[k]=at(w.left);v.extrema[k][0]=w.extrema[0];v.extrema[k][1]=w.extrema[1];v.extrema[k][2]=w.extrema[2];v.extrema[k][3]=w.extrema[3];}
+  }
+  void snapshot_compute(const Snapshot&v,float*hist)const{
+   auto&z=v.z;int d=v.d;
+@@ -129,7 +127,10 @@ struct Engine{
+  }
+  void step(const Q*q,int i){
+   Q z=q[i];Row r{i,z,{}};if(!i){b0=z.b;a0=z.a;}else{auto&prev=tape.back();r.p=prev.p;double db=z.b-prev.q.b,da=z.a-prev.q.a;r.p[db>=0?0:1]+=db*db;r.p[da>=0?2:3]+=da*da;r.p[4]+=abs(db);r.p[5]+=abs(da);r.p[6]+=double(prev.q.b-b0)*da-double(prev.q.a-a0)*db;r.p[8]+=db*da;r.p[9]+=db-da;}r.p[7]+=z.a-z.b;tape.push_back(r);
+-  for(int k=0;k<(shared?W-1:W);k++){auto&w=windows[k];w.feed(i,z);int l=w.left;while(l<i&&at(l).q.t<z.t-horizon(k))l++;w.expire(l);}
++  bl.append(i,z.b);bh.append(i,z.b);al.append(i,z.a);ah.append(i,z.a);
++  int count=shared?W-1:W;for(int k=0;k<count;k++){auto&w=windows[k];int l=w.left;while(l<i&&at(l).q.t<z.t-horizon(k))l++;w.left=l;}
++  int oldest=windows[count-1].left;bl.retire(oldest);bh.retire(oldest);al.retire(oldest);ah.retire(oldest);
++  for(int k=0;k<count;k++){auto&w=windows[k];w.extrema[0]=bl.read(k,w.left);w.extrema[1]=bh.read(k,w.left);w.extrema[2]=al.read(k,w.left);w.extrema[3]=ah.read(k,w.left);}
+   // Directional changes are stateful market events, not old quote replays.
+   constexpr int th[L]={20,50,100,200};int m=(z.a+z.b)/2;for(int k=0;k<L;k++){auto&s=dc[k];if(!s.side){if(!s.ext)s.ext=m,s.pivot=m,s.when=z.t;if(m-s.pivot>=th[k])s.side=1,s.ext=m;else if(s.pivot-m>=th[k])s.side=-1,s.ext=m;}else if(s.side==1){if(m>s.ext)s.ext=m;else if(s.ext-m>=th[k])s.side=-1,s.pivot=s.ext,s.ext=m,s.when=z.t,s.turns++;}else{if(m<s.ext)s.ext=m;else if(m-s.ext>=th[k])s.side=1,s.pivot=s.ext,s.ext=m,s.when=z.t,s.turns++;}}
+   if(shared)shared_maturity(z);else maturity(q,i);
+@@ -140,7 +141,7 @@ struct Engine{
+  }
+  void compute(const Q*q,int d,float*hist){
+   auto&z=tape.back();for(int k=0;k<W;k++){auto&w=windows[shared&&k==W-1?W-2:k];auto&l=at(w.left);array<double,K>v{};for(int j=0;j<K;j++)v[j]=z.p[j]-l.p[j];double db=z.q.b-l.q.b,da=z.q.a-l.q.a;double area=v[6]-double(l.q.b-b0)*da+double(l.q.a-a0)*db;double den=1+sqrt(v[0]+v[1]+v[2]+v[3]);float*h=hist+16*k;
+-   h[0]=db;h[1]=da;h[2]=log1p(v[0]);h[3]=log1p(v[1]);h[4]=log1p(v[2]);h[5]=log1p(v[3]);h[6]=db/(1+v[4]);h[7]=da/(1+v[5]);h[8]=float(z.q.b-w.lo[0].front().second)/max(1,w.hi[0].front().second-w.lo[0].front().second);h[9]=float(z.q.a-w.lo[1].front().second)/max(1,w.hi[1].front().second-w.lo[1].front().second);h[10]=log1p(d-l.i);h[11]=(v[7]+l.q.a-l.q.b)/(d-l.i+1);h[12]=area/(den*den);h[13]=v[8]/(den*den);h[14]=log1p(w.hi[0].front().second-w.lo[0].front().second);h[15]=double(z.q.t-l.q.t)/win[k];
++   h[0]=db;h[1]=da;h[2]=log1p(v[0]);h[3]=log1p(v[1]);h[4]=log1p(v[2]);h[5]=log1p(v[3]);h[6]=db/(1+v[4]);h[7]=da/(1+v[5]);h[8]=float(z.q.b-w.extrema[0])/max(1,w.extrema[1]-w.extrema[0]);h[9]=float(z.q.a-w.extrema[2])/max(1,w.extrema[3]-w.extrema[2]);h[10]=log1p(d-l.i);h[11]=(v[7]+l.q.a-l.q.b)/(d-l.i+1);h[12]=area/(den*den);h[13]=v[8]/(den*den);h[14]=log1p(w.extrema[1]-w.extrema[0]);h[15]=double(z.q.t-l.q.t)/win[k];
+   }
+   int o=W*F;for(auto&s:dc){hist[o++]=s.side;hist[o++]=(z.q.a+z.q.b)/2-s.pivot;hist[o++]=(z.q.a+z.q.b)/2-s.ext;hist[o++]=log1p(max<int64_t>(0,z.q.t-s.when));hist[o++]=log1p(s.turns);}
+   hist[o++]=sums[0];for(int j=1;j<11;j++)hist[o++]=sums[j]/max(1.,sums[0]);double angle=6.283185307179586*(z.q.t%86400000)/86400000.;hist[o++]=sin(angle);hist[o++]=cos(angle);hist[o++]=z.q.a-z.q.b;hist[o++]=log1p(max<int64_t>(0,z.q.t-q[max(0,d-1)].t));hist[o++]=double((z.q.t/86400000+4)%7);
+@@ -151,7 +152,7 @@ struct Engine{
+   const Summary*s=longclock.first();const auto&q=s?s->first:l.q;int j=s?s->i:l.i;
+   const auto&p=s?s->prefix:l.p;array<double,K>v{};for(int k=0;k<K;k++)v[k]=z.p[k]-p[k];
+   double db=z.q.b-q.b,da=z.q.a-q.a,area=v[6]-double(q.b-b0)*da+double(q.a-a0)*db,den=1+sqrt(max(0.,v[0]+v[1]+v[2]+v[3]));
+-  int bl=w.lo[0].front().second,bh=w.hi[0].front().second,al=w.lo[1].front().second,ah=w.hi[1].front().second;longclock.extrema(bl,bh,al,ah);
++  int bl=w.extrema[0],bh=w.extrema[1],al=w.extrema[2],ah=w.extrema[3];longclock.extrema(bl,bh,al,ah);
+   h[0]=db;h[1]=da;for(int k=0;k<4;k++)h[2+k]=log1p(max(0.,v[k]));h[6]=db/(1+v[4]);h[7]=da/(1+v[5]);h[8]=float(z.q.b-bl)/max(1,bh-bl);h[9]=float(z.q.a-al)/max(1,ah-al);h[10]=log1p(z.i-j);h[11]=(v[7]+q.a-q.b)/(z.i-j+1);h[12]=area/(den*den);h[13]=v[8]/(den*den);h[14]=log1p(bh-bl);h[15]=double(z.q.t-q.t)/win[W-1];
+  }
+  int broad_advance(const Q*q,int n,int*out){
+diff --git a/lineage/native_protection/protection.hpp b/lineage/native_protection/protection.hpp
+index 7a5cbaa..5c80b41 100644
+--- a/lineage/native_protection/protection.hpp
++++ b/lineage/native_protection/protection.hpp
+@@ -1,13 +1,14 @@
+ #pragma once
+ #include <filesystem>
+ #include <dlfcn.h>
++#include "../structural_owner/forest.hpp"
+ // The independent PLERCI forecasts are their original frozen trees and leaf
+ // tables. Only the original eight event landmarks request inference.
+ struct BModel {
+  void* model=nullptr,*fast=nullptr; int count=0;
+  using Free=int(*)(void*);using Predict=int(*)(void*,const void*,int64_t*,double*);
+  Free free_model=nullptr,free_fast=nullptr;Predict predict=nullptr;
+- vector<double> y;
++ vector<double> y;tl_structural::Forest<float> compact;static inline uint64_t compiled=0,evaluations=0,oracle_checks=0,bytes=0;bool oracle=std::getenv("TL_TREE_ORACLE")!=nullptr;
+  template<class F> static F fn(void*lib,const char*n){auto p=dlsym(lib,n);if(!p)throw runtime_error(n);return reinterpret_cast<F>(p);}
+  BModel(void*l,const string&path,bool leaf=false){
+   int trees=0,features=0,iters=0;
+@@ -18,9 +19,9 @@ struct BModel {
+      fn<int(*)(void*,int*)>(l,"LGBM_BoosterGetNumClasses")(model,&count))throw runtime_error("model dims");
+   if(leaf)count=trees;
+   if(fn<int(*)(void*,int,int,int,int,int32_t,const char*,void**)>(l,"LGBM_BoosterPredictForMatSingleRowFastInit")(model,leaf?2:0,0,-1,0,features,"num_threads=1",&fast))throw runtime_error("fast init");
+-  predict=fn<Predict>(l,"LGBM_BoosterPredictForMatSingleRowFast");y.resize(count);
++  predict=fn<Predict>(l,"LGBM_BoosterPredictForMatSingleRowFast");y.resize(count);if(!leaf&&count==1&&compact.bind_file(path,features)){++compiled;bytes+=compact.bytes();}
+  }
+- const vector<double>& operator()(const float*x){int64_t len=0;if(predict(fast,x,&len,y.data())||len!=count)throw runtime_error("PLERCI predict");return y;}
++ const vector<double>& operator()(const float*x){if(compact.ready&&compact.finite(x)){y[0]=compact.eval(x);++evaluations;if(oracle){int64_t len=0;double ref=0;if(predict(fast,x,&len,&ref)||len!=1||memcmp(y.data(),&ref,sizeof ref))throw runtime_error("PLERCI compact forest oracle");++oracle_checks;}return y;}int64_t len=0;if(predict(fast,x,&len,y.data())||len!=count)throw runtime_error("PLERCI predict");return y;}
+  ~BModel(){if(fast)free_fast(fast);if(model)free_model(model);}
+ };
+ struct ProtectionBank {
+diff --git a/lineage/native_protection/release.hpp b/lineage/native_protection/release.hpp
+index b4cacc6..a1d5fff 100644
+--- a/lineage/native_protection/release.hpp
++++ b/lineage/native_protection/release.hpp
+@@ -12,21 +12,39 @@ struct ReleasePolicy {
+  struct Head {unique_ptr<BModel> model;double constant=0;double eval(const float*x){return model?(*model)(x)[0]:constant;}};
+  struct Direct {double c[D]{},sc[D]{};vector<double> z,y;vector<int64_t> g,day;int groups=0,n=0;};
+  struct Analog {
+-  double c[T]{},sc[T]{};vector<double> z,y;vector<int64_t> g,day;vector<int> order;int n=0;
+-  void build(int lo,int hi,int depth){if(lo>=hi)return;int mid=(lo+hi)/2,ax=depth%T;auto cmp=[&](int a,int b){double x=z[size_t(a)*T+ax],y=z[size_t(b)*T+ax];return x<y||(x==y&&a<b);};nth_element(order.begin()+lo,order.begin()+mid,order.begin()+hi,cmp);build(lo,mid,depth+1);build(mid+1,hi,depth+1);}
++  double c[T]{},sc[T]{};vector<double> z,y;vector<int64_t> g,day;vector<int> order;vector<uint8_t> axis;int n=0;mutable uint64_t visits=0;
++  void build(int lo,int hi,int depth){if(lo>=hi)return;int mid=(lo+hi)/2,ax=depth%T;
++   // Frozen standardized support, not runtime trade history. Split along
++   // the greatest local spread; constant coordinates no longer consume
++   // scarce levels. Every leaf and original index/tie remains unchanged.
++   double low[T],high[T];copy_n(z.data()+size_t(order[lo])*T,T,low);copy_n(low,T,high);
++   for(int j=lo+1;j<hi;j++){auto*p=z.data()+size_t(order[j])*T;for(int k=0;k<T;k++){low[k]=min(low[k],p[k]);high[k]=max(high[k],p[k]);}}
++   for(int k=0;k<T;k++)if(high[k]-low[k]>high[ax]-low[ax])ax=k;axis[mid]=uint8_t(ax);
++   auto cmp=[&](int a,int b){double x=z[size_t(a)*T+ax],y=z[size_t(b)*T+ax];return x<y||(x==y&&a<b);};nth_element(order.begin()+lo,order.begin()+mid,order.begin()+hi,cmp);build(lo,mid,depth+1);build(mid+1,hi,depth+1);}
+   using Pair=pair<double,int>;
+-  void query(const double*x,int lo,int hi,int dp,int k,priority_queue<Pair>&heap)const{
+-   if(lo>=hi)return;int mid=(lo+hi)/2,a=order[mid],ax=dp%T;auto*p=z.data()+size_t(a)*T;double d=0;for(int j=0;j<T;j++){double v=x[j]-p[j];d+=v*v;}
++  void query_bound(const double*x,int lo,int hi,int k,priority_queue<Pair>&heap,double*bound)const{
++   if(lo>=hi)return;++visits;int mid=(lo+hi)/2,a=order[mid],ax=axis[mid];auto*p=z.data()+size_t(a)*T;double d=0;for(int j=0;j<T;j++){double v=x[j]-p[j];d+=v*v;}
+    Pair v={d,a};if(int(heap.size())<k)heap.push(v);else if(v<heap.top()){heap.pop();heap.push(v);}
+    double diff=x[ax]-p[ax];int l0=diff<=0?lo:mid+1,l1=diff<=0?mid:hi,r0=diff<=0?mid+1:lo,r1=diff<=0?hi:mid;
+-   query(x,l0,l1,dp+1,k,heap);if(int(heap.size())<k||diff*diff<=heap.top().first)query(x,r0,r1,dp+1,k,heap);
++   query_bound(x,l0,l1,k,heap,bound);double old=bound[ax];bound[ax]=max(old,diff*diff);
++   double lower=0;for(int j=0;j<T;j++)lower+=bound[j];
++   if(int(heap.size())<k||lower<=heap.top().first)query_bound(x,r0,r1,k,heap,bound);bound[ax]=old;
+   }
++  void query(const double*x,int lo,int hi,int dp,int k,priority_queue<Pair>&heap)const{(void)dp;double bound[T]{};query_bound(x,lo,hi,k,heap,bound);}
+  };
+  vector<Head> cap[2],direct[2];Direct support[2];Analog analog[2][2];double tq[33]{};
+  using Transport=int(*)(const int32_t*,const double*,int,const int64_t*,const int64_t*,const double*,int,double,double*);
+  Transport transport;void*lib=nullptr;op_sink::ReceiptSink trace;int calls=0,accept[2]{},route[3]{};
+  static inline thread_local ReleasePolicy* current=nullptr;
+- ReleasePolicy(ProtectionBank&b,const string&root,const string&path,const string&out):trace(out+".release",ios::binary){
++ ReleasePolicy* shared=nullptr;
++ struct Memo {int n=0,result=0,route=0;array<double,60> x{};};
++ array<Memo,16> memo{};size_t memo_n=0;uint64_t queries=0,memo_hits=0,head_calls=0,analog_calls=0,local_calls=0;
++ bool oracle=std::getenv("TL_RELEASE_ORACLE")!=nullptr;
++ void begin(){memo_n=0;}
++ uint64_t visited()const{uint64_t n=0;for(auto&g:analog)for(auto&a:g)n+=a.visits;return n;}
++
++ ReleasePolicy(ProtectionBank&b,const string&root,const string&path,const string&out,ReleasePolicy*owner=nullptr):trace(out+".release",ios::binary),shared(owner){
++  if(shared)return;
+   ifstream f(path,ios::binary);char magic[8];ProtectionBank::read(f,magic,8);if(string(magic,8)!="RELEASE1")throw runtime_error("release bank");
+   auto rd=[&](auto*p,size_t n){ProtectionBank::read(f,p,n);};
+   for(int a=0;a<2;a++)for(int type=0;type<2;type++){
+@@ -37,7 +55,7 @@ struct ReleasePolicy {
+   }
+   rd(tq,33);for(auto&as:analog)for(auto&s:as){
+    rd(&s.n,1);if(s.n<16||s.n>1000000)throw runtime_error("transport support size");rd(s.c,T);rd(s.sc,T);
+-   s.z.resize(size_t(s.n)*T);s.g.resize(s.n);s.day.resize(s.n);s.y.resize(size_t(s.n)*10);rd(s.z.data(),s.z.size());rd(s.g.data(),s.g.size());rd(s.day.data(),s.day.size());rd(s.y.data(),s.y.size());s.order.resize(s.n);iota(s.order.begin(),s.order.end(),0);s.build(0,s.n,0);}
++   s.z.resize(size_t(s.n)*T);s.g.resize(s.n);s.day.resize(s.n);s.y.resize(size_t(s.n)*10);rd(s.z.data(),s.z.size());rd(s.g.data(),s.g.size());rd(s.day.data(),s.day.size());rd(s.y.data(),s.y.size());s.order.resize(s.n);s.axis.resize(s.n);iota(s.order.begin(),s.order.end(),0);s.build(0,s.n,0);}
+   lib=ProtectionBank::load(root+"/protected_transport/native.so");transport=BModel::fn<Transport>(lib,"transport");
+  }
+  bool local(int a,const float*x)const{
+@@ -50,23 +68,32 @@ struct ReleasePolicy {
+   double lb=avg-tq[nd]*sqrt(var/(nd-1))/sqrt(nd);for(auto&v:y)v/=n;
+   return lb>0&&y[0]>0&&y[2]>=-1e-9&&y[3]>=-1e-9&&y[5]<=1e-9&&y[6]<=1e-9;
+  }
+- int select(const double*x,int n){
+-  if(n!=60&&n!=45)throw runtime_error("release feature contract");int a=x[41]?1:0,s=int(x[0]);if(s<0||s>1)throw runtime_error("release side");++calls;
++ int calculate(const double*x,int n){
++  int a=x[41]?1:0,s=int(x[0]);
+   constexpr int idx[D]={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,18,19,20,21,22,23,24,25,26,27,31,32,33,34,35,38,39,41,42};
+-  float xx[D];for(int k=0;k<D;k++)xx[k]=x[idx[k]];double p[13]{};int route0=0;
+-  if(cap[a].size()==13){for(int k=0;k<13;k++)p[k]=cap[a][k].eval(xx);
+-   if(p[9]>p[10]&&p[6]>0&&p[1]>0&&p[2]>=-1e-9&&p[3]<=1e-9&&p[7]<=1e-9&&p[8]<=1e-9)route0=1;
+-   if(!route0&&direct[a].size()==8&&support[a].groups>=16){for(int k=0;k<8;k++)p[k]=direct[a][k].eval(xx);
+-    if(p[7]>0&&p[0]>0&&p[3]>=-1e-9&&p[5]<=1e-9&&p[6]<=1e-9&&local(a,xx))route0=2;}}
+-  if(!route0&&n==60){
++  float xx[D];for(int k=0;k<D;k++)xx[k]=x[idx[k]];int route0=0;
++  auto eval=[&](auto&heads,int k){++head_calls;return heads[k].eval(xx);};
++  if(cap[a].size()==13){auto&v=cap[a];
++   double p9=eval(v,9),p10=eval(v,10);
++   if(p9>p10&&eval(v,6)>0&&eval(v,1)>0&&eval(v,2)>=-1e-9&&eval(v,3)<=1e-9&&eval(v,7)<=1e-9&&eval(v,8)<=1e-9)route0=1;
++   if(!route0&&direct[a].size()==8&&support[a].groups>=16){auto&v=direct[a];
++    if(eval(v,7)>0&&eval(v,0)>0&&eval(v,3)>=-1e-9&&eval(v,5)<=1e-9&&eval(v,6)<=1e-9){++local_calls;if(local(a,xx))route0=2;}}}
++  if(!route0&&n==60){++analog_calls;
+    auto&b=analog[a][s];constexpr int cols[T]={1,2,3,4,5,6,11,12,18,19,20,21,23,24,26,45,46,50,51,55,56};double z[T];
+    for(int j=0;j<T;j++)z[j]=(x[cols[j]]-b.c[j])/b.sc[j];int k=min(256,b.n);priority_queue<Analog::Pair>heap;b.query(z,0,b.n,0,k,heap);
++   if(oracle){priority_queue<Analog::Pair>ref;for(int i=0;i<b.n;i++){double d=0;auto*p=b.z.data()+size_t(i)*T;for(int j=0;j<T;j++){double v=z[j]-p[j];d+=v*v;}Analog::Pair v{d,i};if(int(ref.size())<k)ref.push(v);else if(v<ref.top()){ref.pop();ref.push(v);}}auto c=heap;while(!c.empty()){if(c.top()!=ref.top())throw runtime_error("release exact nearest-neighbor oracle");c.pop();ref.pop();}}
+    int32_t ix[256];double ds[256];for(int j=k-1;j>=0;j--){auto v=heap.top();heap.pop();ix[j]=v.second;ds[j]=sqrt(v.first)/sqrt(double(T));}
+    double v[23]{};transport(ix,ds,k,b.g.data(),b.day.data(),b.y.data(),32,x[7],v);
+    bool valid=v[20]>=16&&v[21]>=4&&v[22]<=2,risk=v[5]<=1e-9&&v[6]<=1e-9&&v[4]>=0&&v[8]<=1e-9;
+    if(valid&&risk&&((v[2]>0&&v[3]>=0&&v[9]>=0)||(v[9]>0&&v[3]>0&&v[7]>0)))route0=3;
+   }
+-  int res=route0?a+1:0;if(res){++accept[a];++route[route0-1];}int64_t meta[]={a+1,res,route0,n};trace.write((char*)meta,sizeof meta);trace.write((char*)x,n*sizeof(double));return res;
++  return route0;
++ }
++ int select(const double*x,int n){
++  if(n!=60&&n!=45)throw runtime_error("release feature contract");int a=x[41]?1:0,s=int(x[0]);if(s<0||s>1)throw runtime_error("release side");++calls;
++  auto&b=shared?*shared:*this;int route0=-1;for(size_t i=0;i<b.memo_n;i++){auto&m=b.memo[i];if(m.n==n&&!memcmp(m.x.data(),x,n*sizeof(double))){route0=m.route;++b.memo_hits;break;}}
++  if(route0<0){++b.queries;route0=b.calculate(x,n);if(b.memo_n<b.memo.size()){auto&m=b.memo[b.memo_n++];m.n=n;copy_n(x,n,m.x.begin());m.route=route0;}}
++  int res=route0?a+1:0;if(res){++accept[a];++route[route0-1];}if(trace.enabled()){int64_t meta[]={a+1,res,route0,n};trace.write((char*)meta,sizeof meta);trace.write((char*)x,n*sizeof(double));}return res;
+  }
+  static int callback(const double*x,int n,int stage){if(!current)throw runtime_error("release context");return current->select(x,n);}
+ };
+diff --git a/lineage/native_trailing/driver.cpp b/lineage/native_trailing/driver.cpp
+index 489aeb0..cf8a973 100644
+--- a/lineage/native_trailing/driver.cpp
++++ b/lineage/native_trailing/driver.cpp
+@@ -125,7 +125,7 @@ int main(int argc,char**argv){try{
+  };
+  Receiver correction(links,out+".corrective",false);
+  auto observer_protection=make_unique<SharedProtection>(q,*pb,out+".corrective",protection.get());
+- auto observer_release=make_unique<ReleasePolicy>(*pb,argv[14],(filesystem::path(argv[16]).parent_path()/("release_"+string(argv[12])+".bin")).string(),out+".corrective");
++ auto observer_release=make_unique<ReleasePolicy>(*pb,argv[14],(filesystem::path(argv[16]).parent_path()/("release_"+string(argv[12])+".bin")).string(),out+".corrective",release.get());
+  if(paired){
+   auto bindtrail=engine.fn<int(*)(void*,int,const float*,const uint8_t*,int)>("hg_native_trail_bind");
+   string prior=(filesystem::path(argv[14])/"trail_trajectory_prior.bin").string();
+@@ -201,7 +201,7 @@ int main(int argc,char**argv){try{
+    }
+    read_source();
+   }
+-  links.expire(q[i].t);sink.frontier=q[i].t;hft.advance(i,sink.active?sink.live.d+1:-1,sink.active?sink.live.side:-1,sink.active?2*sink.live.ordinal+sink.live.side:-1);if(paired){
++  links.expire(q[i].t);sink.frontier=q[i].t;release->begin();hft.advance(i,sink.active?sink.live.d+1:-1,sink.active?sink.live.side:-1,sink.active?2*sink.live.ordinal+sink.live.side:-1);if(paired){
+    correction.frontier=q[i].t;correction_hft.advance(i,correction.active?correction.live.d+1:-1,correction.active?correction.live.side:-1,correction.active?2*correction.live.ordinal+correction.live.side:-1);
+    if(i){if(!step(observer->handle,engine.handle,i+1,+lane,lanes,correction_hft.delivery_mask(),hft.delivery_mask()))throw runtime_error("paired quote advance");engine.frontier=observer->frontier=i+1;}
+   }else if(i)engine.advance(i+1);trail_frames.retire(sink.active?sink.live.ordinal:-1,correction.active?correction.live.ordinal:-1);virt.advance(i,links,&parent);hold.advance(i,sink);
+@@ -227,6 +227,9 @@ int main(int argc,char**argv){try{
+  while(input&&src.d==-2&&src.t==n-1)read_source();
+  if(input&&(src.d!=-3||src.t!=n))throw runtime_error("source stream lacks end marker");
+  engine.finish();fprintf(stderr,"PAIR_IDENTITY_CAPACITY issued=%d capacity=%d growths=%llu\n",engine.offer_n,cap,(unsigned long long)identity_growth);if(paired)fprintf(stderr,"PAIR_DIRECT_IDENTITY issued=%lld slots=%lld actual_shadow_live=%lld actual_shadow_peak_sum=%lld actual_shadow_created=%lld corrective_shadow_live=%lld corrective_shadow_peak_sum=%lld corrective_shadow_created=%lld\n",(long long)identity_stat(engine.handle,1),(long long)identity_stat(engine.handle,0),(long long)identity_stat(engine.handle,2),(long long)identity_stat(engine.handle,3),(long long)identity_stat(engine.handle,4),(long long)identity_stat(observer->handle,2),(long long)identity_stat(observer->handle,3),(long long)identity_stat(observer->handle,4));if(paired){observer->finish();if(!op_sink::operational()&&(fflush(actual_trail.get())||fflush(observer_trail.get())))throw runtime_error("trail stream flush");}auto done=chrono::steady_clock::now();engine.export_results(out);
++ fprintf(stderr,"PROTECTION_COMPACT_FORESTS models=%llu eval=%llu oracle=%llu bytes=%llu\n",(unsigned long long)BModel::compiled,(unsigned long long)BModel::evaluations,(unsigned long long)BModel::oracle_checks,(unsigned long long)BModel::bytes);
++ fprintf(stderr,"RELEASE_OWNER calls=%d unique=%llu memo_hits=%llu head_calls=%llu analog_calls=%llu analog_nodes=%llu local_calls=%llu\n",release->calls+observer_release->calls,(unsigned long long)release->queries,(unsigned long long)release->memo_hits,(unsigned long long)release->head_calls,(unsigned long long)release->analog_calls,(unsigned long long)release->visited(),(unsigned long long)release->local_calls);
++
+  fprintf(stderr,"DEMAND_HFT received=%zu frame_publications=%zu tier_eligible=%zu tier_model_evaluations=%zu tier_authority_requests=%zu\n",hft.path_evals+correction_hft.path_evals,hft.frame_publications+correction_hft.frame_publications,hft.h9+correction_hft.h9,hft.nine_evaluations+correction_hft.nine_evaluations,hft.h9requests+correction_hft.h9requests);
+  {ofstream j(out+".hftshare.json");j<<"{\"actual_path_calculations\":"<<hft.path_evals<<",\"corrective_path_calculations\":"<<correction_hft.path_evals<<",\"shared_path_deliveries\":"<<correction_hft.path_reuse<<",\"shared_hft7_geometry\":"<<hft.geometry7_reuse+correction_hft.geometry7_reuse<<",\"shared_hft9_geometry\":"<<hft.geometry9_reuse+correction_hft.geometry9_reuse<<"}\n";}
+  if(paired){observer->export_results(out+".corrective");
+diff --git a/lineage/reciprocal/clean_geometry.hpp b/lineage/reciprocal/clean_geometry.hpp
+index ea88595..4c80831 100644
+--- a/lineage/reciprocal/clean_geometry.hpp
++++ b/lineage/reciprocal/clean_geometry.hpp
+@@ -8,6 +8,7 @@
+ #include <cstdio>
+ #include <cstdlib>
+ #include <deque>
++#include "../structural_owner/extrema.hpp"
+ #include <fstream>
+ #include <iostream>
+ #include <limits>
+@@ -30,9 +31,9 @@ double mid(Q q){return .5*(q.a+q.b);}
+ double pnl(int s,Q f,Q q){return .01*(s?f.b-q.a:q.b-f.a)-COST;}
+ struct Pt{Q q;double tv,rv;};
+ struct Window{
+- I span;int count;I l=0;deque<I> lo,hi;
++ I span;int count;I l=0;int lo=0,hi=0;
+  Window(I ms=0,int n=0):span(ms),count(n){}
+- void clear(I i){l=i;lo.clear();hi.clear();}
++ void clear(I i){l=i;lo=hi=0;}
+ };
+ struct Leg{double top=0,low=0,conf=0,scale=1,depth=0;I start=0,ext=0;int stage=0;bool init=false;
+  int update(double p,double c,double h,I t,bool gap){if(gap||!init){top=low=p;conf=c;scale=h;stage=0;init=true;start=ext=t;depth=0;return 0;}if(!stage){top=max(top,p);if(top-p>=h){stage=1;scale=h;low=p;conf=c;start=ext=t;depth=top-low;}return 0;}if(t-start>TTL){stage=0;top=p;return 0;}if(p<low){low=p;conf=c;ext=t;depth=max(depth,top-low);stage=1;}double rec=(p-low)/scale,rc=(c-conf)/scale;int sig=0;if(stage==1&&rec>=.22&&rc>=.12){stage=2;sig=1;}if(stage==2&&rec>=.55&&rc>=.32){stage=3;sig|=2;}if(rec>=1.35){stage=0;top=p;}return sig;}
+@@ -53,22 +54,20 @@ struct SamplePath16{
+ };
+ struct Market {
+  // Shared bounded quote geometry; count windows are also capped at 120s.
+- deque<Pt> ring; I base=0,i=-1; array<Window,12>w={Window(250),Window(1000),Window(2000),Window(5000),Window(10000),Window(15000),Window(30000),Window(120000),Window(120000,8),Window(120000,32),Window(120000,128),Window(120000,512)};
++ deque<Pt> ring; I base=0,i=-1;tl_structural::Extrema<I,false,12> lows;tl_structural::Extrema<I,true,12> highs; array<Window,12>w={Window(250),Window(1000),Window(2000),Window(5000),Window(10000),Window(15000),Window(30000),Window(120000),Window(120000,8),Window(120000,32),Window(120000,128),Window(120000,512)};
+  Q prev{};double tv=0,rv=0,es=0,spr=0,em=0,ea=0,eb[3]{},eask[3]{},v[3]{},b14[3]{},a14[3]{},v14[3]{},slow[4]{},slowvol[4]{};Leg legs[2][3];int arm[2]{};double rec[2]{},flow[2]{};
+  I start=0,last11=-TTL,last13[2]={-TTL,-TTL},last14[2]={-TTL,-TTL},lastmove=-TTL,lastperiod=-TTL;int since=0,events=0;
+  const Pt& at(I j)const{return ring[size_t(j-base)];}
+- double lo(int k)const{return at(w[k].lo.front()).q.a;} double hi(int k)const{return at(w[k].hi.front()).q.b;}
++ double lo(int k)const{return w[k].lo;} double hi(int k)const{return w[k].hi;}
+  void advance(Q q){
+   ++i;bool first=i==0;I dt=first?0:q.t-prev.t;if(!first&&dt<0)throw runtime_error("nonmonotonic tape");if(q.a<q.b)throw runtime_error("crossed quote");bool gap=first||dt>2000;bool reset=first||dt>TTL;
+-  if(reset){ring.clear();base=i;tv=rv=0;for(auto&z:w)z.clear(i);start=q.t;es=spr=q.a-q.b;em=ea=0;fill_n(eb,3,0);fill_n(eask,3,0);fill_n(v,3,0);fill_n(b14,3,0);fill_n(a14,3,0);fill_n(v14,3,0);fill_n(arm,2,0);fill_n(rec,2,0);fill_n(flow,2,0);fill_n(slow,4,0);fill_n(slowvol,4,0);}
++  if(reset){ring.clear();lows.clear();highs.clear();base=i;tv=rv=0;for(auto&z:w)z.clear(i);start=q.t;es=spr=q.a-q.b;em=ea=0;fill_n(eb,3,0);fill_n(eask,3,0);fill_n(v,3,0);fill_n(b14,3,0);fill_n(a14,3,0);fill_n(v14,3,0);fill_n(arm,2,0);fill_n(rec,2,0);fill_n(flow,2,0);fill_n(slow,4,0);fill_n(slowvol,4,0);}
+   double db=reset?0:q.b-prev.b,da=reset?0:q.a-prev.a,dm=.5*(db+da),sp=q.a-q.b;
+   tv+=abs(dm);rv+=dm*dm;ring.push_back({q,tv,rv});
+-  for(auto&z:w){
+-    while(z.l<i&&(at(z.l).q.t<q.t-z.span||(z.count&&z.l<i-z.count)))++z.l;
+-    while(!z.lo.empty()&&z.lo.front()<z.l)z.lo.pop_front();while(!z.hi.empty()&&z.hi.front()<z.l)z.hi.pop_front();
+-    while(!z.lo.empty()&&at(z.lo.back()).q.a>=q.a)z.lo.pop_back();while(!z.hi.empty()&&at(z.hi.back()).q.b<=q.b)z.hi.pop_back();
+-    z.lo.push_back(i);z.hi.push_back(i);
+-  }
++  lows.append(i,q.a);highs.append(i,q.b);
++  for(auto&z:w)while(z.l<i&&(at(z.l).q.t<q.t-z.span||(z.count&&z.l<i-z.count)))++z.l;
++  lows.retire(w[7].l);highs.retire(w[7].l);
++  for(size_t k=0;k<w.size();k++){auto&z=w[k];z.lo=lows.read(k,z.l);z.hi=highs.read(k,z.l);}
+   while(base<w[7].l){ring.pop_front();++base;}
+   // Rational time decay avoids repeated exp calls; original source EMA coefficients retained by family.
+   double alpha=double(max<I>(1,dt))/(3000.+max<I>(1,dt));es+=alpha*(sp-es);ea+=.025*(abs(dm)-ea);em+=.025*(dm-em);spr+=.02*(sp-spr);
+diff --git a/lineage/resident_inference/bank.cpp b/lineage/resident_inference/bank.cpp
+index c184027..2189e33 100644
+--- a/lineage/resident_inference/bank.cpp
++++ b/lineage/resident_inference/bank.cpp
+@@ -10,28 +10,34 @@
+ #include <memory>
+ #include <stdexcept>
+ #include <vector>
++#include <cstdlib>
++#include "../structural_owner/forest.hpp"
+ using namespace std;
+ struct Q{int64_t t;int32_t b,a;};
+ using Init=int(*)(void*,int,int,int,int,int32_t,const char*,void**);
+ using Predict=int(*)(void*,const void*,int64_t*,double*);
+ using Free=int(*)(void*);
+-static Init init=nullptr;static Predict predict=nullptr;static Free freecfg=nullptr;
+-struct Model{void* cfg=nullptr;int type=0,n=0;size_t bytes=0;vector<unsigned char> last;double value=0.;bool have=false;};
++static Init init=nullptr;static Predict predict=nullptr;static Free freecfg=nullptr;using Save=int(*)(void*,int,int,int,int64_t,int64_t*,char*);static Save save=nullptr;
++struct Model{void* cfg=nullptr;int type=0,n=0;size_t bytes=0;vector<unsigned char> last;double value=0.;bool have=false;tl_structural::Forest<float> f32;tl_structural::Forest<double> f64;};
+ static vector<Model> bank;
+-static uint64_t calls=0,hits=0,r4_scores=0;
+-extern "C" int bank_init(const char*path){void*h=dlopen(path,RTLD_NOW|RTLD_LOCAL);if(!h)return 0;init=(Init)dlsym(h,"LGBM_BoosterPredictForMatSingleRowFastInit");predict=(Predict)dlsym(h,"LGBM_BoosterPredictForMatSingleRowFast");freecfg=(Free)dlsym(h,"LGBM_FastConfigFree");return init&&predict&&freecfg;}
++static uint64_t calls=0,hits=0,r4_scores=0,compiled=0,compact_hits=0,fallback=0,checks=0,bytes=0;static bool oracle=false;
++extern "C" int bank_init(const char*path){void*h=dlopen(path,RTLD_NOW|RTLD_LOCAL);if(!h)return 0;init=(Init)dlsym(h,"LGBM_BoosterPredictForMatSingleRowFastInit");predict=(Predict)dlsym(h,"LGBM_BoosterPredictForMatSingleRowFast");freecfg=(Free)dlsym(h,"LGBM_FastConfigFree");save=(Save)dlsym(h,"LGBM_BoosterSaveModelToString");oracle=getenv("TL_TREE_ORACLE")!=nullptr;return init&&predict&&freecfg&&save;}
+ extern "C" int bank_add(void*h,int type,int n,int start,int iterations){
+  Model m;m.type=type;m.n=n;m.bytes=size_t(n)*(type==0?4:8);m.last.resize(m.bytes);
+  if(!h||n<=0||init(h,0,start,iterations,type,n,"num_threads=1",&m.cfg))return -1;
++ // Serialize only the authorized selected iteration range at initialization.
++ if(start==0){int64_t need=0;char dummy=0;if(!save(h,start,iterations,0,0,&need,&dummy)&&need>0&&need<100000000){std::vector<char> data(size_t(need),0);if(!save(h,start,iterations,0,need,&need,data.data())){std::istringstream in(data.data());bool ok=type==0?m.f32.bind(in,n):m.f64.bind(in,n);if(ok){++compiled;bytes+=m.f32.bytes()+m.f64.bytes();}}}}
+  bank.push_back(std::move(m));return int(bank.size()-1);
+ }
+ extern "C" int bank_predict(int id,const void*x,double*out){
+  if(id<0||size_t(id)>=bank.size()||!x||!out)return 0;auto&m=bank[id];++calls;
+  if(m.have&&memcmp(x,m.last.data(),m.bytes)==0){*out=m.value;++hits;return 1;}
+- int64_t len=0;if(predict(m.cfg,x,&len,out)||len!=1)return 0;
++ bool fast=m.type==0?m.f32.ready&&m.f32.finite(static_cast<const float*>(x)):m.f64.ready&&m.f64.finite(static_cast<const double*>(x));
++ if(fast){*out=m.type==0?m.f32.eval(static_cast<const float*>(x)):m.f64.eval(static_cast<const double*>(x));++compact_hits;if(oracle){int64_t len=0;double ref=0;if(predict(m.cfg,x,&len,&ref)||len!=1||memcmp(out,&ref,sizeof ref)){fprintf(stderr,"TREE_ORACLE mismatch id=%d value=%.17g ref=%.17g\n",id,*out,ref);return 0;}++checks;}}
++ else{++fallback;int64_t len=0;if(predict(m.cfg,x,&len,out)||len!=1)return 0;}
+  memcpy(m.last.data(),x,m.bytes);m.value=*out;m.have=true;return 1;
+ }
+-extern "C" uint64_t bank_work(int i){return i==0?calls:i==1?hits:i==2?r4_scores:0;}
++extern "C" uint64_t bank_work(int i){return i==0?calls:i==1?hits:i==2?r4_scores:i==3?compiled:i==4?compact_hits:i==5?fallback:i==6?checks:i==7?bytes:0;}
+ extern "C" void bank_close(){for(auto&m:bank)if(m.cfg)freecfg(m.cfg);bank.clear();}
+ using Scanner=int(*)(const Q*,int,float*);
+ using Label=int(*)(const Q*,int,int,float*,int32_t*);
+diff --git a/lineage/resident_inference/resident_bridge.py b/lineage/resident_inference/resident_bridge.py
+index aeaca0d..56179fd 100644
+--- a/lineage/resident_inference/resident_bridge.py
++++ b/lineage/resident_inference/resident_bridge.py
+@@ -77,6 +77,7 @@ class Resident:
+    W,h=self.v5_window;names=('resident','peak','expired','stale','accepted','delivered','impulse_bytes','prior_quote_reads','aggregate_cells_saved')
+    self.compact['finite']={name:{key:W.v5_window_stat(h,k,i) for i,key in enumerate(names)} for k,name in enumerate(('likelihood','local_economic'))}
+    W.v5_window_free(h);del self.v5_window
++  print("COMPACT_FORESTS",dict(zip(("models","evaluations","fallbacks","oracle_checks","bytes"),[self.lib.bank_work(i) for i in range(3,8)])),flush=True)
+   return dict(models=len(self.models),native_predictions=self.lib.bank_work(0),reused_predictions=self.lib.bank_work(1),r4_frozen_score_calls=self.lib.bank_work(2),r4_historical_rewinds=0,comparisons=self.compares,max_abs=self.maxdiff,errors=self.errors,compact_v5=getattr(self,'compact',{}),dense_calls=[self.dense.dense_work(i) for i in range(3)] if hasattr(self,"dense") else [])
+  def install_evidence(self,ns):
+   # One strictly chronological source-owned delta, two distinct adaptive books.
+diff --git a/lineage/shared_evidence_plane/shared_evidence.hpp b/lineage/shared_evidence_plane/shared_evidence.hpp
+index 0618d81..da6d418 100644
+--- a/lineage/shared_evidence_plane/shared_evidence.hpp
++++ b/lineage/shared_evidence_plane/shared_evidence.hpp
+@@ -116,7 +116,29 @@ public:
+ // Per replay instance. Only immutable, source-exact market evidence shared;
+ // specialist identity, policy, learned state and economic ledger are not here.
+ template<class View,class Grade> class Plane {
+-    struct Path {int64_t t; int frontier; Witness witness;};
++    struct Path {int64_t t; int frontier; Witness witness;bool full=true;};
++ // Most label recipients only require direction-neutral extrema/validity.
++ // Do not compute duration, area, reversal, peak timing or 24 morphology
++ // fields on a grade-only request. Immutable fixed block summaries are
++ // populated lazily inside a received query, not unconditionally per tick.
++ struct GradeBlock{int key=-1,b=INT32_MIN,a=INT32_MAX;int64_t gap=0,last=0;};
++ static constexpr int Block=16,Slots=128;
++ std::array<GradeBlock,Slots> grade_blocks_{};
++ bool oracle_=std::getenv("TL_GRADE_ORACLE")!=nullptr;
++ Grade grade_only(const View&v,int f,int absolute){
++  const auto&fill=v[f];auto end=std::upper_bound(v.begin()+f+1,v.end(),fill.t+30000,[](int64_t t,const auto&q){return t<q.t;});int e=int(end-v.begin());
++  Grade g{0,{-100000,-100000}};if(e==f+1)return g;
++  int b=INT32_MIN,a=INT32_MAX;int64_t gap=0;int x=f+1,origin=absolute-f;
++  auto single=[&](int j){b=std::max(b,v[j].b);a=std::min(a,v[j].a);gap=std::max(gap,v[j].t-v[j-1].t);++grade_boundary_reads;};
++  while(x<e&&((origin+x)&(Block-1)))single(x++);
++  while(x+Block<=e){int k=(origin+x)/Block;auto&slot=grade_blocks_[k&(Slots-1)];GradeBlock z;
++   if(slot.key==k&&slot.last>=now_-120000){z=slot;++grade_block_hits;}
++   else{z.key=k;z.last=v[x+Block-1].t;for(int j=x;j<x+Block;j++){z.b=std::max(z.b,v[j].b);z.a=std::min(z.a,v[j].a);z.gap=std::max(z.gap,v[j].t-v[j-1].t);}++grade_block_builds;if(z.last>=now_-120000)slot=z;}
++   b=std::max(b,z.b);a=std::min(a,z.a);gap=std::max(gap,z.gap);x+=Block;
++  }
++  while(x<e)single(x++);
++  g.y[0]=std::max(-100000,b-fill.a-2);g.y[1]=std::max(-100000,fill.b-a-2);g.valid=e<int(v.size())&&std::max(gap,v[e].t-v[e-1].t)<=2000;return g;
++ }
+     template<size_t W>struct Geometry {int d=-1,origin=-1; std::array<float,W> data{};};
+     std::map<int,Path> paths_;
+     std::array<Geometry<84>,2> top_{};
+@@ -124,8 +146,10 @@ template<class View,class Grade> class Plane {
+     int frontier_=-1;
+     int64_t now_=0;
+ public:
++    uint64_t grade_queries=0,grade_block_builds=0,grade_block_hits=0,grade_boundary_reads=0,grade_upgrades=0,grade_oracle_checks=0;
+     uint64_t path_hits=0,path_scans=0,partial_scans=0,expired=0,max_resident=0,
+              topology_hits=0,topology_scans=0,morphology_hits=0,morphology_scans=0,rewinds[3]{};
++    ~Plane(){std::fprintf(stderr,"DEMAND_GRADE queries=%llu block_builds=%llu block_hits=%llu boundary_reads=%llu upgrades=%llu oracle=%llu\n",(unsigned long long)grade_queries,(unsigned long long)grade_block_builds,(unsigned long long)grade_block_hits,(unsigned long long)grade_boundary_reads,(unsigned long long)grade_upgrades,(unsigned long long)grade_oracle_checks);}
+     void begin(int j,int64_t t){
+         if(frontier_>=0&&(j!=frontier_+1||t<now_))throw std::logic_error("shared evidence frontier");
+         frontier_=j;now_=t;
+@@ -141,7 +165,10 @@ public:
+         auto it=paths_.find(absolute);
+         if(it!=paths_.end()){
+             if(it->second.t!=t||it->second.frontier>j)throw std::logic_error("shared path identity");
+-            ++path_hits;return it->second.witness;
++            if(it->second.full){++path_hits;return it->second.witness;}
++            auto result=scan_witness(v,f,absolute);++path_scans;++grade_upgrades;
++            if(result.v12[0]!=it->second.witness.v12[0]||result.v12[1]!=it->second.witness.v12[1]||result.v12[2]!=it->second.witness.v12[2])throw std::logic_error("grade/full witness parity");
++            it->second.witness=result;it->second.full=true;return result;
+         }
+         Witness result=scan_witness(v,f,absolute);++path_scans;
+         if(t>=now_-120000){paths_.emplace(absolute,Path{t,j,result});max_resident=std::max<uint64_t>(max_resident,paths_.size());}
+@@ -150,8 +177,12 @@ public:
+     template<class Scan> Grade path(const View&v,int f,int absolute,int j,Scan scan){
+         if(j!=frontier_)throw std::logic_error("shared path frontier");
+         if(f<1||f>=int(v.size())||v.back().t<=v[f].t+30000){++partial_scans;return scan(v,f);}
+-        const auto w=packet(v,f,absolute,j);
+-        return Grade{w.v12[0],{w.v12[1],w.v12[2]}};
++        if(j-absolute!=int(v.size())-1-f||v.back().t!=now_||absolute<0)throw std::logic_error("grade window identity");
++        auto it=paths_.find(absolute);Grade result;
++        if(it!=paths_.end()){if(it->second.t!=v[f].t||it->second.frontier>j)throw std::logic_error("grade identity");auto&w=it->second.witness;++path_hits;result=Grade{w.v12[0],{w.v12[1],w.v12[2]}};}
++        else{++grade_queries;result=grade_only(v,f,absolute);if(v[f].t>=now_-120000){Witness w{};w.v12[0]=result.valid;w.v12[1]=result.y[0];w.v12[2]=result.y[1];paths_.emplace(absolute,Path{v[f].t,j,w,false});max_resident=std::max<uint64_t>(max_resident,paths_.size());}}
++        if(oracle_){auto ref=scan(v,f);if(ref.valid!=result.valid||ref.y[0]!=result.y[0]||ref.y[1]!=result.y[1])throw std::logic_error("grade oracle disparity");++grade_oracle_checks;}
++        return result;
+     }
+     template<size_t W,class Scan> void geometry(const View&v,int d,int absolute,float*out,Scan scan,std::array<Geometry<W>,2>&cache,uint64_t& hits,uint64_t& scans){
+         if(d<0||d>=int(v.size())||absolute<0||absolute>frontier_||absolute<frontier_-1||
+diff --git a/lineage/single_execution_owner/build_owner.py b/lineage/single_execution_owner/build_owner.py
+index 7822200..59be84f 100644
+--- a/lineage/single_execution_owner/build_owner.py
++++ b/lineage/single_execution_owner/build_owner.py
+@@ -36,16 +36,17 @@ struct Task {
+ };
+ struct Owner {
+  Task task;OwnerPacket packet{};bool offered=false,ready=false;
+- const Q*source=nullptr;int source_n=0;uintptr_t retired_page=0;uint64_t retired_bytes=0,retire_calls=0;int page_size=0;bool operational=false;
++ const Q*source=nullptr;int source_n=0;uintptr_t retired_page=0,mapping_start=0;int retire_cursor=0;uint64_t retired_bytes=0,retire_calls=0;int page_size=0;bool operational=false;
+  void discard_replay_pages(int j){
+   // Advisory file-backed residency only: no mutation or destruction of data.
+   // Retain the authorized hour plus a two-minute guard and 1024 increment lag.
+   // On Linux this releases duplicate RSS growth without limiting market intelligence.
+   if(!operational||j<65536||j%65536||page_size<=0)return;
+   int end=j-1024;auto cutoff=source[j].t-3720000LL;
+-  const Q*last=std::lower_bound(source,source+end,cutoff,[](const Q&x,int64_t t){return x.t<t;});
++  const Q*last=std::lower_bound(source+retire_cursor,source+end,cutoff,[](const Q&x,int64_t t){return x.t<t;});retire_cursor=int(last-source);
+   auto page=(uintptr_t(last)/page_size)*page_size;
+-  if(page>retired_page&&madvise((void*)retired_page,page-retired_page,MADV_DONTNEED)==0){retired_bytes+=page-retired_page;retired_page=page;++retire_calls;}
++  if(page>retired_page){if(madvise((void*)retired_page,page-retired_page,MADV_RANDOM)!=0)throw runtime_error("retired mapping advice");retired_bytes+=page-retired_page;retired_page=page;}
++  if(retired_page>mapping_start){if(madvise((void*)mapping_start,retired_page-mapping_start,MADV_DONTNEED)!=0)throw runtime_error("retired mapping release");++retire_calls;}
+  }
+  int awaiting=-1,completed=-1,count=0;OwnerEvent events[2]{};OwnerSnapshot snapshot{};
+  uint64_t projected=0,broad_only=0,steps=0,views=0,native_ns=0;uint64_t phase[7]{};OwnerViews view_fn=nullptr;void*view_handle=nullptr;
+@@ -101,7 +102,7 @@ s=s.replace('return 0;\n }catch(exception&e){cerr<<e.what()<<"\\n";return 1;}}',
+ assert 'co_return 0' in s
+ s+='''
+ extern "C" void* owner_create_from_source(int argc,char**argv,const Q*source,int n){
+- try{if(!source||n<2)return nullptr;auto o=std::make_unique<Owner>();o->source=source;o->source_n=n;o->page_size=int(sysconf(_SC_PAGESIZE));if(o->page_size>0)o->retired_page=(uintptr_t(source)/o->page_size)*o->page_size;o->operational=op_sink::operational();o->task=run_owner(*o,argc,argv);o->task.h.resume();if(o->task.h.done()||!o->ready)return nullptr;return o.release();}catch(...){return nullptr;}
++ try{if(!source||n<2)return nullptr;auto o=std::make_unique<Owner>();o->source=source;o->source_n=n;o->page_size=int(sysconf(_SC_PAGESIZE));if(o->page_size>0)o->mapping_start=o->retired_page=(uintptr_t(source)/o->page_size)*o->page_size;o->operational=op_sink::operational();o->task=run_owner(*o,argc,argv);o->task.h.resume();if(o->task.h.done()||!o->ready)return nullptr;return o.release();}catch(...){return nullptr;}
+ }
+ extern "C" int owner_offer(void*p,const OwnerPacket*x){
+  if(!p||!x)return 0;auto&o=*static_cast<Owner*>(p);
+diff --git a/lineage/structural_owner/README.md b/lineage/structural_owner/README.md
+new file mode 100644
+index 0000000..823794e
+--- /dev/null
++++ b/lineage/structural_owner/README.md
+@@ -0,0 +1,68 @@
++# Native structural query owner — research checkpoint, 2026-12-24
++
++Parent: the unchanged 20,112.078780-QPS diagnostic-demand checkpoint,
++Git commit 3b616d24dfdc19ce514bede65942f05dba04d53a, archived SHA-256
++269820010f471bdbf1b198e107e50fab997d836295b77f094c931cbcb80793a0.
++The subsequent 18,309-QPS candidate is **not** a parent or baseline.
++
++## Architecture
++
++* Market extrema: independent suffix cursors over one monotone dominance
++  deque per price/direction instead of a separate deque per timeframe.
++  R123 44 -> 4; broad Market 24 -> 2. Preserve every consumer's window,
++  gap behavior and exact extrema; no reduced timeframe set.
++* Eligible immutable numeric scalar forests: exact threshold predicates
++  (float32 lower representable threshold, float64 original double),
++  four independent interleaved walks, inherited ordered double sum.
++  Preserve native LightGBM fallback for unsupported models / nonfinite
++  inputs. Frozen authorized weights remain untouched. This adds a bounded
++  compact representation alongside the existing library model handles.
++* Release: one shared immutable support/model bank, independent actual and
++  corrective counters, per-received-quote exact input cache. Do not evaluate
++  discarded heads or later protection predicates after failure. Exact
++  nearest 256 by (squared distance, original index), split along local
++  support spread, componentwise conservative distance bounds. Frozen
++  support is legitimate model evidence, not a growing runtime trade ledger.
++* Maturity: only build a full path witness when a consumer needs the full
++  witness. Grade-only consumers use lazy 16-quote sealed extrema/gap blocks;
++  share the same bounded identity and upgrade on authorized full demand.
++  No future access, arbitrary renewals, deleted specialist responsibilities
++  or redundant full-witness construction.
++* Tape: advise kernel to retire old immutable replay pages by chronological
++  frontier; keep original authorization/lookback guard. Separate broker
++  trade ledger cap remains 120,000 market milliseconds AND 1,200 received
++  quotes (550 normal-load benchmark). No change to R03 or model selection.
++
++## Reproduce
++
++Use the exact inherited base runtime and pinned Python dependencies;
++run `bash lineage/structural_owner/build.sh PROTECTED_RUNTIME NEW_STAGE`
++in a copy of this bundle, not the protected parent. Linux x86-64.
++The existing normal and training ABI artifacts are built separately.
++Use `restore_and_run.py --runtime PROTECTED_RUNTIME --work NEW_RUN --n 1800000
++--offset 5015135 --chunk 317 --tag NAME` for sustained operational replay.
++Compare against the original archive using
++`lineage/diagnostic_demand_owner/compare_operational.py`.
++The operational witness switch and TL_TREE_ORACLE=1, TL_RELEASE_ORACLE=1,
++TL_GRADE_ORACLE=1 are **external QC only**, not speed-test options.
++Use --training-stream only for explicit mature-training packet validation.
++No strategy fitting, trade execution against a broker, or profitability claim.
++
++Tests: compile extrema_test.cpp and forest_test.cpp using C++20, -O3,
++-ffp-contract=off; analog_test.cpp includes the actual ReleasePolicy
++and uses the same flags plus -ldl. All are external test programs.
++The optional sample.c is an external CPU sampling profiler; its
++instrumented measurements are not headline throughput.
++See receipts/structural_query_owner_receipt.json for measured gates.
++
++## Measured gates
++
++21,309.45 QPS candidate vs 18,356.23 parent, +16.088% same-host and
+++5.954% above prior absolute historical result. 218,017 full maturity-path
++scans vs 285,534; 107 unique release calls of 214 paired requests.
++The process RSS plateau delta is +2.60 MiB vs +19.23 MiB, peak 371.96 vs
++413.74 MiB. 1,162 peak ledger quotes, 27 outside-window virtual outcomes
++censored according to the existing unchanged gate. All measured quality
++gates passed. The local direct release support branch was not requested
++on this tape; original local calculation is unchanged. Remaining sequence
++feature visits: 44,754,192 (unchanged). See the receipt for precise scope.
+diff --git a/lineage/structural_owner/analog_test.cpp b/lineage/structural_owner/analog_test.cpp
+new file mode 100644
+index 0000000..f9872b9
+--- /dev/null
++++ b/lineage/structural_owner/analog_test.cpp
+@@ -0,0 +1,24 @@
++// Test the actual release index against the original global distance ordering.
++// Frozen synthetic supports deliberately include duplicates and flat axes.
++#include "../native_trailing/execution_core.hpp"
++#include "../native_protection/protection.hpp"
++#include "../native_protection/release.hpp"
++#include <random>
++#include <cassert>
++#include <iostream>
++int main(){
++ std::mt19937 rng(4621);uint64_t checks=0,visits=0;using A=ReleasePolicy::Analog;using P=A::Pair;constexpr int T=ReleasePolicy::T;
++ for(int mode=0;mode<5;++mode){
++  A a;a.n=4096;a.z.resize(a.n*T);a.order.resize(a.n);a.axis.resize(a.n);std::iota(a.order.begin(),a.order.end(),0);
++  for(int i=0;i<a.n;++i)for(int j=0;j<T;++j){double v=int(rng()%1000)-500;if(mode==1&&j>3)v=0;if(mode==2)v=i%15;if(mode==3)v=0;if(mode==4)v=(i%31)*(j+1);a.z[i*T+j]=v;}
++  a.build(0,a.n,0);
++  for(int z=0;z<100;++z){double x[T];for(int j=0;j<T;++j)x[j]=mode==3?0:int(rng()%1000)-500;
++   if(z%3==0)std::copy_n(a.z.data()+T*(rng()%a.n),T,x);
++   std::priority_queue<P> h,ref;a.query(x,0,a.n,0,256,h);
++   for(int i=0;i<a.n;++i){double d=0;for(int j=0;j<T;++j){double v=x[j]-a.z[i*T+j];d+=v*v;}P p{d,i};if(ref.size()<256)ref.push(p);else if(p<ref.top()){ref.pop();ref.push(p);}}
++   assert(h.size()==ref.size());while(!h.empty()){assert(h.top()==ref.top());h.pop();ref.pop();++checks;}
++  }
++  visits+=a.visits;
++ }
++ std::cout<<"ANALOG exact_neighbors="<<checks<<" candidate_nodes="<<visits<<" brute_nodes="<<uint64_t(5)*100*4096<<"\n";
++}
+diff --git a/lineage/structural_owner/build.sh b/lineage/structural_owner/build.sh
+new file mode 100755
+index 0000000..0d26d67
+--- /dev/null
++++ b/lineage/structural_owner/build.sh
+@@ -0,0 +1,19 @@
++#!/usr/bin/env bash
++set -euo pipefail
++here="$(cd "$(dirname "$0")" && pwd)"
++lineage="$(dirname "$here")"
++bundle="$(dirname "$lineage")"
++runtime="$(realpath "${1:?protected inherited runtime}")"
++stage="${2:?fresh isolated stage}"
++test ! -e "$stage"
++(cd "$lineage/event_policy_plane"; g++ -O3 -std=c++17 -ffp-contract=off -fPIC -shared geometry.cpp -o geometry.next.so; mv geometry.next.so geometry.so)
++(cd "$lineage/resident_inference"; g++ -O3 -std=c++20 -ffp-contract=off -fPIC -shared bank.cpp -ldl -o bank.next.so; mv bank.next.so bank.so)
++python "$lineage/single_execution_owner/build_owner.py"
++python "$lineage/chronological_delivery/build.py" "$stage" --runtime "$runtime"
++cp "$stage/engine_aovl_native_retention.so" "$bundle/candidate/engine_aovl_historical_independence.so"
++python "$lineage/mature_training/install_source.py" "$stage"
++sed -i 's/g++ -O2 -ffp-contract=off -std=c++17/g++ -O2 -ffp-contract=off -std=c++17 -DTL_MATURE_STREAM/g' "$stage/.build_native_retention.sh"
++bash "$stage/.build_native_retention.sh"
++cp "$stage/engine_aovl_native_retention.so" "$bundle/training/engine_aovl_mature_training.so"
++python "$lineage/single_execution_owner/build_owner.py" --training-only
++python "$here/seal.py"
+diff --git a/lineage/structural_owner/extrema.hpp b/lineage/structural_owner/extrema.hpp
+new file mode 100644
+index 0000000..3f2f5c3
+--- /dev/null
++++ b/lineage/structural_owner/extrema.hpp
+@@ -0,0 +1,19 @@
++#pragma once
++#include <algorithm>
++#include <array>
++#include <deque>
++#include <cstdint>
++#include <stdexcept>
++// One chronological monotone queue for every suffix minimum/maximum.
++// Window cursors are independent, but all are indexed into the same dominance
++// chain. New equal-valued observations replace older ones exactly as before.
++namespace tl_structural {
++template<class I,bool Max,size_t W> struct Extrema {
++ struct Node {I ordinal;int price;};
++ std::deque<Node> q;uint64_t begin=0;std::array<uint64_t,W> cursor{};
++ void clear(){q.clear();begin=0;cursor.fill(0);}
++ void append(I ordinal,int price){while(!q.empty()&&(Max?q.back().price<=price:q.back().price>=price))q.pop_back();q.push_back({ordinal,price});}
++ void retire(I oldest){while(!q.empty()&&q.front().ordinal<oldest){q.pop_front();++begin;}}
++ int read(size_t w,I left){if(q.empty())throw std::logic_error("empty extrema");auto& c=cursor[w];c=std::clamp(c,begin,begin+q.size()-1);while(q[c-begin].ordinal<left){if(++c==begin+q.size())throw std::logic_error("extrema beyond frontier");}return q[c-begin].price;}
++};
++}
+diff --git a/lineage/structural_owner/extrema_test.cpp b/lineage/structural_owner/extrema_test.cpp
+new file mode 100644
+index 0000000..daba532
+--- /dev/null
++++ b/lineage/structural_owner/extrema_test.cpp
+@@ -0,0 +1,16 @@
++#include <iostream>
++#include <random>
++#include <vector>
++#include <deque>
++#include <cassert>
++#include "extrema.hpp"
++using namespace std;
++int main(){mt19937 rng(12345);uint64_t checks=0;for(int mode=0;mode<6;mode++){
++ tl_structural::Extrema<int,false,12> lo;tl_structural::Extrema<int,true,12>hi;vector<int>v;array<int,12> left{};array<deque<int>,12>lq,hq;
++ for(int i=0;i<200000;i++){int p=mode==0?i:mode==1?-i:mode==2?i%7:mode==3?0:int(rng()%500);v.push_back(p);lo.append(i,p);hi.append(i,p);
++  for(int k=0;k<12;k++){int span=1<<k;left[k]=max(left[k],max(0,i-span));if(mode==5&&i%551==0)left[k]=i;while(!lq[k].empty()&&v[lq[k].back()]>=p)lq[k].pop_back();while(!hq[k].empty()&&v[hq[k].back()]<=p)hq[k].pop_back();lq[k].push_back(i);hq[k].push_back(i);while(lq[k].front()<left[k])lq[k].pop_front();while(hq[k].front()<left[k])hq[k].pop_front();}
++  // In mode 5 the inherited left cursor cannot move backward after a gap.
++  if(mode==5){for(int k=0;k<12;k++)left[k]=max(left[k],i/551*551);}
++  lo.retire(left[11]);hi.retire(left[11]);for(int k=0;k<12;k++){assert(lo.read(k,left[k])==v[lq[k].front()]);assert(hi.read(k,left[k])==v[hq[k].front()]);checks+=2;}
++ }
++}cout<<"EXTREMA exact="<<checks<<"\n";}
+diff --git a/lineage/structural_owner/forest.hpp b/lineage/structural_owner/forest.hpp
+new file mode 100644
+index 0000000..30c759b
+--- /dev/null
++++ b/lineage/structural_owner/forest.hpp
+@@ -0,0 +1,52 @@
++#pragma once
++#include <algorithm>
++#include <array>
++#include <cmath>
++#include <cstdint>
++#include <cstring>
++#include <fstream>
++#include <limits>
++#include <sstream>
++#include <string>
++#include <vector>
++// Compact exact immutable numeric forests. Unsupported objectives, categorical
++// or explicit missing types, average_output and linear leaves stay in LightGBM.
++// No refitting, approximate tree, threshold quantization or reassociated sum.
++namespace tl_structural {
++template<class T> struct Forest {
++ struct Node {T threshold;int32_t feature,left,right;};
++ struct Tree {std::vector<int> feature,left,right,types;std::vector<double> threshold,leaf;bool linear=false;};
++ std::vector<Node> nodes;std::vector<int> roots;std::vector<double> leaves;bool binary=false,ready=false;int features=0;
++ template<class V>static std::vector<V> parse(const std::string&s){std::istringstream in(s);std::vector<V> v;V a;while(in>>a)v.push_back(a);return v;}
++ bool bind(std::istream& in,int width){
++  Forest fresh;fresh.features=width;std::string line;Tree tree;bool active=false,objective=false,ended=false;
++  auto flush=[&](){if(!active)return true;size_t n=tree.feature.size();if(tree.linear||n!=tree.threshold.size()||n!=tree.left.size()||n!=tree.right.size()||n!=tree.types.size()||tree.leaf.size()!=n+1)return false;
++   int base=int(fresh.nodes.size()),lb=int(fresh.leaves.size());fresh.roots.push_back(n?base:-lb-1);
++   for(size_t k=0;k<n;k++){if(tree.feature[k]<0||tree.feature[k]>=width||tree.types[k]!=2||!std::isfinite(tree.threshold[k]))return false;
++    int a=tree.left[k],b=tree.right[k];if(a>=int(n)||a< -int(n+1)||b>=int(n)||b< -int(n+1))return false;
++    T th=T(tree.threshold[k]);if constexpr(sizeof(T)==4){if(double(th)>tree.threshold[k])th=std::nextafter(th,-std::numeric_limits<T>::infinity());}
++    fresh.nodes.push_back({th,tree.feature[k],a<0?a-lb:a+base,b<0?b-lb:b+base});}
++   for(auto x:tree.leaf)if(!std::isfinite(x))return false;fresh.leaves.insert(fresh.leaves.end(),tree.leaf.begin(),tree.leaf.end());tree={};return true;};
++  while(std::getline(in,line)){
++   if(line=="end of trees"){if(!flush())return false;ended=true;break;}
++   if(line=="average_output")return false;
++   if(line.rfind("objective=",0)==0){auto s=line.substr(10);fresh.binary=s=="binary sigmoid:1";objective=fresh.binary||s=="regression";if(!objective)return false;}
++   if(line.rfind("num_class=",0)==0&&line!="num_class=1")return false;
++   if(line.rfind("num_tree_per_iteration=",0)==0&&line!="num_tree_per_iteration=1")return false;
++   if(line.rfind("Tree=",0)==0){if(!flush())return false;active=true;continue;}
++   if(!active)continue;auto k=line.find('=');if(k==std::string::npos)continue;auto a=line.substr(0,k),b=line.substr(k+1);
++   if(a=="split_feature")tree.feature=parse<int>(b);else if(a=="threshold")tree.threshold=parse<double>(b);else if(a=="left_child")tree.left=parse<int>(b);else if(a=="right_child")tree.right=parse<int>(b);else if(a=="leaf_value")tree.leaf=parse<double>(b);else if(a=="decision_type")tree.types=parse<int>(b);else if(a=="is_linear"&&b!="0")tree.linear=true;
++  }
++  if(!ended||!objective||fresh.roots.empty())return false;fresh.ready=true;*this=std::move(fresh);return true;
++ }
++ bool bind_file(const std::string&p,int width){std::ifstream in(p);return in&&bind(in,width);}
++ // decision_type=2 uses missing type None. LightGBM transforms NaN to 0;
++ // route nonfinite input to original library instead of assuming behavior.
++ bool finite(const T*x)const {for(int k=0;k<features;k++)if(!std::isfinite(x[k]))return false;return true;}
++ inline int step(int i,const T*x)const{auto&v=nodes[i];return x[v.feature]<=v.threshold?v.left:v.right;}
++ double eval(const T*x)const{
++  double v=0;size_t k=0;for(;k+4<=roots.size();k+=4){int a=roots[k],b=roots[k+1],c=roots[k+2],d=roots[k+3];while(a>=0||b>=0||c>=0||d>=0){if(a>=0)a=step(a,x);if(b>=0)b=step(b,x);if(c>=0)c=step(c,x);if(d>=0)d=step(d,x);}v+=leaves[-a-1];v+=leaves[-b-1];v+=leaves[-c-1];v+=leaves[-d-1];}for(;k<roots.size();k++){int a=roots[k];while(a>=0)a=step(a,x);v+=leaves[-a-1];}return binary?1/(1+std::exp(-v)):v;
++ }
++ size_t bytes()const{return nodes.capacity()*sizeof(Node)+roots.capacity()*sizeof(int)+leaves.capacity()*sizeof(double);}
++};
++}
+diff --git a/lineage/structural_owner/forest_test.cpp b/lineage/structural_owner/forest_test.cpp
+new file mode 100644
+index 0000000..99b4616
+--- /dev/null
++++ b/lineage/structural_owner/forest_test.cpp
+@@ -0,0 +1,18 @@
++#include "forest.hpp"
++#include <cassert>
++#include <iostream>
++#include <iomanip>
++#include <random>
++using namespace tl_structural;
++int main(){
++ std::mt19937 rng(952);unsigned n=0;
++ for(int j=0;j<10000;++j){
++  float x=(int(rng()%100000)-50000)/997.0f;float upper=std::nextafter(x,std::numeric_limits<float>::infinity());
++  double fraction=double(rng()%1025)/1024;double threshold=double(x)+(double(upper)-x)*fraction;
++  std::ostringstream s;s<<std::setprecision(17)<<"num_class=1\nobjective=regression\nnum_tree_per_iteration=1\nTree=0\nsplit_feature=0\nthreshold="<<threshold<<"\nleft_child=-1\nright_child=-2\nleaf_value=3.25 -8.75\ndecision_type=2\nis_linear=0\nend of trees\n";std::istringstream in(s.str());
++  Forest<float> f;assert(f.bind(in,1));
++  for(float y:{std::nextafter(x,-std::numeric_limits<float>::infinity()),x,upper,std::nextafter(upper,std::numeric_limits<float>::infinity())}){assert(f.eval(&y)==(double(y)<=threshold?3.25:-8.75));++n;}
++  float nan=std::numeric_limits<float>::quiet_NaN();assert(!f.finite(&nan));
++ }
++ std::cout<<"FOREST exact_threshold_checks="<<n<<"\n";
++}
+diff --git a/lineage/structural_owner/sample.c b/lineage/structural_owner/sample.c
+new file mode 100644
+index 0000000..72b782f
+--- /dev/null
++++ b/lineage/structural_owner/sample.c
+@@ -0,0 +1,15 @@
++#define _GNU_SOURCE
++#include <signal.h>
++#include <sys/time.h>
++#include <ucontext.h>
++#include <unistd.h>
++#include <stdlib.h>
++#include <stdio.h>
++#include <dlfcn.h>
++#include <stdint.h>
++#include <fcntl.h>
++#define MAX 250000
++static uintptr_t pc[MAX]; static volatile sig_atomic_t n;
++static void tick(int sig,siginfo_t *info,void *p){(void)sig;(void)info;sig_atomic_t k=n;if(k<MAX){pc[k]=((ucontext_t*)p)->uc_mcontext.gregs[REG_RIP];n=k+1;}}
++__attribute__((constructor)) static void setup(void){if(!getenv("TL_EXT_SAMPLE"))return;struct sigaction s={0};s.sa_sigaction=tick;s.sa_flags=SA_SIGINFO|SA_RESTART;sigaction(SIGPROF,&s,NULL);struct itimerval t={{0,777},{0,777}};setitimer(ITIMER_PROF,&t,NULL);}
++__attribute__((destructor)) static void finish(void){if(!getenv("TL_EXT_SAMPLE"))return;struct itimerval t={0};setitimer(ITIMER_PROF,&t,NULL);char name[256];snprintf(name,sizeof name,"%s.%d.tsv",getenv("TL_EXT_SAMPLE"),getpid());FILE*f=fopen(name,"w");if(!f)return;for(int k=0;k<n;k++){Dl_info d;if(dladdr((void*)pc[k],&d))fprintf(f,"%s\t%lx\t%s\n",d.dli_fname,(unsigned long)(pc[k]-(uintptr_t)d.dli_fbase),d.dli_sname?d.dli_sname:"");}fclose(f);}
+diff --git a/lineage/structural_owner/seal.py b/lineage/structural_owner/seal.py
+new file mode 100644
+index 0000000..f58185a
+--- /dev/null
++++ b/lineage/structural_owner/seal.py
+@@ -0,0 +1,28 @@
++from pathlib import Path
++import hashlib,json
++b=Path(__file__).resolve().parents[2]
++def sha(p):
++ with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
++p=b/'manifest.json';m=json.loads(p.read_text());m['checkpoint']='structural_shared_query_owner_20261224'
++receipt=b/'receipts/structural_query_owner_receipt.json'
++# A rebuilt artifact must earn the same checks again; this receipt describes
++# the sealed artifacts from the recorded run, not every future rebuild.
++status='research_unpromoted_pending_qc'
++gates={}
++if receipt.is_file():
++ r=json.loads(receipt.read_text());gates=r.get('gates',{})
++ if r.get('artifact_hashes')=={k:sha(b/k) for k in r.get('artifact_hashes',{})}:
++  status=r['status']
++ else:gates={}
++m['candidate_status']=status
++m['validation']={'status':status,'promotion':False,'engineering_baseline':status=='research_accepted_speed_behavior_memory_training','walk_forward':'unproven','mt5':'unqualified','full_population':'pending','receipt':str(receipt.relative_to(b)) if receipt.is_file() else None,'gates':gates}
++m['structural_owner_contract']={'parent_commit':'3b616d24dfdc19ce514bede65942f05dba04d53a','parent_archive_sha256':'269820010f471bdbf1b198e107e50fab997d836295b77f094c931cbcb80793a0','target_qps':300000,'intermediate_qps':30000,'trade_ledger_ttl_ms':120000,'quote_cap':1200,'normal_benchmark':550,'weights_changed':False,'fit_called':False,'default_source_plane':'full-pretraining','no_live_promotion':True}
++for sub in ('native_trailing','event_policy_plane','resident_inference'):
++ q=b/'lineage'/sub/'MANIFEST.sha256';q.write_text(''.join(sha(q.parent/n)+'  '+n+'\n' for n in (line.split(maxsplit=1)[1] for line in q.read_text().splitlines()) if (q.parent/n).is_file()))
++cat=b/'lineage/upstream_redesign/owner_catalog.json';c=json.loads(cat.read_text());
++for bank in c['bundles']:
++ for k in bank['lineage_pins']:
++  if k in ('single_execution_owner/owner.so','event_policy_plane/geometry.so','resident_inference/bank.so'):bank['lineage_pins'][k]=sha(b/'lineage'/k)
++cat.write_text(json.dumps(c,indent=2)+'\n')
++m['files']={str(f.relative_to(b)):sha(f) for f in sorted(b.rglob('*')) if f.is_file() and f!=p and '__pycache__' not in f.parts}
++p.write_text(json.dumps(m,indent=2)+'\n')
