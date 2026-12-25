@@ -1,0 +1,2218 @@
+{
+  "checkpoint": "cooperative_route_execution_owner_20261224",
+  "parent_commit": "30b8354ee9a53bb385b023925f5d789052146e22",
+  "parent_archive_sha256": "a7efc15a1961f92dc34e2c00e43d7c17aa4921003471fc1085ab0afbb3615da8",
+  "historical_parent_qps": 23844.550547175426,
+  "tape_offset": 5015135,
+  "tape_sha256": "dab31203e93a0d01a51fbcddad4aba019d132c2670e53236adda5f62ac6fc41c",
+  "quotes": 1800000,
+  "source_plane": "full-pretraining",
+  "trade_ttl_ms": 120000,
+  "quote_cap": 1200,
+  "normal_benchmark": 550,
+  "target_qps": 300000,
+  "intermediate_qps": 30000,
+  "candidate": {
+    "quotes": 1800000,
+    "wall_s": 134.79889639500016,
+    "end_to_end_qps": 13353.225049598877,
+    "source": {
+      "quotes": 1800000,
+      "chunk": 317,
+      "offers": 20121,
+      "coverage": {
+        "scheduled": 20121,
+        "native": 20121,
+        "matched": 20121,
+        "scheduled_only": 0,
+        "native_only": 0,
+        "gaps": [],
+        "complete": true
+      },
+      "entries": 165,
+      "reference_checks": 0,
+      "original_source_callbacks": 20121,
+      "recipient_queries": 0,
+      "prior_matured_records": 0,
+      "external_offer_rows_supplied": 0,
+      "original_fallback_used": true,
+      "month": 9,
+      "route_bank": {
+        "source_frames": 20121,
+        "model_sha256": [
+          "68fc048ffd9916bce3ebe6b6f85eec2aa3319d1dfab06b72b0226318e62a9357",
+          "c2ee5c88a390cfcad2378ecd2352d0f28d66a2ef1aaa53a224c2a39866783381"
+        ],
+        "valid_fields_by_book": [
+          1957236,
+          1861902,
+          2025024
+        ],
+        "native_publications": [
+          1957236,
+          1861902,
+          2025024
+        ],
+        "six_directed_forecast_maturity": [
+          648428,
+          154320,
+          648428,
+          167660,
+          617340,
+          670712
+        ],
+        "no_new_fit": true,
+        "loss_model_sha256": [
+          "1a40af6923f1b7944a36074be5df8ac8e19b5ddc2bbf1e865d654d53ebbdaed7",
+          "e1beab2e9d5ed119efc51ae99653c688b2203a24bef95927051f52df4ed37d52"
+        ],
+        "loss_fit_cutoff_ms": 1784073600000,
+        "independent_loss_eligible": 20121,
+        "source_catalog": [
+          {
+            "source_id": 9,
+            "available_ms": 1788220800000
+          }
+        ],
+        "folds": [
+          {
+            "month": 9,
+            "source_id": 9,
+            "available_ms": 1788220800000,
+            "first_decision_ms": 1789967496856,
+            "first_offer": 0,
+            "model_sha256": [
+              "68fc048ffd9916bce3ebe6b6f85eec2aa3319d1dfab06b72b0226318e62a9357",
+              "c2ee5c88a390cfcad2378ecd2352d0f28d66a2ef1aaa53a224c2a39866783381"
+            ]
+          }
+        ],
+        "offers_by_fold": {
+          "9": 20121
+        }
+      },
+      "fit_called": false,
+      "retrospective_direction": false,
+      "fold_transitions": [],
+      "final_month": 9,
+      "storage_growth": [
+        [
+          1,
+          318,
+          512
+        ],
+        [
+          42479,
+          42796,
+          1024
+        ],
+        [
+          94784,
+          95101,
+          2048
+        ],
+        [
+          170864,
+          171181,
+          4096
+        ],
+        [
+          372476,
+          372793,
+          8192
+        ],
+        [
+          624491,
+          624808,
+          16384
+        ],
+        [
+          1503215,
+          1503532,
+          32768
+        ]
+      ],
+      "initial_offer_capacity": 4,
+      "final_offer_capacity": 32768,
+      "source_plane": "full-pretraining",
+      "wall_s": 134.79889639500016,
+      "paired": {
+        "source_rows": 20121,
+        "source_selected": 11746,
+        "source_overlap": 10580,
+        "qualified_offers": 11746,
+        "observer_fills": 2683,
+        "observer_settled": 2683,
+        "ingested": 712,
+        "published": 712,
+        "observer_episodes": 14793,
+        "actual_matured": 712,
+        "eligible_actions": 735,
+        "committed": 0,
+        "triggered": 0,
+        "shared_protection_packets": 11245,
+        "input_wait_s": 0
+      },
+      "source_stream": true,
+      "source_input_archive": false,
+      "graph": {
+        "native_calls": [
+          467451,
+          467451,
+          168603,
+          141
+        ],
+        "reference": {},
+        "v9_commit_preview_reset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "callback_initialization_s": 1.9799750600000152,
+      "advance_s": 132.19508732001214,
+      "advance_qps": 13616.239729413228
+    },
+    "native": {
+      "quotes": 1800000,
+      "candidates": 171848,
+      "issued": 173014,
+      "setup_s": 0.315483,
+      "execution_s": 134.986,
+      "qps": 13334.7,
+      "resident_qps": 13334.7,
+      "qps_including_setup": 13303.6,
+      "entries": 2683,
+      "settled": 2683,
+      "end_balance_cents": 713,
+      "production_only": true,
+      "disconnected_reciprocal_observer": false,
+      "research_h06_and_basis_hash": false,
+      "r61_packets": 0,
+      "parent_virtual_maturities": 147483,
+      "virtual_censored": 24353,
+      "virtual_pending": 12,
+      "h7_native_events": 10403,
+      "h9_native_events": 265,
+      "h9_authority_requests": 3,
+      "h7_menu_actions": 302258,
+      "h9_menu_actions": 0
+    },
+    "ledger": {
+      "quote_limit": 1200,
+      "normal_benchmark": 550,
+      "peak": 1162,
+      "resident": 508,
+      "time_retired": 1799492,
+      "count_retired": 0,
+      "censored_outside_window": 27
+    },
+    "memory": {
+      "early_frontier_rss_mib": [
+        368.85546875,
+        368.41796875,
+        368.26171875
+      ],
+      "late_frontier_rss_mib": [
+        371.55859375,
+        363.87109375,
+        362.87109375
+      ],
+      "delta_mib": -2.4114583333333144,
+      "threshold_mib": 16,
+      "peak_frontier_rss_mib": 371.55859375,
+      "maximum_offer_capacity": 4,
+      "external_peak_rss_mib": 371.55859375,
+      "external_samples": [
+        {
+          "elapsed_s": 0.0031700160000127653,
+          "pid": 198,
+          "Rss": 1277952,
+          "Pss": 422912,
+          "Pss_Anon": 192512,
+          "Pss_File": 230400,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 2.0407288050000716,
+          "pid": 198,
+          "Rss": 18505728,
+          "Pss": 16381952,
+          "Pss_Anon": 13062144,
+          "Pss_File": 3319808,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 4.046249947999968,
+          "pid": 383,
+          "Rss": 94027776,
+          "Pss": 90479616,
+          "Pss_Anon": 60903424,
+          "Pss_File": 29576192,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 6.054352331000018,
+          "pid": 383,
+          "Rss": 245100544,
+          "Pss": 241506304,
+          "Pss_Anon": 136937472,
+          "Pss_File": 104568832,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 8.05977311200013,
+          "pid": 383,
+          "Rss": 359849984,
+          "Pss": 356248576,
+          "Pss_Anon": 241299456,
+          "Pss_File": 114949120,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 10.064940234000005,
+          "pid": 383,
+          "Rss": 375599104,
+          "Pss": 371995648,
+          "Pss_Anon": 255172608,
+          "Pss_File": 116823040,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 12.07156560600015,
+          "pid": 383,
+          "Rss": 378277888,
+          "Pss": 374674432,
+          "Pss_Anon": 257884160,
+          "Pss_File": 116790272,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 14.078644820000136,
+          "pid": 383,
+          "Rss": 379891712,
+          "Pss": 376288256,
+          "Pss_Anon": 258777088,
+          "Pss_File": 117511168,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 16.09216904899995,
+          "pid": 383,
+          "Rss": 379301888,
+          "Pss": 375698432,
+          "Pss_Anon": 258777088,
+          "Pss_File": 116921344,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 18.11621946000014,
+          "pid": 383,
+          "Rss": 382087168,
+          "Pss": 378483712,
+          "Pss_Anon": 261038080,
+          "Pss_File": 117445632,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 20.144080967000036,
+          "pid": 383,
+          "Rss": 382832640,
+          "Pss": 379229184,
+          "Pss_Anon": 261390336,
+          "Pss_File": 117838848,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 22.18883186800008,
+          "pid": 383,
+          "Rss": 384798720,
+          "Pss": 381195264,
+          "Pss_Anon": 262963200,
+          "Pss_File": 118232064,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 24.19693694900002,
+          "pid": 383,
+          "Rss": 383766528,
+          "Pss": 380163072,
+          "Pss_Anon": 262979584,
+          "Pss_File": 117183488,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 26.23804572600011,
+          "pid": 383,
+          "Rss": 385024000,
+          "Pss": 381420544,
+          "Pss_Anon": 263516160,
+          "Pss_File": 117904384,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 28.24629394800013,
+          "pid": 383,
+          "Rss": 385744896,
+          "Pss": 382141440,
+          "Pss_Anon": 263516160,
+          "Pss_File": 118625280,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 30.275792295999963,
+          "pid": 383,
+          "Rss": 384958464,
+          "Pss": 381355008,
+          "Pss_Anon": 263516160,
+          "Pss_File": 117838848,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 32.282966535000014,
+          "pid": 383,
+          "Rss": 385687552,
+          "Pss": 382084096,
+          "Pss_Anon": 263516160,
+          "Pss_File": 118567936,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 34.29062335100002,
+          "pid": 383,
+          "Rss": 384049152,
+          "Pss": 380445696,
+          "Pss_Anon": 263516160,
+          "Pss_File": 116929536,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 36.29944970800011,
+          "pid": 383,
+          "Rss": 385490944,
+          "Pss": 381887488,
+          "Pss_Anon": 263516160,
+          "Pss_File": 118371328,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 38.30873298300003,
+          "pid": 383,
+          "Rss": 386277376,
+          "Pss": 382673920,
+          "Pss_Anon": 263516160,
+          "Pss_File": 119157760,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 40.315093195000145,
+          "pid": 383,
+          "Rss": 385097728,
+          "Pss": 381494272,
+          "Pss_Anon": 263516160,
+          "Pss_File": 117978112,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 42.32840175299998,
+          "pid": 383,
+          "Rss": 385949696,
+          "Pss": 382346240,
+          "Pss_Anon": 263516160,
+          "Pss_File": 118830080,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 44.34592455000006,
+          "pid": 383,
+          "Rss": 386969600,
+          "Pss": 383366144,
+          "Pss_Anon": 263815168,
+          "Pss_File": 119550976,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 46.366964127000074,
+          "pid": 383,
+          "Rss": 385593344,
+          "Pss": 381989888,
+          "Pss_Anon": 263815168,
+          "Pss_File": 118174720,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 48.37734644200009,
+          "pid": 383,
+          "Rss": 386379776,
+          "Pss": 382776320,
+          "Pss_Anon": 263815168,
+          "Pss_File": 118961152,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 50.385895438000034,
+          "pid": 383,
+          "Rss": 387100672,
+          "Pss": 383497216,
+          "Pss_Anon": 263815168,
+          "Pss_File": 119682048,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 52.39336853300006,
+          "pid": 383,
+          "Rss": 385757184,
+          "Pss": 382153728,
+          "Pss_Anon": 264175616,
+          "Pss_File": 117978112,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 54.40186965900011,
+          "pid": 383,
+          "Rss": 386609152,
+          "Pss": 383005696,
+          "Pss_Anon": 264175616,
+          "Pss_File": 118830080,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 56.41817875100014,
+          "pid": 383,
+          "Rss": 384774144,
+          "Pss": 381170688,
+          "Pss_Anon": 264175616,
+          "Pss_File": 116995072,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 58.42631320500004,
+          "pid": 383,
+          "Rss": 386609152,
+          "Pss": 383005696,
+          "Pss_Anon": 264175616,
+          "Pss_File": 118830080,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 60.434273259000065,
+          "pid": 383,
+          "Rss": 384708608,
+          "Pss": 381105152,
+          "Pss_Anon": 264175616,
+          "Pss_File": 116929536,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 62.44086083299999,
+          "pid": 383,
+          "Rss": 386936832,
+          "Pss": 383333376,
+          "Pss_Anon": 264175616,
+          "Pss_File": 119157760,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 64.45369490799999,
+          "pid": 383,
+          "Rss": 385953792,
+          "Pss": 382350336,
+          "Pss_Anon": 264175616,
+          "Pss_File": 118174720,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 66.46237648500005,
+          "pid": 383,
+          "Rss": 387854336,
+          "Pss": 384250880,
+          "Pss_Anon": 264175616,
+          "Pss_File": 120075264,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 68.46918667800014,
+          "pid": 383,
+          "Rss": 386543616,
+          "Pss": 382940160,
+          "Pss_Anon": 264175616,
+          "Pss_File": 118764544,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 70.47639705000006,
+          "pid": 383,
+          "Rss": 387788800,
+          "Pss": 384185344,
+          "Pss_Anon": 264175616,
+          "Pss_File": 120009728,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 72.48363014899996,
+          "pid": 383,
+          "Rss": 385499136,
+          "Pss": 381895680,
+          "Pss_Anon": 264179712,
+          "Pss_File": 117715968,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 74.49930736200008,
+          "pid": 383,
+          "Rss": 386633728,
+          "Pss": 383030272,
+          "Pss_Anon": 264200192,
+          "Pss_File": 118830080,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 76.50499598100009,
+          "pid": 383,
+          "Rss": 388206592,
+          "Pss": 384603136,
+          "Pss_Anon": 264200192,
+          "Pss_File": 120402944,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 78.51456346600003,
+          "pid": 383,
+          "Rss": 387223552,
+          "Pss": 383620096,
+          "Pss_Anon": 264200192,
+          "Pss_File": 119419904,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 80.52387697000017,
+          "pid": 383,
+          "Rss": 385585152,
+          "Pss": 381981696,
+          "Pss_Anon": 264200192,
+          "Pss_File": 117781504,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 82.53137864400014,
+          "pid": 383,
+          "Rss": 387289088,
+          "Pss": 383685632,
+          "Pss_Anon": 264200192,
+          "Pss_File": 119485440,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 84.54442903000017,
+          "pid": 383,
+          "Rss": 385716224,
+          "Pss": 382112768,
+          "Pss_Anon": 264200192,
+          "Pss_File": 117912576,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 86.55427656699999,
+          "pid": 383,
+          "Rss": 387420160,
+          "Pss": 383816704,
+          "Pss_Anon": 264200192,
+          "Pss_File": 119616512,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 88.5669483900001,
+          "pid": 383,
+          "Rss": 388534272,
+          "Pss": 384930816,
+          "Pss_Anon": 264200192,
+          "Pss_File": 120730624,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 90.5730278420001,
+          "pid": 383,
+          "Rss": 386568192,
+          "Pss": 382964736,
+          "Pss_Anon": 264200192,
+          "Pss_File": 118764544,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 92.58155159700004,
+          "pid": 383,
+          "Rss": 388272128,
+          "Pss": 384668672,
+          "Pss_Anon": 264200192,
+          "Pss_File": 120468480,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 94.58889309300002,
+          "pid": 383,
+          "Rss": 385716224,
+          "Pss": 382112768,
+          "Pss_Anon": 264200192,
+          "Pss_File": 117912576,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 96.59638473500013,
+          "pid": 383,
+          "Rss": 387223552,
+          "Pss": 383620096,
+          "Pss_Anon": 264200192,
+          "Pss_File": 119419904,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 98.6094568200001,
+          "pid": 383,
+          "Rss": 388403200,
+          "Pss": 384799744,
+          "Pss_Anon": 264200192,
+          "Pss_File": 120599552,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 100.63692332899996,
+          "pid": 383,
+          "Rss": 386543616,
+          "Pss": 382940160,
+          "Pss_Anon": 264634368,
+          "Pss_File": 118305792,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 102.6472822610001,
+          "pid": 383,
+          "Rss": 387919872,
+          "Pss": 384316416,
+          "Pss_Anon": 264634368,
+          "Pss_File": 119682048,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 104.65623624299997,
+          "pid": 383,
+          "Rss": 389099520,
+          "Pss": 385496064,
+          "Pss_Anon": 264634368,
+          "Pss_File": 120861696,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 106.66409410200004,
+          "pid": 383,
+          "Rss": 387723264,
+          "Pss": 384119808,
+          "Pss_Anon": 264634368,
+          "Pss_File": 119485440,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 108.68433061300016,
+          "pid": 383,
+          "Rss": 385560576,
+          "Pss": 381957120,
+          "Pss_Anon": 264634368,
+          "Pss_File": 117322752,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 110.69227769400004,
+          "pid": 383,
+          "Rss": 388706304,
+          "Pss": 385102848,
+          "Pss_Anon": 264634368,
+          "Pss_File": 120468480,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 112.70118381500015,
+          "pid": 383,
+          "Rss": 386543616,
+          "Pss": 382940160,
+          "Pss_Anon": 264634368,
+          "Pss_File": 118305792,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 114.709862617,
+          "pid": 383,
+          "Rss": 388313088,
+          "Pss": 384709632,
+          "Pss_Anon": 264634368,
+          "Pss_File": 120075264,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 116.71707989900005,
+          "pid": 383,
+          "Rss": 389361664,
+          "Pss": 385758208,
+          "Pss_Anon": 264634368,
+          "Pss_File": 121123840,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 118.72536091300003,
+          "pid": 383,
+          "Rss": 387198976,
+          "Pss": 383595520,
+          "Pss_Anon": 264634368,
+          "Pss_File": 118961152,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 120.73846228100001,
+          "pid": 383,
+          "Rss": 388771840,
+          "Pss": 385168384,
+          "Pss_Anon": 264634368,
+          "Pss_File": 120534016,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 122.74854684800016,
+          "pid": 383,
+          "Rss": 385757184,
+          "Pss": 382153728,
+          "Pss_Anon": 264634368,
+          "Pss_File": 117519360,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 124.7551711860001,
+          "pid": 383,
+          "Rss": 387526656,
+          "Pss": 383923200,
+          "Pss_Anon": 264634368,
+          "Pss_File": 119288832,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 126.76377088599997,
+          "pid": 383,
+          "Rss": 389148672,
+          "Pss": 385545216,
+          "Pss_Anon": 264749056,
+          "Pss_File": 120796160,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 128.7713806910001,
+          "pid": 383,
+          "Rss": 387641344,
+          "Pss": 384037888,
+          "Pss_Anon": 264749056,
+          "Pss_File": 119288832,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 130.7821907340001,
+          "pid": 383,
+          "Rss": 389607424,
+          "Pss": 386003968,
+          "Pss_Anon": 264749056,
+          "Pss_File": 121254912,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 132.80161038300002,
+          "pid": 383,
+          "Rss": 386920448,
+          "Pss": 383316992,
+          "Pss_Anon": 264749056,
+          "Pss_File": 118567936,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 134.81311994199996,
+          "pid": 383,
+          "Rss": 388034560,
+          "Pss": 384431104,
+          "Pss_Anon": 264749056,
+          "Pss_File": 119682048,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 136.825869453,
+          "pid": 383,
+          "Rss": 381612032,
+          "Pss": 378008576,
+          "Pss_Anon": 264749056,
+          "Pss_File": 113259520,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 138.87253814200017,
+          "pid": 383,
+          "Rss": 382398464,
+          "Pss": 378795008,
+          "Pss_Anon": 264749056,
+          "Pss_File": 114045952,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 140.9047039930001,
+          "pid": 383,
+          "Rss": 379711488,
+          "Pss": 376108032,
+          "Pss_Anon": 264749056,
+          "Pss_File": 111358976,
+          "Pss_Shmem": 0
+        }
+      ]
+    },
+    "work_counters": [
+      "PAIR_MEMORY resident=46 peak=102 packet_bytes=6921 context_bytes=4200",
+      "PAIR_MEMORY resident=46 peak=102 packet_bytes=6921 context_bytes=4200",
+      "ROLLING_BROAD_PATH decisions=171848 raw_increments=5921455 block_builds=443184 cached_block_deliveries=5037634 fixed_bytes=270240 V15_shared_windows=445636 V16_shared_windows=1304876 dyadic_deliveries=7105298",
+      "SOURCE_SEQUENCE_AGGREGATE queries=489168 direct=158375 raw_visits=8487762 equivalent_visits=44754192 block_builds=218031 block_hits=791479 numeric_fallbacks=5 fixed_bytes=39264",
+      "V20_PASSAGE_OWNER issued=155817 common_visits=2360957 independent_visits_avoided=4837505 mature=934902 peak=7",
+      "COOPERATIVE_INFERENCE {'normalization_reuses': 687198, 'shared_basis_reuses': 10508, 'packed_head_evals': 360500, 'prototype_rows': 24930720, 'skipped_zero_products': 698060160}"
+    ],
+    "cpu_time": "CPU user=138.758 sys=3.690 elapsed=143.185 cpu=99.48"
+  },
+  "unchanged_parent": {
+    "quotes": 1800000,
+    "wall_s": 145.08149387699996,
+    "end_to_end_qps": 12406.820138797573,
+    "source": {
+      "quotes": 1800000,
+      "chunk": 317,
+      "offers": 20121,
+      "coverage": {
+        "scheduled": 20121,
+        "native": 20121,
+        "matched": 20121,
+        "scheduled_only": 0,
+        "native_only": 0,
+        "gaps": [],
+        "complete": true
+      },
+      "entries": 165,
+      "reference_checks": 0,
+      "original_source_callbacks": 20121,
+      "recipient_queries": 0,
+      "prior_matured_records": 0,
+      "external_offer_rows_supplied": 0,
+      "original_fallback_used": true,
+      "month": 9,
+      "route_bank": {
+        "source_frames": 20121,
+        "model_sha256": [
+          "68fc048ffd9916bce3ebe6b6f85eec2aa3319d1dfab06b72b0226318e62a9357",
+          "c2ee5c88a390cfcad2378ecd2352d0f28d66a2ef1aaa53a224c2a39866783381"
+        ],
+        "valid_fields_by_book": [
+          1957236,
+          1861902,
+          2025024
+        ],
+        "native_publications": [
+          1957236,
+          1861902,
+          2025024
+        ],
+        "six_directed_forecast_maturity": [
+          648428,
+          154320,
+          648428,
+          167660,
+          617340,
+          670712
+        ],
+        "no_new_fit": true,
+        "loss_model_sha256": [
+          "1a40af6923f1b7944a36074be5df8ac8e19b5ddc2bbf1e865d654d53ebbdaed7",
+          "e1beab2e9d5ed119efc51ae99653c688b2203a24bef95927051f52df4ed37d52"
+        ],
+        "loss_fit_cutoff_ms": 1784073600000,
+        "independent_loss_eligible": 20121,
+        "source_catalog": [
+          {
+            "source_id": 9,
+            "available_ms": 1788220800000
+          }
+        ],
+        "folds": [
+          {
+            "month": 9,
+            "source_id": 9,
+            "available_ms": 1788220800000,
+            "first_decision_ms": 1789967496856,
+            "first_offer": 0,
+            "model_sha256": [
+              "68fc048ffd9916bce3ebe6b6f85eec2aa3319d1dfab06b72b0226318e62a9357",
+              "c2ee5c88a390cfcad2378ecd2352d0f28d66a2ef1aaa53a224c2a39866783381"
+            ]
+          }
+        ],
+        "offers_by_fold": {
+          "9": 20121
+        }
+      },
+      "fit_called": false,
+      "retrospective_direction": false,
+      "fold_transitions": [],
+      "final_month": 9,
+      "storage_growth": [
+        [
+          1,
+          318,
+          512
+        ],
+        [
+          42479,
+          42796,
+          1024
+        ],
+        [
+          94784,
+          95101,
+          2048
+        ],
+        [
+          170864,
+          171181,
+          4096
+        ],
+        [
+          372476,
+          372793,
+          8192
+        ],
+        [
+          624491,
+          624808,
+          16384
+        ],
+        [
+          1503215,
+          1503532,
+          32768
+        ]
+      ],
+      "initial_offer_capacity": 4,
+      "final_offer_capacity": 32768,
+      "source_plane": "full-pretraining",
+      "wall_s": 145.08149387699996,
+      "paired": {
+        "source_rows": 20121,
+        "source_selected": 11746,
+        "source_overlap": 10580,
+        "qualified_offers": 11746,
+        "observer_fills": 2683,
+        "observer_settled": 2683,
+        "ingested": 712,
+        "published": 712,
+        "observer_episodes": 14793,
+        "actual_matured": 712,
+        "eligible_actions": 735,
+        "committed": 0,
+        "triggered": 0,
+        "shared_protection_packets": 11245,
+        "input_wait_s": 0
+      },
+      "source_stream": true,
+      "source_input_archive": false,
+      "graph": {
+        "native_calls": [
+          467451,
+          467451,
+          168603,
+          141
+        ],
+        "reference": {},
+        "v9_commit_preview_reset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "callback_initialization_s": 2.2777309599999853,
+      "advance_s": 142.16865978399233,
+      "advance_qps": 12661.018277409923
+    },
+    "native": {
+      "quotes": 1800000,
+      "candidates": 171848,
+      "issued": 173014,
+      "setup_s": 1.06448,
+      "execution_s": 145.358,
+      "qps": 12383.2,
+      "resident_qps": 12383.2,
+      "qps_including_setup": 12293.2,
+      "entries": 2683,
+      "settled": 2683,
+      "end_balance_cents": 713,
+      "production_only": true,
+      "disconnected_reciprocal_observer": false,
+      "research_h06_and_basis_hash": false,
+      "r61_packets": 0,
+      "parent_virtual_maturities": 147483,
+      "virtual_censored": 24353,
+      "virtual_pending": 12,
+      "h7_native_events": 10403,
+      "h9_native_events": 265,
+      "h9_authority_requests": 3,
+      "h7_menu_actions": 302258,
+      "h9_menu_actions": 0
+    },
+    "ledger": {
+      "quote_limit": 1200,
+      "normal_benchmark": 550,
+      "peak": 1162,
+      "resident": 508,
+      "time_retired": 1799492,
+      "count_retired": 0,
+      "censored_outside_window": 27
+    },
+    "memory": {
+      "early_frontier_rss_mib": [
+        370,
+        369.5625,
+        369.28515625
+      ],
+      "late_frontier_rss_mib": [
+        372.38671875,
+        363.640625,
+        362.640625
+      ],
+      "delta_mib": -3.3932291666666856,
+      "threshold_mib": 16,
+      "peak_frontier_rss_mib": 372.38671875,
+      "maximum_offer_capacity": 4,
+      "external_peak_rss_mib": 372.63671875,
+      "external_samples": [
+        {
+          "elapsed_s": 0.0029918000000179745,
+          "pid": 6,
+          "Rss": 2306048,
+          "Pss": 1294336,
+          "Pss_Anon": 913408,
+          "Pss_File": 380928,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 2.0068232909999324,
+          "pid": 6,
+          "Rss": 18513920,
+          "Pss": 16390144,
+          "Pss_Anon": 13070336,
+          "Pss_File": 3319808,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 4.013807751999934,
+          "pid": 191,
+          "Rss": 19968000,
+          "Pss": 17416192,
+          "Pss_Anon": 11673600,
+          "Pss_File": 5742592,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 6.031122832999927,
+          "pid": 191,
+          "Rss": 160329728,
+          "Pss": 156755968,
+          "Pss_Anon": 98934784,
+          "Pss_File": 57821184,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 8.039724199000034,
+          "pid": 191,
+          "Rss": 279220224,
+          "Pss": 275615744,
+          "Pss_Anon": 167919616,
+          "Pss_File": 107696128,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 10.055387715999927,
+          "pid": 191,
+          "Rss": 361689088,
+          "Pss": 358087680,
+          "Pss_Anon": 242659328,
+          "Pss_File": 115428352,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 12.065284597999948,
+          "pid": 191,
+          "Rss": 376160256,
+          "Pss": 372556800,
+          "Pss_Anon": 255447040,
+          "Pss_File": 117109760,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 14.07309042199995,
+          "pid": 191,
+          "Rss": 378515456,
+          "Pss": 374912000,
+          "Pss_Anon": 257343488,
+          "Pss_File": 117568512,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 16.082861012999956,
+          "pid": 191,
+          "Rss": 379666432,
+          "Pss": 376062976,
+          "Pss_Anon": 258658304,
+          "Pss_File": 117404672,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 18.108022182000013,
+          "pid": 191,
+          "Rss": 380534784,
+          "Pss": 376931328,
+          "Pss_Anon": 258936832,
+          "Pss_File": 117994496,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 20.125642104000008,
+          "pid": 191,
+          "Rss": 381485056,
+          "Pss": 377881600,
+          "Pss_Anon": 259428352,
+          "Pss_File": 118453248,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 22.140665930999944,
+          "pid": 191,
+          "Rss": 382119936,
+          "Pss": 378516480,
+          "Pss_Anon": 260521984,
+          "Pss_File": 117994496,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 24.155844619999925,
+          "pid": 191,
+          "Rss": 384057344,
+          "Pss": 380453888,
+          "Pss_Anon": 262066176,
+          "Pss_File": 118387712,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 26.16459191199999,
+          "pid": 191,
+          "Rss": 385970176,
+          "Pss": 382366720,
+          "Pss_Anon": 263585792,
+          "Pss_File": 118780928,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 28.17142568600002,
+          "pid": 191,
+          "Rss": 384811008,
+          "Pss": 381207552,
+          "Pss_Anon": 263606272,
+          "Pss_File": 117601280,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 30.179203915000016,
+          "pid": 191,
+          "Rss": 386023424,
+          "Pss": 382419968,
+          "Pss_Anon": 264032256,
+          "Pss_File": 118387712,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 32.18881366200003,
+          "pid": 191,
+          "Rss": 386875392,
+          "Pss": 383271936,
+          "Pss_Anon": 264032256,
+          "Pss_File": 119239680,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 34.221921552000026,
+          "pid": 191,
+          "Rss": 385892352,
+          "Pss": 382288896,
+          "Pss_Anon": 264032256,
+          "Pss_File": 118256640,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 36.24043665099998,
+          "pid": 191,
+          "Rss": 386490368,
+          "Pss": 382886912,
+          "Pss_Anon": 264032256,
+          "Pss_File": 118854656,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 38.249287071000026,
+          "pid": 191,
+          "Rss": 387014656,
+          "Pss": 383411200,
+          "Pss_Anon": 264032256,
+          "Pss_File": 119378944,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 40.257945843000016,
+          "pid": 191,
+          "Rss": 385638400,
+          "Pss": 382034944,
+          "Pss_Anon": 264032256,
+          "Pss_File": 118002688,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 42.265775792,
+          "pid": 191,
+          "Rss": 386949120,
+          "Pss": 383345664,
+          "Pss_Anon": 264032256,
+          "Pss_File": 119313408,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 44.27356544600002,
+          "pid": 191,
+          "Rss": 385245184,
+          "Pss": 381641728,
+          "Pss_Anon": 264032256,
+          "Pss_File": 117609472,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 46.28320369200003,
+          "pid": 191,
+          "Rss": 386359296,
+          "Pss": 382755840,
+          "Pss_Anon": 264032256,
+          "Pss_File": 118723584,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 48.30661721199999,
+          "pid": 191,
+          "Rss": 387014656,
+          "Pss": 383411200,
+          "Pss_Anon": 264032256,
+          "Pss_File": 119378944,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 50.323506812000005,
+          "pid": 191,
+          "Rss": 387973120,
+          "Pss": 384369664,
+          "Pss_Anon": 264400896,
+          "Pss_File": 119968768,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 52.33626536500003,
+          "pid": 191,
+          "Rss": 386400256,
+          "Pss": 382796800,
+          "Pss_Anon": 264400896,
+          "Pss_File": 118395904,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 54.363435459000016,
+          "pid": 191,
+          "Rss": 387448832,
+          "Pss": 383845376,
+          "Pss_Anon": 264400896,
+          "Pss_File": 119444480,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 56.385211347999984,
+          "pid": 191,
+          "Rss": 388038656,
+          "Pss": 384435200,
+          "Pss_Anon": 264400896,
+          "Pss_File": 120034304,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 58.40578373899996,
+          "pid": 191,
+          "Rss": 386158592,
+          "Pss": 382555136,
+          "Pss_Anon": 264552448,
+          "Pss_File": 118002688,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 60.416070805000004,
+          "pid": 191,
+          "Rss": 387092480,
+          "Pss": 383489024,
+          "Pss_Anon": 264634368,
+          "Pss_File": 118854656,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 62.42609264999999,
+          "pid": 191,
+          "Rss": 388206592,
+          "Pss": 384603136,
+          "Pss_Anon": 264634368,
+          "Pss_File": 119968768,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 64.43437496499996,
+          "pid": 191,
+          "Rss": 386764800,
+          "Pss": 383161344,
+          "Pss_Anon": 264634368,
+          "Pss_File": 118526976,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 66.44340762799993,
+          "pid": 191,
+          "Rss": 388272128,
+          "Pss": 384668672,
+          "Pss_Anon": 264634368,
+          "Pss_File": 120034304,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 68.45227716099998,
+          "pid": 191,
+          "Rss": 386895872,
+          "Pss": 383292416,
+          "Pss_Anon": 264634368,
+          "Pss_File": 118658048,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 70.46500851199994,
+          "pid": 191,
+          "Rss": 388665344,
+          "Pss": 385061888,
+          "Pss_Anon": 264634368,
+          "Pss_File": 120427520,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 72.47849113799998,
+          "pid": 191,
+          "Rss": 387420160,
+          "Pss": 383816704,
+          "Pss_Anon": 264634368,
+          "Pss_File": 119182336,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 74.48480488199993,
+          "pid": 191,
+          "Rss": 385716224,
+          "Pss": 382112768,
+          "Pss_Anon": 264634368,
+          "Pss_File": 117478400,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 76.49493053399999,
+          "pid": 191,
+          "Rss": 387485696,
+          "Pss": 383882240,
+          "Pss_Anon": 264634368,
+          "Pss_File": 119247872,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 78.50443304600003,
+          "pid": 191,
+          "Rss": 388505600,
+          "Pss": 384902144,
+          "Pss_Anon": 264634368,
+          "Pss_File": 120267776,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 80.52085324799998,
+          "pid": 191,
+          "Rss": 385884160,
+          "Pss": 382280704,
+          "Pss_Anon": 264634368,
+          "Pss_File": 117646336,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 82.52701225199996,
+          "pid": 191,
+          "Rss": 387293184,
+          "Pss": 383689728,
+          "Pss_Anon": 264798208,
+          "Pss_File": 118891520,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 84.55219727399992,
+          "pid": 191,
+          "Rss": 388669440,
+          "Pss": 385065984,
+          "Pss_Anon": 264798208,
+          "Pss_File": 120267776,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 86.56942653299996,
+          "pid": 191,
+          "Rss": 386965504,
+          "Pss": 383362048,
+          "Pss_Anon": 264798208,
+          "Pss_File": 118563840,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 88.57658983199997,
+          "pid": 191,
+          "Rss": 389259264,
+          "Pss": 385655808,
+          "Pss_Anon": 264798208,
+          "Pss_File": 120857600,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 90.58265015400002,
+          "pid": 191,
+          "Rss": 387686400,
+          "Pss": 384082944,
+          "Pss_Anon": 264798208,
+          "Pss_File": 119284736,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 92.59045091299993,
+          "pid": 191,
+          "Rss": 389390336,
+          "Pss": 385786880,
+          "Pss_Anon": 264798208,
+          "Pss_File": 120988672,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 94.59597384599999,
+          "pid": 191,
+          "Rss": 387948544,
+          "Pss": 384345088,
+          "Pss_Anon": 264798208,
+          "Pss_File": 119546880,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 96.60259234599994,
+          "pid": 191,
+          "Rss": 389390336,
+          "Pss": 385786880,
+          "Pss_Anon": 264798208,
+          "Pss_File": 120988672,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 98.62417769599995,
+          "pid": 191,
+          "Rss": 387096576,
+          "Pss": 383493120,
+          "Pss_Anon": 264798208,
+          "Pss_File": 118694912,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 100.63263236900002,
+          "pid": 191,
+          "Rss": 388472832,
+          "Pss": 384869376,
+          "Pss_Anon": 264798208,
+          "Pss_File": 120071168,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 102.64573748399994,
+          "pid": 191,
+          "Rss": 389718016,
+          "Pss": 386114560,
+          "Pss_Anon": 264798208,
+          "Pss_File": 121316352,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 104.65110332699999,
+          "pid": 191,
+          "Rss": 387424256,
+          "Pss": 383820800,
+          "Pss_Anon": 264798208,
+          "Pss_File": 119022592,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 106.65908788900003,
+          "pid": 191,
+          "Rss": 388669440,
+          "Pss": 385065984,
+          "Pss_Anon": 264798208,
+          "Pss_File": 120267776,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 108.66561174899994,
+          "pid": 191,
+          "Rss": 386125824,
+          "Pss": 382522368,
+          "Pss_Anon": 264798208,
+          "Pss_File": 117724160,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 110.69227501099999,
+          "pid": 191,
+          "Rss": 387842048,
+          "Pss": 384238592,
+          "Pss_Anon": 265269248,
+          "Pss_File": 118969344,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 112.70436185799997,
+          "pid": 191,
+          "Rss": 388825088,
+          "Pss": 385221632,
+          "Pss_Anon": 265269248,
+          "Pss_File": 119952384,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 114.71483374499996,
+          "pid": 191,
+          "Rss": 390201344,
+          "Pss": 386597888,
+          "Pss_Anon": 265269248,
+          "Pss_File": 121328640,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 116.72181201199999,
+          "pid": 191,
+          "Rss": 388431872,
+          "Pss": 384828416,
+          "Pss_Anon": 265269248,
+          "Pss_File": 119559168,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 118.72988865000002,
+          "pid": 191,
+          "Rss": 386203648,
+          "Pss": 382600192,
+          "Pss_Anon": 265269248,
+          "Pss_File": 117330944,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 120.743605527,
+          "pid": 191,
+          "Rss": 388628480,
+          "Pss": 385025024,
+          "Pss_Anon": 265269248,
+          "Pss_File": 119755776,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 122.77108606799993,
+          "pid": 191,
+          "Rss": 390332416,
+          "Pss": 386728960,
+          "Pss_Anon": 265269248,
+          "Pss_File": 121459712,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 124.77906457899996,
+          "pid": 191,
+          "Rss": 388562944,
+          "Pss": 384959488,
+          "Pss_Anon": 265269248,
+          "Pss_File": 119690240,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 126.78552865100005,
+          "pid": 191,
+          "Rss": 390201344,
+          "Pss": 386597888,
+          "Pss_Anon": 265269248,
+          "Pss_File": 121328640,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 128.7996209129999,
+          "pid": 191,
+          "Rss": 388300800,
+          "Pss": 384697344,
+          "Pss_Anon": 265269248,
+          "Pss_File": 119428096,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 130.82753721199992,
+          "pid": 191,
+          "Rss": 389283840,
+          "Pss": 385680384,
+          "Pss_Anon": 265269248,
+          "Pss_File": 120411136,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 132.83404666,
+          "pid": 191,
+          "Rss": 390201344,
+          "Pss": 386597888,
+          "Pss_Anon": 265269248,
+          "Pss_File": 121328640,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 134.8435211430001,
+          "pid": 191,
+          "Rss": 387223552,
+          "Pss": 383620096,
+          "Pss_Anon": 265269248,
+          "Pss_File": 118350848,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 136.85516358699988,
+          "pid": 191,
+          "Rss": 388628480,
+          "Pss": 385025024,
+          "Pss_Anon": 265269248,
+          "Pss_File": 119755776,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 138.888957807,
+          "pid": 191,
+          "Rss": 389820416,
+          "Pss": 386216960,
+          "Pss_Anon": 265412608,
+          "Pss_File": 120804352,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 140.89535644500006,
+          "pid": 191,
+          "Rss": 386371584,
+          "Pss": 382768128,
+          "Pss_Anon": 265412608,
+          "Pss_File": 117355520,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 142.90681684700007,
+          "pid": 191,
+          "Rss": 389099520,
+          "Pss": 385496064,
+          "Pss_Anon": 265412608,
+          "Pss_File": 120083456,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 144.9296078089999,
+          "pid": 191,
+          "Rss": 390737920,
+          "Pss": 387134464,
+          "Pss_Anon": 265412608,
+          "Pss_File": 121721856,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 146.96388547399988,
+          "pid": 191,
+          "Rss": 388050944,
+          "Pss": 384447488,
+          "Pss_Anon": 265412608,
+          "Pss_File": 119034880,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 148.98740279599997,
+          "pid": 191,
+          "Rss": 380649472,
+          "Pss": 377046016,
+          "Pss_Anon": 265412608,
+          "Pss_File": 111633408,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 151.0246420819999,
+          "pid": 191,
+          "Rss": 381861888,
+          "Pss": 378258432,
+          "Pss_Anon": 265412608,
+          "Pss_File": 112845824,
+          "Pss_Shmem": 0
+        },
+        {
+          "elapsed_s": 153.04186738399994,
+          "pid": 191,
+          "Rss": 379469824,
+          "Pss": 375866368,
+          "Pss_Anon": 265412608,
+          "Pss_File": 110453760,
+          "Pss_Shmem": 0
+        }
+      ]
+    },
+    "work_counters": [
+      "PAIR_MEMORY resident=46 peak=102 packet_bytes=6921 context_bytes=4200",
+      "PAIR_MEMORY resident=46 peak=102 packet_bytes=6921 context_bytes=4200",
+      "ROLLING_BROAD_PATH decisions=171848 raw_increments=1799872 block_builds=1793069 cached_block_deliveries=7784093 fixed_bytes=876448 V15_shared_windows=445636 V16_shared_windows=1304876 dyadic_deliveries=7790896",
+      "SOURCE_SEQUENCE_AGGREGATE queries=489168 direct=158375 raw_visits=8487762 equivalent_visits=44754192 block_builds=218031 block_hits=791479 numeric_fallbacks=5 fixed_bytes=39264",
+      "V20_PASSAGE_OWNER issued=155817 common_visits=2360957 independent_visits_avoided=4837505 mature=934902 peak=7",
+      "COOPERATIVE_INFERENCE {'normalization_reuses': 1596528, 'shared_basis_reuses': 10508, 'packed_head_evals': 789593, 'prototype_rows': 24930720, 'skipped_zero_products': 698060160}"
+    ],
+    "cpu_time": "CPU user=149.139 sys=4.533 elapsed=155.152 cpu=99.04"
+  },
+  "same_host_speed_change_percent": 7.628102126198999,
+  "historical_speed_change_percent": -43.99883938604717,
+  "operational_450": {
+    "checks": {
+      ".account": true,
+      ".corrective.account": true,
+      ".rolling.json": true,
+      ".ledger_window.json": true,
+      ".market.json": true,
+      ".protection.json": true,
+      ".paired.json": true,
+      "hftshare.actual_path_calculations": true,
+      "hftshare.corrective_path_calculations": true,
+      "hftshare.shared_path_deliveries": true,
+      "hftshare.shared_hft7_geometry": true,
+      "demand.shared_hft9_geometry": true,
+      "native.quotes": true,
+      "native.candidates": true,
+      "native.issued": true,
+      "native.entries": true,
+      "native.settled": true,
+      "native.end_balance_cents": true,
+      "native.production_only": true,
+      "native.disconnected_reciprocal_observer": true,
+      "native.research_h06_and_basis_hash": true,
+      "native.r61_packets": true,
+      "native.parent_virtual_maturities": true,
+      "native.virtual_censored": true,
+      "native.virtual_pending": true,
+      "native.h7_native_events": true,
+      "native.h9_native_events": true,
+      "native.h9_authority_requests": true,
+      "native.h7_menu_actions": true,
+      "demand.h9_menu_actions": true,
+      "source.quotes": true,
+      "source.chunk": true,
+      "source.offers": true,
+      "source.coverage": true,
+      "source.entries": true,
+      "source.reference_checks": true,
+      "source.original_source_callbacks": true,
+      "source.recipient_queries": true,
+      "source.prior_matured_records": true,
+      "source.external_offer_rows_supplied": true,
+      "source.original_fallback_used": true,
+      "source.month": true,
+      "source.route_bank": true,
+      "source.fit_called": true,
+      "source.retrospective_direction": true,
+      "source.fold_transitions": true,
+      "source.final_month": true,
+      "source.storage_growth": true,
+      "source.initial_offer_capacity": true,
+      "source.final_offer_capacity": true,
+      "source.source_plane": true,
+      "source.paired": true,
+      "source.source_stream": true,
+      "source.source_input_archive": true,
+      "source.graph.policy_calls": true,
+      "demand.V21_target_calls": true,
+      "source.graph.other": true
+    },
+    "matched": 57,
+    "expected": 57,
+    "pass_all": true,
+    "demand_diagnostics": {
+      "shared_hft9_geometry": [
+        265,
+        265
+      ],
+      "h9_menu_actions": [
+        502,
+        502
+      ],
+      "V21_target_calls": [
+        141,
+        141
+      ]
+    },
+    "parent_end_to_end_qps": 10163.005128763685,
+    "candidate_end_to_end_qps": 11083.703328425883,
+    "parent_native_qps": 10111.7,
+    "candidate_native_qps": 11011
+  },
+  "operational_1800": {
+    "checks": {
+      ".account": true,
+      ".corrective.account": true,
+      ".rolling.json": true,
+      ".ledger_window.json": true,
+      ".market.json": true,
+      ".protection.json": true,
+      ".paired.json": true,
+      "hftshare.actual_path_calculations": true,
+      "hftshare.corrective_path_calculations": true,
+      "hftshare.shared_path_deliveries": true,
+      "hftshare.shared_hft7_geometry": true,
+      "demand.shared_hft9_geometry": true,
+      "native.quotes": true,
+      "native.candidates": true,
+      "native.issued": true,
+      "native.entries": true,
+      "native.settled": true,
+      "native.end_balance_cents": true,
+      "native.production_only": true,
+      "native.disconnected_reciprocal_observer": true,
+      "native.research_h06_and_basis_hash": true,
+      "native.r61_packets": true,
+      "native.parent_virtual_maturities": true,
+      "native.virtual_censored": true,
+      "native.virtual_pending": true,
+      "native.h7_native_events": true,
+      "native.h9_native_events": true,
+      "native.h9_authority_requests": true,
+      "native.h7_menu_actions": true,
+      "demand.h9_menu_actions": true,
+      "source.quotes": true,
+      "source.chunk": true,
+      "source.offers": true,
+      "source.coverage": true,
+      "source.entries": true,
+      "source.reference_checks": true,
+      "source.original_source_callbacks": true,
+      "source.recipient_queries": true,
+      "source.prior_matured_records": true,
+      "source.external_offer_rows_supplied": true,
+      "source.original_fallback_used": true,
+      "source.month": true,
+      "source.route_bank": true,
+      "source.fit_called": true,
+      "source.retrospective_direction": true,
+      "source.fold_transitions": true,
+      "source.final_month": true,
+      "source.storage_growth": true,
+      "source.initial_offer_capacity": true,
+      "source.final_offer_capacity": true,
+      "source.source_plane": true,
+      "source.paired": true,
+      "source.source_stream": true,
+      "source.source_input_archive": true,
+      "source.graph.policy_calls": true,
+      "demand.V21_target_calls": true,
+      "source.graph.other": true
+    },
+    "matched": 57,
+    "expected": 57,
+    "pass_all": true,
+    "demand_diagnostics": {
+      "shared_hft9_geometry": [
+        3,
+        3
+      ],
+      "h9_menu_actions": [
+        0,
+        0
+      ],
+      "V21_target_calls": [
+        141,
+        141
+      ]
+    },
+    "parent_end_to_end_qps": 12406.820138797573,
+    "candidate_end_to_end_qps": 13353.225049598877,
+    "parent_native_qps": 12383.2,
+    "candidate_native_qps": 13334.7
+  },
+  "witness_450": {
+    ".corrective.plerci.witness": true,
+    ".pred.witness": true,
+    ".corrective.orders.witness": true,
+    ".lifecycle.witness": true,
+    ".corrective.hft.witness": true,
+    ".release.witness": true,
+    ".hft.witness": true,
+    ".corrective.release.witness": true,
+    ".orders.witness": true,
+    ".corrective.lifecycle.witness": true,
+    ".trail.witness": true,
+    ".plerci.witness": true,
+    ".source_qc.npy.witness": true,
+    ".corrective.trail.witness": true
+  },
+  "training_equal": true,
+  "training": {
+    "status": "causal_stream_verified_not_fitted",
+    "counts": {
+      "0:0": 1007,
+      "1:0": 6568,
+      "17:0": 8355,
+      "18:0": 8355,
+      "19:0": 25064,
+      "20:0": 25064,
+      "21:0": 8784,
+      "17:1": 8322
+    },
+    "stage_names": {
+      "0": "actual_settlement",
+      "1": "profit_and_loss_independent_buy_sell",
+      "17": "V17_regime",
+      "18": "V18_path",
+      "19": "V19_executable",
+      "20": "V20_passage",
+      "21": "V21_renewal"
+    },
+    "sha256": {
+      "0:0": "8e8374639001f391b6d6bfde9c8317cbbedc04c00d5713273270317528e95bf1",
+      "1:0": "604118d85117cc2a357f976d2b20b6768b2c83bb45b6a5105e27bb4366fd8f10",
+      "17:0": "c41bc689b5d39272f2f8015d40a04cc33359d9adaf0caea60302cd35fab289ec",
+      "18:0": "fb2de5fc1426263d4042f764a4c382080bf3b0a09d9682b73a5b15dbb1bf456b",
+      "19:0": "447691fc9389d86509735c990d24bc390815d9d9659b2b35e721d9f282e3239e",
+      "20:0": "28d297ea1cff8052e3155e4303b2146697ba15ef5a6fef3934ff02377db5d44e",
+      "21:0": "7a22cbe5dcf06790cd99f83ef5041452d4f9a558911a20da06537ce335cdb448",
+      "17:1": "41b9d1f01474c7ca7d6eb9f7240a14b4a7aec76a18fa5ab6477fb45d86255f91"
+    },
+    "last_received_quote": 89987,
+    "model_families": [
+      9
+    ],
+    "actual_settled_buy_sell": {
+      "0": 498,
+      "1": 509
+    },
+    "actual_cash_cents": -13849,
+    "actual_with_source_frame": 26,
+    "actual_with_broad_frame": 1003,
+    "independent_profit_teacher_packets": 6568,
+    "independent_loss_teacher_packets": 6568,
+    "peak_external_duplicate_identity_window": 783,
+    "retained_training_rows": 0,
+    "model_fitting": false,
+    "strict_latency_teacher_mask_counts": {
+      "3": 6568
+    },
+    "strict_latency_teacher_sha256": "0ce4a22fa8b87ebac950f7bae16caf8daf37e9e666dd60d9b5ace095028d6c0a",
+    "strict_latency_teacher": {
+      "quotes_received": 89834,
+      "delay_transitions": 359319,
+      "queries": 6568,
+      "capacity_or_gap_censored": 0,
+      "peak_rolling_quotes": 723
+    }
+  },
+  "unit_tests": {
+    "route": {
+      "r99_packets_exact": 20448,
+      "adviser_packets_exact": 18176,
+      "original_boundary_fallbacks": 9590,
+      "parent_kernel_seconds": 5.564978221998217,
+      "candidate_kernel_seconds": 3.4725951359984606
+    },
+    "graph": {
+      "full_training": {
+        "packets": 9720,
+        "exact_fields": 8388360,
+        "parent_seconds": 0.21712139299836508,
+        "candidate_seconds": 0.21435555099947123
+      },
+      "operational": {
+        "packets": 9720,
+        "exact_fields": 855360,
+        "parent_seconds": 0.1883394610092637,
+        "candidate_seconds": 0.15963047900959282
+      }
+    },
+    "broad_path_variants": "parent\ncases=53779 digest=16004427476539122323 bytes=876448 raw=449999 builds=448323 hits=2371308 deliveries=2372984 seconds=0.584614\ncases=8741 digest=7278118432508990067 bytes=876448 raw=59994 builds=59758 hits=376874 deliveries=377110 seconds=0.090779\n0\ncases=53779 digest=16004427476539122323 bytes=876448 raw=449999 builds=448323 hits=2371308 deliveries=2372984 seconds=0.548751\ncases=8741 digest=7278118432508990067 bytes=876448 raw=59994 builds=59758 hits=376874 deliveries=377110 seconds=0.218192\n1\ncases=53779 digest=16004427476539122323 bytes=475040 raw=872608 builds=223324 hits=1948699 deliveries=2372984 seconds=1.149664\ncases=8741 digest=7278118432508990067 bytes=475040 raw=127595 builds=29761 hits=309273 deliveries=377110 seconds=0.082701\n2\ncases=53779 digest=16004427476539122323 bytes=270240 raw=1717798 builds=110825 hits=1526104 deliveries=2161679 seconds=0.525978\ncases=8741 digest=7278118432508990067 bytes=270240 raw=262757 builds=14764 hits=241692 deliveries=343310 seconds=0.082100\n3\ncases=53779 digest=16004427476539122323 bytes=163744 raw=3408222 builds=54578 hits=1103498 deliveries=1844729 seconds=0.541951\ncases=8741 digest=7278118432508990067 bytes=163744 raw=533189 builds=7268 hits=174084 deliveries=292618 seconds=0.082500\n4\ncases=53779 digest=16004427476539122323 bytes=106400 raw=6036246 builds=26456 hits=774995 deliveries=1521996 seconds=0.543183\ncases=8741 digest=7278118432508990067 bytes=106400 raw=951725 builds=3521 hits=121767 deliveries=241105 seconds=0.084186\n"
+  },
+  "isolation_benchmarks": "running control90a\nrunning control90a\ncontrol90a 7730.704896348572 11.64188792699997\nCPU user=16.065 sys=2.947 elapsed=19.873 cpu=95.66\nrunning route90\nroute90 9152.979121087208 9.832864120999943\nCPU user=12.846 sys=1.715 elapsed=15.296 cpu=95.20\nrunning pair90\npair90 10256.751678250987 8.774707901999932\nCPU user=13.641 sys=2.040 elapsed=17.045 cpu=91.99\nrunning broad90\nbroad90 9365.737756572422 9.609493917000009\nCPU user=12.619 sys=1.680 elapsed=15.010 cpu=95.26\nrunning all90\nall90 8921.86568705299 10.087576204000015\nCPU user=12.907 sys=1.982 elapsed=15.409 cpu=96.63\nrunning control90b\ncontrol90b 8410.737096063916 10.700607921999904\nCPU user=14.193 sys=1.698 elapsed=16.329 cpu=97.31\n",
+  "whole_engine_profile": {
+    "ctrl450": [
+      "ROLLING_BROAD_PATH decisions=43867 raw_increments=449959 block_builds=448266 cached_block_deliveries=1986889 fixed_bytes=876448 V15_shared_windows=110312 V16_shared_windows=329647 dyadic_deliveries=1988582",
+      "UPSTREAM_PROFILE R4 calls=8794 ns=202783886",
+      "UPSTREAM_PROFILE V5 calls=8794 ns=531741899",
+      "UPSTREAM_PROFILE V5local calls=8794 ns=114618916",
+      "UPSTREAM_PROFILE V6 calls=8794 ns=1278640465",
+      "UPSTREAM_PROFILE V7 calls=8794 ns=1240474711",
+      "UPSTREAM_PROFILE V8 calls=8794 ns=1005861216",
+      "UPSTREAM_PROFILE V9 calls=8794 ns=640046520",
+      "UPSTREAM_PROFILE V10 calls=8794 ns=1320411382",
+      "UPSTREAM_PROFILE V11 calls=8794 ns=2541318636",
+      "UPSTREAM_PROFILE V12 calls=450000 ns=306082943",
+      "UPSTREAM_PROFILE V13 calls=450000 ns=910072814",
+      "UPSTREAM_PROFILE V14 calls=450000 ns=755602476",
+      "UPSTREAM_PROFILE V15 calls=450000 ns=1159856733",
+      "UPSTREAM_PROFILE V16 calls=450000 ns=3347272492",
+      "UPSTREAM_PROFILE V17 calls=450000 ns=1021831476",
+      "UPSTREAM_PROFILE V18 calls=74610 ns=1468684002",
+      "UPSTREAM_PROFILE V19 calls=450000 ns=1085207673",
+      "UPSTREAM_PROFILE V20 calls=450000 ns=2557703359",
+      "UPSTREAM_PROFILE V21 calls=450000 ns=1251571399",
+      "UPSTREAM_PROFILE transition calls=450000 ns=507256196",
+      "UPSTREAM_PROFILE stress calls=450000 ns=160827098",
+      "UPSTREAM_PROFILE probe_due calls=450000 ns=109597109",
+      "UPSTREAM_PROFILE V11_maturity calls=450000 ns=101890998",
+      "WHOLE_OWNER_PHASE_NS {'source_offer': 24210010, 'hft_market': 244074381, 'paired_native_execution': 4890791676, 'virtual_evidence': 134848260, 'research_hold_journal': 14101201, 'broad_prediction': 5210736928, 'publication_and_snapshot': 110181567}",
+      "COOPERATIVE_INFERENCE {'normalization_reuses': 410387, 'shared_basis_reuses': 2672, 'packed_head_evals': 202902, 'prototype_rows': 6407360, 'skipped_zero_products': 179406080}"
+    ],
+    "cand450b": [
+      "ROLLING_BROAD_PATH decisions=43867 raw_increments=1501429 block_builds=110798 cached_block_deliveries=1285068 fixed_bytes=270240 V15_shared_windows=110312 V16_shared_windows=329647 dyadic_deliveries=1812445",
+      "UPSTREAM_PROFILE R4 calls=8794 ns=181906474",
+      "UPSTREAM_PROFILE V5 calls=8794 ns=603062168",
+      "UPSTREAM_PROFILE V5local calls=8794 ns=136283214",
+      "UPSTREAM_PROFILE V6 calls=8794 ns=1423515712",
+      "UPSTREAM_PROFILE V7 calls=8794 ns=1256348097",
+      "UPSTREAM_PROFILE V8 calls=8794 ns=1135192699",
+      "UPSTREAM_PROFILE V9 calls=8794 ns=707252808",
+      "UPSTREAM_PROFILE V10 calls=8794 ns=1397837956",
+      "UPSTREAM_PROFILE V11 calls=8794 ns=2733441003",
+      "UPSTREAM_PROFILE V12 calls=450000 ns=340355145",
+      "UPSTREAM_PROFILE V13 calls=450000 ns=1041719141",
+      "UPSTREAM_PROFILE V14 calls=450000 ns=900601628",
+      "UPSTREAM_PROFILE V15 calls=450000 ns=1323158369",
+      "UPSTREAM_PROFILE V16 calls=450000 ns=3646179985",
+      "UPSTREAM_PROFILE V17 calls=450000 ns=1036113766",
+      "UPSTREAM_PROFILE V18 calls=74610 ns=1773804692",
+      "UPSTREAM_PROFILE V19 calls=450000 ns=1324447657",
+      "UPSTREAM_PROFILE V20 calls=450000 ns=2930020918",
+      "UPSTREAM_PROFILE V21 calls=450000 ns=1562558985",
+      "UPSTREAM_PROFILE transition calls=450000 ns=538667003",
+      "UPSTREAM_PROFILE stress calls=450000 ns=187699007",
+      "UPSTREAM_PROFILE probe_due calls=450000 ns=141368149",
+      "UPSTREAM_PROFILE V11_maturity calls=450000 ns=107729487",
+      "WHOLE_OWNER_PHASE_NS {'source_offer': 23928281, 'hft_market': 253303143, 'paired_native_execution': 5736328206, 'virtual_evidence': 137547302, 'research_hold_journal': 14913557, 'broad_prediction': 5589667711, 'publication_and_snapshot': 164200493}",
+      "COOPERATIVE_INFERENCE {'normalization_reuses': 410387, 'shared_basis_reuses': 2672, 'packed_head_evals': 202902, 'prototype_rows': 6407360, 'skipped_zero_products': 179406080}"
+    ],
+    "demand450": [
+      "ROLLING_BROAD_PATH decisions=43867 raw_increments=1501429 block_builds=110798 cached_block_deliveries=1285068 fixed_bytes=270240 V15_shared_windows=110312 V16_shared_windows=329647 dyadic_deliveries=1812445",
+      "UPSTREAM_PROFILE R4 calls=8794 ns=209598389",
+      "UPSTREAM_PROFILE V5 calls=8794 ns=508635048",
+      "UPSTREAM_PROFILE V5local calls=8794 ns=103252354",
+      "UPSTREAM_PROFILE V6 calls=8794 ns=1293255424",
+      "UPSTREAM_PROFILE V7 calls=8794 ns=1125662311",
+      "UPSTREAM_PROFILE V8 calls=8794 ns=980760024",
+      "UPSTREAM_PROFILE V9 calls=8794 ns=672857306",
+      "UPSTREAM_PROFILE V10 calls=8794 ns=1283368084",
+      "UPSTREAM_PROFILE V11 calls=8794 ns=2431104574",
+      "UPSTREAM_PROFILE V12 calls=450000 ns=292200724",
+      "UPSTREAM_PROFILE V13 calls=450000 ns=862113492",
+      "UPSTREAM_PROFILE V14 calls=450000 ns=747513522",
+      "UPSTREAM_PROFILE V15 calls=450000 ns=1101184888",
+      "UPSTREAM_PROFILE V16 calls=450000 ns=3281018816",
+      "UPSTREAM_PROFILE V17 calls=450000 ns=884722484",
+      "UPSTREAM_PROFILE V18 calls=74610 ns=1434176069",
+      "UPSTREAM_PROFILE V19 calls=450000 ns=741100206",
+      "UPSTREAM_PROFILE V20 calls=450000 ns=1583184606",
+      "UPSTREAM_PROFILE V21 calls=450000 ns=1276586025",
+      "UPSTREAM_PROFILE transition calls=450000 ns=463630243",
+      "UPSTREAM_PROFILE stress calls=450000 ns=152593487",
+      "UPSTREAM_PROFILE probe_due calls=450000 ns=106876009",
+      "UPSTREAM_PROFILE V11_maturity calls=450000 ns=102796041",
+      "WHOLE_OWNER_PHASE_NS {'source_offer': 23471774, 'hft_market': 206529800, 'paired_native_execution': 4623940817, 'virtual_evidence': 126341376, 'research_hold_journal': 13764671, 'broad_prediction': 4715991700, 'publication_and_snapshot': 103058810}",
+      "COOPERATIVE_INFERENCE {'normalization_reuses': 176729, 'shared_basis_reuses': 2672, 'packed_head_evals': 92691, 'prototype_rows': 6407360, 'skipped_zero_products': 179406080}"
+    ]
+  },
+  "gates": {
+    "same_host_and_historical_speed_improvement": false,
+    "sustained_operational_57": true,
+    "witness_450_14": true,
+    "operational_450_57": true,
+    "training_packet_exact": true,
+    "ledger_cap": true,
+    "memory_plateau": true,
+    "route_oracle": true,
+    "graph_oracle": true,
+    "path_oracle": true,
+    "frozen_reference_preserved": true
+  },
+  "status": "research_unpromoted_speed_gate",
+  "frozen_contract": {
+    "lineage/tl_native_source_routes/compiled_bank.bin": true,
+    "lineage/tl_native_source_routes/compiled_loss.bin": true,
+    "lineage/native_source_graph/source_graph.bin": true,
+    "lineage/native_source_graph/source_graph.pins.json": true,
+    "candidate/engine_aovl_historical_independence.so": true,
+    "training/engine_aovl_mature_training.so": true
+  },
+  "weights_changed": false,
+  "fit_called": false,
+  "walk_forward_validated": false,
+  "mt5_qualified": false,
+  "limitations": [
+    "Current host has substantially lower unchanged-parent end-to-end throughput than the archived historical benchmark. Speed measured in the actual environment, not extrapolated.",
+    "The independent V16 state heads, V19 and V20 demand policy, and paired Actual and Corrective accounts remain distinct. The 450k check records full witness hashes; the 1.8M replay is unprofiled.",
+    "Block edge arithmetic increases raw short-edge visits, but aggregate memory and block builds fall; the whole-engine timing gate determines whether it is accepted.",
+    "No full-population, walk-forward profitability, or MT5 qualification.",
+    "Research and operational artifacts have different evidence transport, verified through identical external mature training stream."
+  ],
+  "environment": {
+    "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+    "dependency_versions": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "numba": "0.68.1",
+      "llvmlite": "0.50.0",
+      "lightgbm": "4.7.0",
+      "narwhals": "2.31.0",
+      "pandas": "2.2.3",
+      "scikit-learn": "1.8.0",
+      "joblib": "1.5.3",
+      "torch": "2.16.0+cpu"
+    },
+    "control_cpu_seconds": "CPU user=149.139 sys=4.533 elapsed=155.152 cpu=99.04",
+    "candidate_cpu_seconds": "CPU user=138.758 sys=3.690 elapsed=143.185 cpu=99.48"
+  },
+  "artifact_hashes": {
+    "candidate/engine_aovl_historical_independence.so": "1cf4ec061344de50cad545ec702237b5b2c4a811fd7fae916b6f2e9e97de5e4e",
+    "execution/engine_native_trailing_owner.so": "989ed6b532e55beb23592c75d7944d71cd47a633f1b5f2da74a222562c63ee0e",
+    "lineage/single_execution_owner/owner.so": "4c0811fb905ae03544dcca0a20e6e308a7c5f1c18bfca7aa1ed6c0d6eb67dec7",
+    "lineage/tl_native_source_routes/source_packet.so": "1aa378b96200f9b7d5ee41a20073dd27229a6316f030d438aca8008d5d400462",
+    "lineage/native_source_graph/source_graph.so": "0800e096d2ba7feb731b4384597afda587731609345613a041e82ba8b3030a6b",
+    "training/owner_training.so": "0e6944db8bccb2fd30b964918ac44bf55c67f253bb882be35f7755273e932f41",
+    "training/engine_aovl_mature_training.so": "95b36de02d59bccccd46a4ee844ecbc33eb25a06b556e99a271a0d4346858d24"
+  },
+  "archive": {
+    "filename": "TL_COOPERATIVE_ROUTE_EXECUTION_20261224_UNPROMOTED.zip",
+    "bytes": 27378801,
+    "sha256": "2c993d360f12cd0557c0f92e75c4376f3ad521a3a38a66df7e98d518431a6a2d",
+    "md5": "f733dc482033cb8f12a28d1c610e45aa",
+    "file_count": 1122,
+    "status": "research_unpromoted_speed_gate",
+    "drive_id": "13HevV5x4oqGfddBbR84PP_yCphDCdvqV",
+    "url": "https://drive.google.com/file/d/13HevV5x4oqGfddBbR84PP_yCphDCdvqV/view?usp=drivesdk",
+    "checksum_verified": true
+  }
+}
