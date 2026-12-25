@@ -1,0 +1,1669 @@
+{
+  "checkpoint": "joint_chronological_delivery_20261225",
+  "status": "research_unpromoted_regression_gate",
+  "protected_parent_commit": "30b8354ee9a53bb385b023925f5d789052146e22",
+  "research_parent_commit": "c903789e63060e76dfd6b2c6c2aafa6945c714c7",
+  "source_patch_commit": "d45b58bbddd2bf5d775263f8dc603fef4c33004d",
+  "benchmark": {
+    "quotes": 1800000,
+    "same_september_interval": true,
+    "target_qps": 300000,
+    "historical_peak_qps": 26424.825268232216
+  },
+  "qps": {
+    "edge1800": 23835.946117223393,
+    "prior1800": 21431.626701883542,
+    "full1800a": 23696.893092897877,
+    "full1800b": 26449.176484170162,
+    "fullaudit1800_instrumented": 24026.746444718166
+  },
+  "gates": {
+    "repeat_speed_exceeds_prior_peak_and_controls": false,
+    "all_operational_and_witnesses": true,
+    "training_packet_exact": true,
+    "post_warmup_memory_plateau": true,
+    "ledger_cap": true,
+    "exact_unit_tests": true,
+    "chronological_exact_ready_identities": true,
+    "chronological_dispatch_reduction": true,
+    "chronological_index_visit_reduction": true,
+    "virtual_detach_elimination": true
+  },
+  "operational_and_witnesses": {
+    "full90": {
+      "operational": {
+        "checks": {
+          ".account": true,
+          ".corrective.account": true,
+          ".rolling.json": true,
+          ".ledger_window.json": true,
+          ".market.json": true,
+          ".protection.json": true,
+          ".paired.json": true,
+          "hftshare.actual_path_calculations": true,
+          "hftshare.corrective_path_calculations": true,
+          "hftshare.shared_path_deliveries": true,
+          "hftshare.shared_hft7_geometry": true,
+          "demand.shared_hft9_geometry": true,
+          "native.quotes": true,
+          "native.candidates": true,
+          "native.issued": true,
+          "native.entries": true,
+          "native.settled": true,
+          "native.end_balance_cents": true,
+          "native.production_only": true,
+          "native.disconnected_reciprocal_observer": true,
+          "native.research_h06_and_basis_hash": true,
+          "native.r61_packets": true,
+          "native.parent_virtual_maturities": true,
+          "native.virtual_censored": true,
+          "native.virtual_pending": true,
+          "native.h7_native_events": true,
+          "native.h9_native_events": true,
+          "native.h9_authority_requests": true,
+          "native.h7_menu_actions": true,
+          "demand.h9_menu_actions": true,
+          "source.quotes": true,
+          "source.chunk": true,
+          "source.offers": true,
+          "source.coverage": true,
+          "source.entries": true,
+          "source.reference_checks": true,
+          "source.original_source_callbacks": true,
+          "source.recipient_queries": true,
+          "source.prior_matured_records": true,
+          "source.external_offer_rows_supplied": true,
+          "source.original_fallback_used": true,
+          "source.month": true,
+          "source.route_bank": true,
+          "source.fit_called": true,
+          "source.retrospective_direction": true,
+          "source.fold_transitions": true,
+          "source.final_month": true,
+          "source.storage_growth": true,
+          "source.initial_offer_capacity": true,
+          "source.final_offer_capacity": true,
+          "source.source_plane": true,
+          "source.paired": true,
+          "source.source_stream": true,
+          "source.source_input_archive": true,
+          "source.graph.policy_calls": true,
+          "demand.V21_target_calls": true,
+          "source.graph.other": true
+        },
+        "matched": 57,
+        "expected": 57,
+        "pass_all": true,
+        "demand_diagnostics": {
+          "shared_hft9_geometry": [
+            78,
+            78
+          ],
+          "h9_menu_actions": [
+            20,
+            20
+          ],
+          "V21_target_calls": [
+            32,
+            32
+          ]
+        },
+        "parent_end_to_end_qps": 17886.107299909665,
+        "candidate_end_to_end_qps": 13365.971485247903,
+        "parent_native_qps": 17358.9,
+        "candidate_native_qps": 12954.3
+      },
+      "witnesses": {
+        ".corrective.lifecycle.witness": true,
+        ".hft.witness": true,
+        ".pred.witness": true,
+        ".corrective.plerci.witness": true,
+        ".orders.witness": true,
+        ".release.witness": true,
+        ".corrective.orders.witness": true,
+        ".corrective.hft.witness": true,
+        ".source_qc.npy.witness": true,
+        ".corrective.trail.witness": true,
+        ".corrective.release.witness": true,
+        ".trail.witness": true,
+        ".plerci.witness": true,
+        ".lifecycle.witness": true
+      },
+      "pass": true
+    },
+    "full1800a": {
+      "operational": {
+        "checks": {
+          ".account": true,
+          ".corrective.account": true,
+          ".rolling.json": true,
+          ".ledger_window.json": true,
+          ".market.json": true,
+          ".protection.json": true,
+          ".paired.json": true,
+          "hftshare.actual_path_calculations": true,
+          "hftshare.corrective_path_calculations": true,
+          "hftshare.shared_path_deliveries": true,
+          "hftshare.shared_hft7_geometry": true,
+          "demand.shared_hft9_geometry": true,
+          "native.quotes": true,
+          "native.candidates": true,
+          "native.issued": true,
+          "native.entries": true,
+          "native.settled": true,
+          "native.end_balance_cents": true,
+          "native.production_only": true,
+          "native.disconnected_reciprocal_observer": true,
+          "native.research_h06_and_basis_hash": true,
+          "native.r61_packets": true,
+          "native.parent_virtual_maturities": true,
+          "native.virtual_censored": true,
+          "native.virtual_pending": true,
+          "native.h7_native_events": true,
+          "native.h9_native_events": true,
+          "native.h9_authority_requests": true,
+          "native.h7_menu_actions": true,
+          "demand.h9_menu_actions": true,
+          "source.quotes": true,
+          "source.chunk": true,
+          "source.offers": true,
+          "source.coverage": true,
+          "source.entries": true,
+          "source.reference_checks": true,
+          "source.original_source_callbacks": true,
+          "source.recipient_queries": true,
+          "source.prior_matured_records": true,
+          "source.external_offer_rows_supplied": true,
+          "source.original_fallback_used": true,
+          "source.month": true,
+          "source.route_bank": true,
+          "source.fit_called": true,
+          "source.retrospective_direction": true,
+          "source.fold_transitions": true,
+          "source.final_month": true,
+          "source.storage_growth": true,
+          "source.initial_offer_capacity": true,
+          "source.final_offer_capacity": true,
+          "source.source_plane": true,
+          "source.paired": true,
+          "source.source_stream": true,
+          "source.source_input_archive": true,
+          "source.graph.policy_calls": true,
+          "demand.V21_target_calls": true,
+          "source.graph.other": true
+        },
+        "matched": 57,
+        "expected": 57,
+        "pass_all": true,
+        "demand_diagnostics": {
+          "shared_hft9_geometry": [
+            265,
+            265
+          ],
+          "h9_menu_actions": [
+            502,
+            502
+          ],
+          "V21_target_calls": [
+            141,
+            141
+          ]
+        },
+        "parent_end_to_end_qps": 23835.946117223393,
+        "candidate_end_to_end_qps": 23696.893092897877,
+        "parent_native_qps": 23787.6,
+        "candidate_native_qps": 23665.8
+      },
+      "witnesses": {
+        ".release.witness": true,
+        ".corrective.trail.witness": true,
+        ".corrective.release.witness": true,
+        ".lifecycle.witness": true,
+        ".corrective.plerci.witness": true,
+        ".corrective.lifecycle.witness": true,
+        ".plerci.witness": true,
+        ".orders.witness": true,
+        ".hft.witness": true,
+        ".source_qc.npy.witness": true,
+        ".corrective.hft.witness": true,
+        ".corrective.orders.witness": true,
+        ".trail.witness": true,
+        ".pred.witness": true
+      },
+      "pass": true
+    },
+    "full1800b": {
+      "operational": {
+        "checks": {
+          ".account": true,
+          ".corrective.account": true,
+          ".rolling.json": true,
+          ".ledger_window.json": true,
+          ".market.json": true,
+          ".protection.json": true,
+          ".paired.json": true,
+          "hftshare.actual_path_calculations": true,
+          "hftshare.corrective_path_calculations": true,
+          "hftshare.shared_path_deliveries": true,
+          "hftshare.shared_hft7_geometry": true,
+          "demand.shared_hft9_geometry": true,
+          "native.quotes": true,
+          "native.candidates": true,
+          "native.issued": true,
+          "native.entries": true,
+          "native.settled": true,
+          "native.end_balance_cents": true,
+          "native.production_only": true,
+          "native.disconnected_reciprocal_observer": true,
+          "native.research_h06_and_basis_hash": true,
+          "native.r61_packets": true,
+          "native.parent_virtual_maturities": true,
+          "native.virtual_censored": true,
+          "native.virtual_pending": true,
+          "native.h7_native_events": true,
+          "native.h9_native_events": true,
+          "native.h9_authority_requests": true,
+          "native.h7_menu_actions": true,
+          "demand.h9_menu_actions": true,
+          "source.quotes": true,
+          "source.chunk": true,
+          "source.offers": true,
+          "source.coverage": true,
+          "source.entries": true,
+          "source.reference_checks": true,
+          "source.original_source_callbacks": true,
+          "source.recipient_queries": true,
+          "source.prior_matured_records": true,
+          "source.external_offer_rows_supplied": true,
+          "source.original_fallback_used": true,
+          "source.month": true,
+          "source.route_bank": true,
+          "source.fit_called": true,
+          "source.retrospective_direction": true,
+          "source.fold_transitions": true,
+          "source.final_month": true,
+          "source.storage_growth": true,
+          "source.initial_offer_capacity": true,
+          "source.final_offer_capacity": true,
+          "source.source_plane": true,
+          "source.paired": true,
+          "source.source_stream": true,
+          "source.source_input_archive": true,
+          "source.graph.policy_calls": true,
+          "demand.V21_target_calls": true,
+          "source.graph.other": true
+        },
+        "matched": 57,
+        "expected": 57,
+        "pass_all": true,
+        "demand_diagnostics": {
+          "shared_hft9_geometry": [
+            265,
+            265
+          ],
+          "h9_menu_actions": [
+            502,
+            502
+          ],
+          "V21_target_calls": [
+            141,
+            141
+          ]
+        },
+        "parent_end_to_end_qps": 23835.946117223393,
+        "candidate_end_to_end_qps": 26449.176484170162,
+        "parent_native_qps": 23787.6,
+        "candidate_native_qps": 26402.8
+      },
+      "witnesses": {
+        ".release.witness": true,
+        ".corrective.trail.witness": true,
+        ".corrective.release.witness": true,
+        ".lifecycle.witness": true,
+        ".corrective.plerci.witness": true,
+        ".corrective.lifecycle.witness": true,
+        ".plerci.witness": true,
+        ".orders.witness": true,
+        ".hft.witness": true,
+        ".source_qc.npy.witness": true,
+        ".corrective.hft.witness": true,
+        ".corrective.orders.witness": true,
+        ".trail.witness": true,
+        ".pred.witness": true
+      },
+      "pass": true
+    },
+    "fulltrain": {
+      "operational": {
+        "checks": {
+          ".account": true,
+          ".corrective.account": true,
+          ".rolling.json": true,
+          ".ledger_window.json": true,
+          ".market.json": true,
+          ".protection.json": true,
+          ".paired.json": true,
+          "hftshare.actual_path_calculations": true,
+          "hftshare.corrective_path_calculations": true,
+          "hftshare.shared_path_deliveries": true,
+          "hftshare.shared_hft7_geometry": true,
+          "demand.shared_hft9_geometry": true,
+          "native.quotes": true,
+          "native.candidates": true,
+          "native.issued": true,
+          "native.entries": true,
+          "native.settled": true,
+          "native.end_balance_cents": true,
+          "native.production_only": true,
+          "native.disconnected_reciprocal_observer": true,
+          "native.research_h06_and_basis_hash": true,
+          "native.r61_packets": true,
+          "native.parent_virtual_maturities": true,
+          "native.virtual_censored": true,
+          "native.virtual_pending": true,
+          "native.h7_native_events": true,
+          "native.h9_native_events": true,
+          "native.h9_authority_requests": true,
+          "native.h7_menu_actions": true,
+          "demand.h9_menu_actions": true,
+          "source.quotes": true,
+          "source.chunk": true,
+          "source.offers": true,
+          "source.coverage": true,
+          "source.entries": true,
+          "source.reference_checks": true,
+          "source.original_source_callbacks": true,
+          "source.recipient_queries": true,
+          "source.prior_matured_records": true,
+          "source.external_offer_rows_supplied": true,
+          "source.original_fallback_used": true,
+          "source.month": true,
+          "source.route_bank": true,
+          "source.fit_called": true,
+          "source.retrospective_direction": true,
+          "source.fold_transitions": true,
+          "source.final_month": true,
+          "source.storage_growth": true,
+          "source.initial_offer_capacity": true,
+          "source.final_offer_capacity": true,
+          "source.source_plane": true,
+          "source.paired": true,
+          "source.source_stream": true,
+          "source.source_input_archive": true,
+          "source.graph.policy_calls": true,
+          "demand.V21_target_calls": true,
+          "source.graph.other": true
+        },
+        "matched": 57,
+        "expected": 57,
+        "pass_all": true,
+        "demand_diagnostics": {
+          "shared_hft9_geometry": [
+            78,
+            78
+          ],
+          "h9_menu_actions": [
+            20,
+            20
+          ],
+          "V21_target_calls": [
+            8387,
+            8387
+          ]
+        },
+        "parent_end_to_end_qps": 11827.115205414773,
+        "candidate_end_to_end_qps": 13284.745924018911,
+        "parent_native_qps": 11579.7,
+        "candidate_native_qps": 12949.6
+      },
+      "witnesses": {
+        ".corrective.plerci.witness": true,
+        ".trail.witness": true,
+        ".plerci.witness": true,
+        ".hft.witness": true,
+        ".corrective.hft.witness": true,
+        ".corrective.trail.witness": true,
+        ".corrective.lifecycle.witness": true,
+        ".corrective.orders.witness": true,
+        ".corrective.release.witness": true,
+        ".orders.witness": true,
+        ".source_qc.npy.witness": true,
+        ".lifecycle.witness": true,
+        ".release.witness": true,
+        ".pred.witness": true
+      },
+      "pass": true
+    },
+    "fullstress": {
+      "operational": {
+        "checks": {
+          ".account": true,
+          ".corrective.account": true,
+          ".rolling.json": true,
+          ".ledger_window.json": true,
+          ".market.json": true,
+          ".protection.json": true,
+          ".paired.json": true,
+          "hftshare.actual_path_calculations": true,
+          "hftshare.corrective_path_calculations": true,
+          "hftshare.shared_path_deliveries": true,
+          "hftshare.shared_hft7_geometry": true,
+          "demand.shared_hft9_geometry": true,
+          "native.quotes": true,
+          "native.candidates": true,
+          "native.issued": true,
+          "native.entries": true,
+          "native.settled": true,
+          "native.end_balance_cents": true,
+          "native.production_only": true,
+          "native.disconnected_reciprocal_observer": true,
+          "native.research_h06_and_basis_hash": true,
+          "native.r61_packets": true,
+          "native.parent_virtual_maturities": true,
+          "native.virtual_censored": true,
+          "native.virtual_pending": true,
+          "native.h7_native_events": true,
+          "native.h9_native_events": true,
+          "native.h9_authority_requests": true,
+          "native.h7_menu_actions": true,
+          "demand.h9_menu_actions": true,
+          "source.quotes": true,
+          "source.chunk": true,
+          "source.offers": true,
+          "source.coverage": true,
+          "source.entries": true,
+          "source.reference_checks": true,
+          "source.original_source_callbacks": true,
+          "source.recipient_queries": true,
+          "source.prior_matured_records": true,
+          "source.external_offer_rows_supplied": true,
+          "source.original_fallback_used": true,
+          "source.month": true,
+          "source.route_bank": true,
+          "source.fit_called": true,
+          "source.retrospective_direction": true,
+          "source.fold_transitions": true,
+          "source.final_month": true,
+          "source.storage_growth": true,
+          "source.initial_offer_capacity": true,
+          "source.final_offer_capacity": true,
+          "source.source_plane": true,
+          "source.paired": true,
+          "source.source_stream": true,
+          "source.source_input_archive": true,
+          "source.graph.policy_calls": true,
+          "demand.V21_target_calls": true,
+          "source.graph.other": true
+        },
+        "matched": 57,
+        "expected": 57,
+        "pass_all": true,
+        "demand_diagnostics": {
+          "shared_hft9_geometry": [
+            78,
+            78
+          ],
+          "h9_menu_actions": [
+            20,
+            20
+          ],
+          "V21_target_calls": [
+            32,
+            32
+          ]
+        },
+        "parent_end_to_end_qps": 15562.618368238236,
+        "candidate_end_to_end_qps": 15568.926947300744,
+        "parent_native_qps": 15001.2,
+        "candidate_native_qps": 15188.6
+      },
+      "witnesses": {
+        ".hft.witness": true,
+        ".lifecycle.witness": true,
+        ".corrective.plerci.witness": true,
+        ".corrective.release.witness": true,
+        ".trail.witness": true,
+        ".corrective.hft.witness": true,
+        ".pred.witness": true,
+        ".source_qc.npy.witness": true,
+        ".plerci.witness": true,
+        ".orders.witness": true,
+        ".corrective.lifecycle.witness": true,
+        ".corrective.trail.witness": true,
+        ".release.witness": true,
+        ".corrective.orders.witness": true
+      },
+      "pass": true
+    },
+    "fullaudit1800": {
+      "operational": {
+        "checks": {
+          ".account": true,
+          ".corrective.account": true,
+          ".rolling.json": true,
+          ".ledger_window.json": true,
+          ".market.json": true,
+          ".protection.json": true,
+          ".paired.json": true,
+          "hftshare.actual_path_calculations": true,
+          "hftshare.corrective_path_calculations": true,
+          "hftshare.shared_path_deliveries": true,
+          "hftshare.shared_hft7_geometry": true,
+          "demand.shared_hft9_geometry": true,
+          "native.quotes": true,
+          "native.candidates": true,
+          "native.issued": true,
+          "native.entries": true,
+          "native.settled": true,
+          "native.end_balance_cents": true,
+          "native.production_only": true,
+          "native.disconnected_reciprocal_observer": true,
+          "native.research_h06_and_basis_hash": true,
+          "native.r61_packets": true,
+          "native.parent_virtual_maturities": true,
+          "native.virtual_censored": true,
+          "native.virtual_pending": true,
+          "native.h7_native_events": true,
+          "native.h9_native_events": true,
+          "native.h9_authority_requests": true,
+          "native.h7_menu_actions": true,
+          "demand.h9_menu_actions": true,
+          "source.quotes": true,
+          "source.chunk": true,
+          "source.offers": true,
+          "source.coverage": true,
+          "source.entries": true,
+          "source.reference_checks": true,
+          "source.original_source_callbacks": true,
+          "source.recipient_queries": true,
+          "source.prior_matured_records": true,
+          "source.external_offer_rows_supplied": true,
+          "source.original_fallback_used": true,
+          "source.month": true,
+          "source.route_bank": true,
+          "source.fit_called": true,
+          "source.retrospective_direction": true,
+          "source.fold_transitions": true,
+          "source.final_month": true,
+          "source.storage_growth": true,
+          "source.initial_offer_capacity": true,
+          "source.final_offer_capacity": true,
+          "source.source_plane": true,
+          "source.paired": true,
+          "source.source_stream": true,
+          "source.source_input_archive": true,
+          "source.graph.policy_calls": true,
+          "demand.V21_target_calls": true,
+          "source.graph.other": true
+        },
+        "matched": 57,
+        "expected": 57,
+        "pass_all": true,
+        "demand_diagnostics": {
+          "shared_hft9_geometry": [
+            265,
+            265
+          ],
+          "h9_menu_actions": [
+            502,
+            502
+          ],
+          "V21_target_calls": [
+            141,
+            141
+          ]
+        },
+        "parent_end_to_end_qps": 23835.946117223393,
+        "candidate_end_to_end_qps": 24026.746444718166,
+        "parent_native_qps": 23787.6,
+        "candidate_native_qps": 23956.8
+      },
+      "witnesses": {
+        ".release.witness": true,
+        ".corrective.trail.witness": true,
+        ".corrective.release.witness": true,
+        ".lifecycle.witness": true,
+        ".corrective.plerci.witness": true,
+        ".corrective.lifecycle.witness": true,
+        ".plerci.witness": true,
+        ".orders.witness": true,
+        ".hft.witness": true,
+        ".source_qc.npy.witness": true,
+        ".corrective.hft.witness": true,
+        ".corrective.orders.witness": true,
+        ".trail.witness": true,
+        ".pred.witness": true
+      },
+      "pass": true
+    }
+  },
+  "training": {
+    "status": "causal_stream_verified_not_fitted",
+    "counts": {
+      "0:0": 1007,
+      "1:0": 6568,
+      "17:0": 8355,
+      "18:0": 8355,
+      "19:0": 25064,
+      "20:0": 25064,
+      "21:0": 8784,
+      "17:1": 8322
+    },
+    "stage_names": {
+      "0": "actual_settlement",
+      "1": "profit_and_loss_independent_buy_sell",
+      "17": "V17_regime",
+      "18": "V18_path",
+      "19": "V19_executable",
+      "20": "V20_passage",
+      "21": "V21_renewal"
+    },
+    "sha256": {
+      "0:0": "8e8374639001f391b6d6bfde9c8317cbbedc04c00d5713273270317528e95bf1",
+      "1:0": "604118d85117cc2a357f976d2b20b6768b2c83bb45b6a5105e27bb4366fd8f10",
+      "17:0": "c41bc689b5d39272f2f8015d40a04cc33359d9adaf0caea60302cd35fab289ec",
+      "18:0": "fb2de5fc1426263d4042f764a4c382080bf3b0a09d9682b73a5b15dbb1bf456b",
+      "19:0": "447691fc9389d86509735c990d24bc390815d9d9659b2b35e721d9f282e3239e",
+      "20:0": "28d297ea1cff8052e3155e4303b2146697ba15ef5a6fef3934ff02377db5d44e",
+      "21:0": "7a22cbe5dcf06790cd99f83ef5041452d4f9a558911a20da06537ce335cdb448",
+      "17:1": "41b9d1f01474c7ca7d6eb9f7240a14b4a7aec76a18fa5ab6477fb45d86255f91"
+    },
+    "last_received_quote": 89987,
+    "model_families": [
+      9
+    ],
+    "actual_settled_buy_sell": {
+      "0": 498,
+      "1": 509
+    },
+    "actual_cash_cents": -13849,
+    "actual_with_source_frame": 26,
+    "actual_with_broad_frame": 1003,
+    "independent_profit_teacher_packets": 6568,
+    "independent_loss_teacher_packets": 6568,
+    "peak_external_duplicate_identity_window": 783,
+    "retained_training_rows": 0,
+    "model_fitting": false,
+    "strict_latency_teacher_mask_counts": {
+      "3": 6568
+    },
+    "strict_latency_teacher_sha256": "0ce4a22fa8b87ebac950f7bae16caf8daf37e9e666dd60d9b5ace095028d6c0a",
+    "strict_latency_teacher": {
+      "quotes_received": 89834,
+      "delay_transitions": 359319,
+      "queries": 6568,
+      "capacity_or_gap_censored": 0,
+      "peak_rolling_quotes": 723
+    }
+  },
+  "training_equal": true,
+  "training_events": 91519,
+  "memory": {
+    "edge1800": {
+      "pass": true,
+      "warm_samples": 51,
+      "peak_rss_mib": 371.67578125,
+      "post_warmup_ranges_mib": {
+        "Rss": [
+          366.8671875,
+          371.67578125
+        ],
+        "Pss_Anon": [
+          254.296875,
+          255.375
+        ],
+        "Pss_File": [
+          108.498046875,
+          112.865234375
+        ]
+      }
+    },
+    "prior1800": {
+      "pass": true,
+      "warm_samples": 58,
+      "peak_rss_mib": 371.42578125,
+      "post_warmup_ranges_mib": {
+        "Rss": [
+          366.78515625,
+          371.42578125
+        ],
+        "Pss_Anon": [
+          254.26953125,
+          255.35546875
+        ],
+        "Pss_File": [
+          108.4501953125,
+          112.6376953125
+        ]
+      }
+    },
+    "full1800a": {
+      "pass": true,
+      "warm_samples": 51,
+      "peak_rss_mib": 371.51171875,
+      "post_warmup_ranges_mib": {
+        "Rss": [
+          367.11328125,
+          371.51171875
+        ],
+        "Pss_Anon": [
+          254.31640625,
+          255.39453125
+        ],
+        "Pss_File": [
+          108.810546875,
+          112.685546875
+        ]
+      }
+    },
+    "full1800b": {
+      "pass": true,
+      "warm_samples": 42,
+      "peak_rss_mib": 371.0234375,
+      "post_warmup_ranges_mib": {
+        "Rss": [
+          366.62109375,
+          371.0234375
+        ],
+        "Pss_Anon": [
+          254.890625,
+          255.3671875
+        ],
+        "Pss_File": [
+          108.2236328125,
+          112.2236328125
+        ]
+      }
+    },
+    "fullaudit1800": {
+      "pass": true,
+      "warm_samples": 49,
+      "peak_rss_mib": 371.2890625,
+      "post_warmup_ranges_mib": {
+        "Rss": [
+          366.86328125,
+          371.2890625
+        ],
+        "Pss_Anon": [
+          254.328125,
+          255.40625
+        ],
+        "Pss_File": [
+          108.521484375,
+          112.451171875
+        ]
+      }
+    }
+  },
+  "ledger": {
+    "full90": {
+      "quote_limit": 1200,
+      "normal_benchmark": 550,
+      "peak": 723,
+      "resident": 436,
+      "time_retired": 89564,
+      "count_retired": 0,
+      "censored_outside_window": 0
+    },
+    "full1800a": {
+      "quote_limit": 1200,
+      "normal_benchmark": 550,
+      "peak": 1162,
+      "resident": 508,
+      "time_retired": 1799492,
+      "count_retired": 0,
+      "censored_outside_window": 27
+    },
+    "full1800b": {
+      "quote_limit": 1200,
+      "normal_benchmark": 550,
+      "peak": 1162,
+      "resident": 508,
+      "time_retired": 1799492,
+      "count_retired": 0,
+      "censored_outside_window": 27
+    },
+    "fullaudit1800": {
+      "quote_limit": 1200,
+      "normal_benchmark": 550,
+      "peak": 1162,
+      "resident": 508,
+      "time_retired": 1799492,
+      "count_retired": 0,
+      "censored_outside_window": 27
+    },
+    "fulltrain": {
+      "quote_limit": 1200,
+      "normal_benchmark": 550,
+      "peak": 723,
+      "resident": 436,
+      "time_retired": 89564,
+      "count_retired": 0,
+      "censored_outside_window": 0
+    },
+    "fullstress": {
+      "quote_limit": 1200,
+      "normal_benchmark": 550,
+      "peak": 723,
+      "resident": 436,
+      "time_retired": 89564,
+      "count_retired": 0,
+      "censored_outside_window": 0
+    }
+  },
+  "agenda": {
+    "parent_rows": [
+      {
+        "quotes": 1800000,
+        "legacy_visits": 3856464,
+        "wakes": 270810,
+        "avoided": 3585654,
+        "gap_wakes": 33,
+        "peak": 16,
+        "pending": 0,
+        "fast_empty": 1568341,
+        "slot_visits": 1047353,
+        "capacity": 32
+      },
+      {
+        "quotes": 1800000,
+        "legacy_visits": 3564648,
+        "wakes": 324419,
+        "avoided": 3240229,
+        "gap_wakes": 603,
+        "peak": 5,
+        "pending": 2,
+        "fast_empty": 1517017,
+        "slot_visits": 715249,
+        "capacity": 32
+      },
+      {
+        "quotes": 1800000,
+        "legacy_visits": 3545154,
+        "wakes": 89785,
+        "avoided": 3455369,
+        "gap_wakes": 0,
+        "peak": 15,
+        "pending": 0,
+        "fast_empty": 1718092,
+        "slot_visits": 360797,
+        "capacity": 32
+      },
+      {
+        "quotes": 1800000,
+        "legacy_visits": 3306750,
+        "wakes": 135800,
+        "avoided": 3170950,
+        "gap_wakes": 0,
+        "peak": 5,
+        "pending": 2,
+        "fast_empty": 1686950,
+        "slot_visits": 296938,
+        "capacity": 32
+      },
+      {
+        "quotes": 1800000,
+        "legacy_visits": 3492268,
+        "wakes": 20121,
+        "avoided": 3472147,
+        "gap_wakes": 0,
+        "peak": 15,
+        "pending": 0,
+        "fast_empty": 1780019,
+        "slot_visits": 84325,
+        "capacity": 32
+      },
+      {
+        "quotes": 1800000,
+        "legacy_visits": 5580542,
+        "wakes": 120413,
+        "avoided": 5460129,
+        "gap_wakes": 0,
+        "peak": 4,
+        "pending": 3,
+        "fast_empty": 1684023,
+        "slot_visits": 416563,
+        "capacity": 32
+      }
+    ],
+    "candidate_rows": [
+      {
+        "calls": 231659,
+        "wakes": 270810,
+        "index_visits": 280901,
+        "deadline_deliveries": 155536,
+        "flag_deliveries": 125365,
+        "peak": 16,
+        "pending": 0
+      },
+      {
+        "calls": 282983,
+        "wakes": 324419,
+        "index_visits": 346423,
+        "deadline_deliveries": 172305,
+        "flag_deliveries": 174118,
+        "peak": 5,
+        "pending": 2
+      },
+      {
+        "calls": 81908,
+        "wakes": 89785,
+        "index_visits": 89785,
+        "deadline_deliveries": 69664,
+        "flag_deliveries": 20121,
+        "peak": 15,
+        "pending": 0
+      },
+      {
+        "calls": 113050,
+        "wakes": 135800,
+        "index_visits": 135800,
+        "deadline_deliveries": 89068,
+        "flag_deliveries": 46732,
+        "peak": 5,
+        "pending": 2
+      },
+      {
+        "calls": 19981,
+        "wakes": 20121,
+        "index_visits": 20121,
+        "deadline_deliveries": 20121,
+        "flag_deliveries": 0,
+        "peak": 15,
+        "pending": 0
+      },
+      {
+        "calls": 115977,
+        "wakes": 120413,
+        "index_visits": 120413,
+        "deadline_deliveries": 80128,
+        "flag_deliveries": 40285,
+        "peak": 4,
+        "pending": 3
+      }
+    ],
+    "parent_totals": {
+      "quotes": 10800000,
+      "fast_empty": 9954442,
+      "slot_visits": 2921225,
+      "wakes": 961348
+    },
+    "candidate_totals": {
+      "calls": 845558,
+      "wakes": 961348,
+      "index_visits": 993443,
+      "deadline_deliveries": 586822,
+      "flag_deliveries": 406621
+    },
+    "directory": [
+      {
+        "quotes": 1800000,
+        "empty_ticks": 1278154,
+        "deadline_lane_checks": 2229516,
+        "publications": 1304121
+      }
+    ],
+    "comparison_note": "Parent slot visits count inspected resident rows. New index visits count due deadline and trigger index identities before dedup; different operation types. Both deliver the identical total ready identities and differential operational witnesses."
+  },
+  "paired": {
+    "virtual": {
+      "edge1800": {
+        "profit_shared": 303376,
+        "profit_joins": 33997,
+        "profit_detaches": 31314,
+        "loss_shared": 303376,
+        "loss_joins": 33997,
+        "loss_detaches": 31314,
+        "virtual_bytes": 632
+      },
+      "full1800a": {
+        "profit_shared": 334690,
+        "profit_joins": 2683,
+        "profit_detaches": 0,
+        "loss_shared": 334690,
+        "loss_joins": 2683,
+        "loss_detaches": 0,
+        "virtual_bytes": 632
+      },
+      "full1800b": {
+        "profit_shared": 334690,
+        "profit_joins": 2683,
+        "profit_detaches": 0,
+        "loss_shared": 334690,
+        "loss_joins": 2683,
+        "loss_detaches": 0,
+        "virtual_bytes": 632
+      },
+      "fullaudit1800": {
+        "profit_shared": 334690,
+        "profit_joins": 2683,
+        "profit_detaches": 0,
+        "loss_shared": 334690,
+        "loss_joins": 2683,
+        "loss_detaches": 0,
+        "virtual_bytes": 632
+      }
+    },
+    "prior_packet_offers": [
+      {
+        "offers": 173014
+      }
+    ]
+  },
+  "profiles": {
+    "audit": [
+      "UPSTREAM_PROFILE R4 calls=8794 ns=93080538",
+      "UPSTREAM_PROFILE V5 calls=8794 ns=236229632",
+      "UPSTREAM_PROFILE V5local calls=8794 ns=36948339",
+      "UPSTREAM_PROFILE V6 calls=8794 ns=600452909",
+      "UPSTREAM_PROFILE V7 calls=8794 ns=591685795",
+      "UPSTREAM_PROFILE V8 calls=8794 ns=565978448",
+      "UPSTREAM_PROFILE V9 calls=8794 ns=322853047",
+      "UPSTREAM_PROFILE V10 calls=8794 ns=651424721",
+      "UPSTREAM_PROFILE V11 calls=8794 ns=466340427",
+      "UPSTREAM_PROFILE V12 calls=450000 ns=196327789",
+      "UPSTREAM_PROFILE V13 calls=450000 ns=479228911",
+      "UPSTREAM_PROFILE V14 calls=450000 ns=499411059",
+      "UPSTREAM_PROFILE V15 calls=450000 ns=684352808",
+      "UPSTREAM_PROFILE V16 calls=450000 ns=781814768",
+      "UPSTREAM_PROFILE V17 calls=450000 ns=525453732",
+      "UPSTREAM_PROFILE V18 calls=74610 ns=875159723",
+      "UPSTREAM_PROFILE V19 calls=450000 ns=426127297",
+      "UPSTREAM_PROFILE V20 calls=450000 ns=951490220",
+      "UPSTREAM_PROFILE V21 calls=450000 ns=662657741",
+      "UPSTREAM_PROFILE transition calls=450000 ns=199265857",
+      "UPSTREAM_PROFILE stress calls=450000 ns=81315656",
+      "UPSTREAM_PROFILE probe_due calls=450000 ns=78487713",
+      "UPSTREAM_PROFILE V11_maturity calls=450000 ns=53846575",
+      "WHOLE_OWNER_PHASE_NS {'source_offer': 15607113, 'hft_market': 156240919, 'paired_native_execution': 2733037503, 'virtual_evidence': 142985479, 'research_hold_journal': 13201142, 'broad_prediction': 2914066856, 'publication_and_snapshot': 272874583}"
+    ],
+    "fullaudit1800": [
+      "UPSTREAM_PROFILE R4 calls=33773 ns=326705240",
+      "UPSTREAM_PROFILE V5 calls=33773 ns=941477018",
+      "UPSTREAM_PROFILE V5local calls=33773 ns=152737371",
+      "UPSTREAM_PROFILE V6 calls=33773 ns=2547236976",
+      "UPSTREAM_PROFILE V7 calls=33773 ns=2236010196",
+      "UPSTREAM_PROFILE V8 calls=33773 ns=2241951162",
+      "UPSTREAM_PROFILE V9 calls=33773 ns=1307082700",
+      "UPSTREAM_PROFILE V10 calls=33773 ns=2699396166",
+      "UPSTREAM_PROFILE V11 calls=33773 ns=2039632398",
+      "UPSTREAM_PROFILE V12 calls=1800000 ns=711216056",
+      "UPSTREAM_PROFILE V13 calls=1800000 ns=1935675429",
+      "UPSTREAM_PROFILE V14 calls=1800000 ns=1846630185",
+      "UPSTREAM_PROFILE V15 calls=1800000 ns=2772073240",
+      "UPSTREAM_PROFILE V16 calls=1800000 ns=3215157326",
+      "UPSTREAM_PROFILE V17 calls=1800000 ns=2126083629",
+      "UPSTREAM_PROFILE V18 calls=291973 ns=3526287190",
+      "UPSTREAM_PROFILE V19 calls=1800000 ns=1717188254",
+      "UPSTREAM_PROFILE V20 calls=1800000 ns=3756030879",
+      "UPSTREAM_PROFILE V21 calls=1800000 ns=2581234129",
+      "UPSTREAM_PROFILE transition calls=397565 ns=763625135",
+      "UPSTREAM_PROFILE stress calls=160733 ns=299761538",
+      "UPSTREAM_PROFILE probe_due calls=1800000 ns=305382653",
+      "UPSTREAM_PROFILE V11_maturity calls=1800000 ns=235181951",
+      "WHOLE_OWNER_PHASE_NS {'source_offer': 61378771, 'hft_market': 288981228, 'paired_native_execution': 6099584304, 'virtual_evidence': 359651463, 'research_hold_journal': 53542580, 'broad_prediction': 10593986379, 'publication_and_snapshot': 404719824}"
+    ]
+  },
+  "unit_logs": {
+    "joint_test.log": "JOINT_WAKE_OWNER quotes=250000 empty_ticks=24897 deadline_lane_checks=1123134 publications=1393522\nPASS 250000 mixed quotes 1500000 lane frontiers, 1003399 ordered ready identities, 830870 empty lane dispatches eliminated, peak 183, 1204049 schedule mutations\n",
+    "broad_test.log": "PASS 2336800 bit-exact coordinates, independently accumulated full/active paired heads, finite guard, checksum 1.07874e+07\n"
+  },
+  "weights_changed": false,
+  "fit_called": false,
+  "walk_forward_validated": false,
+  "mt5_qualified": false,
+  "artifact_hashes": {
+    "candidate/engine_aovl_historical_independence.so": "ae03022bdaf8352bfb4dd4d6f03dc9858bd2829df2d9b8978cd20578606e6c92",
+    "training/engine_aovl_mature_training.so": "d29fa58a73e98521754b0f6ac6382dc40acafb9d85f7a4d735be888996d72102",
+    "lineage/single_execution_owner/owner.so": "a34b164d6506850afe12de08a90d53ff23da94c95cd66dc6f7b71e9e3f00f971",
+    "training/owner_training.so": "7c3208f4aafc4486297cfd5601802a0b4513a14ed891445ee641abff4de5c523",
+    "execution/engine_native_trailing_owner.so": "37000d216f595d2ee9939b830f03242def660b33b8f42efddc73f30bd9672c3d",
+    "lineage/joint_chronological_owner/joint_agenda.hpp": "b273daa7a404a58653e58ba0ac0cec348b24679c1050aaf87262068fdd1b8ec2",
+    "lineage/joint_chronological_owner/broad_vector.hpp": "3f63c9d1fa68a36eaacb483d60ee1e5077e9e38b427e6df65302aae1e77c8877",
+    "lineage/joint_chronological_owner/install.py": "4bc21969ca056acf1821f7b8cd1cfa64d1cd072a80335dfbe62831fce2475e9a",
+    "lineage/joint_chronological_owner/install_pair.py": "f994fe86f0595a4d52817b271a0bcccf1dcf047e88862ab48bc72d74dfe8f69b",
+    "lineage/reciprocal/directional.cpp": "359271f9dc863a64ee01850955397311e68986ec97ed37d03e930c7b58fe8ff5",
+    "lineage/ultrafast_owner/head.hpp": "e650eb22d9871fb8a1265cb2086238f1c3693cdece958dfef2c9c6f661ecc161"
+  },
+  "limits": [
+    "Full inherited pretraining run of 1.8M same September quotes, not full population or walk-forward profit test.",
+    "Paired snapshot optimization only activates with equivalent books and no independent raw prior readers; safety fallback remains for legitimate access.",
+    "The agenda indices retain only currently outstanding evidence; capacity grows with concurrent high-water, not replay length.",
+    "Inherited longer-horizon compact market and research-only pending evidence limitations remain; this pass does not certify every inherited mechanism strictly complies with the 120 s trade ledger horizon.",
+    "Speed gate requires the slower of both uninstrumented runs to exceed the prior peak and both current controls; the faster observation alone is not a promotion."
+  ],
+  "isolation": {
+    "edge450": {
+      "qps": 22596.435040826804,
+      "qc": null,
+      "external_time": "{\n  \"status\": 0,\n  \"external_wall_s\": 24.7173138080002,\n  \"user_cpu_s\": 22.066169,\n  \"system_cpu_s\": 2.315809,\n  \"cpu_s\": 24.381977999999997,\n  \"major_faults\": 33,\n  \"minor_faults\": 150007,\n  \"voluntary_context_switches\": 1040,\n  \"involuntary_context_switches\": 230,\n  \"maxrss_kib\": 377668\n}"
+    },
+    "full450": {
+      "qps": 20329.23339032953,
+      "qc": {
+        "operational": {
+          "checks": {
+            ".account": true,
+            ".corrective.account": true,
+            ".rolling.json": true,
+            ".ledger_window.json": true,
+            ".market.json": true,
+            ".protection.json": true,
+            ".paired.json": true,
+            "hftshare.actual_path_calculations": true,
+            "hftshare.corrective_path_calculations": true,
+            "hftshare.shared_path_deliveries": true,
+            "hftshare.shared_hft7_geometry": true,
+            "demand.shared_hft9_geometry": true,
+            "native.quotes": true,
+            "native.candidates": true,
+            "native.issued": true,
+            "native.entries": true,
+            "native.settled": true,
+            "native.end_balance_cents": true,
+            "native.production_only": true,
+            "native.disconnected_reciprocal_observer": true,
+            "native.research_h06_and_basis_hash": true,
+            "native.r61_packets": true,
+            "native.parent_virtual_maturities": true,
+            "native.virtual_censored": true,
+            "native.virtual_pending": true,
+            "native.h7_native_events": true,
+            "native.h9_native_events": true,
+            "native.h9_authority_requests": true,
+            "native.h7_menu_actions": true,
+            "demand.h9_menu_actions": true,
+            "source.quotes": true,
+            "source.chunk": true,
+            "source.offers": true,
+            "source.coverage": true,
+            "source.entries": true,
+            "source.reference_checks": true,
+            "source.original_source_callbacks": true,
+            "source.recipient_queries": true,
+            "source.prior_matured_records": true,
+            "source.external_offer_rows_supplied": true,
+            "source.original_fallback_used": true,
+            "source.month": true,
+            "source.route_bank": true,
+            "source.fit_called": true,
+            "source.retrospective_direction": true,
+            "source.fold_transitions": true,
+            "source.final_month": true,
+            "source.storage_growth": true,
+            "source.initial_offer_capacity": true,
+            "source.final_offer_capacity": true,
+            "source.source_plane": true,
+            "source.paired": true,
+            "source.source_stream": true,
+            "source.source_input_archive": true,
+            "source.graph.policy_calls": true,
+            "demand.V21_target_calls": true,
+            "source.graph.other": true
+          },
+          "matched": 57,
+          "expected": 57,
+          "pass_all": true,
+          "demand_diagnostics": {
+            "shared_hft9_geometry": [
+              265,
+              265
+            ],
+            "h9_menu_actions": [
+              502,
+              502
+            ],
+            "V21_target_calls": [
+              141,
+              141
+            ]
+          },
+          "parent_end_to_end_qps": 22596.435040826804,
+          "candidate_end_to_end_qps": 20329.23339032953,
+          "parent_native_qps": 22397.4,
+          "candidate_native_qps": 20225.9
+        },
+        "witnesses": {
+          ".corrective.plerci.witness": true,
+          ".pred.witness": true,
+          ".corrective.orders.witness": true,
+          ".corrective.hft.witness": true,
+          ".corrective.trail.witness": true,
+          ".corrective.release.witness": true,
+          ".orders.witness": true,
+          ".corrective.lifecycle.witness": true,
+          ".plerci.witness": true,
+          ".hft.witness": true,
+          ".release.witness": true,
+          ".lifecycle.witness": true,
+          ".trail.witness": true,
+          ".source_qc.npy.witness": true
+        },
+        "pass": true
+      },
+      "external_time": "{\n  \"status\": 0,\n  \"external_wall_s\": 26.33462895599996,\n  \"user_cpu_s\": 24.203759,\n  \"system_cpu_s\": 1.452438,\n  \"cpu_s\": 25.656197000000002,\n  \"major_faults\": 31,\n  \"minor_faults\": 149614,\n  \"voluntary_context_switches\": 1363,\n  \"involuntary_context_switches\": 407,\n  \"maxrss_kib\": 377472\n}"
+    },
+    "agenda450": {
+      "qps": 21793.133263125786,
+      "qc": {
+        "operational": {
+          "checks": {
+            ".account": true,
+            ".corrective.account": true,
+            ".rolling.json": true,
+            ".ledger_window.json": true,
+            ".market.json": true,
+            ".protection.json": true,
+            ".paired.json": true,
+            "hftshare.actual_path_calculations": true,
+            "hftshare.corrective_path_calculations": true,
+            "hftshare.shared_path_deliveries": true,
+            "hftshare.shared_hft7_geometry": true,
+            "demand.shared_hft9_geometry": true,
+            "native.quotes": true,
+            "native.candidates": true,
+            "native.issued": true,
+            "native.entries": true,
+            "native.settled": true,
+            "native.end_balance_cents": true,
+            "native.production_only": true,
+            "native.disconnected_reciprocal_observer": true,
+            "native.research_h06_and_basis_hash": true,
+            "native.r61_packets": true,
+            "native.parent_virtual_maturities": true,
+            "native.virtual_censored": true,
+            "native.virtual_pending": true,
+            "native.h7_native_events": true,
+            "native.h9_native_events": true,
+            "native.h9_authority_requests": true,
+            "native.h7_menu_actions": true,
+            "demand.h9_menu_actions": true,
+            "source.quotes": true,
+            "source.chunk": true,
+            "source.offers": true,
+            "source.coverage": true,
+            "source.entries": true,
+            "source.reference_checks": true,
+            "source.original_source_callbacks": true,
+            "source.recipient_queries": true,
+            "source.prior_matured_records": true,
+            "source.external_offer_rows_supplied": true,
+            "source.original_fallback_used": true,
+            "source.month": true,
+            "source.route_bank": true,
+            "source.fit_called": true,
+            "source.retrospective_direction": true,
+            "source.fold_transitions": true,
+            "source.final_month": true,
+            "source.storage_growth": true,
+            "source.initial_offer_capacity": true,
+            "source.final_offer_capacity": true,
+            "source.source_plane": true,
+            "source.paired": true,
+            "source.source_stream": true,
+            "source.source_input_archive": true,
+            "source.graph.policy_calls": true,
+            "demand.V21_target_calls": true,
+            "source.graph.other": true
+          },
+          "matched": 57,
+          "expected": 57,
+          "pass_all": true,
+          "demand_diagnostics": {
+            "shared_hft9_geometry": [
+              265,
+              265
+            ],
+            "h9_menu_actions": [
+              502,
+              502
+            ],
+            "V21_target_calls": [
+              141,
+              141
+            ]
+          },
+          "parent_end_to_end_qps": 22596.435040826804,
+          "candidate_end_to_end_qps": 21793.133263125786,
+          "parent_native_qps": 22397.4,
+          "candidate_native_qps": 21628
+        },
+        "witnesses": {
+          ".corrective.plerci.witness": true,
+          ".pred.witness": true,
+          ".corrective.orders.witness": true,
+          ".corrective.hft.witness": true,
+          ".corrective.trail.witness": true,
+          ".corrective.release.witness": true,
+          ".orders.witness": true,
+          ".corrective.lifecycle.witness": true,
+          ".plerci.witness": true,
+          ".hft.witness": true,
+          ".release.witness": true,
+          ".lifecycle.witness": true,
+          ".trail.witness": true,
+          ".source_qc.npy.witness": true
+        },
+        "pass": true
+      },
+      "external_time": "{\n  \"status\": 0,\n  \"external_wall_s\": 25.209581440999955,\n  \"user_cpu_s\": 22.943407,\n  \"system_cpu_s\": 1.571269,\n  \"cpu_s\": 24.514676,\n  \"major_faults\": 15,\n  \"minor_faults\": 149777,\n  \"voluntary_context_switches\": 2320,\n  \"involuntary_context_switches\": 325,\n  \"maxrss_kib\": 377652\n}"
+    },
+    "agenda_simd450": {
+      "qps": 20458.63845997225,
+      "qc": {
+        "operational": {
+          "checks": {
+            ".account": true,
+            ".corrective.account": true,
+            ".rolling.json": true,
+            ".ledger_window.json": true,
+            ".market.json": true,
+            ".protection.json": true,
+            ".paired.json": true,
+            "hftshare.actual_path_calculations": true,
+            "hftshare.corrective_path_calculations": true,
+            "hftshare.shared_path_deliveries": true,
+            "hftshare.shared_hft7_geometry": true,
+            "demand.shared_hft9_geometry": true,
+            "native.quotes": true,
+            "native.candidates": true,
+            "native.issued": true,
+            "native.entries": true,
+            "native.settled": true,
+            "native.end_balance_cents": true,
+            "native.production_only": true,
+            "native.disconnected_reciprocal_observer": true,
+            "native.research_h06_and_basis_hash": true,
+            "native.r61_packets": true,
+            "native.parent_virtual_maturities": true,
+            "native.virtual_censored": true,
+            "native.virtual_pending": true,
+            "native.h7_native_events": true,
+            "native.h9_native_events": true,
+            "native.h9_authority_requests": true,
+            "native.h7_menu_actions": true,
+            "demand.h9_menu_actions": true,
+            "source.quotes": true,
+            "source.chunk": true,
+            "source.offers": true,
+            "source.coverage": true,
+            "source.entries": true,
+            "source.reference_checks": true,
+            "source.original_source_callbacks": true,
+            "source.recipient_queries": true,
+            "source.prior_matured_records": true,
+            "source.external_offer_rows_supplied": true,
+            "source.original_fallback_used": true,
+            "source.month": true,
+            "source.route_bank": true,
+            "source.fit_called": true,
+            "source.retrospective_direction": true,
+            "source.fold_transitions": true,
+            "source.final_month": true,
+            "source.storage_growth": true,
+            "source.initial_offer_capacity": true,
+            "source.final_offer_capacity": true,
+            "source.source_plane": true,
+            "source.paired": true,
+            "source.source_stream": true,
+            "source.source_input_archive": true,
+            "source.graph.policy_calls": true,
+            "demand.V21_target_calls": true,
+            "source.graph.other": true
+          },
+          "matched": 57,
+          "expected": 57,
+          "pass_all": true,
+          "demand_diagnostics": {
+            "shared_hft9_geometry": [
+              265,
+              265
+            ],
+            "h9_menu_actions": [
+              502,
+              502
+            ],
+            "V21_target_calls": [
+              141,
+              141
+            ]
+          },
+          "parent_end_to_end_qps": 22596.435040826804,
+          "candidate_end_to_end_qps": 20458.63845997225,
+          "parent_native_qps": 22397.4,
+          "candidate_native_qps": 20321.4
+        },
+        "witnesses": {
+          ".corrective.plerci.witness": true,
+          ".pred.witness": true,
+          ".corrective.orders.witness": true,
+          ".corrective.hft.witness": true,
+          ".corrective.trail.witness": true,
+          ".corrective.release.witness": true,
+          ".orders.witness": true,
+          ".corrective.lifecycle.witness": true,
+          ".plerci.witness": true,
+          ".hft.witness": true,
+          ".release.witness": true,
+          ".lifecycle.witness": true,
+          ".trail.witness": true,
+          ".source_qc.npy.witness": true
+        },
+        "pass": true
+      },
+      "external_time": "{\n  \"status\": 0,\n  \"external_wall_s\": 26.278585481999926,\n  \"user_cpu_s\": 24.180398,\n  \"system_cpu_s\": 1.613526,\n  \"cpu_s\": 25.793924,\n  \"major_faults\": 13,\n  \"minor_faults\": 149847,\n  \"voluntary_context_switches\": 2002,\n  \"involuntary_context_switches\": 291,\n  \"maxrss_kib\": 377896\n}"
+    },
+    "pair450": {
+      "qps": 20605.386651789784,
+      "qc": {
+        "operational": {
+          "checks": {
+            ".account": true,
+            ".corrective.account": true,
+            ".rolling.json": true,
+            ".ledger_window.json": true,
+            ".market.json": true,
+            ".protection.json": true,
+            ".paired.json": true,
+            "hftshare.actual_path_calculations": true,
+            "hftshare.corrective_path_calculations": true,
+            "hftshare.shared_path_deliveries": true,
+            "hftshare.shared_hft7_geometry": true,
+            "demand.shared_hft9_geometry": true,
+            "native.quotes": true,
+            "native.candidates": true,
+            "native.issued": true,
+            "native.entries": true,
+            "native.settled": true,
+            "native.end_balance_cents": true,
+            "native.production_only": true,
+            "native.disconnected_reciprocal_observer": true,
+            "native.research_h06_and_basis_hash": true,
+            "native.r61_packets": true,
+            "native.parent_virtual_maturities": true,
+            "native.virtual_censored": true,
+            "native.virtual_pending": true,
+            "native.h7_native_events": true,
+            "native.h9_native_events": true,
+            "native.h9_authority_requests": true,
+            "native.h7_menu_actions": true,
+            "demand.h9_menu_actions": true,
+            "source.quotes": true,
+            "source.chunk": true,
+            "source.offers": true,
+            "source.coverage": true,
+            "source.entries": true,
+            "source.reference_checks": true,
+            "source.original_source_callbacks": true,
+            "source.recipient_queries": true,
+            "source.prior_matured_records": true,
+            "source.external_offer_rows_supplied": true,
+            "source.original_fallback_used": true,
+            "source.month": true,
+            "source.route_bank": true,
+            "source.fit_called": true,
+            "source.retrospective_direction": true,
+            "source.fold_transitions": true,
+            "source.final_month": true,
+            "source.storage_growth": true,
+            "source.initial_offer_capacity": true,
+            "source.final_offer_capacity": true,
+            "source.source_plane": true,
+            "source.paired": true,
+            "source.source_stream": true,
+            "source.source_input_archive": true,
+            "source.graph.policy_calls": true,
+            "demand.V21_target_calls": true,
+            "source.graph.other": true
+          },
+          "matched": 57,
+          "expected": 57,
+          "pass_all": true,
+          "demand_diagnostics": {
+            "shared_hft9_geometry": [
+              265,
+              265
+            ],
+            "h9_menu_actions": [
+              502,
+              502
+            ],
+            "V21_target_calls": [
+              141,
+              141
+            ]
+          },
+          "parent_end_to_end_qps": 22596.435040826804,
+          "candidate_end_to_end_qps": 20605.386651789784,
+          "parent_native_qps": 22397.4,
+          "candidate_native_qps": 20425.5
+        },
+        "witnesses": {
+          ".corrective.plerci.witness": true,
+          ".pred.witness": true,
+          ".corrective.orders.witness": true,
+          ".corrective.hft.witness": true,
+          ".corrective.trail.witness": true,
+          ".corrective.release.witness": true,
+          ".orders.witness": true,
+          ".corrective.lifecycle.witness": true,
+          ".plerci.witness": true,
+          ".hft.witness": true,
+          ".release.witness": true,
+          ".lifecycle.witness": true,
+          ".trail.witness": true,
+          ".source_qc.npy.witness": true
+        },
+        "pass": true
+      },
+      "external_time": "{\n  \"status\": 0,\n  \"external_wall_s\": 27.30540933599991,\n  \"user_cpu_s\": 24.366969,\n  \"system_cpu_s\": 1.9450319999999999,\n  \"cpu_s\": 26.312001000000002,\n  \"major_faults\": 13,\n  \"minor_faults\": 150594,\n  \"voluntary_context_switches\": 1957,\n  \"involuntary_context_switches\": 409,\n  \"maxrss_kib\": 377136\n}"
+    },
+    "simd_pair450": {
+      "qps": 22876.573290651253,
+      "qc": {
+        "operational": {
+          "checks": {
+            ".account": true,
+            ".corrective.account": true,
+            ".rolling.json": true,
+            ".ledger_window.json": true,
+            ".market.json": true,
+            ".protection.json": true,
+            ".paired.json": true,
+            "hftshare.actual_path_calculations": true,
+            "hftshare.corrective_path_calculations": true,
+            "hftshare.shared_path_deliveries": true,
+            "hftshare.shared_hft7_geometry": true,
+            "demand.shared_hft9_geometry": true,
+            "native.quotes": true,
+            "native.candidates": true,
+            "native.issued": true,
+            "native.entries": true,
+            "native.settled": true,
+            "native.end_balance_cents": true,
+            "native.production_only": true,
+            "native.disconnected_reciprocal_observer": true,
+            "native.research_h06_and_basis_hash": true,
+            "native.r61_packets": true,
+            "native.parent_virtual_maturities": true,
+            "native.virtual_censored": true,
+            "native.virtual_pending": true,
+            "native.h7_native_events": true,
+            "native.h9_native_events": true,
+            "native.h9_authority_requests": true,
+            "native.h7_menu_actions": true,
+            "demand.h9_menu_actions": true,
+            "source.quotes": true,
+            "source.chunk": true,
+            "source.offers": true,
+            "source.coverage": true,
+            "source.entries": true,
+            "source.reference_checks": true,
+            "source.original_source_callbacks": true,
+            "source.recipient_queries": true,
+            "source.prior_matured_records": true,
+            "source.external_offer_rows_supplied": true,
+            "source.original_fallback_used": true,
+            "source.month": true,
+            "source.route_bank": true,
+            "source.fit_called": true,
+            "source.retrospective_direction": true,
+            "source.fold_transitions": true,
+            "source.final_month": true,
+            "source.storage_growth": true,
+            "source.initial_offer_capacity": true,
+            "source.final_offer_capacity": true,
+            "source.source_plane": true,
+            "source.paired": true,
+            "source.source_stream": true,
+            "source.source_input_archive": true,
+            "source.graph.policy_calls": true,
+            "demand.V21_target_calls": true,
+            "source.graph.other": true
+          },
+          "matched": 57,
+          "expected": 57,
+          "pass_all": true,
+          "demand_diagnostics": {
+            "shared_hft9_geometry": [
+              265,
+              265
+            ],
+            "h9_menu_actions": [
+              502,
+              502
+            ],
+            "V21_target_calls": [
+              141,
+              141
+            ]
+          },
+          "parent_end_to_end_qps": 22596.435040826804,
+          "candidate_end_to_end_qps": 22876.573290651253,
+          "parent_native_qps": 22397.4,
+          "candidate_native_qps": 22647.3
+        },
+        "witnesses": {
+          ".corrective.plerci.witness": true,
+          ".pred.witness": true,
+          ".corrective.orders.witness": true,
+          ".corrective.hft.witness": true,
+          ".corrective.trail.witness": true,
+          ".corrective.release.witness": true,
+          ".orders.witness": true,
+          ".corrective.lifecycle.witness": true,
+          ".plerci.witness": true,
+          ".hft.witness": true,
+          ".release.witness": true,
+          ".lifecycle.witness": true,
+          ".trail.witness": true,
+          ".source_qc.npy.witness": true
+        },
+        "pass": true
+      },
+      "external_time": "{\n  \"status\": 0,\n  \"external_wall_s\": 25.617861638000022,\n  \"user_cpu_s\": 22.455326,\n  \"system_cpu_s\": 2.208525,\n  \"cpu_s\": 24.663851,\n  \"major_faults\": 32,\n  \"minor_faults\": 149656,\n  \"voluntary_context_switches\": 1838,\n  \"involuntary_context_switches\": 486,\n  \"maxrss_kib\": 377512\n}"
+    }
+  },
+  "isolation_decision": "No isolated alternative justified promotion: every alternative consumed equal or greater total CPU than the unchanged 450k control; the modest wall-QPS gain of SIMD+paired alone is below a reliable promotion margin. Keep all experimental changes separate from parent.",
+  "source_patch_sha256": "dfa7f29ba1722d9faa1adbedb912e7c45114f4a068c21eac5d174f7db8b386fd"
+}
