@@ -1,0 +1,735 @@
+diff --git a/lineage/chronological_delivery/build.py b/lineage/chronological_delivery/build.py
+index f0eadd7..afcc80e 100644
+--- a/lineage/chronological_delivery/build.py
++++ b/lineage/chronological_delivery/build.py
+@@ -45,5 +45,6 @@ subprocess.run([sys.executable,str(l/"late_cooperative_owner/install.py"),str(s)
+ subprocess.run([sys.executable,str(l/"diagnostic_demand_owner/install_source.py"),str(s)],check=True)
+ subprocess.run([sys.executable,str(l/"diagnostic_demand_owner/install_late_labels.py"),str(s)],check=True)
+ subprocess.run([sys.executable,str(l/"diagnostic_demand_owner/install_event_arena.py"),str(s)],check=True)
++subprocess.run([sys.executable,str(l/"sequence_algebra_owner/install_samples.py"),str(s)],check=True)
+ if not a.prepare_only:subprocess.run(["bash",str(s/".build_native_retention.sh")],check=True)
+ print("Final chronological source owner:",dest)
+diff --git a/lineage/native_source_graph/graph.cpp b/lineage/native_source_graph/graph.cpp
+index fd1aec0..fdd06c0 100644
+--- a/lineage/native_source_graph/graph.cpp
++++ b/lineage/native_source_graph/graph.cpp
+@@ -430,7 +430,7 @@ extern "C" int graph18_teach(int d,const int32_t*y){try{auto ix=ids18.at(d);auto
+ // correctness contract; native row cache must never use future labels.
+ struct Row9{int64_t dt,t;int32_t f,valid,sel,base_side,g[5];float p[12];int32_t y[2];};static_assert(sizeof(Row9)==112);
+ extern "C" int graph9(int m,const double*x,const float*g,double*out){try{
+- double*q=out;append(q,g,64);for(int md=0;md<2;md++){float z[177],b[419];int j=0;const double*p=x+211*md;for(int k=0;k<187;k+=2)z[j++]=tanhf(float(p[k]));for(int k=168;k<187;k++)z[j++]=tanhf(float(p[k]));for(int k=0;k<64;k++)z[j++]=tanhf(g[k]);if(j!=177)throw runtime_error("9 basis");b[0]=1;copy_n(z,177,b+1);for(int k=0;k<177;k++)b[178+k]=z[k]*z[k];for(int k=0;k<64;k++)b[355+k]=z[113+k]*z[116];append(q,b,419);string k=tag(9,m)+no(md)+"/coef";const auto&w=D(k);double raw[20]{};for(int j=0;j<419;j++)for(int h=0;h<20;h++)raw[h]+=double(b[j])*w[20*j+h];copy_n(raw,20,q);q+=20;}return q==out+942;
++ double*q=out;append(q,g,64);float gg[64];for(int k=0;k<64;k++)gg[k]=tanhf(g[k]);for(int md=0;md<2;md++){float z[177],b[419];int j=0;const double*p=x+211*md;for(int k=0;k<187;k+=2)z[j++]=tanhf(float(p[k]));for(int k=168;k<187;k++)z[j++]=(k%2)?tanhf(float(p[k])):z[k/2];copy_n(gg,64,z+j);j+=64;if(j!=177)throw runtime_error("9 basis");b[0]=1;copy_n(z,177,b+1);for(int k=0;k<177;k++)b[178+k]=z[k]*z[k];for(int k=0;k<64;k++)b[355+k]=z[113+k]*z[116];append(q,b,419);string k=tag(9,m)+no(md)+"/coef";const auto&w=D(k);double raw[20]{};for(int j=0;j<419;j++)for(int h=0;h<20;h++)raw[h]+=double(b[j])*w[20*j+h];copy_n(raw,20,q);q+=20;}return q==out+942;
+  }catch(const exception&e){fprintf(stderr,"9 %s\n",e.what());return 0;}}
+ struct Cell9{int64_t last=-1;double n[2]{},r[2][3]{},vn=0,vr=0;void age(int64_t t,double half){double k=last<0?1:exp(-max(0.,double(t-last))/half);for(int s=0;s<2;s++){n[s]*=k;for(double &z:r[s])z*=k;}vn*=k;vr*=k;last=t;}};
+ struct Score9{double sc[7],prob[2],p[2][3],s35;int sd[7],side;};
+diff --git a/lineage/native_source_graph/run_graph.py b/lineage/native_source_graph/run_graph.py
+index 9ec011f..052e9f9 100644
+--- a/lineage/native_source_graph/run_graph.py
++++ b/lineage/native_source_graph/run_graph.py
+@@ -38,8 +38,8 @@ class SourceBank(original):
+   assert r['d']==d and r['dt']==t and j==d+1 and j<frontier
+   # Original R99 unified mode 1 uses policy index 0, 7 reservation states,
+   # two directional heads. The score tuple exactly matches entry_assembly.py.
+-  selected=int(r['original_policy_out'][28]);frame=np.r_[r['x'][762:776],r['p'][1],selected].astype('f4')
+-  send(d,selected,t,frame);w.append((d,selected,*map(float,frame)))
++  selected=int(r['original_policy_out'][28]);frame=np.empty(16,'f4');frame[:14]=r['x'][762:776];frame[14]=r['p'][1];frame[15]=selected
++  send(d,selected,t,frame);w.append_frame(d,selected,frame)
+   return 1
+ def callbacks():
+  global setup
+diff --git a/lineage/operational_retirement/source_operational.py b/lineage/operational_retirement/source_operational.py
+index 0d75a51..25c8e43 100644
+--- a/lineage/operational_retirement/source_operational.py
++++ b/lineage/operational_retirement/source_operational.py
+@@ -22,6 +22,10 @@ class OperationalQC:
+         if self.done or len(row)!=18:raise RuntimeError('source receipt state')
+         self.n+=1;self.selected+=row[1]>=0
+         if self.h is not None:self.h.update(struct.pack('<18d',*row))
++    def append_frame(self,d,selected,frame):
++        if self.done or frame.shape!=(16,):raise RuntimeError('source receipt state')
++        self.n+=1;self.selected+=selected>=0
++        if self.h is not None:self.h.update(struct.pack('<18d',d,selected,*frame))
+     def __len__(self):return self.n
+     def finish(self):
+         if self.done:raise RuntimeError('source receipt already sealed')
+diff --git a/lineage/sequence_algebra_owner/README.md b/lineage/sequence_algebra_owner/README.md
+new file mode 100644
+index 0000000..95ffbab
+--- /dev/null
++++ b/lineage/sequence_algebra_owner/README.md
+@@ -0,0 +1,63 @@
++# Bounded cooperative sequence algebra and source-packet ownership
++
++Research redesign descended from the accepted 21,309.453-QPS structural-query
++checkpoint (commit 935ac7e3c7bab2be0248b40bf28d125f361d133c; archive SHA-256
++9c6829d9a4f4ee2087abff84c486dbbdb6fc99b525b16987cc16fcc7fff8a22b).
++The accepted ancestor is untouched. This checkpoint is not a live-trading EA.
++
++## Mechanisms and preserved authorities
++
++* V5 sequence and transition: reuse exact ordered 35-coordinate path signatures
++  over aligned four-quote leaves and associative dyadic merges. Preserve
++  extrema timing/tie semantics, signed runs through flat ticks, transition
++  probabilities, bid/ask lead-lag and second/third-order signed areas.
++  The bounded-integer guard prevents unsafe floating-point reassociation;
++  outside domain, use the inherited exact formula, never an approximation.
++* Source range geometry and shared mature-payoff grading: one fixed 75-slot
++  aligned 16-quote summary directory; reuse bid/ask extrema and maximum gaps.
++  Economic grades, horizon coverage and directional decisions remain separate.
++* V15: source-owned topology read once for both independently derived BUY and
++  SELL feature vectors. V18: one current-decision morphology sample owner,
++  sharing exact repeated transcendental inputs; preserve both mode outputs.
++* V9: common 64 geometry tanh transforms evaluated once; reuse repeated
++  even-index transform results within each mode.
++* Current forward advisers: bypass unused archival-format input dictionaries,
++  preserving authenticated model selection, V12 availability/identity,
++  independent loss-trained heads, all original nine-adviser equations and
++  reservation-state logic. Copy the 16-float current publication directly to
++  native execution; no per-packet scalar conversion when witnessing is off.
++
++No independent trading authority is disabled. Default source plane remains
++full-pretraining. R03 and the actual/corrective account lanes are unchanged.
++Live-time 120s three-ledger expiry and 1,200 raw-quote cap are unchanged; 550
++is a benchmark, not a truncation threshold. The sequence directory has
++110,448 fixed bytes of derived summaries, not raw quote or trade archives.
++Query keys refer only to causally received windows; old keys cannot be reused
++for another window or tape. No model weights are changed; no fitting.
++
++## Reproduction
++
++Use the protected inherited runtime and pinned Python versions described in
++the root manifest. Run `bash lineage/sequence_algebra_owner/build.sh <runtime>
++<fresh-stage>` to build normal and separate training source artifacts; the
++source graph is rebuilt without changing frozen model bytes. The existing
++paired execution/geometry/owner binaries are retained from the ancestor.
++Run the standard `restore_and_run.py` with fresh work directories, same
++quote offset 5015135, 317-quote chunks, default full-pretraining. Use
++`--operational-witness` and the TL_SEQUENCE_ORACLE, TL_SAMPLE_ORACLE,
++TL_GRADE_ORACLE, TL_TREE_ORACLE and TL_RELEASE_ORACLE environment flags for
++QC; never time the oracle run as a throughput benchmark.
++`--training-stream` is a separate causal evidence-export validation mode,
++not model fitting. Compare all detailed witnesses, all 57 operational checks,
++training receipt hashes, sustained performance and memory plateau against
++the unchanged parent.
++
++The source counter `feature_visits` is inherited equivalent legacy work;
++actual raw visits are `SEQUENCE_ALGEBRA raw_visits + fallback_visits`.
++`DEMAND_GRADE boundary_reads` includes materialization of missing blocks,
++not solely boundary reads. Diagnostics/oracles are research only and do
++not produce an unbounded trade history. The remaining source range and
++maturity feedback, actual execution, broad inference and policy ownership
++must be measured, not removed to inflate QPS.
++
++See `receipts/sequence_algebra_owner_receipt.json` for the final gate status.
+diff --git a/lineage/sequence_algebra_owner/build.sh b/lineage/sequence_algebra_owner/build.sh
+new file mode 100755
+index 0000000..33b4c80
+--- /dev/null
++++ b/lineage/sequence_algebra_owner/build.sh
+@@ -0,0 +1,16 @@
++#!/usr/bin/env bash
++set -euo pipefail
++here="$(cd "$(dirname "$0")" && pwd)"
++lineage="$(dirname "$here")"
++bundle="$(dirname "$lineage")"
++runtime="$(realpath "${1:?protected inherited runtime}")"
++stage="${2:?fresh isolated stage}"
++test ! -e "$stage"
++(cd "$lineage/native_source_graph"; g++ -O3 -ffp-contract=off -std=c++17 -shared -fPIC graph.cpp v18_memory_bounded.cpp v18_finite.cpp -o source_graph.next.so; mv source_graph.next.so source_graph.so)
++python "$lineage/chronological_delivery/build.py" "$stage" --runtime "$runtime"
++cp "$stage/engine_aovl_native_retention.so" "$bundle/candidate/engine_aovl_historical_independence.so"
++python "$lineage/mature_training/install_source.py" "$stage"
++sed -i 's/g++ -O2 -ffp-contract=off -std=c++17/g++ -O2 -ffp-contract=off -std=c++17 -DTL_MATURE_STREAM/g' "$stage/.build_native_retention.sh"
++bash "$stage/.build_native_retention.sh"
++cp "$stage/engine_aovl_native_retention.so" "$bundle/training/engine_aovl_mature_training.so"
++python "$here/seal.py"
+diff --git a/lineage/sequence_algebra_owner/install_samples.py b/lineage/sequence_algebra_owner/install_samples.py
+new file mode 100644
+index 0000000..b8614ca
+--- /dev/null
++++ b/lineage/sequence_algebra_owner/install_samples.py
+@@ -0,0 +1,14 @@
++from pathlib import Path
++import sys,shutil
++s=Path(sys.argv[1]);here=Path(__file__).resolve().parent
++shutil.copy2(here/"samples.hpp",s/"cooperative_samples.hpp")
++for file,width,method in (("v15_received.hpp",84,"topology"),("v18_received.hpp",96,"morphology")):
++ p=s/file
++ text=p.read_text()
++ a=text.index("void feature(const SourceQuoteView&")
++ e=text.index("\n",a)
++ original=text[a:e]
++ assert original.count("void feature(")==1 and original.endswith("}")
++ text=text[:a]+original.replace("void feature(","void feature_reference(",1)+"\ninline void feature(const SourceQuoteView&q,int d,float*out){tl_market_samples::"+method+"(q,d,out);tl_market_samples::check<"+str(width)+">(q,d,out,feature_reference);}"+text[e:]
++ text=text.replace("#pragma once","#pragma once\n#include \"cooperative_samples.hpp\"",1)
++ p.write_text(text)
+diff --git a/lineage/sequence_algebra_owner/samples.hpp b/lineage/sequence_algebra_owner/samples.hpp
+new file mode 100644
+index 0000000..cf11aea
+--- /dev/null
++++ b/lineage/sequence_algebra_owner/samples.hpp
+@@ -0,0 +1,76 @@
++#pragma once
++#include <algorithm>
++#include <array>
++#include <cmath>
++#include <cstdint>
++#include <cstdlib>
++#include <cstring>
++#include <cstdio>
++#include <stdexcept>
++// Current decision-only cooperative samples, no retained quote path. V15 uses
++// its original ordered acquisition/distribution geometries; V18 independently
++// uses its original 24 lag coordinates, reusing identical scalar transforms.
++namespace tl_market_samples {
++struct Counters {
++    uint64_t topology=0,topology_reads=0,morphology=0,asinh_calls=0,asinh_hits=0,log_calls=0,log_hits=0,oracles=0;
++    bool oracle=std::getenv("TL_SAMPLE_ORACLE")!=nullptr;
++    ~Counters(){std::fprintf(stderr,"COOPERATIVE_SAMPLES topology=%llu topology_reads=%llu morphology=%llu asinh_calls=%llu asinh_hits=%llu log_calls=%llu log_hits=%llu oracles=%llu\n",
++      (unsigned long long)topology,(unsigned long long)topology_reads,(unsigned long long)morphology,(unsigned long long)asinh_calls,(unsigned long long)asinh_hits,(unsigned long long)log_calls,(unsigned long long)log_hits,(unsigned long long)oracles);}
++};
++inline thread_local Counters counters;
++template<class View> void topology(const View&q,int d,float*out){
++    ++counters.topology;const double spread=q[d].a-q[d].b;
++    int scale_no=0;
++    for(int h:{32,128,512}){
++        const int l=std::max(0,d-h);double a[17],b[17];int amin=0,amax=0,bmin=0,bmax=0;
++        for(int k=0;k<=16;++k){const auto&v=q[l+(d-l)*k/16];a[k]=v.a;b[k]=v.b;
++            if(a[k]<a[amin])amin=k;if(a[k]>a[amax])amax=k;if(b[k]<b[bmin])bmin=k;if(b[k]>b[bmax])bmax=k;}
++        counters.topology_reads+=17;
++        const int im[]={amin,bmax},ic[]={bmin,amax};const double lo[]={a[amin],-b[bmax]},hi[]={a[amax],-b[bmin]};
++        double area=0,anti=0,sp=0,fall[2]{},rise[2]{},pre[2]{},post[2]{},retest[2]{},failed[2]{};int sign[2]{};
++        for(int k=1;k<=16;++k){
++            const double da=a[k]-a[k-1],db=b[k]-b[k-1],p[]={a[k],-b[k]},delta[]={da,-db};
++            area+=(a[k-1]-a[0])*db-(b[k-1]-b[0])*da;anti+=da*db<0;sp+=a[k]-b[k];
++            for(int s=0;s<2;++s){const double x=delta[s];fall[s]+=std::max(0.,-x);rise[s]+=std::max(0.,x);
++                if(k<=im[s])pre[s]+=std::abs(x);else post[s]+=std::abs(x);
++                if(k>im[s]&&p[s]<=lo[s]+.15*(hi[s]-lo[s]))++retest[s];
++                if(k>im[s]&&x<0&&sign[s]>0)++failed[s];if(x)sign[s]=x>0?1:-1;}
++        }
++        const double logtime=std::log1p(double(q[d].t-q[l].t))/12.;
++        for(int s=0;s<2;++s){float*o=out+42*s+14*scale_no;
++            const double first=s?-b[0]:a[0],last=s?-b[16]:a[16],cend=s?-a[16]:b[16],cmin=s?-a[amax]:b[bmin],den=1+hi[s]-lo[s]+spread;
++            const double signed_area=s?(area==0?0:-area):area;
++            *o++=(last-lo[s])/den;*o++=(cend-cmin)/den;*o++=(first-lo[s])/den;*o++=(16-im[s])/16.;*o++=(im[s]-ic[s])/16.;
++            *o++=(rise[s]-fall[s])/(1+rise[s]+fall[s]);*o++=(last-lo[s])/(1+post[s]);*o++=(first-lo[s])/(1+pre[s]);*o++=retest[s]/16.;*o++=failed[s]/16.;
++            *o++=signed_area/(den*den);*o++=anti/16.;*o++=((last-cend)-sp/16)/den;*o++=logtime;
++        }
++        ++scale_no;
++    }
++}
++template<class Key,int N> struct ScalarMemo {
++    static_assert(N<=64&&(N&(N-1))==0);
++    uint64_t used=0;Key key[N];float val[N];
++    template<class F> float get(Key k,F fn,uint64_t&calls,uint64_t&hits){
++        constexpr int bits=N==64?6:N==32?5:N==16?4:3;
++        const unsigned i=(uint32_t(k)*2654435761u)>>(32-bits);const uint64_t mask=uint64_t(1)<<i;
++        if((used&mask)&&key[i]==k){++hits;return val[i];}
++        ++calls;const float x=fn(k);key[i]=k;val[i]=x;used|=mask;return x;
++    }
++};
++template<class View> void morphology(const View&q,int d,float*x){
++    ++counters.morphology;const int lag[]={1,2,3,4,6,8,12,16,24,32,48,64,96,128,256,512};const int ms[]={125,250,500,1000,2000,5000,15000,30000};
++    const auto v=q[d];const double scale=1+v.a-v.b;float*p=x;
++    ScalarMemo<int,64> asinh;ScalarMemo<int64_t,32> log;
++    auto transform=[&](int k){return asinh.get(k,[&](int z){return float(std::asinh(z/scale));},counters.asinh_calls,counters.asinh_hits);};
++    auto time=[&](int64_t k){return log.get(k,[](int64_t z){return float(std::log1p(double(z))/12.);},counters.log_calls,counters.log_hits);};
++    auto emit=[&](int j){const auto&u=q[j];*p++=transform(v.b-u.b);*p++=transform(v.a-u.a);*p++=transform(v.a-v.b-u.a+u.b);*p++=time(v.t-u.t);};
++    for(int k:lag)emit(std::max(0,d-k));
++    auto end=q.begin()+d+1;
++    for(int k:ms){end=std::upper_bound(q.begin(),end,v.t-k,[](int64_t t,const auto&z){return t<z.t;});emit(std::max(0,int(end-q.begin())-1));}
++}
++template<int N,class View,class Fn> void check(const View&q,int d,const float*out,Fn original){
++    if(!counters.oracle)return;float ref[N];original(q,d,ref);
++    if(std::memcmp(out,ref,sizeof(ref))){for(int i=0;i<N;++i)if(std::memcmp(out+i,ref+i,sizeof(float)))std::fprintf(stderr,"SAMPLE_ORACLE mismatch width=%d d=%d field=%d got=%.9g expected=%.9g\n",N,d,i,out[i],ref[i]);throw std::logic_error("market sample oracle");}
++    ++counters.oracles;
++}
++}
+diff --git a/lineage/sequence_algebra_owner/seal.py b/lineage/sequence_algebra_owner/seal.py
+new file mode 100644
+index 0000000..d78d32d
+--- /dev/null
++++ b/lineage/sequence_algebra_owner/seal.py
+@@ -0,0 +1,28 @@
++from pathlib import Path
++import hashlib,json
++b=Path(__file__).resolve().parents[2]
++def sha(p):
++ with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
++p=b/'manifest.json';m=json.loads(p.read_text());m['checkpoint']='sequence_algebra_cooperative_owner_20261224'
++receipt=b/'receipts/sequence_algebra_owner_receipt.json'
++# A rebuilt artifact must earn the same checks again; this receipt describes
++# the sealed artifacts from the recorded run, not every future rebuild.
++status='research_unpromoted_pending_qc'
++gates={}
++if receipt.is_file():
++ r=json.loads(receipt.read_text());gates=r.get('gates',{})
++ if r.get('artifact_hashes')=={k:sha(b/k) for k in r.get('artifact_hashes',{})}:
++  status=r['status']
++ else:gates={}
++m['candidate_status']=status
++m['validation']={'status':status,'promotion':False,'engineering_baseline':status=='research_accepted_speed_behavior_memory_training','walk_forward':'unproven','mt5':'unqualified','full_population':'pending','receipt':str(receipt.relative_to(b)) if receipt.is_file() else None,'gates':gates}
++m['sequence_algebra_owner_contract']={'parent_commit':'935ac7e3c7bab2be0248b40bf28d125f361d133c','parent_archive_sha256':'9c6829d9a4f4ee2087abff84c486dbbdb6fc99b525b16987cc16fcc7fff8a22b','target_qps':300000,'intermediate_qps':30000,'trade_ledger_ttl_ms':120000,'quote_cap':1200,'normal_benchmark':550,'weights_changed':False,'fit_called':False,'default_source_plane':'full-pretraining','no_live_promotion':True}
++for sub in ('native_trailing','event_policy_plane','resident_inference','native_source_graph'):
++ q=b/'lineage'/sub/'MANIFEST.sha256';q.write_text(''.join(sha(q.parent/n)+'  '+n+'\n' for n in (line.split(maxsplit=1)[1] for line in q.read_text().splitlines()) if (q.parent/n).is_file()))
++cat=b/'lineage/upstream_redesign/owner_catalog.json';c=json.loads(cat.read_text());
++for bank in c['bundles']:
++ for k in bank['lineage_pins']:
++  if k in ('single_execution_owner/owner.so','event_policy_plane/geometry.so','resident_inference/bank.so'):bank['lineage_pins'][k]=sha(b/'lineage'/k)
++cat.write_text(json.dumps(c,indent=2)+'\n')
++m['files']={str(f.relative_to(b)):sha(f) for f in sorted(b.rglob('*')) if f.is_file() and f!=p and '__pycache__' not in f.parts}
++p.write_text(json.dumps(m,indent=2)+'\n')
+diff --git a/lineage/sequence_algebra_owner/signature.hpp b/lineage/sequence_algebra_owner/signature.hpp
+new file mode 100644
+index 0000000..10ec705
+--- /dev/null
++++ b/lineage/sequence_algebra_owner/signature.hpp
+@@ -0,0 +1,137 @@
++#pragma once
++#include <algorithm>
++#include <array>
++#include <cmath>
++#include <cstdint>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <limits>
++
++// The inherited V5 35-element signature is an ordered, exact (on bounded
++// integer variation) path algebra. All clocks and directions remain distinct.
++// Retain only lazily sealed, absolute-ordinal summaries in a fixed directory,
++// not a copied path, trade history, or per-replay-length prefix array.
++namespace tl_sequence_algebra {
++inline int sign(int v){return (v>0)-(v<0);}
++struct Signature {
++    // Prices and elapsed milliseconds are integer valued. The conservative
++    // total variation guard bounds every polynomial/reassociated sum below
++    // 2^53, including the translation cross terms of the third-order area.
++    static constexpr double safe_variation=65536.;
++    double p=0,sp=0,ab=0,ads=0,area=0,third=0,lead=0,rv=0,serial=0,tmass=0,smass=0;
++    int n=0,hi=0,lo=0,ih=0,il=0;
++    int fdb=0,fda=0,ldb=0,lda=0;
++    int bd=0,ad=0,wide=0,flat=0,up=0,dn=0,turnup=0,turndn=0;
++    int leading=0,trailing=0,nonzero=0;
++    int trans[9]{};
++    bool safe=true;
++    template<class Q> static Signature scan(const Q*q,int first,int end){
++        Signature z;int prev=0,run=0,pdb=0,pda=0;double lastm=0;
++        for(int i=first;i<end;++i){
++            const int64_t db64=int64_t(q[i].b)-q[i-1].b,da64=int64_t(q[i].a)-q[i-1].a;
++            if(std::abs(db64)>int64_t(safe_variation)||std::abs(da64)>int64_t(safe_variation)){z.safe=false;return z;}
++            const int db=int(db64),da=int(da64),m=db+da,ds=da-db,s=sign(m);
++            const auto rawdt=q[i].t-q[i-1].t;if(rawdt<0){z.safe=false;return z;}
++            const double dt=std::min<int64_t>(2000,rawdt);
++            if(z.n==0){z.fdb=db;z.fda=da;}
++            ++z.n;z.ab+=std::abs(m);z.ads+=std::abs(ds);
++            if(z.ab+z.ads>safe_variation){z.safe=false;return z;}
++            z.area+=z.p*ds-z.sp*m;z.third+=z.p*z.p*ds-2*z.p*z.sp*m;
++            z.lead+=double(pdb)*da-double(pda)*db;z.serial+=lastm*m;
++            lastm=m;pdb=db;pda=da;z.ldb=db;z.lda=da;
++            z.p+=m;z.sp+=ds;z.rv+=double(m)*m;
++            z.tmass+=s*dt;z.smass+=ds*dt;z.bd+=sign(db);z.ad+=sign(da);z.wide+=sign(ds);z.flat+=s==0;
++            if(z.p>z.hi){z.hi=int(z.p);z.ih=z.n;}if(z.p<z.lo){z.lo=int(z.p);z.il=z.n;}
++            if(s){
++                z.turnup+=prev<0&&s>0;z.turndn+=prev>0&&s<0;
++                if(!z.nonzero||(std::abs(z.leading)==z.nonzero&&sign(z.leading)==s))z.leading+=s;
++                ++z.nonzero;run=sign(run)==s?run+s:s;
++                z.up=std::max(z.up,run);z.dn=std::max(z.dn,-run);z.trailing=run;
++            }
++            ++z.trans[(prev+1)*3+s+1];prev=s;
++        }
++        return z;
++    }
++    void join(const Signature& b){
++        if(!safe||!b.safe||ab+ads+b.ab+b.ads>safe_variation){safe=false;return;}
++        if(!b.n)return;if(!n){*this=b;return;}
++        const double p0=p,s0=sp;
++        // Chen-style translation of the local second/third-order signed area.
++        third+=b.third+2*p0*b.area+p0*p0*b.sp-2*p0*s0*b.p-s0*(b.p*b.p-b.rv);
++        area+=b.area+p0*b.sp-s0*b.p;
++        lead+=b.lead+double(ldb)*b.fda-double(lda)*b.fdb;
++        serial+=b.serial+double(ldb+lda)*(b.fdb+b.fda);
++        rv+=b.rv;ab+=b.ab;ads+=b.ads;tmass+=b.tmass;smass+=b.smass;
++        const int high=int(p0)+b.hi,low=int(p0)+b.lo;
++        if(high>hi){hi=high;ih=n+b.ih;}if(low<lo){lo=low;il=n+b.il;}
++        p+=b.p;sp+=b.sp;
++        bd+=b.bd;ad+=b.ad;wide+=b.wide;flat+=b.flat;
++        const int a_last=sign(ldb+lda),b_first=sign(b.fdb+b.fda);
++        turnup+=b.turnup+(a_last<0&&b_first>0);turndn+=b.turndn+(a_last>0&&b_first<0);
++        for(int k=0;k<9;++k)trans[k]+=b.trans[k];
++        --trans[3+b_first+1];++trans[(a_last+1)*3+b_first+1];
++        up=std::max(up,b.up);dn=std::max(dn,b.dn);
++        if(b.nonzero){
++            if(!nonzero)leading=b.leading;
++            else if(std::abs(leading)==nonzero&&sign(leading)==sign(b.leading))leading+=b.leading;
++            const bool compatible=nonzero&&sign(trailing)==sign(b.leading);
++            if(compatible){const int run=trailing+b.leading;up=std::max(up,run);dn=std::max(dn,-run);}
++            if(compatible&&std::abs(b.leading)==b.nonzero)trailing+=b.trailing;
++            else trailing=b.trailing;
++        }
++        nonzero+=b.nonzero;ldb=b.ldb;lda=b.lda;n+=b.n;
++    }
++    template<class Q> void emit(const Q*q,int l,int d,float*out)const {
++        const double den=1+std::sqrt(rv)+q[d].a-q[d].b,span=std::max(1.,double(q[d].t-q[l].t));
++        const int count=std::max(1,n),mid=std::min(d,l+std::max(1,n/2));
++        const double early=double(int64_t(q[mid].b)+q[mid].a-int64_t(q[l].b)-q[l].a);
++        int j=0;auto add=[&](double a){out[j++]=float(std::isfinite(a)?a:0);};
++        add(p/den);add(sp/den);add(p/(ab+1));add((p-lo)/(1+hi-lo));add((hi-p)/(1+hi-lo));
++        add((q[d].t-q[l+il].t)/span);add((q[d].t-q[l+ih].t)/span);add((ih-il)/double(count));add((p-2*early)/den);
++        add(area/(den*den));add(third/(den*den*den));add(lead/(1+rv));add(serial/(1+rv));add(std::log1p(rv));add(std::log1p(span));add(std::log1p(count));
++        add(tmass/span);add(smass/(span*den));add(bd/double(count));add(ad/double(count));add(wide/double(count));add(flat/double(count));
++        add(up/double(count));add(dn/double(count));add(turnup/double(count));add(turndn/double(count));
++        for(int k=0;k<3;++k)for(int v=0;v<3;++v)add(trans[k*3+v]/(1.+trans[k*3]+trans[k*3+1]+trans[k*3+2]));
++    }
++};
++template<int MinBits=3> class Directory {
++    static constexpr int CapBits=10,Cap=1<<CapBits,Min=1<<MinBits;
++    static constexpr int Entries=2*(Cap/Min)-1;
++    struct Slot{int key=-1;Signature value;};
++    std::array<Slot,Entries> slots{};
++    const void* tape_=nullptr;
++    template<class Q> Signature raw(const Q*q,int i,int e){raw_visits+=e-i;return Signature::scan(q,i,e);}
++    template<class Q> const Signature& block(const Q*q,int i,int bits){
++        const int count=Cap>>bits,key=i>>bits,index=2*(Cap/Min-count)+(key&(count-1));
++        auto& slot=slots[index];
++        if(slot.key==key){++hits;return slot.value;}
++        ++builds;
++        if(bits==MinBits)slot.value=raw(q,i,i+Min);
++        else{slot.value=block(q,i,bits-1);slot.value.join(block(q,i+(1<<(bits-1)),bits-1));++joins;}
++        slot.key=key;return slot.value;
++    }
++public:
++    uint64_t queries=0,raw_visits=0,joins=0,builds=0,hits=0,fallbacks=0,fallback_visits=0,oracle_checks=0;
++    static constexpr int minimum=Min;
++    template<class Q> bool make(const Q*q,int j,int l,float*out){
++        ++queries;
++        if(j-l<=Min||j-l>1200){++fallbacks;fallback_visits+=j-l;return false;}
++        if(tape_!=q){for(auto&s:slots)s.key=-1;tape_=q;}
++        Signature z;int i=l+1,end=j+1;
++        int edge=std::min(end,(i+Min-1)&~(Min-1));
++        if(i<edge){z=raw(q,i,edge);i=edge;}
++        while(i+Min<=end&&z.safe){
++            const int bits=std::min({CapBits,__builtin_ctz(unsigned(i)),31-__builtin_clz(unsigned(end-i))});
++            z.join(block(q,i,bits));++joins;i+=1<<bits;
++        }
++        if(i<end&&z.safe){z.join(raw(q,i,end));++joins;}
++        if(!z.safe||z.n!=j-l){++fallbacks;fallback_visits+=j-l;return false;}
++        z.emit(q,l,j,out);return true;
++    }
++    void report()const{
++        std::fprintf(stderr,"SEQUENCE_ALGEBRA queries=%llu raw_visits=%llu fallback_visits=%llu joins=%llu builds=%llu hits=%llu fallbacks=%llu oracle=%llu fixed_bytes=%zu min_block=%d\n",
++         (unsigned long long)queries,(unsigned long long)raw_visits,(unsigned long long)fallback_visits,(unsigned long long)joins,(unsigned long long)builds,(unsigned long long)hits,(unsigned long long)fallbacks,(unsigned long long)oracle_checks,sizeof(*this),Min);
++    }
++};
++}
+diff --git a/lineage/sequence_algebra_owner/test.cpp b/lineage/sequence_algebra_owner/test.cpp
+new file mode 100644
+index 0000000..6de8ac0
+--- /dev/null
++++ b/lineage/sequence_algebra_owner/test.cpp
+@@ -0,0 +1,49 @@
++#include <algorithm>
++#include <array>
++#include <chrono>
++#include <fstream>
++#include <iostream>
++#include <random>
++#include <stdexcept>
++#include <vector>
++#include <cassert>
++// Generated by the existing source builder from the hash-pinned V5 body.
++#include "sequence_owner.hpp"
++struct Q{int64_t t;int32_t b,a;};
++using Qry=std::pair<int,int>;
++template<class D> void validate(const std::vector<Q>&q,const std::vector<Qry>&queries,const char*name) {
++    D d;uint64_t exact=0;for(const auto& [l,j]:queries){float a[35],b[35];
++        tl_sequence::feat(q.data(),j,l,a);
++        if(!d.make(q.data(),j,l,b))tl_sequence::feat(q.data(),j,l,b);
++        if(memcmp(a,b,sizeof a)){for(int k=0;k<35;k++)if(memcmp(a+k,b+k,4))std::cerr<<name<<" l="<<l<<" j="<<j<<" k="<<k<<" ref="<<a[k]<<" got="<<b[k]<<"\n";throw std::runtime_error("signature exactness");}
++        exact+=35;
++    }
++    std::cout<<"EXACT "<<name<<" fields="<<exact<<" queries="<<queries.size()<<"\n";d.report();
++}
++template<class D> void bench(const std::vector<Q>&q,const std::vector<Qry>&queries,const char*name) {
++    using C=std::chrono::steady_clock;
++    D d;double sum=0;auto start=C::now();
++    for(const auto& [l,j]:queries){float a[35];if(!d.make(q.data(),j,l,a))tl_sequence::feat(q.data(),j,l,a);sum+=a[9]+a[10]+a[24];}
++    std::cout<<name<<" sec="<<std::chrono::duration<double>(C::now()-start).count()<<" checksum="<<sum<<"\n";d.report();
++}
++int main(int argc,char**argv){
++    std::mt19937 rng(5582);
++    for(int mode=0;mode<8;++mode){
++        std::vector<Q> q(17000);q[0]={0,250000,250030};
++        for(int i=1;i<int(q.size());++i){auto p=q[i-1];int b=int(rng()%21)-10,a=int(rng()%21)-10;if(mode==1){b=a=0;}if(mode==2){b=a=3;}if(mode==3){b=a=-3;}if(mode==4){b=a=i%7==0?0:(i/7)%2?5:-5;}if(mode==5){b=3;a=-3;}if(mode==6){b=int(rng()%2001)-1000;a=int(rng()%2001)-1000;}if(mode==7){b=a=(i%2?1:-1)*30000;}q[i]={p.t+int64_t(rng()%3000),p.b+b,p.a+a};}
++        std::vector<Qry> qs;
++        for(int j=0;j<int(q.size());j+=3){for(int len:{0,1,8,9,31,32,127,128,511,512,1024,1200,1280})qs.emplace_back(std::max(0,j-len),j);qs.emplace_back(std::max(0,j-int(rng()%600)),j);}
++        validate<tl_sequence_algebra::Directory<2>>(q,qs,"synthetic");
++    }
++    if(argc>1){
++        std::ifstream f(argv[1],std::ios::binary);f.seekg(int64_t(5015135)*sizeof(Q));std::vector<Q> q(450000);f.read((char*)q.data(),q.size()*sizeof(Q));if(!f)throw std::runtime_error("real tape read");
++        std::vector<Qry> qs;for(int j=0;j<int(q.size());j+=5){for(int len:{8,32,128,512,int(rng()%30),int(rng()%151)})qs.emplace_back(std::max(0,j-len),j);}
++        validate<tl_sequence_algebra::Directory<2>>(q,qs,"Coinexx");
++        using C=std::chrono::steady_clock;double sum=0;auto start=C::now();
++        for(auto [l,j]:qs){float a[35];tl_sequence::feat(q.data(),j,l,a);sum+=a[9]+a[10]+a[24];}
++        std::cout<<"original sec="<<std::chrono::duration<double>(C::now()-start).count()<<" checksum="<<sum<<"\n";
++        bench<tl_sequence_algebra::Directory<2>>(q,qs,"4");
++        bench<tl_sequence_algebra::Directory<3>>(q,qs,"8");
++        bench<tl_sequence_algebra::Directory<4>>(q,qs,"16");
++    }
++}
+diff --git a/lineage/shared_evidence_plane/shared_evidence.hpp b/lineage/shared_evidence_plane/shared_evidence.hpp
+index da6d418..574e24a 100644
+--- a/lineage/shared_evidence_plane/shared_evidence.hpp
++++ b/lineage/shared_evidence_plane/shared_evidence.hpp
+@@ -11,6 +11,7 @@
+ #include <chrono>
+ #include <cstdio>
+ #include <cstdlib>
++#include "range_path.hpp"
+ namespace tlevidence {
+ // Opt-in exclusive stage timings; disabled in throughput qualification.
+ class Profile {
+@@ -121,23 +122,12 @@ template<class View,class Grade> class Plane {
+  // Do not compute duration, area, reversal, peak timing or 24 morphology
+  // fields on a grade-only request. Immutable fixed block summaries are
+  // populated lazily inside a received query, not unconditionally per tick.
+- struct GradeBlock{int key=-1,b=INT32_MIN,a=INT32_MAX;int64_t gap=0,last=0;};
+- static constexpr int Block=16,Slots=128;
+- std::array<GradeBlock,Slots> grade_blocks_{};
+  bool oracle_=std::getenv("TL_GRADE_ORACLE")!=nullptr;
+  Grade grade_only(const View&v,int f,int absolute){
+   const auto&fill=v[f];auto end=std::upper_bound(v.begin()+f+1,v.end(),fill.t+30000,[](int64_t t,const auto&q){return t<q.t;});int e=int(end-v.begin());
+   Grade g{0,{-100000,-100000}};if(e==f+1)return g;
+-  int b=INT32_MIN,a=INT32_MAX;int64_t gap=0;int x=f+1,origin=absolute-f;
+-  auto single=[&](int j){b=std::max(b,v[j].b);a=std::min(a,v[j].a);gap=std::max(gap,v[j].t-v[j-1].t);++grade_boundary_reads;};
+-  while(x<e&&((origin+x)&(Block-1)))single(x++);
+-  while(x+Block<=e){int k=(origin+x)/Block;auto&slot=grade_blocks_[k&(Slots-1)];GradeBlock z;
+-   if(slot.key==k&&slot.last>=now_-120000){z=slot;++grade_block_hits;}
+-   else{z.key=k;z.last=v[x+Block-1].t;for(int j=x;j<x+Block;j++){z.b=std::max(z.b,v[j].b);z.a=std::min(z.a,v[j].a);z.gap=std::max(z.gap,v[j].t-v[j-1].t);}++grade_block_builds;if(z.last>=now_-120000)slot=z;}
+-   b=std::max(b,z.b);a=std::min(a,z.a);gap=std::max(gap,z.gap);x+=Block;
+-  }
+-  while(x<e)single(x++);
+-  g.y[0]=std::max(-100000,b-fill.a-2);g.y[1]=std::max(-100000,fill.b-a-2);g.valid=e<int(v.size())&&std::max(gap,v[e].t-v[e-1].t)<=2000;return g;
++  auto x=range_owner.range(v,f+1,e,absolute-f,true,now_-120000);
++  g.y[0]=std::max(-100000,x.bid-fill.a-2);g.y[1]=std::max(-100000,fill.b-x.ask-2);g.valid=e<int(v.size())&&std::max(x.gap,v[e].t-v[e-1].t)<=2000;return g;
+  }
+     template<size_t W>struct Geometry {int d=-1,origin=-1; std::array<float,W> data{};};
+     std::map<int,Path> paths_;
+@@ -146,10 +136,11 @@ template<class View,class Grade> class Plane {
+     int frontier_=-1;
+     int64_t now_=0;
+ public:
++    tl_range_path::Owner range_owner;
+     uint64_t grade_queries=0,grade_block_builds=0,grade_block_hits=0,grade_boundary_reads=0,grade_upgrades=0,grade_oracle_checks=0;
+     uint64_t path_hits=0,path_scans=0,partial_scans=0,expired=0,max_resident=0,
+              topology_hits=0,topology_scans=0,morphology_hits=0,morphology_scans=0,rewinds[3]{};
+-    ~Plane(){std::fprintf(stderr,"DEMAND_GRADE queries=%llu block_builds=%llu block_hits=%llu boundary_reads=%llu upgrades=%llu oracle=%llu\n",(unsigned long long)grade_queries,(unsigned long long)grade_block_builds,(unsigned long long)grade_block_hits,(unsigned long long)grade_boundary_reads,(unsigned long long)grade_upgrades,(unsigned long long)grade_oracle_checks);}
++    ~Plane(){std::fprintf(stderr,"DEMAND_GRADE queries=%llu block_builds=%llu block_hits=%llu boundary_reads=%llu upgrades=%llu oracle=%llu cross_bank_hits=%llu fixed_bytes=%zu\n",(unsigned long long)grade_queries,(unsigned long long)range_owner.grade_builds,(unsigned long long)range_owner.grade_hits,(unsigned long long)range_owner.grade_reads,(unsigned long long)grade_upgrades,(unsigned long long)grade_oracle_checks,(unsigned long long)range_owner.cross_hits,sizeof(range_owner));}
+     void begin(int j,int64_t t){
+         if(frontier_>=0&&(j!=frontier_+1||t<now_))throw std::logic_error("shared evidence frontier");
+         frontier_=j;now_=t;
+diff --git a/lineage/single_execution_owner/run_owner.py b/lineage/single_execution_owner/run_owner.py
+index 69c7a9f..43b7669 100644
+--- a/lineage/single_execution_owner/run_owner.py
++++ b/lineage/single_execution_owner/run_owner.py
+@@ -41,7 +41,8 @@ class Owner:
+   self.out=out;self.finished=False
+  def offer(self,d,side,t,frame):
+   if d>=0:
+-   p=Packet(d,side,t,(C.c_float*16)(*frame));assert self.lib.owner_offer(self.h,C.byref(p)),'owner offer boundary'
++   p=Packet(d,side,t);assert frame.shape==(16,) and frame.dtype.name=='float32' and frame.flags.c_contiguous
++   C.memmove(C.addressof(p)+Packet.frame.offset,frame.ctypes.data,64);assert self.lib.owner_offer(self.h,C.byref(p)),'owner offer boundary'
+  def bind(self,lib,h):
+   fn=lib.hg_owner_source_bind;fn.argtypes=[P,P,P,P];fn.restype=I
+   assert fn(h,self.step,self.views,self.h),'source projection binding'
+diff --git a/lineage/source_path_owner/install.py b/lineage/source_path_owner/install.py
+index 5182ab3..d09c2e6 100644
+--- a/lineage/source_path_owner/install.py
++++ b/lineage/source_path_owner/install.py
+@@ -17,9 +17,10 @@ feat=feat.replace('if(j!=F)','if(j!=35)')
+ header=(d/'sequence_owner.hpp').read_text().replace('// PINNED_FEATURE_BODY',feat)
+ write(s/'sequence_owner.hpp',header)
+ write(s/'range_path.hpp',(d/'range_path.hpp').read_text())
++write(s/'sequence_signature.hpp',(d.parent/'sequence_algebra_owner/signature.hpp').read_text())
+ p=s/'aovl_native.hpp';x=p.read_text()
+ x=replace(x,'#include "maturity_packet.hpp"','#include "maturity_packet.hpp"\n#include "sequence_owner.hpp"')
+-x=replace(x,'uint64_t maturity_full=0,','tl_sequence::Owner source_sequence;uint64_t maturity_full=0,')
++x=replace(x,'uint64_t maturity_full=0,','tl_sequence::Owner source_sequence{evidence.range_owner};uint64_t maturity_full=0,')
+ x=replace(x,'profiling.report();','profiling.report();source_sequence.report();')
+ x=replace(x,'aovl5_sequence_received(q,d+1,seq.data())','source_sequence.sequence(q,d,seq.data())')
+ x=replace(x,'aovl5_transition_trigger(q,d,j,k,x.data())','source_sequence.trigger(q,d,j,k,x.data())')
+diff --git a/lineage/source_path_owner/qc.cpp b/lineage/source_path_owner/qc.cpp
+index b384a27..6dc521f 100644
+--- a/lineage/source_path_owner/qc.cpp
++++ b/lineage/source_path_owner/qc.cpp
+@@ -18,7 +18,7 @@ int main(int argc,char**argv){
+  std::vector<Q> q(100000);if(!in.read((char*)q.data(),q.size()*sizeof(Q)))return 3;
+  std::mt19937 r(12345);uint64_t features=0,targets=0,paths=0;
+  auto run=[&](const std::vector<Q>&data){
+-  tl_sequence::Owner owner;
++  tl_range_path::Owner ranges;tl_sequence::Owner owner(ranges);
+   for(int d=0;d<int(data.size());d+=11){
+    float a[210],b[210];assert(seq(data.data(),d+1,a)&&owner.sequence(data.data(),d,b));
+    assert(!memcmp(a,b,sizeof a));features+=210;
+diff --git a/lineage/source_path_owner/range_path.hpp b/lineage/source_path_owner/range_path.hpp
+index e623463..adfe2dc 100644
+--- a/lineage/source_path_owner/range_path.hpp
++++ b/lineage/source_path_owner/range_path.hpp
+@@ -15,20 +15,23 @@ struct Summary {
+ };
+ struct Owner {
+     static constexpr int span=16,slots=75;
+-    struct Slot {int block=-1;Summary value{};};
++    struct Slot {int block=-1;Summary value{};int64_t last=0;uint8_t consumer=0;};
+     std::array<Slot,slots> directory{};
+     uint64_t raw_visits=0,equivalent_visits=0,block_builds=0,block_hits=0,requests=0;
+-    template<class Q> Summary one(const Q*q,int i){++raw_visits;return {q[i].b,q[i].a,q[i].t-q[i-1].t};}
+-    template<class Q> Summary range(const Q*q,int l,int r){
++    uint64_t grade_reads=0,grade_builds=0,grade_hits=0,cross_hits=0;
++    template<class View> Summary one(const View& q,int i,bool grade){if(grade)++grade_reads;else ++raw_visits;return {q[i].b,q[i].a,q[i].t-q[i-1].t};}
++    template<class View> Summary range(const View& q,int l,int r,int origin=0,bool grade=false,int64_t cutoff=INT64_MIN){
+         Summary out;if(l>=r)return out;
+-        while(l<r&&l%span)out.merge(one(q,l++));
++        while(l<r&&(origin+l)%span)out.merge(one(q,l++,grade));
+         while(l+span<=r){
+-            int id=l/span;auto&z=directory[id%slots];
+-            if(z.block!=id){Summary v;for(int i=l;i<l+span;i++)v.merge(one(q,i));z={id,v};++block_builds;}
+-            else ++block_hits;
++            int id=(origin+l)/span;auto&z=directory[id%slots];uint8_t who=grade?2:1;
++            if(z.block!=id||(grade&&z.last<cutoff)){
++                Summary v;for(int i=l;i<l+span;i++)v.merge(one(q,i,grade));
++                z={id,v,q[l+span-1].t,who};if(grade)++grade_builds;else ++block_builds;
++            } else {if(grade)++grade_hits;else ++block_hits;if(!(z.consumer&who)){++cross_hits;z.consumer|=who;}}
+             out.merge(z.value);l+=span;
+         }
+-        while(l<r)out.merge(one(q,l++));
++        while(l<r)out.merge(one(q,l++,grade));
+         return out;
+     }
+     template<class Q> std::array<int32_t,12> path(const Q*q,int j,int f){
+diff --git a/lineage/source_path_owner/sequence_owner.hpp b/lineage/source_path_owner/sequence_owner.hpp
+index da9fb73..425311a 100644
+--- a/lineage/source_path_owner/sequence_owner.hpp
++++ b/lineage/source_path_owner/sequence_owner.hpp
+@@ -8,6 +8,7 @@
+ #include <stdexcept>
+ #include "maturity_packet.hpp"
+ #include "range_path.hpp"
++#include "sequence_signature.hpp"
+ namespace tl_sequence {
+ using namespace std;
+ inline int sgn(int a){return (a>0)-(a<0);}
+@@ -21,7 +22,7 @@ class Owner {
+     struct Clock{int at=-1,used=0;array<Geometry,32> rows{};};
+     array<Clock,2> clocks{};
+     struct Path{int fill=-1;array<int32_t,12>x{};};
+-    tl_range_path::Owner ranges;array<Path,32> paths{};int path_clock=-1,path_used=0;
++    tl_range_path::Owner& ranges;tl_sequence_algebra::Directory<2> signatures;bool sequence_oracle=std::getenv("TL_SEQUENCE_ORACLE")!=nullptr;array<Path,32> paths{};int path_clock=-1,path_used=0;
+     struct Score{int decision=-1,kind=-1;array<double,29> parent{};array<float,105> geometry{};array<double,163> output{};};
+     array<Score,16> scores{};int score_clock=-1,score_used=0;
+     uint64_t feature_calls=0,feature_hits=0,feature_visits=0,avoided_visits=0,sequence_calls=0,transition_calls=0,transition_triggers=0,copy_bytes_avoided=0,path_calls=0,path_hits=0,path_scans=0,path_reuses_from_full=0,score_calls=0,score_hits=0;
+@@ -30,11 +31,15 @@ class Owner {
+         auto&c=clocks[j%2];if(c.at!=j){c.at=j;c.used=0;}
+         ++feature_calls;
+         for(int k=0;k<c.used;k++)if(c.rows[k].left==l){copy(c.rows[k].x.begin(),c.rows[k].x.end(),out);++feature_hits;avoided_visits+=j-l;return;}
+-        feat(q,j,l,out);feature_visits+=j-l;
++        bool accelerated=signatures.make(q,j,l,out);
++        if(!accelerated)feat(q,j,l,out);
++        if(sequence_oracle&&accelerated){float ref[35];feat(q,j,l,ref);if(memcmp(out,ref,sizeof ref)) {for(int k=0;k<35;k++)if(memcmp(out+k,ref+k,sizeof(float)))fprintf(stderr,"SEQUENCE_ORACLE mismatch j=%d l=%d k=%d got=%.9g expected=%.9g\n",j,l,k,out[k],ref[k]);throw logic_error("sequence algebra exactness");}++signatures.oracle_checks;}
++        feature_visits+=j-l;
+         if(c.used<int(c.rows.size())){auto&r=c.rows[c.used++];r.left=l;copy_n(out,35,r.x.begin());}
+     }
+     void begin_path(int j){if(path_clock!=j){path_clock=j;path_used=0;}}
+ public:
++    explicit Owner(tl_range_path::Owner& r):ranges(r){}
+     template<class Q> int sequence(const Q*q,int d,float*out){
+         ++sequence_calls;copy_bytes_avoided+=uint64_t(d-max(0,d-512)+1)*sizeof(Q);
+         for(int k=0;k<4;k++)feature(q,d,max(0,d-(8<<(2*k))),out+35*k);
+@@ -80,6 +85,6 @@ public:
+         auto x=ranges.path(q,j,f);++path_scans;
+         if(path_used<int(paths.size()))paths[path_used++]={f,x};copy(x.begin(),x.end(),out);return 1;
+     }
+-    void report()const{fprintf(stderr,"SOURCE_SEQUENCE_OWNER sequences=%llu transition_checks=%llu transition_triggers=%llu feature_calls=%llu feature_hits=%llu feature_visits=%llu avoided_visits=%llu avoided_quote_copy_bytes=%llu path_calls=%llu path_hits=%llu path_scans=%llu path_maturity_seeds=%llu score_calls=%llu score_hits=%llu fixed_bytes=%zu\n",(unsigned long long)sequence_calls,(unsigned long long)transition_calls,(unsigned long long)transition_triggers,(unsigned long long)feature_calls,(unsigned long long)feature_hits,(unsigned long long)feature_visits,(unsigned long long)avoided_visits,(unsigned long long)copy_bytes_avoided,(unsigned long long)path_calls,(unsigned long long)path_hits,(unsigned long long)path_scans,(unsigned long long)path_reuses_from_full,(unsigned long long)score_calls,(unsigned long long)score_hits,sizeof(*this));fprintf(stderr,"SOURCE_RANGE_OWNER requests=%llu raw_visits=%llu equivalent_visits=%llu blocks_built=%llu blocks_reused=%llu fixed_bytes=%zu\n",(unsigned long long)ranges.requests,(unsigned long long)ranges.raw_visits,(unsigned long long)ranges.equivalent_visits,(unsigned long long)ranges.block_builds,(unsigned long long)ranges.block_hits,sizeof(ranges));}
++    void report()const{signatures.report();fprintf(stderr,"SOURCE_SEQUENCE_OWNER sequences=%llu transition_checks=%llu transition_triggers=%llu feature_calls=%llu feature_hits=%llu feature_visits=%llu avoided_visits=%llu avoided_quote_copy_bytes=%llu path_calls=%llu path_hits=%llu path_scans=%llu path_maturity_seeds=%llu score_calls=%llu score_hits=%llu fixed_bytes=%zu\n",(unsigned long long)sequence_calls,(unsigned long long)transition_calls,(unsigned long long)transition_triggers,(unsigned long long)feature_calls,(unsigned long long)feature_hits,(unsigned long long)feature_visits,(unsigned long long)avoided_visits,(unsigned long long)copy_bytes_avoided,(unsigned long long)path_calls,(unsigned long long)path_hits,(unsigned long long)path_scans,(unsigned long long)path_reuses_from_full,(unsigned long long)score_calls,(unsigned long long)score_hits,sizeof(*this));fprintf(stderr,"SOURCE_RANGE_OWNER requests=%llu raw_visits=%llu equivalent_visits=%llu blocks_built=%llu blocks_reused=%llu fixed_bytes=%zu\n",(unsigned long long)ranges.requests,(unsigned long long)ranges.raw_visits,(unsigned long long)ranges.equivalent_visits,(unsigned long long)ranges.block_builds,(unsigned long long)ranges.block_hits,sizeof(ranges));}
+ };
+ }
+diff --git a/lineage/source_receipt_owner/current_bank.py b/lineage/source_receipt_owner/current_bank.py
+index 73831fa..975257f 100644
+--- a/lineage/source_receipt_owner/current_bank.py
++++ b/lineage/source_receipt_owner/current_bank.py
+@@ -18,6 +18,18 @@ def install(live):
+     old='C.memmove(p,out.ctypes.data,FRAME.itemsize);self.count+=1;return 1'
+     assert code.count(old)==1
+     code=code.replace(old,'C.memmove(p,out.ctypes.data,FRAME.itemsize);self.by_fold[self.month]+=1;self.loss_eligible+=int(self.loss_valid[0]);self.count+=1;return 1')
++    # Native adviser banks already consume the current specialist bases.
++    # Bypass unused historical-format dictionaries, keeping all original
++    # adviser equations, competition reservations and loss eligibility.
++    start=code.index("            f=np.array([j],'i4');a=dict(")
++    end=code.index("            # Unchanged original nine-adviser equations.",start)
++    code=code[:start]+'''            eligible=np.array([t>self.loss_cutoff],bool)
++            values,valid=direct_current_advisers(r,b,self.month,self.weights,bool(eligible[0]))
++            out['value']=values;out['valid']=valid
++'''+code[end:]
++    old="parent=a['p'][:,1]"
++    assert code.count(old)==1
++    code=code.replace(old,"parent=np.asarray(r['p'],'i1')[None,1]")
+     # Do not copy the module globals: Packet.install binds the authenticated
+     # native adviser inference after the current bank class is installed.
+     # Its replacement must be observed by the current packet callback.
+diff --git a/lineage/source_receipt_owner/qc_stream.py b/lineage/source_receipt_owner/qc_stream.py
+index 0d7e2ad..4a012e7 100644
+--- a/lineage/source_receipt_owner/qc_stream.py
++++ b/lineage/source_receipt_owner/qc_stream.py
+@@ -12,6 +12,8 @@ class SourceQCStream:
+         if self.done:raise RuntimeError('sealed source receipt')
+         if len(row)!=18:raise ValueError('source receipt width')
+         self.f.write(struct.pack('<18d',*row));self.n+=1;self.selected+=row[1]>=0
++    def append_frame(self,d,selected,frame):
++        self.append((d,selected,*frame))
+     def __len__(self):return self.n
+     def finish(self):
+         if self.done:raise RuntimeError('duplicate source receipt seal')
+diff --git a/lineage/tl_native_source_routes/bridge.py b/lineage/tl_native_source_routes/bridge.py
+index d53be73..0b9e27f 100644
+--- a/lineage/tl_native_source_routes/bridge.py
++++ b/lineage/tl_native_source_routes/bridge.py
+@@ -94,21 +94,31 @@ class Packet:
+         # Verify the actual reference banks are the same native packed banks
+         # once per source fold; no silent stale or unsupported model reuse.
+         verified=set()
+-        def infer(a,b,h99,h61,l99,l61,eligible):
+-            r=ns['v16'].rows[-1];m=int(ns['v16'].month);d=int(r['d'])
+-            assert a['f'].shape==(1,) and int(a['f'][0])==d+1 and np.array_equal(a['f'],b['f'])
++        empty61=np.zeros((2,161),'f4')
++        def current(r,b,m,weights,eligible):
++            d=int(r['d'])
++            assert r is ns['v16'].rows[-1] and int(ns['v16'].month)==m
++            h99,h61=weights
+             if m not in verified:
+                 for h,src in ((h99,ROOT/f'original_v16/policy_heads_1_{m}.npz'),(h61,ROOT/f'original_v12/heads_1_{m}.npz')):
+                     with np.load(src) as z:
+                         assert set(h)==set(z.files) and all(np.array_equal(h[k],z[k]) for k in h)
+                 verified.add(m)
+-            available=bool(b['available'][0]);g=int(b['g'][0]);b99=np.asarray(r['x'][140:618],'f4').reshape(2,239)
++            available=b is not None;g=int(b['g']) if available else 0
++            b99=np.asarray(r['x'][140:618],'f4').reshape(2,239)
+             if available:
+-                row=ns['v12'].rows[d];assert row['decision']==d and row['dt']==r['dt'] and row['g']==g
+-                b61=np.asarray(row['x'][220:542],'f4').reshape(2,161)
+-            else:b61=np.zeros((2,161),'f4')
+-            return self.adviser(m,g,available,bool(eligible[0]),b99,b61)
++                assert b['decision']==d and b['dt']==r['dt']
++                b61=np.asarray(b['x'][220:542],'f4').reshape(2,161)
++            else:b61=empty61
++            return self.adviser(m,g,available,eligible,b99,b61)
++        def infer(a,b,h99,h61,l99,l61,eligible):
++            r=ns['v16'].rows[-1];m=int(ns['v16'].month);d=int(r['d'])
++            assert a['f'].shape==(1,) and int(a['f'][0])==d+1 and np.array_equal(a['f'],b['f'])
++            row=ns['v12'].rows[d] if bool(b['available'][0]) else None
++            assert row is None or int(b['g'][0])==row['g']
++            return current(r,row,m,(h99,h61),bool(eligible[0]))
+         forward.infer=infer
++        forward.direct_current_advisers=current
+         return original
+     def register_reference(self,reference):
+         from v16_frozen_domain import original_frozen_mask
