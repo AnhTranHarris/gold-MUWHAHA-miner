@@ -1,0 +1,101 @@
+{
+  "checkpoint": "chronological_prefix_virtual_owner_20261224",
+  "status": "research_unpromoted_speed_gate",
+  "source_patch_commit": "1a5b91de3fe6878cc334a9f5a19b0442bce93898",
+  "parent_commit": "30b8354ee9a53bb385b023925f5d789052146e22",
+  "parent_archive_sha256": "a7efc15a1961f92dc34e2c00e43d7c17aa4921003471fc1085ab0afbb3615da8",
+  "historical_parent_qps": 23844.550547175426,
+  "same_host_speed_change_percent": 16.3971059226103,
+  "historical_speed_change_percent": -40.546740949184986,
+  "gates": {
+    "same_host_speed_improvement": true,
+    "sustained_trade_active_qualification": false,
+    "historical_speed_improvement": false,
+    "sustained_operational_57": true,
+    "witness_450_14": true,
+    "operational_450_57": true,
+    "training_packet_exact": true,
+    "ledger_cap": true,
+    "memory_plateau": true,
+    "external_memory_plateau": true,
+    "shared_sensor_oracle": true,
+    "v11_native_packet_oracle": true,
+    "full_head_oracle": true,
+    "active_head_oracle": true,
+    "prefix_oracle": true,
+    "prior_virtual_visibility_and_state": true,
+    "native_r99_packet_oracle": true,
+    "native_r99_runtime": true,
+    "route_oracle": true,
+    "graph_oracle": true,
+    "reapplied_exact_kernel_identity": true,
+    "frozen_reference_preserved": true
+  },
+  "sustained_trade_load": {
+    "qualified": false,
+    "starting_balance_cents": 50000,
+    "end_balance_cents": 713,
+    "settled_trades": 2683,
+    "reason": "Actual and corrective ledger execution counters stop growing by 450000 quotes although the full source and broad opportunity planes run to 1800000; the matched workload is not a continuously trade-active stress test."
+  },
+  "limitations": [
+    "The unchanged parent is remeasured in this environment; historical throughput is a separate acceptance gate.",
+    "Parent 450k comparison is from preceding same-host trial; 1.8M controls are fresh and serial.",
+    "Shared virtual allocation and pointer ownership cost may offset copy savings: paired phase slower on the 450k comparison. Prefix fixed memory shrinks; bounded ambiguous rank scans remain.",
+    "Exceptional integer precision domain requests use exact original bounded dyadic fallback; remaining 1h market context and specialist research exceptions not redesigned. Native R99 exact fallback requires pinned private numerical-loop ABI.",
+    "V7/V11 original compatibility DSOs remain loaded but shared source receiver is invoked.",
+    "Separate Actual and Corrective accounts retained, not an unconditional full merger.",
+    "Inherited $500 account depleted to $7.13; the speed comparison is valid against the matched control, but sustained actual trading was not qualified. The training stream is not a fit or profitability test.",
+    "No independent walk-forward, profitability or MT5 qualification."
+  ],
+  "training_equal": true,
+  "candidate_qps": 14176.362406314734,
+  "control_qps": 12179.308320380633,
+  "ledger": {
+    "quote_limit": 1200,
+    "normal_benchmark": 550,
+    "peak": 1162,
+    "resident": 508,
+    "time_retired": 1799492,
+    "count_retired": 0,
+    "censored_outside_window": 27
+  },
+  "memory_delta_mib": 0.30989583333337123,
+  "external_steady_delta_mib": {
+    "Rss": 0.5123697916666856,
+    "Pss_File": -0.5859375,
+    "Pss_Anon": 1.0983072916666572
+  },
+  "training_packets": 91519,
+  "unit_tests": {
+    "prefix": "cases=122234 fields=30069564 bit_exact=true parent_s=1.41199 prefix_s=0.566424 fixed_bytes=273384 dyadic_bytes=876448 raw_updates=868334 rank_visits=15609933 rank_blocks=3241525 fallbacks=4640\n",
+    "virtual_parent": "digest=15899802631266341762 cases=2139332 profit_reuses=478760 loss_reuses=478760 seconds=3.56594\n",
+    "virtual_candidate": "digest=15899802631266341762 cases=2139332 profit_reuses=478760 loss_reuses=478760 seconds=3.69406 shared=850212 joins=107308 detach=104098 bytes=632\n",
+    "r99_exact": {
+      "packet_cases": 9984,
+      "values": 7887360,
+      "exact": true,
+      "parent_fallbacks": 4745,
+      "candidate_fallbacks": 4745,
+      "native_fallbacks": 4745,
+      "python_fallbacks": 0
+    },
+    "r99_runtime": [
+      {
+        "calls": 20121,
+        "fallbacks": 16596,
+        "direct": 16596,
+        "python": 0
+      }
+    ]
+  },
+  "archive": {
+    "filename": "TL_CHRONOLOGICAL_PREFIX_VIRTUAL_20261224_UNPROMOTED.zip",
+    "bytes": 27478673,
+    "sha256": "9bbbf446b2f68d08a032fce94865da63ae69339c0866bfdb591bf2c40736bc65",
+    "md5": "99821a21bd7eb7946c61f222bff9393e",
+    "file_count": 1143,
+    "status": "research_unpromoted_speed_gate",
+    "drive_url": "https://drive.google.com/file/d/1EfKY0CLr-YLpxyofQiG8yPX4hrVlmN2N/view?usp=drivesdk"
+  }
+}
