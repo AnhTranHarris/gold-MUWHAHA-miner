@@ -1,0 +1,354 @@
+diff --git a/lineage/native_late_source/configure_late.py b/lineage/native_late_source/configure_late.py
+index a96a34a..a189509 100644
+--- a/lineage/native_late_source/configure_late.py
++++ b/lineage/native_late_source/configure_late.py
+@@ -23,13 +23,24 @@ class CurrentV12:
+     def __len__(self):return 0 # no Python historical rows, publication is a native view
+ class CurrentV16:
+     """One published source offer; absolute ordinal without a row journal."""
+-    def __init__(self,lib):self.lib=lib;self.row=None;self.count=0
++    def __init__(self,lib):
++        self.lib=lib;self.row=None;self.count=0;self.family=None
++        self.meta=(L*4)();self.addresses=(P*6)();self.pinned=None
+     def publish(self,d):
+-        m=(L*4)();p=(P*6)();assert self.lib.late_v16_current(m,p) and int(m[0])==d
+-        def view(i,ty,shape):
+-            n=int(np.prod(shape));z=np.ctypeslib.as_array((ty*n).from_address(p[i])).reshape(shape);z.flags.writeable=False;return z
+-        self.row=dict(d=int(m[0]),dt=int(m[1]),t=int(m[2]),x=view(0,C.c_float,(790,)),raw_mask=view(1,C.c_int32,(2,)),mask=view(2,C.c_int32,(2,)),p=view(3,C.c_int8,(2,)),original_policy_out=view(4,C.c_int32,(32,)),pre=view(5,L,(2,2,3)))
+-        self.count+=1
++        m,p=self.meta,self.addresses
++        assert self.lib.late_v16_current(m,p) and int(m[0])==d
++        # Native Current16 owns stable fixed arrays for the process lifetime.
++        # Establish read-only views just once, then update scalar identity.
++        if self.row is None:
++            self.pinned=tuple(p)
++            def view(i,ty,shape):
++                n=1
++                for z in shape:n*=z
++                a=np.ctypeslib.as_array((ty*n).from_address(p[i])).reshape(shape);a.flags.writeable=False;return a
++            self.row=dict(x=view(0,C.c_float,(790,)),raw_mask=view(1,C.c_int32,(2,)),mask=view(2,C.c_int32,(2,)),p=view(3,C.c_int8,(2,)),original_policy_out=view(4,C.c_int32,(32,)),pre=view(5,L,(2,2,3)))
++        elif tuple(p)!=self.pinned:raise RuntimeError('native current packet storage moved')
++        self.row.update(d=int(m[0]),dt=int(m[1]),t=int(m[2]))
++        self.family=int(m[3]);self.count+=1
+         return self.row
+     def __len__(self):return self.count
+     def __getitem__(self,k):
+@@ -105,17 +116,12 @@ class LateSource:
+             from r99_book_connection import ORIGINS
+             from production_source_port import Publication
+             self.publication=Publication()
+-            @ns['V16POL']
+-            def publish(*args):
+-                try:
+-                    assert policy(*args)
+-                    m,d=args[:2];v16.month=m
+-                    row=self.current16.publish(d)
+-                    self.publication.offer(v16,row)
+-                    return 1
+-                except BaseException:
+-                    e=traceback.format_exc();self.errors.append(e);print('NATIVE_LATE_QC V16 publication',e,flush=True);return 0
+-            ns['v16_policy']=publish;ns['v16_teach']=teacher
++            def publish_current(d):
++                row=self.current16.publish(d);v16.month=self.current16.family
++                self.publication.offer(v16,row)
++                return row
++            v16.publish_current=publish_current;v16.native_admission_library=A
++            ns['v16_policy']=policy;ns['v16_teach']=teacher
+         print('NATIVE_LATE_CONFIG',self.bytes,'read-only parameter bytes; V12/V13 five direct native boundaries, V16 native branch and policy; diagnostic='+str(bool(check)),flush=True)
+     def wrap(self,ty,name,n,dtype,fn,ref):
+         @ty
+diff --git a/lineage/native_late_source/owner.cpp b/lineage/native_late_source/owner.cpp
+index c2e0700..949db24 100644
+--- a/lineage/native_late_source/owner.cpp
++++ b/lineage/native_late_source/owner.cpp
+@@ -201,6 +201,27 @@ extern "C" int late_v16_policy(int m,int d,L dt,L t,const I*mask,const I*p,const
+  END
+ }
+ extern "C" int late_v16_current(L*meta,const void**v){if(last16<0||!meta||!v)return 0;std::copy_n(current16.meta,4,meta);v[0]=current16.x;v[1]=current16.raw;v[2]=current16.mask;v[3]=current16.p;v[4]=current16.out;v[5]=current16.pre;return 1;}
++// The operational admission observer had no alternate decision authority.
++ // Bind the authenticated catalog and existing execution offer port once.
++ #include "../single_execution_owner/owner_abi.hpp"
++ namespace {
++ using CatalogSelect=int(*)(void*,L);
++ using OfferNative=int(*)(void*,const OwnerPacket*);
++ CatalogSelect admission_catalog=nullptr;OfferNative admission_offer=nullptr;
++ void* admission_owner=nullptr;L admission_last=-1;uint64_t admission_count=0,admission_selected=0;
++ }
++ extern "C" int late_admission_bind(void*catalog,void*offer,void*owner){
++  if(!catalog||!offer||!owner||admission_catalog||admission_count)return 0;
++  admission_catalog=reinterpret_cast<CatalogSelect>(catalog);admission_offer=reinterpret_cast<OfferNative>(offer);admission_owner=owner;return 1;
++ }
++ extern "C" int late_admission(void*h,int k,L d,L t,int state,int parent,int dual,int*out){
++  if(!h||!out||!admission_catalog||!admission_offer||!admission_owner||k<0||uint64_t(k)!=admission_count||d<=admission_last||d!=current16.meta[0]||t!=current16.meta[1]||admission_catalog(h,t)!=current16.meta[3]||parent!=dual||dual!=current16.out[28]||dual<-1||dual>1)return 0;
++  OwnerPacket packet{};packet.d=int(d);packet.chosen=dual;packet.t=t;
++  std::copy_n(current16.x+762,14,packet.frame);packet.frame[14]=current16.p[1];packet.frame[15]=dual;
++  if(!admission_offer(admission_owner,&packet))return 0;
++  *out=dual;admission_last=d;++admission_count;admission_selected+=dual>=0;return 1;
++ }
++ extern "C" uint64_t late_admission_stat(int k){return k==0?admission_count:k==1?admission_selected:k==2?uint64_t(admission_last):0;}
+ extern "C" int late_v16_teach(int m,int d,int kind,const I*y,double*z){
+  START authorize(m);if(!terminal_teachers())throw std::logic_error("terminal V16 teacher requires research mode");auto it=anchors.find(d);if(it==anchors.end()||!y||!z||kind<0||kind>1)throw std::logic_error("V16 teacher identity");auto&a=it->second;
+  if(!kind){if(a.label||d<=lastlabel16)throw std::logic_error("V16 reversed teacher");lastlabel16=d;a.label=true;auto q=deltas.find(d);if(q!=deltas.end()){for(const auto&e:q->second){auto&b=anchors.at(e.anchor);if(!b.owed)throw std::logic_error("V16 contribution identity");for(int md=0;md<2;md++){auto&m=b.m[md];settle(m.a,e.fs[md],e.side[md],y);if(e.yes[md]>=0)settle(m.b,-1,e.yes[md],y);if(e.no[md]>=0)settle(m.b,1,e.no[md],y);}--b.owed;--live_delta;}deltas.erase(q);}++work16[1];return 1;}
+diff --git a/lineage/native_publication_owner/README.md b/lineage/native_publication_owner/README.md
+new file mode 100644
+index 0000000..97ff6c9
+--- /dev/null
++++ b/lineage/native_publication_owner/README.md
+@@ -0,0 +1,42 @@
++# Direct native admission-only research — 2026-12-24
++
++This is the isolated candidate from the protected structural query owner.
++It does not inherit either earlier rejected sequence/ridge experiment or the
++rejected compressed broad prediction kernel. Both full broad-inference
++native artifacts are exactly the protected parent binaries. See
++`receipts/direct_native_admission_receipt.json` for the final measured
++promotion decision and both sustained matched pairs.
++
++## Implementation and lineage
++The inherited joint full-offer Python observer verified native admission,
++checked offer identity and source family, then returned the same native
++dual-policy decision. A direct native callback now checks the chronological
++ordinal, timestamp, current V16 policy and native catalog selection,
++delivers the same 16-float packet to the single execution owner, and
++reports matching coverage. No separate observer simulation or round trip.
++The V16 current arrays are read-only views bound once for the native
++owner lifetime. The R99/R61 advisers consume their current specialist
++inputs directly and V12's current evidence is not reread. Their original
++NumPy equations, source admission, trade timing, authority, model weights,
++R03 tier, independent Buy/Sell and Max Profit/Max Loss research models
++remain intact. No new historical rows, per-offer witness tuple in normal
++replay, or model fit.
++
++The current 120,000 market-ms and 1,200-quote ledger bounds and 550-quote
++normal-load benchmark remain unchanged. No claim of profit or accuracy
++improvement, full-population walk-forward qualification or MT5 EA readiness.
++
++## Reproduce
++Copy the parent and apply the isolated source patch. Build only
++`bash lineage/native_late_source/build.sh`. No broad/execution owner or
++training owner rebuild is needed (these binaries are the pinned parent).
++Run `python lineage/native_publication_owner/seal.py` and use the protected
++runtime, pinned dependencies, September tape offset 5015135, 1.8M quotes,
++chunk 317. Compare 57 operational measures and 14 exact witnesses on the
++90k and 450k replays against the parent; compare the separate mature
++90k training stream. Run the two sustained pairs in a single session,
++reverse the order for the second pair, with no diagnostic flags. The
++quality gates use both paired improvements and the median versus the
++archived 21,309 QPS and stricter prior 22,104 QPS parent remeasurement.
++Do not promote a build that fails the speed gate even when its numerical,
++causal and memory gates pass.
+diff --git a/lineage/native_publication_owner/native_admission.py b/lineage/native_publication_owner/native_admission.py
+new file mode 100644
+index 0000000..ba803e3
+--- /dev/null
++++ b/lineage/native_publication_owner/native_admission.py
+@@ -0,0 +1,22 @@
++"""One-time binding of the protected native admission observer.
++No Python callback is installed in the per-offer decision path."""
++import ctypes as C
++from inherited_dual_entry.triple_handoff import bind,P,I,L
++from inherited_dual_entry.route_handoff import CALL
++class NativeAdmission:
++    def __init__(self,lib,h,v16,owner):
++        self.lib=lib;self.h=h;self.internal=A=v16.native_admission_library;self.error=None
++        A.late_admission_bind.argtypes=[P,P,P];A.late_admission_bind.restype=I
++        A.late_admission_stat.argtypes=[I];A.late_admission_stat.restype=C.c_uint64
++        selector=bind(lib,'hg3_native_source_catalog_select',[P,L])
++        assert A.late_admission_bind(C.cast(selector,P),C.cast(owner.lib.owner_offer,P),owner.h)
++        self.callback=CALL(('late_admission',A))
++        assert bind(lib,'hg3_joint_entry_bind',[P,CALL,I])(h,self.callback,2)==1
++    def counts(self):return (int(self.internal.late_admission_stat(0)),int(self.internal.late_admission_stat(1)))
++    def coverage(self):
++        out=(L*5)();assert bind(self.lib,'hg3_joint_entry_coverage',[P,P,I])(self.h,C.addressof(out),5)==1
++        r=dict(zip(('scheduled','native','matched','scheduled_only','native_only'),map(int,out)))
++        n=bind(self.lib,'hg3_joint_entry_gap_count',[P])(self.h)
++        if n!=0 or n!=r['scheduled_only']+r['native_only']:raise RuntimeError('native union gap')
++        r.update(gaps=[],complete=r['scheduled']==r['native']==r['matched']==self.counts()[0])
++        return r
+diff --git a/lineage/native_publication_owner/seal.py b/lineage/native_publication_owner/seal.py
+new file mode 100644
+index 0000000..51ec214
+--- /dev/null
++++ b/lineage/native_publication_owner/seal.py
+@@ -0,0 +1,28 @@
++from pathlib import Path
++import hashlib,json
++b=Path(__file__).resolve().parents[2]
++def sha(p):
++ with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
++p=b/'manifest.json';m=json.loads(p.read_text());m['checkpoint']='direct_native_admission_20261224'
++receipt=b/'receipts/direct_native_admission_receipt.json'
++# A rebuilt artifact must earn the same checks again; this receipt describes
++# the sealed artifacts from the recorded run, not every future rebuild.
++status='research_unpromoted_pending_qc'
++gates={}
++if receipt.is_file():
++ r=json.loads(receipt.read_text());gates=r.get('gates',{})
++ if r.get('artifact_hashes')=={k:sha(b/k) for k in r.get('artifact_hashes',{})}:
++  status=r['status']
++ else:gates={}
++m['candidate_status']=status
++m['validation']={'status':status,'promotion':False,'engineering_baseline':status=='research_accepted_speed_behavior_memory_training','walk_forward':'unproven','mt5':'unqualified','full_population':'pending','receipt':str(receipt.relative_to(b)) if receipt.is_file() else None,'gates':gates}
++m['native_publication_owner_contract']={'parent_commit':'935ac7e3c7bab2be0248b40bf28d125f361d133c','parent_archive_sha256':'9c6829d9a4f4ee2087abff84c486dbbdb6fc99b525b16987cc16fcc7fff8a22b','target_qps':300000,'intermediate_qps':30000,'trade_ledger_ttl_ms':120000,'quote_cap':1200,'normal_benchmark':550,'weights_changed':False,'fit_called':False,'default_source_plane':'full-pretraining','no_live_promotion':True}
++for sub in ('native_trailing','event_policy_plane','resident_inference','native_source_graph'):
++ q=b/'lineage'/sub/'MANIFEST.sha256';q.write_text(''.join(sha(q.parent/n)+'  '+n+'\n' for n in (line.split(maxsplit=1)[1] for line in q.read_text().splitlines()) if (q.parent/n).is_file()))
++cat=b/'lineage/upstream_redesign/owner_catalog.json';c=json.loads(cat.read_text());
++for bank in c['bundles']:
++ for k in bank['lineage_pins']:
++  if k in ('single_execution_owner/owner.so','event_policy_plane/geometry.so','resident_inference/bank.so'):bank['lineage_pins'][k]=sha(b/'lineage'/k)
++cat.write_text(json.dumps(c,indent=2)+'\n')
++m['files']={str(f.relative_to(b)):sha(f) for f in sorted(b.rglob('*')) if f.is_file() and f!=p and '__pycache__' not in f.parts}
++p.write_text(json.dumps(m,indent=2)+'\n')
+diff --git a/lineage/native_source_graph/run_graph.py b/lineage/native_source_graph/run_graph.py
+index 9ec011f..cd47684 100644
+--- a/lineage/native_source_graph/run_graph.py
++++ b/lineage/native_source_graph/run_graph.py
+@@ -32,14 +32,15 @@ if os.getenv('TL_OPERATIONAL_REPLAY')=='1':
+ packet=Packet();graph=Graph(a.check);w=SourceQCStream(here/(a.tag+'.source_qc.npy'));frontier=1;setup=0.;advance_time=0.
+ class SourceBank(original):
+  def receive(self,k,j,d,t,state,out):
++  r=self.v16.publish_current(d)
+   ok=super().receive(k,j,d,t,state,out)
+   if not ok:return ok
+-  r=self.v16.rows[-1]
+   assert r['d']==d and r['dt']==t and j==d+1 and j<frontier
+-  # Original R99 unified mode 1 uses policy index 0, 7 reservation states,
+-  # two directional heads. The score tuple exactly matches entry_assembly.py.
+-  selected=int(r['original_policy_out'][28]);frame=np.r_[r['x'][762:776],r['p'][1],selected].astype('f4')
+-  send(d,selected,t,frame);w.append((d,selected,*map(float,frame)))
++  # Native admission owns the actual execution publication. This optional
++  # external witness retains the exact original 18-double stream.
++  if os.getenv('TL_OPERATIONAL_WITNESS')=='1':
++   selected=int(r['original_policy_out'][28]);frame=np.empty(16,'f4');frame[:14]=r['x'][762:776];frame[14]=r['p'][1];frame[15]=selected
++   w.append((d,selected,*map(float,frame)))
+   return 1
+ def callbacks():
+  global setup
+@@ -73,6 +74,7 @@ try:
+  print('SOURCE_NATIVE_ADVISER_DELIVERY',packet.adviser_calls,result['offers'],flush=True)
+  send(-3,-1,a.n);proc.stdin.flush();proc.stdin.close()
+  assert proc.wait()==0
++ if os.getenv("TL_OPERATIONAL_WITNESS")!="1":w.n,w.selected=live.native_admission_counts()
+  w.finish()
+  p=json.loads((here/(a.tag+'.paired.json')).read_text())
+  assert p['source_rows']==len(w)==result['offers']
+diff --git a/lineage/production_owner/source_port.py b/lineage/production_owner/source_port.py
+index 6b4d89a..ffde748 100644
+--- a/lineage/production_owner/source_port.py
++++ b/lineage/production_owner/source_port.py
+@@ -26,7 +26,7 @@ class Publication:
+     def __init__(self):self.calls=0
+     def offer(self,source,row):
+         port=source.r99_port
+-        if not isinstance(port,Port) or port.provider is not None or port.publication_sink is not None or port._finalized or source.month!=port.month:
++        if not isinstance(port,Port) or port.provider is not None or port.publication_sink is not None or port.last_candidate is not None or port._finalized or source.month!=port.month:
+             raise RuntimeError('unauthorized production source')
+         d,now=row['d'],row['dt']
+         if int(port.q['t'][d])!=now:raise RuntimeError('source frontier')
+diff --git a/lineage/single_execution_owner/run_owner.py b/lineage/single_execution_owner/run_owner.py
+index 69c7a9f..102093e 100644
+--- a/lineage/single_execution_owner/run_owner.py
++++ b/lineage/single_execution_owner/run_owner.py
+@@ -143,13 +143,26 @@ with tempfile.TemporaryDirectory() as t:
+   s=s.replace(anchor,"from native_lane_qc import run as lane_qc;lane_qc(B,h,n);"+anchor)
+  if os.getenv('TL_OPERATIONAL_REPLAY')=='1':
+   if os.getenv('TL_COPY_SOURCE_REFERENCE')=='1' or os.getenv('TL_MEMORY_LANE_QC')=='1':raise RuntimeError('operational replay excludes archival QC')
++  sys.path.insert(0,str(D.parent/'native_publication_owner'))
++  from native_admission import NativeAdmission
++  live.NativeAdmission=NativeAdmission
++  def attach_native_admission(lib,h,ns):
++   admit=NativeAdmission(lib,h,ns['v16'],live.native_owner)
++   live.native_admission_counts=admit.counts
++   return admit
++  live.attach_native_admission=attach_native_admission
+   live.CooperativeEntry=source_port.CurrentAdmission
++  replace_exact("observer=CooperativeEntry(capacity);observer.attach(port);","")
++  replace_exact("bank.grow_storage(newcap);observer.grow_storage(newcap)","bank.grow_storage(newcap)")
++  a=s.index("  def consume(joint,handle,k,d,t,state,original,dual):")
++  b=s.index("  growth=[]",a)
++  s=s[:a]+"  joint=attach_native_admission(lib,h,ns)\n"+s[b:]
+   # All final archive reads were research-only. Verify native union, callback
+   # identity and count online, and preserve exact paired account economics.
+   begin=s.index("  if dynamic:out=np.zeros((capacity*2,17),'i8')")
+   end=s.index("  assert np.all(f==",begin)
+   s=s[:begin]+"""  assert B('hg_event_finish',[P])(h)
+-  count=B('hg3_native_forward_count',[P])(h);assert count==len(port.offer_history)==observer.counts['callbacks'] and count>0
++  count=B('hg3_native_forward_count',[P])(h);assert count==len(port.offer_history)==joint.counts()[0] and count>0
+   coverage=joint.coverage();assert coverage['complete'] and coverage['matched']==count and not ns['errors'] and not joint.error and not bank.error
+   stats=[B('hg_source_operational_stat',[P,I],L)(h,k) for k in range(8)]
+   assert stats[0]==1 and stats[3]==0 and stats[5]==0,stats
+@@ -170,6 +183,7 @@ with tempfile.TemporaryDirectory() as t:
+ 
+    a=code.index('proc=subprocess.Popen(');b=code.index('old=live.callbacks',a)
+    code=code[:a]+'''owner=Owner(a,here,q)
++live.native_owner=owner
+ def send(d,side,t,frame=None):
+  owner.offer(d,side,t,frame)
+ '''+code[b:]
+diff --git a/lineage/source_receipt_owner/current_bank.py b/lineage/source_receipt_owner/current_bank.py
+index 73831fa..975257f 100644
+--- a/lineage/source_receipt_owner/current_bank.py
++++ b/lineage/source_receipt_owner/current_bank.py
+@@ -18,6 +18,18 @@ def install(live):
+     old='C.memmove(p,out.ctypes.data,FRAME.itemsize);self.count+=1;return 1'
+     assert code.count(old)==1
+     code=code.replace(old,'C.memmove(p,out.ctypes.data,FRAME.itemsize);self.by_fold[self.month]+=1;self.loss_eligible+=int(self.loss_valid[0]);self.count+=1;return 1')
++    # Native adviser banks already consume the current specialist bases.
++    # Bypass unused historical-format dictionaries, keeping all original
++    # adviser equations, competition reservations and loss eligibility.
++    start=code.index("            f=np.array([j],'i4');a=dict(")
++    end=code.index("            # Unchanged original nine-adviser equations.",start)
++    code=code[:start]+'''            eligible=np.array([t>self.loss_cutoff],bool)
++            values,valid=direct_current_advisers(r,b,self.month,self.weights,bool(eligible[0]))
++            out['value']=values;out['valid']=valid
++'''+code[end:]
++    old="parent=a['p'][:,1]"
++    assert code.count(old)==1
++    code=code.replace(old,"parent=np.asarray(r['p'],'i1')[None,1]")
+     # Do not copy the module globals: Packet.install binds the authenticated
+     # native adviser inference after the current bank class is installed.
+     # Its replacement must be observed by the current packet callback.
+diff --git a/lineage/tl_native_source_routes/bridge.py b/lineage/tl_native_source_routes/bridge.py
+index d53be73..0b9e27f 100644
+--- a/lineage/tl_native_source_routes/bridge.py
++++ b/lineage/tl_native_source_routes/bridge.py
+@@ -94,21 +94,31 @@ class Packet:
+         # Verify the actual reference banks are the same native packed banks
+         # once per source fold; no silent stale or unsupported model reuse.
+         verified=set()
+-        def infer(a,b,h99,h61,l99,l61,eligible):
+-            r=ns['v16'].rows[-1];m=int(ns['v16'].month);d=int(r['d'])
+-            assert a['f'].shape==(1,) and int(a['f'][0])==d+1 and np.array_equal(a['f'],b['f'])
++        empty61=np.zeros((2,161),'f4')
++        def current(r,b,m,weights,eligible):
++            d=int(r['d'])
++            assert r is ns['v16'].rows[-1] and int(ns['v16'].month)==m
++            h99,h61=weights
+             if m not in verified:
+                 for h,src in ((h99,ROOT/f'original_v16/policy_heads_1_{m}.npz'),(h61,ROOT/f'original_v12/heads_1_{m}.npz')):
+                     with np.load(src) as z:
+                         assert set(h)==set(z.files) and all(np.array_equal(h[k],z[k]) for k in h)
+                 verified.add(m)
+-            available=bool(b['available'][0]);g=int(b['g'][0]);b99=np.asarray(r['x'][140:618],'f4').reshape(2,239)
++            available=b is not None;g=int(b['g']) if available else 0
++            b99=np.asarray(r['x'][140:618],'f4').reshape(2,239)
+             if available:
+-                row=ns['v12'].rows[d];assert row['decision']==d and row['dt']==r['dt'] and row['g']==g
+-                b61=np.asarray(row['x'][220:542],'f4').reshape(2,161)
+-            else:b61=np.zeros((2,161),'f4')
+-            return self.adviser(m,g,available,bool(eligible[0]),b99,b61)
++                assert b['decision']==d and b['dt']==r['dt']
++                b61=np.asarray(b['x'][220:542],'f4').reshape(2,161)
++            else:b61=empty61
++            return self.adviser(m,g,available,eligible,b99,b61)
++        def infer(a,b,h99,h61,l99,l61,eligible):
++            r=ns['v16'].rows[-1];m=int(ns['v16'].month);d=int(r['d'])
++            assert a['f'].shape==(1,) and int(a['f'][0])==d+1 and np.array_equal(a['f'],b['f'])
++            row=ns['v12'].rows[d] if bool(b['available'][0]) else None
++            assert row is None or int(b['g'][0])==row['g']
++            return current(r,row,m,(h99,h61),bool(eligible[0]))
+         forward.infer=infer
++        forward.direct_current_advisers=current
+         return original
+     def register_reference(self,reference):
+         from v16_frozen_domain import original_frozen_mask
