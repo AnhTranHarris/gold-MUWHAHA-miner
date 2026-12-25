@@ -1,0 +1,147 @@
+{
+  "status": "PASS",
+  "purpose": "Independent count/time retention gate; no change to trading code, risk, weights or accepted checkpoint",
+  "protected_parent_archive_sha256": "a7efc15a1961f92dc34e2c00e43d7c17aa4921003471fc1085ab0afbb3615da8",
+  "unpromoted_candidate_archive_sha256": "ddd0ca89e01f8d01244265dcafb83d91e5f4136224e46eb6fc63a02d7beb2c41",
+  "synthetic_clock": "Coinexx price sequence, retimed for QC only to 10ms intervals (100 arrivals per market second); no performance/profit inference",
+  "fixture_sha256": "196b948890e3913be2273443b76a6351adc5da2aa91f17154e92b9b0d3374946",
+  "fixtures": {
+    "cap_parent": {
+      "quotes": 24000,
+      "entries": 12,
+      "settled": 11,
+      "ledger_window": {
+        "quote_limit": 1200,
+        "normal_benchmark": 550,
+        "peak": 1200,
+        "resident": 1200,
+        "time_retired": 0,
+        "count_retired": 22800,
+        "censored_outside_window": 175
+      }
+    },
+    "cap_candidate": {
+      "quotes": 24000,
+      "entries": 12,
+      "settled": 11,
+      "ledger_window": {
+        "quote_limit": 1200,
+        "normal_benchmark": 550,
+        "peak": 1200,
+        "resident": 1200,
+        "time_retired": 0,
+        "count_retired": 22800,
+        "censored_outside_window": 175
+      }
+    }
+  },
+  "operational_comparison": {
+    "checks": {
+      ".account": true,
+      ".corrective.account": true,
+      ".rolling.json": true,
+      ".ledger_window.json": true,
+      ".market.json": true,
+      ".protection.json": true,
+      ".paired.json": true,
+      "hftshare.actual_path_calculations": true,
+      "hftshare.corrective_path_calculations": true,
+      "hftshare.shared_path_deliveries": true,
+      "hftshare.shared_hft7_geometry": true,
+      "demand.shared_hft9_geometry": true,
+      "native.quotes": true,
+      "native.candidates": true,
+      "native.issued": true,
+      "native.entries": true,
+      "native.settled": true,
+      "native.end_balance_cents": true,
+      "native.production_only": true,
+      "native.disconnected_reciprocal_observer": true,
+      "native.research_h06_and_basis_hash": true,
+      "native.r61_packets": true,
+      "native.parent_virtual_maturities": true,
+      "native.virtual_censored": true,
+      "native.virtual_pending": true,
+      "native.h7_native_events": true,
+      "native.h9_native_events": true,
+      "native.h9_authority_requests": true,
+      "native.h7_menu_actions": true,
+      "demand.h9_menu_actions": true,
+      "source.quotes": true,
+      "source.chunk": true,
+      "source.offers": true,
+      "source.coverage": true,
+      "source.entries": true,
+      "source.reference_checks": true,
+      "source.original_source_callbacks": true,
+      "source.recipient_queries": true,
+      "source.prior_matured_records": true,
+      "source.external_offer_rows_supplied": true,
+      "source.original_fallback_used": true,
+      "source.month": true,
+      "source.route_bank": true,
+      "source.fit_called": true,
+      "source.retrospective_direction": true,
+      "source.fold_transitions": true,
+      "source.final_month": true,
+      "source.storage_growth": true,
+      "source.initial_offer_capacity": true,
+      "source.final_offer_capacity": true,
+      "source.source_plane": true,
+      "source.paired": true,
+      "source.source_stream": true,
+      "source.source_input_archive": true,
+      "source.graph.policy_calls": true,
+      "demand.V21_target_calls": true,
+      "source.graph.other": true
+    },
+    "matched": 57,
+    "expected": 57,
+    "pass_all": true,
+    "demand_diagnostics": {
+      "shared_hft9_geometry": [
+        171,
+        171
+      ],
+      "h9_menu_actions": [
+        991,
+        991
+      ],
+      "V21_target_calls": [
+        0,
+        0
+      ]
+    },
+    "parent_end_to_end_qps": 7863.546238564727,
+    "candidate_end_to_end_qps": 8037.131916483009,
+    "parent_native_qps": 7133,
+    "candidate_native_qps": 7491.26
+  },
+  "witness_checks": {
+    ".hft.witness": true,
+    ".corrective.lifecycle.witness": true,
+    ".lifecycle.witness": true,
+    ".corrective.release.witness": true,
+    ".pred.witness": true,
+    ".release.witness": true,
+    ".corrective.plerci.witness": true,
+    ".corrective.trail.witness": true,
+    ".orders.witness": true,
+    ".source_qc.npy.witness": true,
+    ".corrective.orders.witness": true,
+    ".corrective.hft.witness": true,
+    ".plerci.witness": true,
+    ".trail.witness": true
+  },
+  "independent_boundaries": [
+    "PASS exact_count_boundary: 1200 retained, quote 1201 evicts first even at equal timestamp",
+    "PASS exact_time_boundary: 120000ms retained, 120001ms removed",
+    "PASS mixed_clock quotes=100000 peak=1200 count_retired=41950 time_retired=58049 resident=1 exact_extrema_checks=9091 denied_expired_or_future_reads=198800 fixed_bytes=38456"
+  ],
+  "native_ledger": "PASS quotes=10001 resident_peak=60 count_and_time_expiration=true late_settlement_once=true",
+  "limitations": [
+    "No live MT5 timer/EA qualification; expiration is driven by market timestamps received by the research engine.",
+    "175 incomplete counterfactual labels censored in each overloaded replay; no reconstruction from expired raw quotes.",
+    "Separate one-hour source market geometry is not the two-minute operational trade ledger."
+  ]
+}
