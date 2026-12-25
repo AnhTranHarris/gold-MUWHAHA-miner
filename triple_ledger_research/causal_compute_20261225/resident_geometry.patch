@@ -1,0 +1,227 @@
+--- /dev/null
++++ b/lineage/demand_geometry_owner/recent_extrema.hpp
+@@ -0,0 +1,54 @@
++#pragma once
++#include <algorithm>
++#include <array>
++#include <cstdint>
++#include <cstdlib>
++#include <iterator>
++#include <deque>
++#include <limits>
++#include <stdexcept>
++#include <vector>
++#include "resident_ring.hpp"
++// A demand-only dominance chain, with two received-frontier undo deltas.
++// A past query may refer only to one of the last three frontiers. Each node
++// leaves the active chain at most once. We retain only those removed nodes
++// needed to answer these immediately delayed queries, never a quote archive.
++namespace tl_demand {
++template<class I,bool Max>class RecentExtrema {
++ struct Node{I ordinal;int price;};
++ struct Delta{I frontier=-1;std::vector<Node> back,front;};
++ ResidentRing<Node> live;
++ std::array<Delta,3> changes;
++ I now=-1;
++ static bool dominates(int a,int b){return Max?a>=b:a<=b;}
++public:
++ uint64_t queries=0,current_queries=0,delayed_queries=0,retired_nodes=0,peak_delta=0;
++ void append(I ordinal,int price,bool remember){
++  if(ordinal!=now+1)throw std::logic_error("extrema received frontier");now=ordinal;auto&d=changes[ordinal%3];d.frontier=ordinal;d.back.clear();d.front.clear();
++  while(!live.empty()&&dominates(price,live.back().price)){if(remember)d.back.push_back(live.back());live.pop_back();}
++  live.push_back({ordinal,price});
++ }
++ void retire(I oldest,I ordinal,bool remember){
++  auto&d=changes[ordinal%3];if(ordinal!=now||d.frontier!=ordinal)throw std::logic_error("extrema retirement frontier");
++  while(!live.empty()&&live.front().ordinal<oldest){if(remember)d.front.push_back(live.front());live.pop_front();}
++  // Counters are deliberately aggregated only in explicit diagnostic mode.
++  static const bool audit=std::getenv("TL_DEMAND_GEOMETRY_AUDIT")!=nullptr;
++  if(audit){retired_nodes+=d.back.size()+d.front.size();peak_delta=std::max<uint64_t>(peak_delta,d.back.size()+d.front.size());}
++ }
++ int read(I left,I frontier)const{
++  if(left>frontier||frontier>now||now-frontier>2)throw std::logic_error("extrema query frontier");
++  int best=Max?std::numeric_limits<int>::min():std::numeric_limits<int>::max();bool found=false;
++  auto offer=[&](const Node&n){if(n.ordinal>=left&&n.ordinal<=frontier){best=Max?std::max(best,n.price):std::min(best,n.price);found=true;}};
++  size_t lo=0,hi=live.size();while(lo<hi){size_t mid=(lo+hi)/2;if(live[mid].ordinal<left)lo=mid+1;else hi=mid;}if(lo<live.size())offer(live[lo]);
++  for(I j=frontier+1;j<=now;++j){const auto&d=changes[j%3];if(d.frontier!=j)throw std::logic_error("extrema delayed delta retired");
++   // Front removals are in ascending chronological order. Back removals
++   // are descending; choose the earliest eligible ordinal in that suffix.
++   auto f=std::lower_bound(d.front.begin(),d.front.end(),left,[](const Node&n,I l){return n.ordinal<l;});if(f!=d.front.end())offer(*f);
++   auto b=std::upper_bound(d.back.begin(),d.back.end(),left,[](I l,const Node&n){return l>n.ordinal;});if(b!=d.back.begin())offer(*std::prev(b));
++  }
++  if(!found)throw std::logic_error("extrema empty interval");return best;
++ }
++ size_t resident()const{size_t n=live.size();for(auto&d:changes)n+=d.back.size()+d.front.size();return n;}
++ size_t capacity()const{size_t n=live.size();for(auto&d:changes)n+=d.back.capacity()+d.front.capacity();return n;}
++};
++}
+--- /dev/null
++++ b/lineage/demand_geometry_owner/resident_ring.hpp
+@@ -0,0 +1,29 @@
++#pragma once
++#include <vector>
++#include <utility>
++#include <cstddef>
++#include <algorithm>
++// A reusable circular allocation, sized to concurrent retained state rather
++// than replay length. Active objects alone are addressable; expired slots
++// are overwritten with zero/default state immediately. No per-block churn.
++template<class T>class ResidentRing {
++ std::vector<T> data;
++ size_t start=0,count=0;
++ void grow(){
++  std::vector<T> next(data.empty()?16:2*data.size());
++  for(size_t i=0;i<count;i++)next[i]=std::move((*this)[i]);
++  data.swap(next);start=0;
++ }
++public:
++ size_t size()const{return count;}bool empty()const{return !count;}
++ T& operator[](size_t i){return data[(start+i)&(data.size()-1)];}
++ const T& operator[](size_t i)const{return data[(start+i)&(data.size()-1)];}
++ T& front(){return (*this)[0];}const T&front()const{return (*this)[0];}
++ T& back(){return (*this)[count-1];}const T&back()const{return (*this)[count-1];}
++ void push_back(const T&v){if(count==data.size())grow();(*this)[count++]=v;}
++ template<class... A>void emplace_back(A&&...a){T z(std::forward<A>(a)...);push_back(z);}
++ void pop_front(){front()=T{};start=(start+1)&(data.size()-1);--count;}
++ void pop_back(){back()=T{};--count;}
++ struct iterator{ResidentRing*p;size_t i;T&operator*()const{return (*p)[i];}iterator&operator++(){++i;return*this;}bool operator!=(const iterator&o)const{return i!=o.i;}};
++ iterator begin(){return {this,0};}iterator end(){return {this,count};}
++};
+--- /dev/null
++++ b/lineage/demand_geometry_owner/test_geometry.cpp
+@@ -0,0 +1,10 @@
++#include "../reciprocal/clean_geometry.hpp"
++#include <dlfcn.h>
++#include <random>
++#include <cstring>
++#include <iomanip>
++struct Api{void*h;using C=void(*)(int);using A=int(*)(const Q*,int,int*);using R=int(*)(const Q*,int,float*);using S=uint64_t(*)(int);C reset;A advance;R broad,read;S stat;template<class T>T sym(const char*s){auto p=reinterpret_cast<T>(dlsym(h,s));if(!p)throw runtime_error(s);return p;}explicit Api(const char*p):h(dlopen(p,RTLD_NOW|RTLD_LOCAL)){if(!h)throw runtime_error(dlerror());reset=sym<C>("rolling_config");advance=sym<A>("rolling_broad_advance");broad=sym<R>("rolling_broad_read");read=sym<R>("rolling_r2");stat=sym<S>("rolling_shared_stat");}~Api(){dlclose(h);}};
++int main(int argc,char**argv){if(argc!=4)return 2;Tape tape(argv[3]);Api a(argv[1]),b(argv[2]);auto real=tape.q+5015135;size_t n=450000;std::mt19937 rng(220624);std::vector<Q>stress(250000);int64_t time=real[0].t;int bid=real[0].b;for(size_t i=0;i<stress.size();++i){unsigned x=rng()%10000;time+=x<3000?0:x<6000?1:x<9000?64:x<9990?1000:7200000;bid+=int(rng()%31)-15;stress[i]={time,bid,bid+int(rng()%50)};}
++ uint64_t fields=0,delayed=0,frontiers=0;auto compare=[&](const Q*q,int N){a.reset(2);b.reset(2);float x[228],y[228];auto check=[&](Api::R u,Api::R v,int i){if(!u(q,i,x)||!v(q,i,y))throw runtime_error("geometry RC");if(memcmp(x,y,sizeof(x))){for(int k=0;k<228;++k)if(memcmp(x+k,y+k,4)){cerr<<"Mismatch d="<<i<<" field="<<k<<" old="<<x[k]<<" new="<<y[k]<<"\n";break;}throw runtime_error("geometry differential");}fields+=228;};for(int i=0;i<N;++i){if(i%19==0)check(a.read,b.read,i+1);int u[2],v[2];if(!a.advance(q,i+1,u)||!b.advance(q,i+1,v)||memcmp(u,v,sizeof(u)))throw runtime_error("broad frontier");++frontiers;if(i%11==0)check(a.broad,b.broad,i+1);if(i>=2&&i%7==0){check(a.read,b.read,i);check(a.read,b.read,i-1);delayed+=2;}}for(int k=0;k<11;++k)if(a.stat(k)!=b.stat(k))throw runtime_error("market count mismatch");};compare(real,n);compare(stress.data(),stress.size());cout<<"PASS "<<frontiers<<" frontiers, "<<fields<<" bit-exact coordinates, "<<delayed<<" delayed reads\n";
++ auto bench=[&](Api&g,const char*name){g.reset(2);float x[228];int meta[2];double sum=0;auto st=chrono::steady_clock::now();for(int i=0;i<int(n);++i){if(i%51==0)g.read(real,i+1,x);if(!g.advance(real,i+1,meta))throw runtime_error("advance");if(i%10==0){if(!g.broad(real,i+1,x))throw runtime_error("broad");sum+=x[i%228];}if(i>=2&&i%17000==0){g.read(real,i-1,x);sum+=x[0];}}cout<<setprecision(12)<<name<<" seconds="<<chrono::duration<double>(chrono::steady_clock::now()-st).count()<<" checksum="<<sum<<" snapshot_bytes="<<g.stat(11)<<"\n";};for(int j=0;j<3;++j){bench(a,"old");bench(b,"new");}
++}
+--- a/lineage/event_policy_plane/geometry.cpp
++++ b/lineage/event_policy_plane/geometry.cpp
+@@ -10,7 +10,8 @@
+ #include <cstring>
+ #include <limits>
+ #include <stdexcept>
+-#include "../structural_owner/extrema.hpp"
++#include "../demand_geometry_owner/recent_extrema.hpp"
++#include "../demand_geometry_owner/resident_ring.hpp"
+ using namespace std;
+ struct Q{int64_t t;int32_t b,a;};
+ constexpr int W=12,F=16,K=10,L=4,N=228;
+@@ -38,8 +39,8 @@
+ };
+ struct LongClock {
+  static constexpr int64_t bucket_ms=5000;
+- deque<Summary> book;
+- deque<pair<int,int>> lo[2],hi[2];
++ ResidentRing<Summary> book;
++ ResidentRing<pair<int,int>> lo[2],hi[2];
+  Summary active{}; bool have=false; int id=0; uint64_t peak=0,retired=0,cut=0;
+  void seal(){
+   const auto&z=active;
+@@ -76,24 +77,36 @@
+  double peak[2]={-1e30,-1e30},persist[2]{},last[2]{};int64_t first[2]={-1,-1};
+ };
+ struct Engine{
+- deque<Row> tape;array<Window,W> windows;tl_structural::Extrema<int,false,W> bl,al;tl_structural::Extrema<int,true,W> bh,ah;array<DC,L> dc{};deque<int> pending;deque<Evidence> evidence;array<double,11> sums{};
+- LongClock longclock;deque<ClockProbe> live;bool shared=false;
++ ResidentRing<Row> tape;array<Window,W> windows;tl_demand::RecentExtrema<int,false> bl,al;tl_demand::RecentExtrema<int,true> bh,ah;array<DC,L> dc{};ResidentRing<int> pending;ResidentRing<Evidence> evidence;array<double,11> sums{};
++ LongClock longclock;ResidentRing<ClockProbe> live;bool shared=false;
+  int mask=0,eventMid=0;int64_t broad_bucket=-1,lastEvent=INT64_MIN/2;
+  uint64_t advances=0,broad_reads=0,shared_hits=0,probe_updates=0;
+  int done=0,b0=0,a0=0;int64_t bucket=-1;bool cap=false;uint64_t hits=0,updates=0,labels=0,peak=0,old_queries=0;
+  int ci[3]{-1,-1,-1};float cache[3][N]{};
+  struct Snapshot{
+-  int d=-1;Row z{};array<Row,W-1> left{};int extrema[W-1][4]{};
++  int d=-1;Row z{};array<int,W-1> left{};array<Row,W-1> saved;uint16_t saved_mask=0;
+   array<DC,L> directional{};array<double,11> mature{};int64_t age=0;
+  };
+- Snapshot recent[3];uint64_t delayed=0;
++ Snapshot recent[3];uint64_t delayed=0,snapshot_endpoint_copies=0,snapshot_captures=0,extrema_demand_queries=0;
+  void capture(int d,int64_t age){
+-  auto&v=recent[d%3];v.d=d;v.z=tape.back();v.age=age;v.directional=dc;v.mature=sums;
+-  for(int k=0;k<W-1;k++){auto&w=windows[k];v.left[k]=at(w.left);v.extrema[k][0]=w.extrema[0];v.extrema[k][1]=w.extrema[1];v.extrema[k][2]=w.extrema[2];v.extrema[k][3]=w.extrema[3];}
++  auto&v=recent[d%3];v.d=d;v.z=tape.back();v.age=age;v.directional=dc;v.mature=sums;v.saved_mask=0;
++  for(int k=0;k<W-1;k++)v.left[k]=windows[k].left;
++  static const bool audit=getenv("TL_DEMAND_GEOMETRY_AUDIT")!=nullptr;if(audit)++snapshot_captures;
+  }
++ void preserve_expiring_endpoints(int ordinal,int oldest){
++  if(tape.front().i>=oldest)return;
++  static const bool audit=getenv("TL_DEMAND_GEOMETRY_AUDIT")!=nullptr;
++  for(auto&v:recent)if(v.d>=0&&v.d>=ordinal-2){
++   // Ordered time windows: the oldest endpoint is the last one. Only
++   // expiring endpoint rows are copied; all others remain single-owner.
++   for(int k=W-2;k>=0&&v.left[k]<oldest;--k)if(!(v.saved_mask&(1u<<k))){v.saved[k]=at(v.left[k]);v.saved_mask|=1u<<k;if(audit)++snapshot_endpoint_copies;}
++  }
++ }
++ const Row& left_at(const Snapshot&v,int k)const{return v.saved_mask&(1u<<k)?v.saved[k]:at(v.left[k]);}
++ array<int,4> bounds(int l,int d)const{return {bl.read(l,d),bh.read(l,d),al.read(l,d),ah.read(l,d)};}
+  void snapshot_compute(const Snapshot&v,float*hist)const{
+   auto&z=v.z;int d=v.d;
+-  for(int k=0;k<W;k++){int c=min(k,W-2);auto&l=v.left[c];auto&e=v.extrema[c];array<double,K>a{};for(int j=0;j<K;j++)a[j]=z.p[j]-l.p[j];
++  for(int k=0;k<W;k++){int c=min(k,W-2);const auto&l=left_at(v,c);auto e=bounds(l.i,d);array<double,K>a{};for(int j=0;j<K;j++)a[j]=z.p[j]-l.p[j];
+    double db=z.q.b-l.q.b,da=z.q.a-l.q.a,area=a[6]-double(l.q.b-b0)*da+double(l.q.a-a0)*db,den=1+sqrt(a[0]+a[1]+a[2]+a[3]);float*h=hist+16*k;
+    h[0]=db;h[1]=da;for(int j=0;j<4;j++)h[2+j]=log1p(a[j]);h[6]=db/(1+a[4]);h[7]=da/(1+a[5]);h[8]=float(z.q.b-e[0])/max(1,e[1]-e[0]);h[9]=float(z.q.a-e[2])/max(1,e[3]-e[2]);h[10]=log1p(d-l.i);h[11]=(a[7]+l.q.a-l.q.b)/(d-l.i+1);h[12]=area/(den*den);h[13]=a[8]/(den*den);h[14]=log1p(e[1]-e[0]);h[15]=double(z.q.t-l.q.t)/win[k];
+   }
+@@ -127,21 +140,22 @@
+  }
+  void step(const Q*q,int i){
+   Q z=q[i];Row r{i,z,{}};if(!i){b0=z.b;a0=z.a;}else{auto&prev=tape.back();r.p=prev.p;double db=z.b-prev.q.b,da=z.a-prev.q.a;r.p[db>=0?0:1]+=db*db;r.p[da>=0?2:3]+=da*da;r.p[4]+=abs(db);r.p[5]+=abs(da);r.p[6]+=double(prev.q.b-b0)*da-double(prev.q.a-a0)*db;r.p[8]+=db*da;r.p[9]+=db-da;}r.p[7]+=z.a-z.b;tape.push_back(r);
+-  bl.append(i,z.b);bh.append(i,z.b);al.append(i,z.a);ah.append(i,z.a);
+-  int count=shared?W-1:W;for(int k=0;k<count;k++){auto&w=windows[k];int l=w.left;while(l<i&&at(l).q.t<z.t-horizon(k))l++;w.left=l;}
+-  int oldest=windows[count-1].left;bl.retire(oldest);bh.retire(oldest);al.retire(oldest);ah.retire(oldest);
+-  for(int k=0;k<count;k++){auto&w=windows[k];w.extrema[0]=bl.read(k,w.left);w.extrema[1]=bh.read(k,w.left);w.extrema[2]=al.read(k,w.left);w.extrema[3]=ah.read(k,w.left);}
++  bl.append(i,z.b,shared);bh.append(i,z.b,shared);al.append(i,z.a,shared);ah.append(i,z.a,shared);
++  int count=shared?W-1:W;for(int k=0;k<count;k++){auto&w=windows[k];int l=w.left;int64_t cutoff=z.t-horizon(k);while(l<i&&q[l].t<cutoff)l++;w.left=l;}
++  int oldest=windows[count-1].left;bl.retire(oldest,i,shared);bh.retire(oldest,i,shared);al.retire(oldest,i,shared);ah.retire(oldest,i,shared);
++  if(!shared)for(int k=0;k<count;k++){auto&w=windows[k];auto e=bounds(w.left,i);copy_n(e.data(),4,w.extrema);}
+   // Directional changes are stateful market events, not old quote replays.
+   constexpr int th[L]={20,50,100,200};int m=(z.a+z.b)/2;for(int k=0;k<L;k++){auto&s=dc[k];if(!s.side){if(!s.ext)s.ext=m,s.pivot=m,s.when=z.t;if(m-s.pivot>=th[k])s.side=1,s.ext=m;else if(s.pivot-m>=th[k])s.side=-1,s.ext=m;}else if(s.side==1){if(m>s.ext)s.ext=m;else if(s.ext-m>=th[k])s.side=-1,s.pivot=s.ext,s.ext=m,s.when=z.t,s.turns++;}else{if(m<s.ext)s.ext=m;else if(m-s.ext>=th[k])s.side=1,s.pivot=s.ext,s.ext=m,s.when=z.t,s.turns++;}}
+   if(shared)shared_maturity(z);else maturity(q,i);
++  if(shared)preserve_expiring_endpoints(i,oldest);
+   while(tape.front().i<windows[shared?W-2:W-1].left){
+    if(shared)longclock.absorb(tape.front());tape.pop_front();
+   }
+   if(shared)longclock.expire(z.t-win[W-1]);peak=max<uint64_t>(peak,tape.size());updates++;done=i+1;if(shared)capture(i,i?z.t-q[i-1].t:0);
+  }
+  void compute(const Q*q,int d,float*hist){
+-  auto&z=tape.back();for(int k=0;k<W;k++){auto&w=windows[shared&&k==W-1?W-2:k];auto&l=at(w.left);array<double,K>v{};for(int j=0;j<K;j++)v[j]=z.p[j]-l.p[j];double db=z.q.b-l.q.b,da=z.q.a-l.q.a;double area=v[6]-double(l.q.b-b0)*da+double(l.q.a-a0)*db;double den=1+sqrt(v[0]+v[1]+v[2]+v[3]);float*h=hist+16*k;
+-   h[0]=db;h[1]=da;h[2]=log1p(v[0]);h[3]=log1p(v[1]);h[4]=log1p(v[2]);h[5]=log1p(v[3]);h[6]=db/(1+v[4]);h[7]=da/(1+v[5]);h[8]=float(z.q.b-w.extrema[0])/max(1,w.extrema[1]-w.extrema[0]);h[9]=float(z.q.a-w.extrema[2])/max(1,w.extrema[3]-w.extrema[2]);h[10]=log1p(d-l.i);h[11]=(v[7]+l.q.a-l.q.b)/(d-l.i+1);h[12]=area/(den*den);h[13]=v[8]/(den*den);h[14]=log1p(w.extrema[1]-w.extrema[0]);h[15]=double(z.q.t-l.q.t)/win[k];
++  auto&z=tape.back();for(int k=0;k<W;k++){auto&w=windows[shared&&k==W-1?W-2:k];auto&l=at(w.left);auto e=shared?bounds(w.left,d):array<int,4>{w.extrema[0],w.extrema[1],w.extrema[2],w.extrema[3]};if(shared){static const bool audit=getenv("TL_DEMAND_GEOMETRY_AUDIT")!=nullptr;if(audit)extrema_demand_queries+=4;}array<double,K>v{};for(int j=0;j<K;j++)v[j]=z.p[j]-l.p[j];double db=z.q.b-l.q.b,da=z.q.a-l.q.a;double area=v[6]-double(l.q.b-b0)*da+double(l.q.a-a0)*db;double den=1+sqrt(v[0]+v[1]+v[2]+v[3]);float*h=hist+16*k;
++   h[0]=db;h[1]=da;h[2]=log1p(v[0]);h[3]=log1p(v[1]);h[4]=log1p(v[2]);h[5]=log1p(v[3]);h[6]=db/(1+v[4]);h[7]=da/(1+v[5]);h[8]=float(z.q.b-e[0])/max(1,e[1]-e[0]);h[9]=float(z.q.a-e[2])/max(1,e[3]-e[2]);h[10]=log1p(d-l.i);h[11]=(v[7]+l.q.a-l.q.b)/(d-l.i+1);h[12]=area/(den*den);h[13]=v[8]/(den*den);h[14]=log1p(e[1]-e[0]);h[15]=double(z.q.t-l.q.t)/win[k];
+   }
+   int o=W*F;for(auto&s:dc){hist[o++]=s.side;hist[o++]=(z.q.a+z.q.b)/2-s.pivot;hist[o++]=(z.q.a+z.q.b)/2-s.ext;hist[o++]=log1p(max<int64_t>(0,z.q.t-s.when));hist[o++]=log1p(s.turns);}
+   hist[o++]=sums[0];for(int j=1;j<11;j++)hist[o++]=sums[j]/max(1.,sums[0]);double angle=6.283185307179586*(z.q.t%86400000)/86400000.;hist[o++]=sin(angle);hist[o++]=cos(angle);hist[o++]=z.q.a-z.q.b;hist[o++]=log1p(max<int64_t>(0,z.q.t-q[max(0,d-1)].t));hist[o++]=double((z.q.t/86400000+4)%7);
+@@ -152,7 +166,7 @@
+   const Summary*s=longclock.first();const auto&q=s?s->first:l.q;int j=s?s->i:l.i;
+   const auto&p=s?s->prefix:l.p;array<double,K>v{};for(int k=0;k<K;k++)v[k]=z.p[k]-p[k];
+   double db=z.q.b-q.b,da=z.q.a-q.a,area=v[6]-double(q.b-b0)*da+double(q.a-a0)*db,den=1+sqrt(max(0.,v[0]+v[1]+v[2]+v[3]));
+-  int bl=w.extrema[0],bh=w.extrema[1],al=w.extrema[2],ah=w.extrema[3];longclock.extrema(bl,bh,al,ah);
++  auto e=bounds(w.left,z.i);int bl=e[0],bh=e[1],al=e[2],ah=e[3];longclock.extrema(bl,bh,al,ah);
+   h[0]=db;h[1]=da;for(int k=0;k<4;k++)h[2+k]=log1p(max(0.,v[k]));h[6]=db/(1+v[4]);h[7]=da/(1+v[5]);h[8]=float(z.q.b-bl)/max(1,bh-bl);h[9]=float(z.q.a-al)/max(1,ah-al);h[10]=log1p(z.i-j);h[11]=(v[7]+q.a-q.b)/(z.i-j+1);h[12]=area/(den*den);h[13]=v[8]/(den*den);h[14]=log1p(bh-bl);h[15]=double(z.q.t-q.t)/win[W-1];
+  }
+  int broad_advance(const Q*q,int n,int*out){
+@@ -174,7 +188,7 @@
+ extern "C" void rolling_config(int cap){engine=Engine{};engine.cap=cap!=0;engine.shared=cap==2;}
+ extern "C" int rolling_broad_advance(const Q*q,int n,int*out){try{return engine.broad_advance(q,n,out);}catch(const exception&e){fprintf(stderr,"shared geometry advance %s\n",e.what());return 0;}}
+ extern "C" int rolling_broad_read(const Q*q,int n,float*out){try{return engine.broad_read(q,n,out);}catch(const exception&e){fprintf(stderr,"shared geometry read %s\n",e.what());return 0;}}
+-extern "C" uint64_t rolling_shared_stat(int k){switch(k){case 0:return engine.advances;case 1:return engine.broad_reads;case 2:return engine.shared_hits;case 3:return engine.longclock.peak;case 4:return engine.longclock.retired;case 5:return engine.longclock.cut;case 6:return engine.probe_updates;case 7:return sizeof(Summary);case 8:return sizeof(Row);case 9:return engine.tape.size();case 10:return engine.delayed;case 11:return sizeof(Engine::Snapshot);default:return 0;}}
++extern "C" uint64_t rolling_shared_stat(int k){switch(k){case 0:return engine.advances;case 1:return engine.broad_reads;case 2:return engine.shared_hits;case 3:return engine.longclock.peak;case 4:return engine.longclock.retired;case 5:return engine.longclock.cut;case 6:return engine.probe_updates;case 7:return sizeof(Summary);case 8:return sizeof(Row);case 9:return engine.tape.size();case 10:return engine.delayed;case 11:return sizeof(Engine::Snapshot);case 12:return engine.snapshot_captures;case 13:return engine.snapshot_endpoint_copies;case 14:return engine.extrema_demand_queries;case 15:return engine.bl.retired_nodes+engine.bh.retired_nodes+engine.al.retired_nodes+engine.ah.retired_nodes;case 16:return engine.bl.capacity()+engine.bh.capacity()+engine.al.capacity()+engine.ah.capacity();default:return 0;}}
+ extern "C" int rolling_r1(const Q*q,int n,float*out){try{return n>=2&&engine.read(q,n,out,128);}catch(const exception&e){fprintf(stderr,"rolling R1 %s\n",e.what());return 0;}}
+ extern "C" int rolling_r2(const Q*q,int n,float*out){try{return engine.read(q,n,out,228);}catch(const exception&e){fprintf(stderr,"rolling R2 %s\n",e.what());return 0;}}
+ extern "C" uint64_t rolling_work(int k){switch(k){case 0:return engine.updates;case 1:return engine.hits;case 2:return engine.labels;case 3:return engine.peak;case 4:return engine.old_queries;default:return 0;}}
+--- a/lineage/single_execution_owner/run_owner.py
++++ b/lineage/single_execution_owner/run_owner.py
+@@ -59,6 +59,8 @@
+   values=dict(zip(keys,[G.rolling_shared_stat(i) for i in range(len(keys))]))
+   assert values['received_advances']==n,values
+   (Path(str(self.out)+'.market.json')).write_text(json.dumps(values,indent=2)+'\n')
++  if os.getenv("TL_DEMAND_GEOMETRY_AUDIT"):
++   print("DEMAND_GEOMETRY_STATS",dict(zip(('snapshot_captures','saved_endpoint_copies','extrema_reads','retired_extrema_nodes','fixed_delta_capacity'),[G.rolling_shared_stat(i) for i in range(12,17)])),flush=True)
+   print("ACCOUNT_PUBLICATION",dict(settlement_refresh=self.lib.owner_stat(self.h,15),offer_demands=self.lib.owner_stat(self.h,16),oracle_quotes=self.lib.owner_stat(self.h,17)),flush=True)
+   print("SINGLE_SOURCE_MAPPING",dict(mappings=1,replay_pages_released_bytes=self.lib.owner_stat(self.h,13),release_calls=self.lib.owner_stat(self.h,14)),flush=True)
+   self.finished=True
