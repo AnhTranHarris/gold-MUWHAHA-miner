@@ -1,0 +1,506 @@
+--- /dev/null
++++ b/lineage/causal_compute_owner/origin_book.hpp
+@@ -0,0 +1,32 @@
++#pragma once
++// One cooperative active source origin, with separate V19/V20/V21 state.
++// Capacity follows the hard 1200-quote live origin budget. No historical
++// origin map, allocator or silent overwrite; an over-capacity origin fails.
++struct CooperativeOrigins {
++ static constexpr int C=1200,H=2048;
++ struct Entry {
++  int id=-1,next=-1;unsigned live=0;
++  Origin19 v19;std::array<int,2> v20;std::array<bool,2> v21;
++ };
++ std::array<Entry,C> slots{};std::array<int,H> head;int free=-1,count=0,peak=0;
++ uint64_t created=0,retired=0;
++ CooperativeOrigins(){clear();}
++ void clear(){head.fill(-1);for(int j=0;j<C;j++){slots[j].id=-1;slots[j].live=0;slots[j].next=j+1<C?j+1:-1;}free=0;count=peak=0;created=retired=0;}
++ static unsigned home(int id){return unsigned(id)&(H-1);}
++ int find(int id)const{for(int i=head[home(id)];i>=0;i=slots[i].next)if(slots[i].id==id)return i;return -1;}
++ Entry& begin(int id,unsigned lane){
++  int i=find(id);
++  if(i<0){
++   if(free<0)throw std::runtime_error("active source origin cap");
++   i=free;auto&v=slots[i];free=v.next;v.id=id;v.live=0;v.next=head[home(id)];head[home(id)]=i;
++   if(++count>peak)peak=count;++created;
++  }
++  auto&v=slots[i];if(v.live&lane)throw std::runtime_error("duplicate source origin");v.live|=lane;return v;
++ }
++ Entry& get(int id,unsigned lane){int i=find(id);if(i<0||!(slots[i].live&lane))throw std::runtime_error("missing source origin");return slots[i];}
++ void end(int id,unsigned lane){
++  int *link=&head[home(id)];while(*link>=0&&slots[*link].id!=id)link=&slots[*link].next;
++  if(*link<0)return;int i=*link;auto&v=slots[i];v.live&=~lane;
++  if(!v.live){*link=v.next;v.id=-1;v.next=free;free=i;--count;++retired;}
++ }
++};
+--- /dev/null
++++ b/lineage/causal_compute_owner/test_dot.cpp
+@@ -0,0 +1,76 @@
++#include <algorithm>
++#include <array>
++#include <vector>
++#include <random>
++#include <chrono>
++#include <cmath>
++#include <cstring>
++#include <cstdio>
++#include <stdexcept>
++#include <immintrin.h>
++#define TL_GRAPH_AVX2 1
++using namespace std;
++using Vec=vector<float>;
++// One independent accumulator per model output, resident across the whole
++// feature traversal. No reassociation, FMA, approximation or model merging.
++template<int K>static void dot_fixed(const float*x,int n,const float*w,float*y){
++ float a[K]{};for(int i=0;i<n;i++){float t=x[i];for(int j=0;j<K;j++)a[j]+=t*w[i*K+j];}
++ copy_n(a,K,y);
++}
++#ifdef TL_GRAPH_AVX2
++// Keep all 80 V18 hidden activations and all 96 V21 prototype
++// projections in registers, rather than revisiting output memory for every
++// source coordinate. AVX1 is sufficient; the old i5 target can use this
++// kernel when its OS exposes AVX. Every output retains scalar feature order.
++template<int K>__attribute__((target("avx"))) static void dot_avx(const float*x,int n,const float*w,float*y){
++ static_assert(K>=8);__m256 a[K/8];array<float,K%8>tail{};for(int j=0;j<K/8;j++)a[j]=_mm256_setzero_ps();
++ for(int i=0;i<n;i++){__m256 t=_mm256_set1_ps(x[i]);const float*p=w+i*K;for(int j=0;j<K/8;j++)a[j]=_mm256_add_ps(a[j],_mm256_mul_ps(t,_mm256_loadu_ps(p+8*j)));for(int j=0;j<K%8;j++)tail[j]+=x[i]*p[8*(K/8)+j];}
++ for(int j=0;j<K/8;j++)_mm256_storeu_ps(y+8*j,a[j]);for(int j=0;j<K%8;j++)y[8*(K/8)+j]=tail[j];
++}
++
++// Independent output lanes; no change in feature order or arithmetic. The
++// final partial vector is masked so no padded tensor allocation is required.
++template<int K>__attribute__((target("avx512f"))) static void dot_wide(const float*x,int n,const float*w,float*y){
++ constexpr unsigned tail=K%16;
++ constexpr __mmask16 m=tail?(__mmask16)((1u<<tail)-1):0;
++ __m512 a[(K+15)/16];for(auto&v:a)v=_mm512_setzero_ps();
++ for(int i=0;i<n;i++){
++  const float*p=w+i*K;__m512 t=_mm512_set1_ps(x[i]);
++  for(int j=0;j<K/16;j++)a[j]=_mm512_add_ps(a[j],_mm512_mul_ps(t,_mm512_loadu_ps(p+16*j)));
++  if constexpr(tail)a[K/16]=_mm512_add_ps(a[K/16],_mm512_mul_ps(t,_mm512_maskz_loadu_ps(m,p+16*(K/16))));
++ }
++ for(int j=0;j<K/16;j++)_mm512_storeu_ps(y+16*j,a[j]);
++ if constexpr(tail)_mm512_mask_storeu_ps(y+16*(K/16),m,a[K/16]);
++}
++#endif
++static void dot(const float*x,int n,const Vec&w,int k,float*y){
++ if(w.size()!=size_t(n*k))throw runtime_error("dot shape");
++#ifdef TL_GRAPH_AVX2
++ static const bool wide=__builtin_cpu_supports("avx512f");
++ if(wide)switch(k){
++ #define TL_WIDE_CASE(K) case K:return dot_wide<K>(x,n,w.data(),y)
++ TL_WIDE_CASE(8);TL_WIDE_CASE(10);TL_WIDE_CASE(12);TL_WIDE_CASE(13);TL_WIDE_CASE(14);TL_WIDE_CASE(16);TL_WIDE_CASE(18);TL_WIDE_CASE(20);TL_WIDE_CASE(24);TL_WIDE_CASE(26);TL_WIDE_CASE(28);TL_WIDE_CASE(32);TL_WIDE_CASE(48);TL_WIDE_CASE(64);TL_WIDE_CASE(80);TL_WIDE_CASE(96);
++ #undef TL_WIDE_CASE
++ }
++ static const bool avx=__builtin_cpu_supports("avx");
++ if(avx)switch(k){
++ #define TL_AVX_CASE(K) case K:return dot_avx<K>(x,n,w.data(),y)
++ TL_AVX_CASE(8);TL_AVX_CASE(12);TL_AVX_CASE(16);TL_AVX_CASE(18);TL_AVX_CASE(20);TL_AVX_CASE(24);TL_AVX_CASE(26);TL_AVX_CASE(28);TL_AVX_CASE(32);TL_AVX_CASE(48);TL_AVX_CASE(64);TL_AVX_CASE(80);TL_AVX_CASE(96);
++ #undef TL_AVX_CASE
++ }
++
++#endif
++ #define TL_DOT_CASE(K) case K:return dot_fixed<K>(x,n,w.data(),y)
++ switch(k){TL_DOT_CASE(1);TL_DOT_CASE(2);TL_DOT_CASE(3);TL_DOT_CASE(4);TL_DOT_CASE(5);TL_DOT_CASE(6);TL_DOT_CASE(7);TL_DOT_CASE(8);TL_DOT_CASE(9);TL_DOT_CASE(10);TL_DOT_CASE(12);TL_DOT_CASE(13);TL_DOT_CASE(14);TL_DOT_CASE(16);TL_DOT_CASE(18);TL_DOT_CASE(20);TL_DOT_CASE(24);TL_DOT_CASE(26);TL_DOT_CASE(28);TL_DOT_CASE(32);}
++ #undef TL_DOT_CASE
++ fill_n(y,k,0.f);for(int i=0;i<n;i++){float a=x[i];const float*p=w.data()+i*k;for(int j=0;j<k;j++)y[j]+=a*p[j];}
++}
++
++int main(){
++ if(!__builtin_cpu_supports("avx512f"))return 2;
++ mt19937 rng(134);uniform_real_distribution<float> u(-5,5);
++ uint64_t exact=0;
++ #define TEST(K,N) { Vec w(K*N),x(N),ref(K),out(K);for(float&t:w)t=u(rng);for(int i=0;i<12000;i++){for(float&t:x)t=u(rng);dot_fixed<K>(x.data(),N,w.data(),ref.data());dot_wide<K>(x.data(),N,w.data(),out.data());if(memcmp(ref.data(),out.data(),K*sizeof(float)))return 1;exact+=K;} double old,neww;volatile float guard=0;for(int pass=0;pass<2;pass++){auto start=chrono::steady_clock::now();for(int j=0;j<60000;j++){x[0]+=0.000001f;if(pass)dot_wide<K>(x.data(),N,w.data(),out.data());else if constexpr(K>=8&&K!=10&&K!=13&&K!=14)dot_avx<K>(x.data(),N,w.data(),out.data());else dot_fixed<K>(x.data(),N,w.data(),out.data());guard=guard+out[j%K];}double ns=chrono::duration<double,nano>(chrono::steady_clock::now()-start).count()/60000;if(pass)neww=ns;else old=ns;}printf("%d %d %.2f %.2f %.3f\n",K,N,old,neww,old/neww);}
++ TEST(8,122);TEST(10,409);TEST(12,72);TEST(13,72);TEST(14,72);TEST(16,294);TEST(18,122);TEST(20,122);TEST(24,216);TEST(26,122);TEST(28,122);TEST(32,188);TEST(48,60);TEST(64,60);TEST(80,166);TEST(96,166);
++ printf("PASS %llu exact output comparisons\n",(unsigned long long)exact);
++}
+--- /dev/null
++++ b/lineage/causal_compute_owner/test_full_graph.py
+@@ -0,0 +1,36 @@
++"""Compare all frozen stage outputs (including independent policy fields) bit-for-bit."""
++import ctypes as C,sys,time
++from pathlib import Path
++import numpy as np
++P=C.c_void_p;I=C.c_int;L=C.c_int64
++dirs=[Path(sys.argv[1])/'lineage/native_source_graph',Path(__file__).resolve().parents[1]/'native_source_graph']
++libs=[C.CDLL(str(d/'source_graph.so')) for d in dirs]
++for lib,d in zip(libs,dirs):
++ lib.source_graph_load.argtypes=[C.c_char_p];lib.source_graph_load.restype=I
++ assert lib.source_graph_load(str(d/'source_graph.bin').encode())
++rng=np.random.default_rng(18211);counts={};timing={}
++def rf(n):return rng.normal(0,.7,n).astype('f4')
++def compare(name,types,args,sizes):
++ a=[];ts=timing.setdefault(name,[0.,0.])
++ for q,lib in enumerate(libs):
++  fn=getattr(lib,name);fn.argtypes=types;fn.restype=I
++  zz=[np.zeros(n,dtype) for n,dtype in sizes]
++  args2=[x.ctypes.data if isinstance(x,np.ndarray) else x for x in args+zz]
++  t=time.perf_counter();assert fn(*args2),name;ts[q]+=time.perf_counter()-t;a.append(zz)
++ for x,y in zip(*a):
++  # Non-NaN bytes including signed zeros must match.
++  np.testing.assert_array_equal(x,y,err_msg=name)
++  if x.dtype.kind=='f':assert x[~np.isnan(x)].tobytes()==y[~np.isnan(y)].tobytes(),name
++ counts[name]=counts.get(name,0)+sum(n for n,_ in sizes)
++for m in range(1,10):
++ for i in range(80):
++  origin=1000*m+i;dt=1788300000000+i*1000;pop=i%4;pa=np.array([0,1] if i%3 else [-1,1],'i4')
++  compare('graph17',[I,I]+[P]*4,[m,pop,rf(72),rf(84),rf(84)],[(1340,'f8')])
++  px=rf(104)
++  for k in range(3):
++   x=rf(72);reg=rf(84);d=origin+k
++   compare('graph19',[I,I,I,I,L,L,L,I,I]+[P]*5,[m,origin,d,k,dt,dt+k*100,dt+k*100,pop,1,pa,x],[(854,'f8'),(48,'i4'),(48,'f4')])
++   compare('graph20',[I,I,I,I,L,L,L,I,I]+[P]*7,[m,origin,d,k,dt,dt+k*100,dt+k*100,pop,1,pa,x,reg,px],[(696,'f8'),(40,'i4'),(40,'f4')])
++  for k in range(2):
++   compare('graph21',[I,I,I,I,I,I]+[P]*8,[m,origin,k,i%972,1,pop,pa,pa,rf(60),rf(84),rf(96)],[(593,'f8'),(38,'i4'),(38,'f4')])
++print('GRAPH_ORACLE exact=true families=9 field_comparisons='+str(counts)+' seconds='+str(timing))
+--- /dev/null
++++ b/lineage/demand_geometry_owner/recent_extrema.hpp
+@@ -0,0 +1,54 @@
++#pragma once
++#include <algorithm>
++#include <array>
++#include <cstdint>
++#include <cstdlib>
++#include <iterator>
++#include <deque>
++#include <limits>
++#include <stdexcept>
++#include <vector>
++#include "resident_ring.hpp"
++// A demand-only dominance chain, with two received-frontier undo deltas.
++// A past query may refer only to one of the last three frontiers. Each node
++// leaves the active chain at most once. We retain only those removed nodes
++// needed to answer these immediately delayed queries, never a quote archive.
++namespace tl_demand {
++template<class I,bool Max>class RecentExtrema {
++ struct Node{I ordinal;int price;};
++ struct Delta{I frontier=-1;std::vector<Node> back,front;};
++ ResidentRing<Node> live;
++ std::array<Delta,3> changes;
++ I now=-1;
++ static bool dominates(int a,int b){return Max?a>=b:a<=b;}
++public:
++ uint64_t queries=0,current_queries=0,delayed_queries=0,retired_nodes=0,peak_delta=0;
++ void append(I ordinal,int price,bool remember){
++  if(ordinal!=now+1)throw std::logic_error("extrema received frontier");now=ordinal;auto&d=changes[ordinal%3];d.frontier=ordinal;d.back.clear();d.front.clear();
++  while(!live.empty()&&dominates(price,live.back().price)){if(remember)d.back.push_back(live.back());live.pop_back();}
++  live.push_back({ordinal,price});
++ }
++ void retire(I oldest,I ordinal,bool remember){
++  auto&d=changes[ordinal%3];if(ordinal!=now||d.frontier!=ordinal)throw std::logic_error("extrema retirement frontier");
++  while(!live.empty()&&live.front().ordinal<oldest){if(remember)d.front.push_back(live.front());live.pop_front();}
++  // Counters are deliberately aggregated only in explicit diagnostic mode.
++  static const bool audit=std::getenv("TL_DEMAND_GEOMETRY_AUDIT")!=nullptr;
++  if(audit){retired_nodes+=d.back.size()+d.front.size();peak_delta=std::max<uint64_t>(peak_delta,d.back.size()+d.front.size());}
++ }
++ int read(I left,I frontier)const{
++  if(left>frontier||frontier>now||now-frontier>2)throw std::logic_error("extrema query frontier");
++  int best=Max?std::numeric_limits<int>::min():std::numeric_limits<int>::max();bool found=false;
++  auto offer=[&](const Node&n){if(n.ordinal>=left&&n.ordinal<=frontier){best=Max?std::max(best,n.price):std::min(best,n.price);found=true;}};
++  size_t lo=0,hi=live.size();while(lo<hi){size_t mid=(lo+hi)/2;if(live[mid].ordinal<left)lo=mid+1;else hi=mid;}if(lo<live.size())offer(live[lo]);
++  for(I j=frontier+1;j<=now;++j){const auto&d=changes[j%3];if(d.frontier!=j)throw std::logic_error("extrema delayed delta retired");
++   // Front removals are in ascending chronological order. Back removals
++   // are descending; choose the earliest eligible ordinal in that suffix.
++   auto f=std::lower_bound(d.front.begin(),d.front.end(),left,[](const Node&n,I l){return n.ordinal<l;});if(f!=d.front.end())offer(*f);
++   auto b=std::upper_bound(d.back.begin(),d.back.end(),left,[](I l,const Node&n){return l>n.ordinal;});if(b!=d.back.begin())offer(*std::prev(b));
++  }
++  if(!found)throw std::logic_error("extrema empty interval");return best;
++ }
++ size_t resident()const{size_t n=live.size();for(auto&d:changes)n+=d.back.size()+d.front.size();return n;}
++ size_t capacity()const{size_t n=live.size();for(auto&d:changes)n+=d.back.capacity()+d.front.capacity();return n;}
++};
++}
+--- /dev/null
++++ b/lineage/demand_geometry_owner/resident_ring.hpp
+@@ -0,0 +1,29 @@
++#pragma once
++#include <vector>
++#include <utility>
++#include <cstddef>
++#include <algorithm>
++// A reusable circular allocation, sized to concurrent retained state rather
++// than replay length. Active objects alone are addressable; expired slots
++// are overwritten with zero/default state immediately. No per-block churn.
++template<class T>class ResidentRing {
++ std::vector<T> data;
++ size_t start=0,count=0;
++ void grow(){
++  std::vector<T> next(data.empty()?16:2*data.size());
++  for(size_t i=0;i<count;i++)next[i]=std::move((*this)[i]);
++  data.swap(next);start=0;
++ }
++public:
++ size_t size()const{return count;}bool empty()const{return !count;}
++ T& operator[](size_t i){return data[(start+i)&(data.size()-1)];}
++ const T& operator[](size_t i)const{return data[(start+i)&(data.size()-1)];}
++ T& front(){return (*this)[0];}const T&front()const{return (*this)[0];}
++ T& back(){return (*this)[count-1];}const T&back()const{return (*this)[count-1];}
++ void push_back(const T&v){if(count==data.size())grow();(*this)[count++]=v;}
++ template<class... A>void emplace_back(A&&...a){T z(std::forward<A>(a)...);push_back(z);}
++ void pop_front(){front()=T{};start=(start+1)&(data.size()-1);--count;}
++ void pop_back(){back()=T{};--count;}
++ struct iterator{ResidentRing*p;size_t i;T&operator*()const{return (*p)[i];}iterator&operator++(){++i;return*this;}bool operator!=(const iterator&o)const{return i!=o.i;}};
++ iterator begin(){return {this,0};}iterator end(){return {this,count};}
++};
+--- /dev/null
++++ b/lineage/demand_geometry_owner/test_geometry.cpp
+@@ -0,0 +1,10 @@
++#include "../reciprocal/clean_geometry.hpp"
++#include <dlfcn.h>
++#include <random>
++#include <cstring>
++#include <iomanip>
++struct Api{void*h;using C=void(*)(int);using A=int(*)(const Q*,int,int*);using R=int(*)(const Q*,int,float*);using S=uint64_t(*)(int);C reset;A advance;R broad,read;S stat;template<class T>T sym(const char*s){auto p=reinterpret_cast<T>(dlsym(h,s));if(!p)throw runtime_error(s);return p;}explicit Api(const char*p):h(dlopen(p,RTLD_NOW|RTLD_LOCAL)){if(!h)throw runtime_error(dlerror());reset=sym<C>("rolling_config");advance=sym<A>("rolling_broad_advance");broad=sym<R>("rolling_broad_read");read=sym<R>("rolling_r2");stat=sym<S>("rolling_shared_stat");}~Api(){dlclose(h);}};
++int main(int argc,char**argv){if(argc!=4)return 2;Tape tape(argv[3]);Api a(argv[1]),b(argv[2]);auto real=tape.q+5015135;size_t n=450000;std::mt19937 rng(220624);std::vector<Q>stress(250000);int64_t time=real[0].t;int bid=real[0].b;for(size_t i=0;i<stress.size();++i){unsigned x=rng()%10000;time+=x<3000?0:x<6000?1:x<9000?64:x<9990?1000:7200000;bid+=int(rng()%31)-15;stress[i]={time,bid,bid+int(rng()%50)};}
++ uint64_t fields=0,delayed=0,frontiers=0;auto compare=[&](const Q*q,int N){a.reset(2);b.reset(2);float x[228],y[228];auto check=[&](Api::R u,Api::R v,int i){if(!u(q,i,x)||!v(q,i,y))throw runtime_error("geometry RC");if(memcmp(x,y,sizeof(x))){for(int k=0;k<228;++k)if(memcmp(x+k,y+k,4)){cerr<<"Mismatch d="<<i<<" field="<<k<<" old="<<x[k]<<" new="<<y[k]<<"\n";break;}throw runtime_error("geometry differential");}fields+=228;};for(int i=0;i<N;++i){if(i%19==0)check(a.read,b.read,i+1);int u[2],v[2];if(!a.advance(q,i+1,u)||!b.advance(q,i+1,v)||memcmp(u,v,sizeof(u)))throw runtime_error("broad frontier");++frontiers;if(i%11==0)check(a.broad,b.broad,i+1);if(i>=2&&i%7==0){check(a.read,b.read,i);check(a.read,b.read,i-1);delayed+=2;}}for(int k=0;k<11;++k)if(a.stat(k)!=b.stat(k))throw runtime_error("market count mismatch");};compare(real,n);compare(stress.data(),stress.size());cout<<"PASS "<<frontiers<<" frontiers, "<<fields<<" bit-exact coordinates, "<<delayed<<" delayed reads\n";
++ auto bench=[&](Api&g,const char*name){g.reset(2);float x[228];int meta[2];double sum=0;auto st=chrono::steady_clock::now();for(int i=0;i<int(n);++i){if(i%51==0)g.read(real,i+1,x);if(!g.advance(real,i+1,meta))throw runtime_error("advance");if(i%10==0){if(!g.broad(real,i+1,x))throw runtime_error("broad");sum+=x[i%228];}if(i>=2&&i%17000==0){g.read(real,i-1,x);sum+=x[0];}}cout<<setprecision(12)<<name<<" seconds="<<chrono::duration<double>(chrono::steady_clock::now()-st).count()<<" checksum="<<sum<<" snapshot_bytes="<<g.stat(11)<<"\n";};for(int j=0;j<3;++j){bench(a,"old");bench(b,"new");}
++}
+--- a/lineage/event_policy_plane/geometry.cpp
++++ b/lineage/event_policy_plane/geometry.cpp
+@@ -10,7 +10,8 @@
+ #include <cstring>
+ #include <limits>
+ #include <stdexcept>
+-#include "../structural_owner/extrema.hpp"
++#include "../demand_geometry_owner/recent_extrema.hpp"
++#include "../demand_geometry_owner/resident_ring.hpp"
+ using namespace std;
+ struct Q{int64_t t;int32_t b,a;};
+ constexpr int W=12,F=16,K=10,L=4,N=228;
+@@ -38,8 +39,8 @@
+ };
+ struct LongClock {
+  static constexpr int64_t bucket_ms=5000;
+- deque<Summary> book;
+- deque<pair<int,int>> lo[2],hi[2];
++ ResidentRing<Summary> book;
++ ResidentRing<pair<int,int>> lo[2],hi[2];
+  Summary active{}; bool have=false; int id=0; uint64_t peak=0,retired=0,cut=0;
+  void seal(){
+   const auto&z=active;
+@@ -76,24 +77,36 @@
+  double peak[2]={-1e30,-1e30},persist[2]{},last[2]{};int64_t first[2]={-1,-1};
+ };
+ struct Engine{
+- deque<Row> tape;array<Window,W> windows;tl_structural::Extrema<int,false,W> bl,al;tl_structural::Extrema<int,true,W> bh,ah;array<DC,L> dc{};deque<int> pending;deque<Evidence> evidence;array<double,11> sums{};
+- LongClock longclock;deque<ClockProbe> live;bool shared=false;
++ ResidentRing<Row> tape;array<Window,W> windows;tl_demand::RecentExtrema<int,false> bl,al;tl_demand::RecentExtrema<int,true> bh,ah;array<DC,L> dc{};ResidentRing<int> pending;ResidentRing<Evidence> evidence;array<double,11> sums{};
++ LongClock longclock;ResidentRing<ClockProbe> live;bool shared=false;
+  int mask=0,eventMid=0;int64_t broad_bucket=-1,lastEvent=INT64_MIN/2;
+  uint64_t advances=0,broad_reads=0,shared_hits=0,probe_updates=0;
+  int done=0,b0=0,a0=0;int64_t bucket=-1;bool cap=false;uint64_t hits=0,updates=0,labels=0,peak=0,old_queries=0;
+  int ci[3]{-1,-1,-1};float cache[3][N]{};
+  struct Snapshot{
+-  int d=-1;Row z{};array<Row,W-1> left{};int extrema[W-1][4]{};
++  int d=-1;Row z{};array<int,W-1> left{};array<Row,W-1> saved;uint16_t saved_mask=0;
+   array<DC,L> directional{};array<double,11> mature{};int64_t age=0;
+  };
+- Snapshot recent[3];uint64_t delayed=0;
++ Snapshot recent[3];uint64_t delayed=0,snapshot_endpoint_copies=0,snapshot_captures=0,extrema_demand_queries=0;
+  void capture(int d,int64_t age){
+-  auto&v=recent[d%3];v.d=d;v.z=tape.back();v.age=age;v.directional=dc;v.mature=sums;
+-  for(int k=0;k<W-1;k++){auto&w=windows[k];v.left[k]=at(w.left);v.extrema[k][0]=w.extrema[0];v.extrema[k][1]=w.extrema[1];v.extrema[k][2]=w.extrema[2];v.extrema[k][3]=w.extrema[3];}
++  auto&v=recent[d%3];v.d=d;v.z=tape.back();v.age=age;v.directional=dc;v.mature=sums;v.saved_mask=0;
++  for(int k=0;k<W-1;k++)v.left[k]=windows[k].left;
++  static const bool audit=getenv("TL_DEMAND_GEOMETRY_AUDIT")!=nullptr;if(audit)++snapshot_captures;
+  }
++ void preserve_expiring_endpoints(int ordinal,int oldest){
++  if(tape.front().i>=oldest)return;
++  static const bool audit=getenv("TL_DEMAND_GEOMETRY_AUDIT")!=nullptr;
++  for(auto&v:recent)if(v.d>=0&&v.d>=ordinal-2){
++   // Ordered time windows: the oldest endpoint is the last one. Only
++   // expiring endpoint rows are copied; all others remain single-owner.
++   for(int k=W-2;k>=0&&v.left[k]<oldest;--k)if(!(v.saved_mask&(1u<<k))){v.saved[k]=at(v.left[k]);v.saved_mask|=1u<<k;if(audit)++snapshot_endpoint_copies;}
++  }
++ }
++ const Row& left_at(const Snapshot&v,int k)const{return v.saved_mask&(1u<<k)?v.saved[k]:at(v.left[k]);}
++ array<int,4> bounds(int l,int d)const{return {bl.read(l,d),bh.read(l,d),al.read(l,d),ah.read(l,d)};}
+  void snapshot_compute(const Snapshot&v,float*hist)const{
+   auto&z=v.z;int d=v.d;
+-  for(int k=0;k<W;k++){int c=min(k,W-2);auto&l=v.left[c];auto&e=v.extrema[c];array<double,K>a{};for(int j=0;j<K;j++)a[j]=z.p[j]-l.p[j];
++  for(int k=0;k<W;k++){int c=min(k,W-2);const auto&l=left_at(v,c);auto e=bounds(l.i,d);array<double,K>a{};for(int j=0;j<K;j++)a[j]=z.p[j]-l.p[j];
+    double db=z.q.b-l.q.b,da=z.q.a-l.q.a,area=a[6]-double(l.q.b-b0)*da+double(l.q.a-a0)*db,den=1+sqrt(a[0]+a[1]+a[2]+a[3]);float*h=hist+16*k;
+    h[0]=db;h[1]=da;for(int j=0;j<4;j++)h[2+j]=log1p(a[j]);h[6]=db/(1+a[4]);h[7]=da/(1+a[5]);h[8]=float(z.q.b-e[0])/max(1,e[1]-e[0]);h[9]=float(z.q.a-e[2])/max(1,e[3]-e[2]);h[10]=log1p(d-l.i);h[11]=(a[7]+l.q.a-l.q.b)/(d-l.i+1);h[12]=area/(den*den);h[13]=a[8]/(den*den);h[14]=log1p(e[1]-e[0]);h[15]=double(z.q.t-l.q.t)/win[k];
+   }
+@@ -127,21 +140,22 @@
+  }
+  void step(const Q*q,int i){
+   Q z=q[i];Row r{i,z,{}};if(!i){b0=z.b;a0=z.a;}else{auto&prev=tape.back();r.p=prev.p;double db=z.b-prev.q.b,da=z.a-prev.q.a;r.p[db>=0?0:1]+=db*db;r.p[da>=0?2:3]+=da*da;r.p[4]+=abs(db);r.p[5]+=abs(da);r.p[6]+=double(prev.q.b-b0)*da-double(prev.q.a-a0)*db;r.p[8]+=db*da;r.p[9]+=db-da;}r.p[7]+=z.a-z.b;tape.push_back(r);
+-  bl.append(i,z.b);bh.append(i,z.b);al.append(i,z.a);ah.append(i,z.a);
+-  int count=shared?W-1:W;for(int k=0;k<count;k++){auto&w=windows[k];int l=w.left;while(l<i&&at(l).q.t<z.t-horizon(k))l++;w.left=l;}
+-  int oldest=windows[count-1].left;bl.retire(oldest);bh.retire(oldest);al.retire(oldest);ah.retire(oldest);
+-  for(int k=0;k<count;k++){auto&w=windows[k];w.extrema[0]=bl.read(k,w.left);w.extrema[1]=bh.read(k,w.left);w.extrema[2]=al.read(k,w.left);w.extrema[3]=ah.read(k,w.left);}
++  bl.append(i,z.b,shared);bh.append(i,z.b,shared);al.append(i,z.a,shared);ah.append(i,z.a,shared);
++  int count=shared?W-1:W;for(int k=0;k<count;k++){auto&w=windows[k];int l=w.left;int64_t cutoff=z.t-horizon(k);while(l<i&&q[l].t<cutoff)l++;w.left=l;}
++  int oldest=windows[count-1].left;bl.retire(oldest,i,shared);bh.retire(oldest,i,shared);al.retire(oldest,i,shared);ah.retire(oldest,i,shared);
++  if(!shared)for(int k=0;k<count;k++){auto&w=windows[k];auto e=bounds(w.left,i);copy_n(e.data(),4,w.extrema);}
+   // Directional changes are stateful market events, not old quote replays.
+   constexpr int th[L]={20,50,100,200};int m=(z.a+z.b)/2;for(int k=0;k<L;k++){auto&s=dc[k];if(!s.side){if(!s.ext)s.ext=m,s.pivot=m,s.when=z.t;if(m-s.pivot>=th[k])s.side=1,s.ext=m;else if(s.pivot-m>=th[k])s.side=-1,s.ext=m;}else if(s.side==1){if(m>s.ext)s.ext=m;else if(s.ext-m>=th[k])s.side=-1,s.pivot=s.ext,s.ext=m,s.when=z.t,s.turns++;}else{if(m<s.ext)s.ext=m;else if(m-s.ext>=th[k])s.side=1,s.pivot=s.ext,s.ext=m,s.when=z.t,s.turns++;}}
+   if(shared)shared_maturity(z);else maturity(q,i);
++  if(shared)preserve_expiring_endpoints(i,oldest);
+   while(tape.front().i<windows[shared?W-2:W-1].left){
+    if(shared)longclock.absorb(tape.front());tape.pop_front();
+   }
+   if(shared)longclock.expire(z.t-win[W-1]);peak=max<uint64_t>(peak,tape.size());updates++;done=i+1;if(shared)capture(i,i?z.t-q[i-1].t:0);
+  }
+  void compute(const Q*q,int d,float*hist){
+-  auto&z=tape.back();for(int k=0;k<W;k++){auto&w=windows[shared&&k==W-1?W-2:k];auto&l=at(w.left);array<double,K>v{};for(int j=0;j<K;j++)v[j]=z.p[j]-l.p[j];double db=z.q.b-l.q.b,da=z.q.a-l.q.a;double area=v[6]-double(l.q.b-b0)*da+double(l.q.a-a0)*db;double den=1+sqrt(v[0]+v[1]+v[2]+v[3]);float*h=hist+16*k;
+-   h[0]=db;h[1]=da;h[2]=log1p(v[0]);h[3]=log1p(v[1]);h[4]=log1p(v[2]);h[5]=log1p(v[3]);h[6]=db/(1+v[4]);h[7]=da/(1+v[5]);h[8]=float(z.q.b-w.extrema[0])/max(1,w.extrema[1]-w.extrema[0]);h[9]=float(z.q.a-w.extrema[2])/max(1,w.extrema[3]-w.extrema[2]);h[10]=log1p(d-l.i);h[11]=(v[7]+l.q.a-l.q.b)/(d-l.i+1);h[12]=area/(den*den);h[13]=v[8]/(den*den);h[14]=log1p(w.extrema[1]-w.extrema[0]);h[15]=double(z.q.t-l.q.t)/win[k];
++  auto&z=tape.back();for(int k=0;k<W;k++){auto&w=windows[shared&&k==W-1?W-2:k];auto&l=at(w.left);auto e=shared?bounds(w.left,d):array<int,4>{w.extrema[0],w.extrema[1],w.extrema[2],w.extrema[3]};if(shared){static const bool audit=getenv("TL_DEMAND_GEOMETRY_AUDIT")!=nullptr;if(audit)extrema_demand_queries+=4;}array<double,K>v{};for(int j=0;j<K;j++)v[j]=z.p[j]-l.p[j];double db=z.q.b-l.q.b,da=z.q.a-l.q.a;double area=v[6]-double(l.q.b-b0)*da+double(l.q.a-a0)*db;double den=1+sqrt(v[0]+v[1]+v[2]+v[3]);float*h=hist+16*k;
++   h[0]=db;h[1]=da;h[2]=log1p(v[0]);h[3]=log1p(v[1]);h[4]=log1p(v[2]);h[5]=log1p(v[3]);h[6]=db/(1+v[4]);h[7]=da/(1+v[5]);h[8]=float(z.q.b-e[0])/max(1,e[1]-e[0]);h[9]=float(z.q.a-e[2])/max(1,e[3]-e[2]);h[10]=log1p(d-l.i);h[11]=(v[7]+l.q.a-l.q.b)/(d-l.i+1);h[12]=area/(den*den);h[13]=v[8]/(den*den);h[14]=log1p(e[1]-e[0]);h[15]=double(z.q.t-l.q.t)/win[k];
+   }
+   int o=W*F;for(auto&s:dc){hist[o++]=s.side;hist[o++]=(z.q.a+z.q.b)/2-s.pivot;hist[o++]=(z.q.a+z.q.b)/2-s.ext;hist[o++]=log1p(max<int64_t>(0,z.q.t-s.when));hist[o++]=log1p(s.turns);}
+   hist[o++]=sums[0];for(int j=1;j<11;j++)hist[o++]=sums[j]/max(1.,sums[0]);double angle=6.283185307179586*(z.q.t%86400000)/86400000.;hist[o++]=sin(angle);hist[o++]=cos(angle);hist[o++]=z.q.a-z.q.b;hist[o++]=log1p(max<int64_t>(0,z.q.t-q[max(0,d-1)].t));hist[o++]=double((z.q.t/86400000+4)%7);
+@@ -152,7 +166,7 @@
+   const Summary*s=longclock.first();const auto&q=s?s->first:l.q;int j=s?s->i:l.i;
+   const auto&p=s?s->prefix:l.p;array<double,K>v{};for(int k=0;k<K;k++)v[k]=z.p[k]-p[k];
+   double db=z.q.b-q.b,da=z.q.a-q.a,area=v[6]-double(q.b-b0)*da+double(q.a-a0)*db,den=1+sqrt(max(0.,v[0]+v[1]+v[2]+v[3]));
+-  int bl=w.extrema[0],bh=w.extrema[1],al=w.extrema[2],ah=w.extrema[3];longclock.extrema(bl,bh,al,ah);
++  auto e=bounds(w.left,z.i);int bl=e[0],bh=e[1],al=e[2],ah=e[3];longclock.extrema(bl,bh,al,ah);
+   h[0]=db;h[1]=da;for(int k=0;k<4;k++)h[2+k]=log1p(max(0.,v[k]));h[6]=db/(1+v[4]);h[7]=da/(1+v[5]);h[8]=float(z.q.b-bl)/max(1,bh-bl);h[9]=float(z.q.a-al)/max(1,ah-al);h[10]=log1p(z.i-j);h[11]=(v[7]+q.a-q.b)/(z.i-j+1);h[12]=area/(den*den);h[13]=v[8]/(den*den);h[14]=log1p(bh-bl);h[15]=double(z.q.t-q.t)/win[W-1];
+  }
+  int broad_advance(const Q*q,int n,int*out){
+@@ -174,7 +188,7 @@
+ extern "C" void rolling_config(int cap){engine=Engine{};engine.cap=cap!=0;engine.shared=cap==2;}
+ extern "C" int rolling_broad_advance(const Q*q,int n,int*out){try{return engine.broad_advance(q,n,out);}catch(const exception&e){fprintf(stderr,"shared geometry advance %s\n",e.what());return 0;}}
+ extern "C" int rolling_broad_read(const Q*q,int n,float*out){try{return engine.broad_read(q,n,out);}catch(const exception&e){fprintf(stderr,"shared geometry read %s\n",e.what());return 0;}}
+-extern "C" uint64_t rolling_shared_stat(int k){switch(k){case 0:return engine.advances;case 1:return engine.broad_reads;case 2:return engine.shared_hits;case 3:return engine.longclock.peak;case 4:return engine.longclock.retired;case 5:return engine.longclock.cut;case 6:return engine.probe_updates;case 7:return sizeof(Summary);case 8:return sizeof(Row);case 9:return engine.tape.size();case 10:return engine.delayed;case 11:return sizeof(Engine::Snapshot);default:return 0;}}
++extern "C" uint64_t rolling_shared_stat(int k){switch(k){case 0:return engine.advances;case 1:return engine.broad_reads;case 2:return engine.shared_hits;case 3:return engine.longclock.peak;case 4:return engine.longclock.retired;case 5:return engine.longclock.cut;case 6:return engine.probe_updates;case 7:return sizeof(Summary);case 8:return sizeof(Row);case 9:return engine.tape.size();case 10:return engine.delayed;case 11:return sizeof(Engine::Snapshot);case 12:return engine.snapshot_captures;case 13:return engine.snapshot_endpoint_copies;case 14:return engine.extrema_demand_queries;case 15:return engine.bl.retired_nodes+engine.bh.retired_nodes+engine.al.retired_nodes+engine.ah.retired_nodes;case 16:return engine.bl.capacity()+engine.bh.capacity()+engine.al.capacity()+engine.ah.capacity();default:return 0;}}
+ extern "C" int rolling_r1(const Q*q,int n,float*out){try{return n>=2&&engine.read(q,n,out,128);}catch(const exception&e){fprintf(stderr,"rolling R1 %s\n",e.what());return 0;}}
+ extern "C" int rolling_r2(const Q*q,int n,float*out){try{return engine.read(q,n,out,228);}catch(const exception&e){fprintf(stderr,"rolling R2 %s\n",e.what());return 0;}}
+ extern "C" uint64_t rolling_work(int k){switch(k){case 0:return engine.updates;case 1:return engine.hits;case 2:return engine.labels;case 3:return engine.peak;case 4:return engine.old_queries;default:return 0;}}
+--- a/lineage/native_source_graph/bridge_graph.py
++++ b/lineage/native_source_graph/bridge_graph.py
+@@ -88,6 +88,9 @@
+     return run
+    ns[name]=wrap(ref,native,ty,name,width,pol,outputs)
+  def receipt(self):
++  if os.getenv("TL_CAUSAL_ORIGIN_AUDIT"):
++   self.lib.causal_origin_stat.argtypes=[I];self.lib.causal_origin_stat.restype=C.c_uint64
++   print("CAUSAL_ORIGIN_STATS",dict(zip(('live','peak','created','retired','bytes'),[self.lib.causal_origin_stat(i) for i in range(5)])),flush=True)
+   if self.errors:raise RuntimeError(self.errors)
+   work=None
+   if hasattr(self.lib,'graph9_work'):
+--- a/lineage/native_source_graph/graph.cpp
++++ b/lineage/native_source_graph/graph.cpp
+@@ -40,14 +40,16 @@
+ static string no(int n){return to_string(n);}
+ template<class T>void read(ifstream&f,T*p,size_t count){if(!f.read((char*)p,count*sizeof(T)))throw runtime_error("bank truncated");}
+ struct Origin19{array<float,72>x;float gate[2][2][2][2];int64_t time;float sin_time,cos_time;};
+-static unordered_map<int,Origin19> origin19;static unordered_map<int,array<int,2>> state20;static unordered_map<int,array<bool,2>> state21;
++#include "../causal_compute_owner/origin_book.hpp"
++static CooperativeOrigins origins;
++extern "C" uint64_t causal_origin_stat(int k){switch(k){case 0:return origins.count;case 1:return origins.peak;case 2:return origins.created;case 3:return origins.retired;case 4:return sizeof(origins);default:return 0;}}
+ extern "C" int source_graph_load(const char*path){try{
+  ifstream in(path,ios::binary);char magic[8];read(in,magic,8);if(memcmp(magic,"TLGRAPH1",8))throw runtime_error("bank magic");uint32_t n;read(in,&n,1);if(n>20000)throw runtime_error("bank count");bank.clear();bank.reserve(n);
+  for(unsigned k=0;k<n;k++){uint32_t h[3];read(in,h,3);if(!h[0]||h[0]>128||h[1]>2||h[2]>2000000)throw runtime_error("tensor shape");string key(h[0],' ');read(in,key.data(),h[0]);Tensor t;switch(h[1]){case 0:t.f.resize(h[2]);read(in,t.f.data(),h[2]);break;case 1:t.d.resize(h[2]);read(in,t.d.data(),h[2]);break;case 2:t.i.resize(h[2]);read(in,t.i.data(),h[2]);break;}if(!bank.emplace(key,move(t)).second)throw runtime_error("duplicate tensor");}
+- if(in.peek()!=EOF)throw runtime_error("bank trailing bytes");++inference_generation;normalization_reuses=shared_basis_reuses=packed_head_evals=prototype_rows=skipped_zero_products=0;origin19.clear();state20.clear();state21.clear();fill_n(calls,4,0);return 1;
++ if(in.peek()!=EOF)throw runtime_error("bank trailing bytes");++inference_generation;normalization_reuses=shared_basis_reuses=packed_head_evals=prototype_rows=skipped_zero_products=0;origins.clear();fill_n(calls,4,0);return 1;
+  }catch(const exception&e){fprintf(stderr,"%s\n",e.what());return 0;}}
+ extern "C" uint64_t source_graph_calls(int i){return i>=0&&i<4?calls[i]:0;}
+-extern "C" void source_graph_reset(){origin19.clear();state20.clear();state21.clear();fill_n(calls,4,0);}
++extern "C" void source_graph_reset(){origins.clear();fill_n(calls,4,0);}
+ // One independent accumulator per model output, resident across the whole
+ // feature traversal. No reassociation, FMA, approximation or model merging.
+ template<int K>static void dot_fixed(const float*x,int n,const float*w,float*y){
+@@ -64,10 +66,31 @@
+  for(int i=0;i<n;i++){__m256 t=_mm256_set1_ps(x[i]);const float*p=w+i*K;for(int j=0;j<K/8;j++)a[j]=_mm256_add_ps(a[j],_mm256_mul_ps(t,_mm256_loadu_ps(p+8*j)));for(int j=0;j<K%8;j++)tail[j]+=x[i]*p[8*(K/8)+j];}
+  for(int j=0;j<K/8;j++)_mm256_storeu_ps(y+8*j,a[j]);for(int j=0;j<K%8;j++)y[8*(K/8)+j]=tail[j];
+ }
++
++// Independent output lanes; no change in feature order or arithmetic. The
++// final partial vector is masked so no padded tensor allocation is required.
++template<int K>__attribute__((target("avx512f"))) static void dot_wide(const float*x,int n,const float*w,float*y){
++ constexpr unsigned tail=K%16;
++ constexpr __mmask16 m=tail?(__mmask16)((1u<<tail)-1):0;
++ __m512 a[(K+15)/16];for(auto&v:a)v=_mm512_setzero_ps();
++ for(int i=0;i<n;i++){
++  const float*p=w+i*K;__m512 t=_mm512_set1_ps(x[i]);
++  for(int j=0;j<K/16;j++)a[j]=_mm512_add_ps(a[j],_mm512_mul_ps(t,_mm512_loadu_ps(p+16*j)));
++  if constexpr(tail)a[K/16]=_mm512_add_ps(a[K/16],_mm512_mul_ps(t,_mm512_maskz_loadu_ps(m,p+16*(K/16))));
++ }
++ for(int j=0;j<K/16;j++)_mm512_storeu_ps(y+16*j,a[j]);
++ if constexpr(tail)_mm512_mask_storeu_ps(y+16*(K/16),m,a[K/16]);
++}
+ #endif
+ static void dot(const float*x,int n,const Vec&w,int k,float*y){
+  if(w.size()!=size_t(n*k))throw runtime_error("dot shape");
+ #ifdef TL_GRAPH_AVX2
++ static const bool wide=__builtin_cpu_supports("avx512f");
++ if(wide)switch(k){
++ #define TL_WIDE_CASE(K) case K:return dot_wide<K>(x,n,w.data(),y)
++ TL_WIDE_CASE(10);TL_WIDE_CASE(13);TL_WIDE_CASE(14);TL_WIDE_CASE(16);TL_WIDE_CASE(18);TL_WIDE_CASE(20);TL_WIDE_CASE(26);
++ #undef TL_WIDE_CASE
++ }
+  static const bool avx=__builtin_cpu_supports("avx");
+  if(avx)switch(k){
+  #define TL_AVX_CASE(K) case K:return dot_avx<K>(x,n,w.data(),y)
+@@ -114,8 +137,8 @@
+ };
+ static Prepared19 prepared19[10];
+ extern "C" int graph19(int m,int origin,int d,int k,int64_t dt,int64_t decision,int64_t t,int pop,int eligible,const int32_t*p,const float*x,double*out,int32_t*pol,float*pri){try{
+- ++calls[0];if(m<1||m>9)throw runtime_error("19 family");auto&prepared=prepared19[m];prepared.bind(m);if(k==0){Origin19 a{};a.time=dt;double ang=double(dt)/86400000.*2.*acos(-1.);a.sin_time=sin(ang);a.cos_time=cos(ang);copy_n(x,72,a.x.data());fill_n(&a.gate[0][0][0][0],16,NaN);if(!origin19.emplace(origin,a).second)throw runtime_error("19 origin");}
+- auto&a=origin19.at(origin);auto&gate=a.gate;const bool any=p[0]>=0||p[1]>=0;
++ ++calls[0];if(m<1||m>9)throw runtime_error("19 family");auto&prepared=prepared19[m];prepared.bind(m);if(k==0){auto&a=origins.begin(origin,1).v19;a.time=dt;double ang=double(dt)/86400000.*2.*acos(-1.);a.sin_time=sin(ang);a.cos_time=cos(ang);copy_n(x,72,a.x.data());fill_n(&a.gate[0][0][0][0],16,NaN);}
++ auto&a=origins.get(origin,1).v19;auto&gate=a.gate;const bool any=p[0]>=0||p[1]>=0;
+  float raw[78],b[122],heads[24],sc[6][2],pair[216],pb[294],ph[16],ps[2][2];
+  copy_n(x,72,raw);for(int j=0;j<4;j++)raw[72+j]=j==pop;if(a.time!=dt)throw runtime_error("19 anchor time");raw[76]=a.sin_time;raw[77]=a.cos_time;
+  fill_n(b,122,NaN);fill_n(heads,24,NaN);fill_n(&sc[0][0],12,NaN);fill_n(pair,216,NaN);fill_n(pb,294,NaN);fill_n(ph,16,NaN);fill_n(&ps[0][0],4,NaN);
+@@ -140,7 +163,7 @@
+   for(int j=0;j<3;j++){bool wait=m>=3&&max(pg[0],pg[1])>th(pc,5+j)[0];if(!k&&!wait)o[21+j]=pa;else if(k==choice&&wait)o[21+j]=m>=2?argmax(ps[1]):pa;}
+  }
+  if(out){double*q=out;append(q,x,72);append(q,raw,78);append(q,b,122);append(q,heads,24);append(q,&sc[0][0],12);append(q,pair,216);append(q,pb,294);append(q,ph,16);append(q,&ps[0][0],4);append(q,&gate[0][0][0][0],16);if(q!=out+854)throw runtime_error("19 frame");}
+- if(k==2)origin19.erase(origin);return 1;
++ if(k==2)origins.end(origin,1);return 1;
+  }catch(const exception&e){fprintf(stderr,"19 %s\n",e.what());return 0;}}
+ struct Model20{
+  mutable TransformCache cache;
+@@ -162,7 +185,7 @@
+ };
+ static Prepared20 prepared20[10];
+ extern "C" int graph20(int m,int origin,int d,int k,int64_t dt,int64_t decision,int64_t t,int pop,int eligible,const int32_t*p,const float*x,const float*reg,const float*px,double*out,int32_t*pol,float*pri){try{
+- ++calls[1];if(m<1||m>9)throw runtime_error("20 family");auto&prepared=prepared20[m];prepared.bind(m);if(!k&&!state20.emplace(origin,array<int,2>{}).second)throw runtime_error("20 origin");auto&st=state20.at(origin);
++ ++calls[1];if(m<1||m>9)throw runtime_error("20 family");auto&prepared=prepared20[m];prepared.bind(m);if(!k)origins.begin(origin,2).v20={};auto&st=origins.get(origin,2).v20;
+  float raw[156],head[3][2][5],sc[3][2]{},full[2]{},gate[2][2],praw[188],ph[3][2][5],ps[3][2],pd[2][2][2],ds[2][2];
+  copy_n(x,72,raw);copy_n(reg,84,raw+72);
+  fill_n(&head[0][0][0],30,NaN);fill_n(&gate[0][0],4,NaN);fill_n(praw,188,NaN);fill_n(&ph[0][0][0],30,NaN);fill_n(&ps[0][0],6,NaN);fill_n(&pd[0][0][0],8,NaN);fill_n(&ds[0][0],4,NaN);
+@@ -184,7 +207,7 @@
+    o[12]=pa;if(pa>=0){for(int j=0;j<3;j++)o[13+j]=m>=2?corr(pa,ps[j],th(pc,1+j)):pa;o[16]=m>=2?argmax(ps[2]):pa;int s=1-pa;o[17]=m>=2&&ds[md][s]>th(pc,5)[s]?s:pa;int flips=int(o[3]!=pa)+int(o[15]!=pa)+int(o[17]!=pa);o[18]=flips?s:pa;o[19]=flips>=2?s:pa;}
+   }else{int j=5+(k-1)*2;o[j]=pa;o[j+1]=pa>=0?side:-1;if(k==1&&st[md]==1){if(gate[md][0]+.25f*gate[md][1]>th(c,9)[1]&&decision-dt<1000&&d-origin<12)st[md]=2;else{o[9]=side;st[md]=3;}}if(k==2&&st[md]==2){o[9]=side;st[md]=3;}}
+  }
+- if(out){double*q=out;append(q,x,72);append(q,reg,84);append(q,raw,156);append(q,&head[0][0][0],30);append(q,&sc[0][0],6);append(q,full,2);append(q,&gate[0][0],4);append(q,px,104);append(q,praw,188);append(q,&ph[0][0][0],30);append(q,&ps[0][0],6);append(q,&pd[0][0][0],8);append(q,&ds[0][0],4);*q++=st[0];*q++=st[1];if(q!=out+696)throw runtime_error("20 frame");}if(k==2)state20.erase(origin);return 1;
++ if(out){double*q=out;append(q,x,72);append(q,reg,84);append(q,raw,156);append(q,&head[0][0][0],30);append(q,&sc[0][0],6);append(q,full,2);append(q,&gate[0][0],4);append(q,px,104);append(q,praw,188);append(q,&ph[0][0][0],30);append(q,&ps[0][0],6);append(q,&pd[0][0][0],8);append(q,&ds[0][0],4);*q++=st[0];*q++=st[1];if(q!=out+696)throw runtime_error("20 frame");}if(k==2)origins.end(origin,2);return 1;
+  }catch(const exception&e){fprintf(stderr,"20 %s\n",e.what());return 0;}}
+ struct Mix21{
+  const Vec*mu=nullptr,*sd=nullptr,*tab=nullptr;Vec trans,norm;int n=0,cn=0;
+@@ -229,9 +252,9 @@
+   int z=0;copy_n(du,60,basis);z=60;for(int j:{0,28,56}){copy_n(reg+j,14,basis+z);z+=14;}copy_n(morph,32,basis+z);z+=32;copy_n(morph+64,32,basis+z);z+=32;if(z!=166)throw runtime_error("21 basis");
+   fill_n(&sc[0][0],8,0);if(m>=2){prepared.mix[0].eval(basis,pred[0]);prepared.mix[1].eval(basis,pred[1]);for(int s=0;s<2;s++){float x[150];int n=0;copy_n(basis,102,x);n=102;for(int j=0;j<64;j++)if(j%4!=s)x[n++]=basis[102+j];prepared.forest[s].eval(x,pred[s+2]);}
+    for(int s=0;s<2;s++){sc[0][s]=side21(pred[0],s);sc[1][s]=side21(pred[1],s);sc[2][s]=side21(pred[s+2],s);sc[3][s]=.5f*sc[1][s]+.5f*sc[2][s];}
+-  }if(!state21.emplace(origin,array<bool,2>{}).second)throw runtime_error("21 origin");
+- }
+- auto&wait=state21.at(origin);fill_n(pol,38,-1);fill_n(pri,38,1.f);
++  }origins.begin(origin,4).v21={};
++ }
++ auto&wait=origins.get(origin,4).v21;fill_n(pol,38,-1);fill_n(pri,38,1.f);
+  for(int md=0;md<2;md++){int pa=p[md],*o=pol+19*md;const double*c=prepared.cal[md],*rc=prepared.rc[md];
+   if(!k&&pa>=0){const float*g=prepared.gate+((md*2+pa)*972+state)*2;gates[md]=g[0]+.25f*g[1];}
+   if(!k){o[0]=pa;o[1]=r131[md];o[11]=pa;if(pa>=0){for(int j=0;j<4;j++)o[2+j]=corr(pa,sc[j],th(c,j+2));o[6]=pa==1&&o[4]==0?0:pa;o[7]=pa==0&&o[4]==1?1:pa;o[8]=o[3]==o[4]&&o[4]!=pa?o[4]:pa;o[9]=m>=2?argmax(sc[3]):pa;
+@@ -239,7 +262,7 @@
+    o[10]=pa>=0?pa:eligible&&max(sc[3][0],sc[3][1])>th(c,10)[0]?argmax(sc[3]):-1;o[16]=pa>=0?pa:eligible&&max(a[2][0],a[2][1])>th(rc,5)[0]?argmax(a[2]):-1;
+   }else if(pa>=0){if(wait[md])o[17]=argmax(a[2]);if(m>=2)o[18]=argmax(a[2]);}
+  }
+- if(k==1||(p[0]<0&&p[1]<0))state21.erase(origin);
++ if(k==1||(p[0]<0&&p[1]<0))origins.end(origin,4);
+  if(!full){if(out){double*q=out+240;append(q,basis,166);}return 1;}double*q=out;append(q,du,60);append(q,reg,84);append(q,morph,96);append(q,basis,166);append(q,&pred[0][0],128);append(q,&sc[0][0],8);append(q,&dist[0][0],42);append(q,&a[0][0],6);*q++=state;append(q,gates,2);if(q!=out+593)throw runtime_error("21 frame");return 1;
+  }catch(const exception&e){fprintf(stderr,"21 %s\n",e.what());return 0;}}
+ extern "C" int graph21(int m,int origin,int k,int state,int eligible,int pop,const int32_t*p,const int32_t*r131,const float*du,const float*reg,const float*morph,double*out,int32_t*pol,float*pri){return graph21_impl(m,origin,k,state,eligible,pop,p,r131,du,reg,morph,out,pol,pri,true);}
+--- a/lineage/single_execution_owner/run_owner.py
++++ b/lineage/single_execution_owner/run_owner.py
+@@ -59,6 +59,8 @@
+   values=dict(zip(keys,[G.rolling_shared_stat(i) for i in range(len(keys))]))
+   assert values['received_advances']==n,values
+   (Path(str(self.out)+'.market.json')).write_text(json.dumps(values,indent=2)+'\n')
++  if os.getenv("TL_DEMAND_GEOMETRY_AUDIT"):
++   print("DEMAND_GEOMETRY_STATS",dict(zip(('snapshot_captures','saved_endpoint_copies','extrema_reads','retired_extrema_nodes','fixed_delta_capacity'),[G.rolling_shared_stat(i) for i in range(12,17)])),flush=True)
+   print("ACCOUNT_PUBLICATION",dict(settlement_refresh=self.lib.owner_stat(self.h,15),offer_demands=self.lib.owner_stat(self.h,16),oracle_quotes=self.lib.owner_stat(self.h,17)),flush=True)
+   print("SINGLE_SOURCE_MAPPING",dict(mappings=1,replay_pages_released_bytes=self.lib.owner_stat(self.h,13),release_calls=self.lib.owner_stat(self.h,14)),flush=True)
+   self.finished=True
